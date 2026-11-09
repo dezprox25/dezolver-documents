@@ -115,8 +115,49 @@
 | FSM-QA-095 | FSM-F012 | Outbox lease/claim expiry | Dispatcher worker crashes after claim → Another worker claims | No permanently stuck event; concurrency guard works | FSM-F012 |
 | FSM-QA-096 | FSM-F012 | Event ordering/version | Related events delivered out of order → Consume | Ordering/version contract protects dependent state | FSM-F012 |
 
+## Target-owned lifecycle and legacy-crosswalk regression cases
+
+> These 34 cases are documentation/contract regression guards. They are not executed. They prevent legacy states from overriding adopted target module baselines and expose target schema gaps that must be resolved before implementation.
+
+| Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
+|---|---|---|---|---|---|
+| FSM-QA-097 | FSM-F013 | Start consumes one AssessmentAttempt | Student eligible; Assessment PUBLISHED and inside start window → explicit Start | One attempt created transactionally; opening details/reconnecting alone does not consume an attempt | ASMT-D15/D18 |
+| FSM-QA-098 | FSM-F013 | Resume active attempt | Student has one active attempt → reconnect/refresh and resume | Same attempt and original deadline returned; no second attempt | ASMT-D18 |
+| FSM-QA-099 | FSM-F013 | Concurrent duplicate Start | Two Start requests race for one Student+Assessment | One active attempt only; losing request receives safe conflict/idempotent result | ASMT-D18/D35 |
+| FSM-QA-100 | FSM-F013 | Deadline boundary | Submit at receivedAt equal to deadlineAt, then after deadline | Inclusive deadline accepts exact-boundary request; later request rejected; browser clock is not authoritative | ASMT-D15/D16 |
+| FSM-QA-101 | FSM-F013 | Finish/expiry locks attempt | Student explicitly Finish or server deadline occurs | No new submissions after lock; unsent editor code is not implicitly submitted | ASMT-D16/D17 |
+| FSM-QA-102 | FSM-F013 | Evaluation pending at Finish | Attempt has accepted CodeSubmission still being evaluated | Attempt remains FINALIZING; score/pass is not finalized early | ASMT-D17/D22 |
+| FSM-QA-103 | FSM-F013 | Judge infrastructure failure | Accepted submission has unknown/internal/partial infrastructure outcome | Attempt enters RECOVERY_REQUIRED; infrastructure failure is not wrong answer or zero | ASMT-D17; EVAL-D14 |
+| FSM-QA-104 | FSM-F013 | Rejudge after result release | SUPER_ADMIN rejudges existing submission with reason | New SubmissionRun is preserved; no new AssessmentAttempt; affected scores recompute from newest completed run | ASMT-D27; SUB-D20; EVAL-D07 |
+| FSM-QA-105 | FSM-F014 | Enum does not imply transition | Ticket exists in SUBMITTED; actor requests arbitrary enum value | Request blocked until TICKET transition graph and actor permissions are approved; enum membership alone is insufficient | TICKET-D01/D02 |
+| FSM-QA-106 | FSM-F014 | More information request | Staff requests more information and requester replies | Status path, response action, next status and notification follow only after TICKET-D09 is adopted | TICKET-D09/D16 |
+| FSM-QA-107 | FSM-F014 | Resolve versus close | Ticket moves from active handling to RESOLVED or CLOSED | Do not equate the states or infer timestamp/notes semantics before TICKET-D10 | TICKET-D10 |
+| FSM-QA-108 | FSM-F014 | Reopen after closure | Requester/staff requests REOPENED | Actor eligibility, time window and reopen count follow TICKET-D04/D11; no default window assumed | TICKET-D04/D11 |
+| FSM-QA-109 | FSM-F014 | Escalation target and SLA absent | Ticket is ESCALATED but no target/SLA policy adopted | Do not create escalation assignee, timer or SLA threshold by inference | TICKET-D12/D18 |
+| FSM-QA-110 | FSM-F014 | Internal comment privacy | Staff creates TicketComment with isInternal=true; requester reads ticket | Internal comment excluded from requester view; author/visibility policy enforced | TICKET-D07/D20 |
+| FSM-QA-111 | FSM-F014 | Concurrent status/reply | Requester reply and staff close occur concurrently | Conflict/stale-state policy prevents lost update and unauthorized transition | TICKET-D01/D23; Module 18 |
+| FSM-QA-112 | FSM-F014 | Target status field exists but workflow is open | Inspect TicketStatus enum and attempt implementation from enum only | Keep transition graph blocked; target enum values are not an approved transition list | TICKET-D01 |
+| FSM-QA-113 | FSM-F015 | Plan version change | SUPER_ADMIN edits a Plan already used by active subscriptions | New version applies to future purchases; existing contract snapshot remains unchanged until explicit migration | SUB-D02/D16 |
+| FSM-QA-114 | FSM-F015 | Quote acceptance single use | CUSTOM quote is SENT and still valid → accept twice or after validUntil | Only first valid acceptance succeeds; expired/reused acceptance rejected | SUB-D04/D06 |
+| FSM-QA-115 | FSM-F015 | Quote edit after acceptance | Accepted quote terms are modified | Accepted terms remain immutable; correction uses approved reissue/withdrawal flow | SUB-D04/D06 |
+| FSM-QA-116 | FSM-F015 | Subscription initial payment unverified | Subscription is PENDING; browser redirect reports success without signed webhook/manual verification | Subscription remains PENDING; redirect cannot force ACTIVE | SUB-D11/D28/D30 |
+| FSM-QA-117 | FSM-F015 | Grace expiry | Renewal unpaid; Subscription enters GRACE_PERIOD then grace ends | Existing contracted features follow grace policy; expiry moves to SUSPENDED; College.status remains independent | SUB-D13/D15/D25 |
+| FSM-QA-118 | FSM-F015 | Period-end versus immediate cancellation | FINANCE_TEAM requests cancellation; SUPER_ADMIN requests immediate cancellation | Finance request is period-end by default; immediate cancellation is SUPER_ADMIN-only with reason | SUB-D14/D26 |
+| FSM-QA-119 | FSM-F015 | Partial refund | SUPER_ADMIN approves partial refund; provider confirms partial amount | Separate refund record is stored; Payment is not marked fully REFUNDED until fully refunded | SUB-D28/D32 |
+| FSM-QA-120 | FSM-F015 | Refund does not mutate subscription automatically | Payment refund succeeds | Refund outcome recorded; subscription does not auto-reactivate or cancel | SUB-D32 |
+| FSM-QA-121 | FSM-F001 | College status versus legacy Tenant status | Request target College transition using legacy trial/expired/cancelled/purged value | Reject unknown target values; target College uses EntityStatus and approved Module 2 transitions | ORG-F007; FSM-D03/D23 |
+| FSM-QA-122 | FSM-F001/F007 | College and Subscription statuses differ | College ACTIVE; Subscription SUSPENDED (or vice versa) | Apply each owning module access/entitlement rule; do not silently rewrite the other status | SUB-D15/D25 |
+| FSM-QA-123 | FSM-F002 | Legacy Event states are not ContestStatus | Client requests draft/registration_open/grading/cancelled as target ContestStatus | Target accepts only UPCOMING/LIVE/ENDED; cancellation/reopen follows CON-D20 | CON-D04/D20 |
+| FSM-QA-124 | FSM-F002 | Contest status and isActive conflict | ContestStatus and isActive disagree | Do not silently normalize; apply only adopted CON-D04 precedence | CON-D04 |
+| FSM-QA-125 | FSM-F003 | Participant row has no status/payment fields | Inspect target ContestParticipant and request pending_payment/refunded state | Do not persist legacy registration statuses without approved schema change | CON-D07/D10/D26; FSM-D23 |
+| FSM-QA-126 | FSM-F004 | Initial submission state | Valid submission is accepted by Module 6 | Parent/run/attempt/outbox commit atomically; initial ProcessingStatus QUEUED and verdict null | SUB-D05 |
+| FSM-QA-127 | FSM-F004 | ProcessingStatus and JudgeVerdict are distinct | Worker reports infrastructure/internal error | Store operational failure/recoverability separately; do not set WRONG_ANSWER or non-existent PARTIAL verdict | SUB-D13/D14; EVAL-D04/D14 |
+| FSM-QA-128 | FSM-F004 | Rejudge preserves run history | SUPER_ADMIN rejudge with reason | New run for same ProblemVersion; prior runs remain; no new Student attempt | SUB-D20; EVAL-D07 |
+| FSM-QA-129 | FSM-F006 | User status versus target EntityStatus | Global User is INVITED/SUSPENDED/DEACTIVATED/ARCHIVED | Only ACTIVE authenticates; INVITED must be supported by Module 1 target schema even though supplied EntityStatus omits it | AUTH-D09/D10; FSM-D23 |
+| FSM-QA-130 | FSM-F012 | Outbox state and retention mapping | Compare archived retry_count/failed_at/outbox_failed and 30-day delete job with target requirements | Do not import legacy retry count, DLQ schema, replay ID behavior or 30-day deletion as target defaults; Module 18 owns the contract | FSM-D14/D20; Module 18 |
+
 ## Coverage / gates
-- **Total:** 96 sequential tests, FSM-QA-001–096.
-- Coverage: tenant, event, registration, submission, learning progress, user/invitation, billing/payment, content approval, assessment/problem, certificates, launch phase, and outbox dispatch.
-- FSM-D01–D22 and related module decisions must be incorporated before target acceptance.
+- **Total:** 130 sequential tests, FSM-QA-001–130 (96 legacy-domain cases retained and 34 target-owned/crosswalk cases added).
+- Coverage: 12 historical domains (tenant, event, registration, submission, learning progress, user/invitation, billing/payment, content approval, assessment/problem, certificates, launch phase, outbox) plus target AssessmentAttempt, SupportTicket and Plan/PricingQuote/PaymentRefund lifecycle cross-checks.
+- FSM-D01–D25 and related owner-module decisions must be incorporated before target acceptance.
 - Module 18 must define retry, ordering, concurrency, dead-letter, and partial-failure expectations.
