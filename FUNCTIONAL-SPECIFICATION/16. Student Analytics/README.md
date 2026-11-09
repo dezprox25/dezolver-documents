@@ -1,12 +1,12 @@
 # DEZOLVER — Module 16: Student Analytics
 
 **Document ID:** STUDENT-ANALYTICS-FS-001  
-**Version:** 0.1  
+**Version:** 0.2 — archived backend/frontend cross-check and target schema reconciliation  
 **Status:** Detailed draft — legacy findings captured; analytics target requirements and policy decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Source reconstruction:** [Earlier Module 16 forensic specification](../../functional-spec-from-old%20code/module-16-analytics/SPECIFICATION.md)
 
-> **Evidence caveat:** This draft uses the previous Module 16 source-forensic reconstruction as legacy evidence. It is not a fresh source-code checkout/reverification. Existing behavior, especially defects and reported code locations, must be validated against the current application branch before implementation planning. Legacy behavior is not target behavior.
+> **Evidence caveat:** Scoped legacy findings were rechecked against the archived backend repository dezprox25/Dezolver-old-code- at commit 1225202b5f463309f22c638cf48c10001a61a6c4 and archived frontend repository dezprox25/Dezolver-frontend at commit 6a4291fae561c02edba5448615317e366c241390. Directly inspected facts are marked LEGACY-SOURCE-VERIFIED; findings retained only from the earlier report are marked LEGACY-SPEC-REPORTED. These snapshots document historical implementation, not target behavior.
 
 ## 1. Purpose and mission
 
@@ -50,7 +50,9 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 | Source | Evidence used | Limitations |
 |---|---|---|
-| [Prior Module 16 forensic reconstruction](../../functional-spec-from-old%20code/module-16-analytics/SPECIFICATION.md) | Reported controllers, endpoints, path progress, ELO, UI mock behavior, defects, and traceability | Secondary forensic artifact; revalidate code paths before implementation sign-off |
+| [Prior Module 16 forensic reconstruction](../../functional-spec-from-old%20code/module-16-analytics/SPECIFICATION.md) | Legacy analytics findings, defect explanations, proposed remediation and traceability | Secondary forensic artifact; claims not rechecked remain report-only |
+| [Archived backend source snapshot](https://github.com/dezprox25/Dezolver-old-code-/tree/1225202b5f463309f22c638cf48c10001a61a6c4) | PathProgress/room SQL, progress aggregation, rating consumer, leaderboard repository/controller | Historical implementation; does not define target contracts |
+| [Archived frontend source snapshot](https://github.com/dezprox25/Dezolver-frontend/tree/6a4291fae561c02edba5448615317e366c241390) | Dashboard mock service, assessment/event/platform analytics pages, cohort progress notice | Historical UI behavior; does not define target page/API contracts |
 | [Business Flow v2](../../docs/source-text/Business%20Flow%20v2.md) | Student learning path/course/problem/code submission → backend → Judge0 → evaluation → result → score | High-level workflow only |
 | [Page–DB Mapping v1](../../docs/source-text/Page%20-%20DB%20Mapping.md) | Role pages and entity associations | Analytics pages/metrics are not fully defined |
 | [Page–DB Mapping v2](../../docs/source-text/Page%20-%20DB%20Mapping%20v2.md) | Current mapped page/entity references | Does not define analytics calculations |
@@ -60,7 +62,8 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 ### Evidence labels
 - **Source-confirmed:** explicit in supplied source documentation.
-- **Legacy-verified (prior forensic record):** reported by previous Module 16 forensic analysis; not freshly rechecked here.
+- **LEGACY-SOURCE-VERIFIED:** directly inspected in the archived backend/frontend snapshots identified above.
+- **LEGACY-SPEC-REPORTED:** stated in the earlier forensic reconstruction but not independently rechecked in this pass.
 - **Derived:** logically inferred from sources.
 - **Recommendation:** suggested target behavior, not approved.
 - **TBD / Decision Required:** product, academic, security, or architecture decision is unresolved.
@@ -83,12 +86,12 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 | Role | Source RBAC scope | Analytics access status |
 |---|---|---|
-| SUPER_ADMIN | Global | Dashboard/platform analytics access is implied by role; exact permission set TBD |
-| FINANCE_TEAM | Assigned College | Analytics access to student academic data not explicitly established; default deny until approved |
-| HOD | College + Department | Cohort/department analytics are a candidate capability; permission details TBD |
-| MANAGER | College + Department + Section/Group | Section/cohort progress is a candidate capability; permission details TBD |
-| STUDENT | Self + permitted academic data | Personal path progress and personal standing are reported legacy capabilities |
-| Faculty/instructor identity | Not independently defined in role list | Mapping to HOD/MANAGER or separate role requires decision |
+| SUPER_ADMIN | Global | Dashboard is mapped; a standalone Platform Analytics page is not listed in Page–DB Mapping v2 |
+| FINANCE_TEAM | Assigned College | Dashboard is mapped; no student-analytics page or academic-data permission is specified |
+| HOD | College + Department | Department Analytics page is mapped; metrics and individual drill-down rights are TBD |
+| MANAGER | College + Department + Section/Group | Student Performance page is mapped; metrics and learner-level access are TBD |
+| STUDENT | Self + permitted academic data | Dashboard, Leaderboard, Career Roadmaps and My Roadmap Progress are mapped; self/competition visibility must follow RBAC |
+| Faculty/instructor identity | Not present in target Role enum/RBAC matrix as a separate role | Faculty page/role from legacy UI must not be assumed; mapping to HOD/MANAGER or a new role requires decision |
 
 **Security rule:** backend must enforce role, tenant, scope, and ownership. UI page visibility must not be the sole control. Analytics responses must not reveal student records outside the viewer’s authorized scope.
 
@@ -96,19 +99,19 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 | ID | Function | Evidence / status |
 |---|---|---|
-| ANA-F001 | View personal learning paths and progress | Legacy-verified (prior forensic record) |
-| ANA-F002 | View path progress detail | Legacy-verified |
-| ANA-F003 | Resolve next learning step | Legacy-verified |
-| ANA-F004 | Start, skip, or complete a room | Legacy-verified; progress and certificate semantics need correction/approval |
-| ANA-F005 | Aggregate room progress into path progress | Legacy-verified; skip policy defect reported |
-| ANA-F006 | Display student dashboard KPIs and activity | Legacy report says mocked; real metrics/backend TBD |
-| ANA-F007 | View assessment analytics | Legacy report says frontend-derived/client-side; target aggregates TBD |
-| ANA-F008 | View event/contest analytics | Legacy report says frontend-derived; target semantics TBD |
-| ANA-F009 | View platform analytics/growth | Legacy report says frontend-derived from raw lists; target API TBD |
-| ANA-F010 | View faculty/cohort progress analytics | Legacy report says backend capability absent/skeleton |
-| ANA-F011 | View global leaderboard | Legacy endpoint reported defective |
-| ANA-F012 | View individual competitive standing | Legacy endpoint reported defective |
-| ANA-F013 | Calculate/update platform rating | Legacy ELO service/consumer reported implemented; algorithm policy TBD |
+| ANA-F001 | View personal learning paths and progress | Roadmap page mapping exists; PathProgress model is legacy-only in the reviewed source set; target schema mapping gap |
+| ANA-F002 | View path progress detail | Legacy API/source only; target progress entity and response contract TBD |
+| ANA-F003 | Resolve next learning step | Legacy API/source only; target resolver semantics TBD |
+| ANA-F004 | Start, skip, or complete a room | Legacy room-state endpoints verified; target room-progress model and certificate rule are not supplied |
+| ANA-F005 | Aggregate room progress into path progress | Legacy consumer verified; skip/non-room/zero-step behavior is not approved target logic |
+| ANA-F006 | Display student dashboard KPIs and activity | Archived frontend mock service verified; target KPI catalogue/API TBD |
+| ANA-F007 | View assessment analytics | Archived frontend derives own-submission statistics; target aggregate metrics and page mapping TBD |
+| ANA-F008 | View event/contest analytics | Archived frontend derives registration statistics; target metrics and lifecycle semantics TBD |
+| ANA-F009 | View platform analytics/growth | Archived frontend derives tenant/subscription metrics; standalone target page is not mapped |
+| ANA-F010 | View faculty/cohort progress analytics | Archived faculty page reports backend limitation; target HOD/Manager analytics pages are mapped, policy TBD |
+| ANA-F011 | View leaderboard / contest ranking | Target Leaderboard maps ContestScoreRank; archived global ELO leaderboard is a separate defective legacy capability |
+| ANA-F012 | View individual competitive standing | Legacy endpoint defective; target individual-standing page/API is not separately mapped |
+| ANA-F013 | Calculate/update platform rating | Archived ELO consumer verified; target schema has no platformRating field and no target rating rule |
 | ANA-F014 | Analytics export, privacy, and retention | Not source-defined; decision required |
 
 ## 7. Legacy architecture summary
@@ -127,18 +130,18 @@ The prior forensic report describes the following split:
 | ID | Finding from prior forensic record | Impact | Status |
 |---|---|---|---|
 | ANA-DEF-01 | Dedicated analytics service/controller/schema reportedly absent | Dashboard and faculty analytics lack authoritative server aggregation | Revalidate source |
-| ANA-DEF-02 | Global leaderboard query reportedly references non-existent Prisma model | Leaderboard permanently empty | Revalidate source |
-| ANA-DEF-03 | Individual standing query reportedly references non-existent model | Personal standing returns 404 | Revalidate source |
-| ANA-DEF-04 | `paths.room_progress` reportedly lacks Prisma mapping and uses raw SQL | Type safety, migration and integrity risk | Revalidate source |
-| ANA-DEF-05 | Skipped rooms reportedly count as completed in aggregator | Can allow skip-only path completion and certificate fraud | Critical; target policy must explicitly reject unintended bypass |
+| ANA-DEF-02 | Global leaderboard query references non-existent Prisma model | Optional Prisma lookup returns undefined and repository returns an empty list | LEGACY-SOURCE-VERIFIED |
+| ANA-DEF-03 | Individual standing query references non-existent Prisma model | Optional Prisma lookup returns null; controller exposes a no-rating not-found response | LEGACY-SOURCE-VERIFIED |
+| ANA-DEF-04 | `paths.room_progress` has no Prisma model and is accessed through raw SQL | Type safety, migration and integrity risk | LEGACY-SOURCE-VERIFIED |
+| ANA-DEF-05 | Archived aggregator counts skipped rooms as completed | Can allow skip-only path completion and certificate risk; target academic/certificate policy must be explicit | LEGACY-SOURCE-VERIFIED |
 | ANA-DEF-06 | Raw SQL errors reportedly swallowed in progress mutation | Lost progress/outbox events may go unnoticed | Revalidate source |
-| ANA-DEF-07 | Frontend dashboard metrics reportedly hardcoded/mocked | KPI values not authoritative | Revalidate source |
-| ANA-DEF-08 | Analytics calculations reportedly run client-side over raw entity lists | Scale, privacy, performance, consistency risk | Revalidate source |
+| ANA-DEF-07 | Archived frontend dashboard service returns hardcoded/mock values | KPI values are not authoritative | LEGACY-SOURCE-VERIFIED |
+| ANA-DEF-08 | Archived assessment/event/platform analytics pages derive metrics client-side | Scale, privacy, performance, consistency risk | LEGACY-SOURCE-VERIFIED (scoped pages inspected) |
 | ANA-DEF-09 | Zero-step path reportedly leaves aggregation without update | Stale/inconsistent completion | Revalidate source |
 
 ## 9. Data reference
 
-### 9.1 PathProgress — legacy schema described by forensic report
+### 9.1 PathProgress — archived legacy schema inspected
 | Field | Meaning |
 |---|---|
 | id | Progress record ID |
@@ -151,9 +154,9 @@ The prior forensic report describes the following split:
 | lastActivityAt | Last progress activity |
 | completedAt | Completion timestamp, nullable |
 
-Prior report references `prisma/paths/schema.prisma` and `paths.path_progress`. Exact current source/migration status must be rechecked.
+Archived backend `prisma/paths/schema.prisma` directly defines Path, PathStep and PathProgress, mapped to `paths.path_progress`. These are historical backend entities and are not present in the supplied target schema document.
 
-### 9.2 Room progress — legacy raw SQL description
+### 9.2 Room progress — archived raw SQL implementation inspected
 | Field | Meaning |
 |---|---|
 | id | Record ID |
@@ -165,17 +168,36 @@ Prior report references `prisma/paths/schema.prisma` and `paths.path_progress`. 
 | skipped_at | Skip timestamp |
 | completed_at | Completion timestamp |
 
-This is reported as an unmapped table. It is not approved as the target data model.
+Archived `MePathsController` writes and reads `paths.room_progress` using raw SQL; the archived Prisma Paths schema has no RoomProgress model. This is historical implementation evidence, not an approved target data model.
 
 ### 9.3 Competitive rating
-Prior forensic report describes `identity.persons.platformRating`, default rating 1200, floor 100, K-factor 32, pairwise ELO update, and Redis sorted sets. Exact target rating entity, algorithm versioning, rating scope, and recalculation policy remain TBD.
+Archived backend `identity.Person` defines `platformRating` with default 1200. The archived rating service uses K-factor 32, floor 100, pairwise ELO updates, `EventCompleted`, and Redis sorted sets. The supplied target schema document has no platformRating field or rating entity. These values and mechanics are legacy-only; target rating entity, algorithm versioning, rating scope, and recalculation policy remain TBD.
+
+### 9.4 Current target source schema and page-map coverage
+
+The following are the available target-source data references. They are inputs that may support future metrics; they do not define the metric formula, aggregation window, role permission, or API.
+
+| Target page / data source | Current source evidence | Limitation / unresolved point |
+|---|---|---|
+| Student Dashboard | User, CourseEnrollment, LabSubmission, ContestParticipant, ContestScoreRank, Notification | Page/entity mapping only; KPI definitions, periods, freshness, and activity feed are not defined. |
+| HOD Department Analytics | Department, Section, User, Course, GroupLab, GroupContest | Page is mapped, but the listed entities do not establish metric formulas, learner drill-down, or small-cohort visibility. |
+| Manager Student Performance | User, Section, CourseEnrollment, LabSubmission, CodeSubmission, ContestScoreRank | Page is mapped; score aggregation, attempt inclusion, historical cohort membership, and learner-level permissions are not defined. |
+| Student Leaderboard | ContestScoreRank, Contest, GroupContest, User, College | This is contest ranking data in the target mapping; it does not prove a platform-wide ELO rating feature. |
+| Career Roadmaps / My Roadmap Progress | Page mapping lists Roadmap and User | The supplied schema document contains no Roadmap, PathProgress, PathStep, or RoomProgress entity definition. Treat as a source gap, not permission to copy the legacy schema. |
+| Course and lab progress | CourseEnrollment has enrolledAt/completedAt; LabSubmission has score/feedback/submittedAt; CodeSubmission has verdict and execution timestamps/metrics | These fields do not alone define completion, pass rate, attempts, mastery, time-spent or learning-velocity metrics. |
+| Assessment results | Assessment, AssessmentProblem, Problem and CodeSubmission are listed | The supplied target schema does not list an AssessmentAttempt/AssessmentResult entity; attempt and grade aggregation require reconciliation with Module 9. |
+| Contest results | ContestParticipant has joinedAt; ContestScoreRank has totalScore, penaltyTime, rank and completedAt | Participant status/withdrawal/disqualification and ranking/tie semantics are not fully represented in the listed fields. |
+| Certificates | Certificate lists studentId, courseId, contestId and issuedAt | It does not define Roadmap/PathProgress eligibility. Module 12 owns certificate policy. |
+| Platform rating | No platformRating field or dedicated platform-rating entity appears in the supplied target schema | Do not import archived Person.platformRating or ELO parameters as target requirements. |
+
+**Target-page distinction:** Page–DB Mapping v2 names Department Analytics for HOD, Student Performance for Manager, and Leaderboard for Student. It does not list a standalone Platform Analytics page or a separate Faculty Analytics role/page. The archived frontend's Platform Analytics and Faculty Progress screens are historical implementation evidence, not automatically target surfaces.
 
 ## 10. Progress rules and policy warnings
 
-### 10.1 Legacy reported path completion formula
+### 10.1 Archived path completion formula — not target policy
 `percentComplete = completedSteps / totalSteps × 100` when totalSteps > 0; zero-step paths reportedly cause the aggregator to skip updating the record.
 
-The prior reconstruction says:
+The archived `ProgressAggregatorConsumer` directly implements the following:
 - Room status `completed` counts as complete.
 - Room status `skipped` also counts as complete.
 - Non-room steps are counted complete unconditionally by the aggregator.
@@ -206,6 +228,35 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | 17 Functional State Machines | Path, room, assessment, contest and certificate transitions |
 | 18 Edge Cases & Failure Handling | Queue retries, duplicate events, consistency, partial failures |
 
+### 11.1 Historical implementation crosswalk — legacy behavior is not target policy
+
+**Archived backend:** dezprox25/Dezolver-old-code- at commit 1225202b5f463309f22c638cf48c10001a61a6c4.  
+**Archived frontend:** dezprox25/Dezolver-frontend at commit 6a4291fae561c02edba5448615317e366c241390.
+
+| Area | Legacy source evidence | Current target-source boundary |
+|---|---|---|
+| Dedicated analytics subsystem | The archived backend tree contains 11 Prisma schema files and no dedicated analytics schema/module path. Existing path progress and event rating logic live in Paths/Events domains. | The supplied target schema likewise has no dedicated Analytics entity; this does not approve an analytics architecture or metric catalogue. ANA-D01/D15/D23. |
+| Path progress | Archived prisma/paths/schema.prisma defines Path, PathStep and PathProgress with pathId/userId/tenantId, step counts, percentComplete, lastActivityAt and completedAt. | The supplied target schema document has no Roadmap, PathStep or PathProgress definition, although Page–DB Mapping v2 lists Roadmap pages. ANA-D01/D04/D23. |
+| Room progress | Archived MePathsController writes paths.room_progress with raw SQL; no RoomProgress Prisma model is declared in archived paths schema. | No target RoomProgress model/fields are supplied. Do not treat this raw SQL table as the target schema. ANA-D04/D07/D23. |
+| Room access | Archived controller checks room tenant and verifies the room is in a learner's enrolled path before start/skip/complete. | Target room/path access and enrollment semantics must be sourced/approved; legacy endpoint behavior is not the target contract. ANA-D02/D04/D23. |
+| Path aggregation | Archived ProgressAggregatorConsumer handles RoomProgressUpdated, counts completed and skipped room rows as completed, and counts non-room/non-content steps as completed. | These counting rules are not target academic-completion policy. Optional, required, skipped, content and non-room step semantics remain open. ANA-D04/D05/FSM-D07. |
+| Zero-step paths | Archived aggregator continues without upserting progress when a path has zero steps. | Target zero-step behavior remains ANA-D06; do not preserve a stale/implicit result by assumption. |
+| Completion event / certificate link | Archived consumer can emit PathCompleted at 100% aggregate progress. Legacy forensic report states skipped rooms can enable skip-only certificate issuance. | Module 16 does not issue certificates. Target Certificate schema links to courseId/contestId; Roadmap eligibility is not defined. Resolve with CERT and FSM-D07. ANA-D05. |
+| Dashboard metrics | Archived dashboardService returns role-aware hardcoded stats/activity after 300ms/200ms delays and does not call an analytics API. | Target Dashboard is mapped for all roles, but KPI definitions and data source/freshness are not defined. ANA-D08/D15/D21. |
+| Assessment analytics | Archived AssessmentAnalyticsPage calculates metrics in browser memory and explicitly states the view covers the current user's submissions only; class-wide aggregate API is absent. | Target metric formulas, assessment attempt data, cohort views and role access are not defined by Page–DB Mapping/schema alone. Module 9 and ANA-D09/D11. |
+| Event analytics | Archived EventAnalyticsPage computes registration counts client-side from the event registrations API; it notes attendance tracking is unavailable. | Target registration/status, participation, completion and attendance semantics must align with Module 11. ANA-D10/D20. |
+| Platform analytics | Archived PlatformAnalyticsPage derives metrics from tenant/subscription APIs and states that a dedicated analytics API is unavailable. | A standalone Platform Analytics page is not listed in target Page–DB Mapping v2. Do not assume this legacy page or its metrics are target scope. ANA-D01/D02/D08. |
+| Faculty/cohort analytics | Archived FacultyProgressPage states cohort-level progress service is not implemented. | Target page mapping provides HOD Department Analytics and Manager Student Performance; it does not establish a Faculty role. ANA-D02/D03/D11/D16. |
+| Target Leaderboard vs platform ELO | Archived Person model has platformRating; PlatformRatingService consumes EventCompleted, applies legacy rating values and updates a Redis global leaderboard. | Target Student Leaderboard maps ContestScoreRank/Contest/GroupContest/User/College. No platformRating field or rating entity appears in the supplied target schema. These are separate concepts. ANA-D12/D13/D23 and CON-D27. |
+| Legacy leaderboard query defects | Archived EventsRepository queries this.prisma.events.platformRating, a model not present in the events schema; optional chaining returns undefined, causing global list [] and individual standing null. | Do not import legacy endpoint paths or broken query shape. Target API and no-rating/error semantics remain open. ANA-D12/D13. |
+| Legacy rating values and lifecycle | Archived service uses initial rating 1200, K-factor 32, floor 100, pairwise result updates, EventCompleted processing and Redis leaderboard storage. | Values, algorithm, scope, tie behavior, correction and idempotency are legacy-only. CON-D27 and ANA-D13/D14 remain open. |
+| Additional learning metrics | Prior report says daily streaks, activity heatmaps, time-spent and concept mastery primitives were absent. | They are not target requirements unless explicitly added and defined. ANA-D01/D08/D15/D20/D23. |
+
+**Evidence boundary:** Archived backend files directly inspected include paths schema/controller/consumer, identity Person schema, rating service, leaderboard repository/controller. Archived frontend files directly inspected include dashboard service, FacultyProgressPage, AssessmentAnalyticsPage, EventAnalyticsPage and PlatformAnalyticsPage. The earlier report's broad codebase-wide negative scans and some secondary defect claims are retained as LEGACY-SPEC-REPORTED unless individually listed above.
+
+**Target source gaps to resolve:** Roadmap is named by Page–DB Mapping but absent from the supplied schema document; path progress/room progress has no target model definition; rating has no target field/model; assessment attempt/result semantics are not represented by a dedicated entity in the supplied schema; contest participation statuses and leaderboard visibility require policy. Keep ANA-D01–D23 open.
+
+
 ## 12. Decision log
 
 | ID | Decision | Considerations | Status |
@@ -232,6 +283,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | ANA-D20 | Define metric definitions and versioning | Formula changes, historical comparability, time zone | Open |
 | ANA-D21 | Define dashboard loading/failure/empty-state contract | Mock replacement and UI behavior | Open |
 | ANA-D22 | Define cross-module event contract | Event schema, versioning, producers, consumers | Open |
+| ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Roadmap/PathProgress/RoomProgress definitions, analytics source entities, ContestScoreRank vs platform rating | Open |
 
 ## 13. Review status and readiness
 
@@ -239,14 +291,14 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 - [x] Business Flow v2, Page–DB Mapping, RBAC, schema, and authoring standard reviewed.
 - [x] Functional inventory and reported defects captured.
 - [x] Function-level draft and QA companion prepared.
-- [ ] Current source implementation independently revalidated.
+- [x] Archived backend/frontend source snapshots independently revalidated for the scoped progress, rating, dashboard and analytics UI findings.
 - [ ] Metric definitions and permission matrix approved.
 - [ ] Completion/certificate rules approved with Module 12/17.
 - [ ] Rating policy approved with Module 11.
 - [ ] Privacy, export, retention, and analytics architecture approved.
 - [ ] Product, academic, security/privacy, and architecture sign-off completed.
 
-**Implementation readiness:** Not ready. Open decisions ANA-D01–D22 materially affect target behavior.
+**Implementation readiness:** Not ready. Open decisions ANA-D01–D23 materially affect target behavior.
 
 ## 14. Review workflow
 1. Product/academic owners approve metrics and learning completion semantics.
@@ -254,4 +306,4 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 3. Architecture approves aggregation source, freshness, query strategy, and event consistency.
 4. Module 11/12/17 owners resolve rating/certificate/state-machine dependencies.
 5. QA updates decision-dependent expected outcomes.
-6. Only approved decisions are converted into target requirements.
+6. Only approved decisions are converted into target requirements; legacy formulas, roles, routes, models and mock UI are not adopted by implication.

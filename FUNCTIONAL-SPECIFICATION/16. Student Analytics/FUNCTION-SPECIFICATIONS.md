@@ -1,10 +1,10 @@
 # Module 16 — Student Analytics: Function-Level Specifications
 
-**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.1 | **Status:** Draft; policy-dependent  
+**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Draft; policy-dependent  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
-> Legacy behaviors are attributed to the prior Module 16 forensic reconstruction and are not target requirements unless approved. Unknown metrics, permissions, and business rules remain decisions.
+> Archived backend/frontend behaviors below were rechecked for the scoped findings and remain historical evidence, not target requirements. Target-source facts come from Business Flow v2, Page–DB Mapping v2, RBAC and the supplied schema. Unknown metrics, mappings, permissions and business rules remain decisions.
 
 ## Shared authorization and privacy invariants
 - Personal /me access derives identity from trusted principal, never client user IDs.
@@ -14,8 +14,24 @@
 - Analytics are derived data. Freshness and source-of-truth definitions must be explicit.
 - Legacy behavior does not automatically become target behavior.
 
+## Historical implementation crosswalk — not target behavior
+
+| Function area | Archived source evidence | Current target boundary |
+|---|---|---|
+| Personal paths / PathProgress | Archived Paths schema defines Path, PathStep and PathProgress; MePathsController exposes personal path/progress/next-step functions. | Page mapping names Career Roadmaps/My Roadmap Progress; target schema document does not define Roadmap/PathStep/PathProgress. ANA-D23. |
+| Room mutations / RoomProgress | Archived controller performs tenant/enrolled-path validation and writes room_progress through raw SQL; states include in_progress, skipped and completed. | No target room-progress entity or endpoint contract is supplied. ANA-D04/D07/D23. |
+| Path aggregation | Archived consumer processes RoomProgressUpdated and upserts PathProgress. It counts skipped and selected non-room steps as completed; zero-step paths are skipped. | Do not import these completion/denominator semantics. ANA-D04/D05/D06/D07 and FSM-D07 remain open. |
+| Certificate impact | Archived 100% path completion can emit PathCompleted; previous report describes skip-to-certificate risk. | Module 12 owns certificates; target Certificate source fields list courseId/contestId, not Roadmap eligibility. ANA-D05. |
+| Dashboard | Archived frontend dashboard service returns hardcoded role-aware mock KPIs/activity after artificial delays. | Dashboard is mapped for all roles, but metrics, formula, source, period and freshness are not specified. ANA-D08/D21. |
+| Assessment/event/platform analytics | Archived frontend pages derive assessment metrics from personal submissions, event counts from registrations, and platform counts from tenant/subscription APIs. | These client reducers and legacy APIs are not target metric/API requirements. ANA-D08–D11/D15/D20. |
+| Cohort analytics | Archived faculty page explicitly reports missing cohort progress service. | Target Page–DB Mapping names HOD Department Analytics and Manager Student Performance; separate Faculty role is not present in target RBAC list. ANA-D02/D03/D11/D16. |
+| Leaderboard / rating | Archived Person.platformRating and EventCompleted ELO consumer exist; archived global and person-standing repository queries point to nonexistent events.platformRating and return empty/null. | Target Student Leaderboard maps ContestScoreRank/Contest/GroupContest/User/College. It is not automatically a platform ELO leaderboard. ANA-D12/D13/D23; CON-D27. |
+| Additional metrics | Prior report says streaks, heatmaps, time-spent and concept mastery are absent. | No such target metric is defined by current schema/page mapping. Do not create one by implication. ANA-D01/D08/D15/D20/D23. |
+
+Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a6c4; frontend commit 6a4291fae561c02edba5448615317e366c241390. The earlier report's global-negative search statements remain report-only unless individually verified in the rows above.
+
 ## ANA-F001 — View personal learning paths and progress
-**Status:** Legacy-reported; target semantics TBD. **Actor:** Student.
+**Status:** Archived personal-path implementation verified; target Roadmap/PathProgress model mapping TBD. **Actor:** Student.
 **Purpose:** Show paths associated with the learner and their aggregate progress.
 **Entry:** My Progress page; legacy report references GET /me/paths.
 **Preconditions:** Authenticated student; progress/path records available.
@@ -27,7 +43,7 @@
 **QA:** ANA-QA-001–006. **Decisions:** ANA-D01, D02, D07, D21.
 
 ## ANA-F002 — View progress detail for a path
-**Status:** Legacy-reported; API contract TBD. **Actor:** Student.
+**Status:** Archived progress-detail function verified; target data/API contract TBD. **Actor:** Student.
 **Purpose:** Display progress for one authorized path.
 **Entry:** Select path; legacy report references GET /me/paths/:id/progress.
 **Inputs:** Path ID; user and tenant from auth context.
@@ -38,7 +54,7 @@
 **QA:** ANA-QA-007–012. **Decisions:** ANA-D01, D04, D07, D20.
 
 ## ANA-F003 — Resolve next learning step
-**Status:** Legacy-reported; completion semantics TBD. **Actor:** Student.
+**Status:** Archived next-step function verified; target completion semantics and API TBD. **Actor:** Student.
 **Purpose:** Resume at next eligible path step.
 **Entry:** Continue/Resume; legacy report references GET /me/paths/:id/next-step.
 **Inputs:** Path ID, principal, canonical path order and progress.
@@ -49,7 +65,7 @@
 **QA:** ANA-QA-013–018. **Decisions:** ANA-D04, D06, D07, D20.
 
 ## ANA-F004 — Start, skip, or complete a room
-**Status:** Legacy-reported; academic completion policy TBD. **Actor:** Student.
+**Status:** Archived room mutation functions verified; target room-progress model and academic completion policy TBD. **Actor:** Student.
 **Entry:** Room Start/Skip/Complete actions; prior report describes POST /me/rooms/:roomId/{start,skip,complete}.
 **Inputs:** Room ID from route; principal/tenant from server; action; server timestamp.
 **Preconditions:** Authenticated student; room belongs to tenant and authorized/enrolled path (reported legacy check).
@@ -60,7 +76,7 @@
 **QA:** ANA-QA-019–028. **Decisions:** ANA-D04, D05, D07, Module 17/18.
 
 ## ANA-F005 — Aggregate room progress into path progress
-**Status:** Legacy-reported; consistency policy TBD. **Actor:** Background consumer.
+**Status:** Archived asynchronous aggregation consumer verified; target event/model and consistency policy TBD. **Actor:** Background consumer.
 **Trigger:** Prior report describes RoomProgressUpdated → ProgressAggregatorConsumer.
 **Inputs:** Event identity/version, user/tenant/path/room, path steps, room states.
 **Flow:** Persist mutation + event per approved outbox strategy → consume event → validate scope → load canonical steps/states → calculate aggregate → upsert progress → emit completion only if approved → record processing status.
@@ -70,16 +86,16 @@
 **QA:** ANA-QA-029–039. **Decisions:** ANA-D04–D07, D14, D22, Module 18.
 
 ## ANA-F006 — Display student dashboard KPIs and activity
-**Status:** Prior report says mocked dashboard; target metrics TBD. **Actor:** Student; other roles only if approved.
+**Status:** Archived frontend mock dashboard service verified; target metric catalogue/data contract TBD. **Actor:** Student; other roles only if approved.
 **Purpose:** Present concise learning/activity summary.
 **Candidate metrics:** Active paths, completion, solved problems, upcoming events, certificates, recent activity. Not approved until definitions are set.
 **Flow:** Dashboard loads → authorized API request → server scopes and aggregates approved source records → returns metric values/freshness → UI renders.
-**Rules:** Prior report says synthetic mock data with artificial delay; verify current source. Metric formulas, period, timezone, refresh, and empty states are ANA-D08/D20/D21.
+**Rules:** Archived getStats/getActivity functions return static role-aware data after artificial delays; no API request is made in those methods. Target metric formulas, period, timezone, refresh and empty states are ANA-D08/D20/D21.
 **Acceptance:** Metrics backed by approved data; scoped/privacy-safe; loading/zero/unavailable/stale states distinct; mocks never appear as real values.
 **QA:** ANA-QA-040–046. **Decisions:** ANA-D02, D08, D15, D16, D21.
 
 ## ANA-F007 — View assessment analytics
-**Status:** Legacy report says frontend-derived; target metrics TBD. **Actors:** Student self-view; authorized staff/cohort viewers.
+**Status:** Archived frontend own-submission calculation verified; target metrics and cohort view TBD. **Actors:** Student self-view; authorized staff/cohort viewers.
 **Inputs:** Assessment attempts, scores, grades, assessment ID, time period, cohort scope.
 **Flow:** Open analytics → authorize assessment/scope → retrieve canonical outcomes → aggregate using approved definitions → render metrics and allowed drill-downs.
 **Rules:** Mean/median/pass rate/attempts/percentile/distribution are candidate metrics only. Module 9 owns assessment grading/attempt rules. Cohort privacy threshold TBD.
@@ -87,7 +103,7 @@
 **QA:** ANA-QA-047–053. **Decisions:** ANA-D02, D09, D11, D16, D20.
 
 ## ANA-F008 — View event/contest analytics
-**Status:** Legacy report says client-side aggregates; target metrics TBD. **Actors:** Event organizer/staff/student per permission.
+**Status:** Archived frontend registration aggregation verified; target event metrics and lifecycle semantics TBD. **Actors:** Event organizer/staff/student per permission.
 **Inputs:** Event ID, registrations, participation, scores/ranks, completion status.
 **Flow:** Open event analytics → authorize event/scope → retrieve canonical event records → aggregate → render summary and permitted details.
 **Rules:** Module 11 owns event lifecycle. Definitions for registered/started/submitted/completed/disqualified/withdrawn, ties, cancellation, and late submissions must align.
@@ -95,7 +111,7 @@
 **QA:** ANA-QA-054–060. **Decisions:** ANA-D02, D10, D12, D16, D20.
 
 ## ANA-F009 — View platform analytics and growth
-**Status:** Prior report says client-side reductions over raw lists; target API TBD. **Actor:** SUPER_ADMIN unless approved otherwise.
+**Status:** Archived frontend tenant/subscription reductions verified; target page/API scope not confirmed by Page–DB Mapping v2. **Actor:** SUPER_ADMIN unless approved otherwise.
 **Candidate metrics:** user/tenant growth, active users, content/problem activity, event participation. Metric definitions TBD.
 **Flow:** Admin opens analytics → global permission checked → backend aggregates approved sources/time period → returns metrics/trends → UI renders.
 **Rules:** Global metrics restricted to authorized role; raw global data downloads not presumed acceptable; timezone, active definition, bucket, and backfill TBD.
@@ -103,34 +119,34 @@
 **QA:** ANA-QA-061–067. **Decisions:** ANA-D02, D08, D15, D16, D20.
 
 ## ANA-F010 — View faculty/cohort progress analytics
-**Status:** Prior report says cohort backend absent; role mapping TBD. **Actors:** HOD, MANAGER, faculty/instructor if approved.
+**Status:** Archived FacultyProgressPage limitation notice verified; target HOD/Manager analytics pages are mapped, separate faculty role is not. **Actors:** HOD, MANAGER; faculty/instructor only if approved.
 **Preconditions:** Staff identity, assigned scope, cohort definition, and analytics permission established.
 **Flow:** Staff selects cohort/range → backend checks role/scope → aggregates authorized learners → UI displays overview/distribution and permitted drill-downs.
 **Rules:** RBAC has HOD college+department and Manager college+department+section; separate faculty role is not confirmed. Individual learner drill-down vs aggregate-only and small-cohort masking TBD.
 **Acceptance:** HOD/Manager cannot cross assigned scope; student-level data only under explicit permission; cohort membership reproducible.
 **QA:** ANA-QA-068–075. **Decisions:** ANA-D02, D03, D11, D16.
 
-## ANA-F011 — View global leaderboard
-**Status:** Prior report says defective query returns empty; intended policy TBD. **Actors:** Public/authenticated users or staff as approved.
-**Inputs:** Limit/cursor, rating scope, optional filters.
-**Flow:** Open leaderboard → determine visibility/scope → retrieve eligible rating records → sort/tie rank → paginate → display privacy-approved fields.
-**Rules:** Legacy report says query references nonexistent Prisma model. Global/tenant scope, eligibility, ties, privacy and pagination are undecided.
-**Acceptance:** Stable ranking/tie behavior; no unauthorized participant data; empty state differs from error; only approved fields.
+## ANA-F011 — View leaderboard / contest ranking
+**Status:** Target Student Leaderboard maps ContestScoreRank and related contest entities; archived global ELO query is defective and is a separate legacy capability. **Actors:** RBAC permits contest-ranking View, with Student V OWN / PERMITTED.
+**Inputs:** Contest ID, limit/cursor, ranking scope and filters; platform-wide rating parameters only if a separate rating feature is approved.
+**Flow:** Open mapped Student Leaderboard → determine contest visibility/scope → retrieve authorized ContestScoreRank records → apply approved rank/tie ordering → paginate → display privacy-approved fields.
+**Rules:** The target page mapping is ContestScoreRank-based; it does not establish a global platformRating leaderboard. The archived query references nonexistent events.platformRating and returns an empty list. Eligibility, tie, privacy, scope and pagination rules are undecided.
+**Acceptance:** Contest ranking follows approved eligibility/tie rules; no unauthorized participant data; empty state differs from error; only approved fields. A global ELO ranking is not inferred from this function.
 **QA:** ANA-QA-076–082. **Decisions:** ANA-D12, D13, D16.
 
 ## ANA-F012 — View individual competitive standing
-**Status:** Prior report says broken query returns 404; target contract TBD. **Actors:** Student (self); staff/public only if approved.
-**Inputs:** Person ID for permitted staff query; self identity derived from principal.
-**Flow:** Open My Standing → derive/check identity → retrieve rating/rank in approved scope → return standing or no-rating state → render.
-**Rules:** No-rating vs nonexistent vs forbidden must not be conflated. Rank must use same eligibility/scope as leaderboard. Public visibility TBD.
+**Status:** Archived individual-standing query defect verified; target individual-standing page/API is not separately mapped and remains optional pending approval. **Actors:** Student (self); staff/public only if explicitly approved.
+**Inputs:** Self identity derived from principal; person ID only for staff/public access if approved.
+**Flow:** If an individual-standing capability is approved, open My Standing → derive/check identity → retrieve approved standing data within scope → return standing or no-standing state → render.
+**Rules:** No-standing vs nonexistent vs forbidden must not be conflated. Any standing must use the same approved eligibility/scope as the relevant leaderboard. Public visibility and even the existence of this target view remain TBD.
 **Acceptance:** Student cannot query another person by changing ID; rank aligns with leaderboard; no-rating state distinct.
 **QA:** ANA-QA-083–088. **Decisions:** ANA-D02, D12, D13, D16.
 
 ## ANA-F013 — Calculate and update platform rating
-**Status:** Prior report says ELO consumer exists; values are legacy only. **Actor:** System consumer after event completion.
+**Status:** Archived EventCompleted rating consumer and Person.platformRating updates verified; target rating entity/algorithm not defined in supplied target schema. **Actor:** System consumer after event completion.
 **Inputs:** Event completion/version, final ranks/scores, eligible participants, current ratings.
 **Flow:** Event finalizes (Module 11) → validate eligibility/finality → load prior ratings → compute under approved algorithm → persist → update/invalidate leaderboard cache → record event/version.
-**Legacy values reported:** initial rating 1200, floor 100, K=32, pairwise ELO. Not target-approved.
+**Archived values:** initial rating 1200, floor 100, K=32, pairwise ELO. These are legacy implementation values, not target-approved.
 **Rules:** Tie handling, event scope, floor/K, rating version, duplicate completion, corrections/cancellation, cache rebuild are TBD.
 **Acceptance:** Final results only; replay does not double-apply; cache converges; corrected results follow policy; algorithm version traceable.
 **QA:** ANA-QA-089–096. **Decisions:** ANA-D13, D14, D19, Modules 11/18.
@@ -144,4 +160,4 @@
 **QA:** ANA-QA-097–104. **Decisions:** ANA-D02, D16–D18.
 
 ## Function coverage
-ANA-F001–F014 drafted. Target analytics metrics, completion/certificate semantics, leaderboard/rating rules, privacy, export, and retention remain blocked by decision log ANA-D01–D22.
+ANA-F001–F014 drafted. Target analytics metrics, Roadmap/progress schema, completion/certificate semantics, contest leaderboard vs platform rating, privacy, export and retention remain blocked by ANA-D01–D23.
