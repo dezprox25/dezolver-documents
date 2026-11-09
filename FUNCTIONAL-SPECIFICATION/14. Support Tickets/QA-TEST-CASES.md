@@ -1,6 +1,6 @@
 # Module 14 — Support Tickets QA Test Cases
 
-**Version:** 0.1 | **Status:** Detailed QA draft; decision-dependent tests blocked until policy is approved  
+**Version:** 0.2 | **Status:** Detailed QA draft; decision-dependent tests blocked until policy is approved  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Tests dependent on open decisions use the approved decision as their expected result; they do not resolve the product policy.
@@ -112,7 +112,39 @@
 | TICKET-QA-091 | F013 | resolutionNotes and escalationNotes are accessed | Apply distinct approved visibility policy | D20 |
 | TICKET-QA-092 | F013 | Comment edit/delete requested | Apply approved immutable/edit policy; no assumption | D20 |
 
+## Historical legacy blueprint regression guards
+
+> These 25 additional cases are documentation/contract regression guards. They prevent blueprint-only legacy recommendations from being mistaken for the current target contract. They are documented, not executed. Any implementation-facing expected result remains subject to the linked open decision.
+
+| Test ID | Function | Scenario / steps | Expected result | Trace |
+|---|---|---|---|---|
+| TICKET-QA-093 | Crosswalk | Re-check archived repository tree for a dedicated support/ticket module path | Record legacy absence as historical evidence only; do not infer that current target SupportTicket capability should be removed | Legacy crosswalk |
+| TICKET-QA-094 | Crosswalk | Inspect archived repository Prisma root and all 11 schema files | No legacy ticket model is treated as an existing implementation; distinguish the existing Prisma root from the absent ticket model | Legacy crosswalk |
+| TICKET-QA-095 | Crosswalk | Inspect archived backend source paths and shared permission guard | No ticket controller/service/permission is claimed as implemented in the snapshot; preserve snapshot scope and report-only frontend evidence | Legacy crosswalk |
+| TICKET-QA-096 | F001 | A proposed implementation uses legacy model name Ticket instead of target SupportTicket | Do not replace target entity without an approved schema migration and D22 decision | D22 |
+| TICKET-QA-097 | F004 | A proposed implementation uses TicketMessage instead of target TicketComment | Preserve target entity name and relationship unless D22 explicitly approves a schema change | D07/D20/D22 |
+| TICKET-QA-098 | F004 | A proposed implementation adds TicketAttachment/S3 fields based only on the old blueprint | Do not treat attachment storage as target scope; attachment decision, limits, scanning, and access remain unresolved | D15/D22 |
+| TICKET-QA-099 | F001 | Client sends legacy tenantId instead of target collegeId | Do not accept a legacy field as an implicit alias; derive/validate College association using target identity and scope | D03/D21/D22 |
+| TICKET-QA-100 | F001 | Client sends creatorUserId or assignedUserId instead of requesterId or assignedToId | Do not silently translate legacy identifiers; enforce target requester/assignee relationships and authorization | D06/D22 |
+| TICKET-QA-101 | F001 | Client submits legacy subject/body fields | Use target title/description fields; do not silently change the target form contract | D02/D22 |
+| TICKET-QA-102 | F004 | Client submits legacy isPrivate/isStaff fields for a comment | Target schema uses isInternal; do not assume equivalence or expose visibility controls before D07 is approved | D07/D22 |
+| TICKET-QA-103 | F007 | Client attempts to create a ticket with legacy status OPEN | Reject values outside the target TicketStatus enum; initial status remains unspecified | D01/D02 |
+| TICKET-QA-104 | F007 | Client attempts IN_PROGRESS or WAITING_FOR_USER from the legacy blueprint | Do not add legacy lifecycle states to target enum without schema/state-machine approval | D01/D22 |
+| TICKET-QA-105 | F008 | Client submits lower-case priority values from the legacy blueprint | Validate against the target enum values LOW, MEDIUM, HIGH, URGENT; do not silently lowercase/translate | D08 |
+| TICKET-QA-106 | F001 | UI displays a sequential ticketNumber although target schema has no ticketNumber field | Do not promise or persist a ticket number without an approved schema decision | D22 |
+| TICKET-QA-107 | F011 | Worker writes slaDueAt, firstResponseAt, closedAt, or sla_breached from old blueprint | Do not persist or expose fields absent from target schema without approved extension | D12/D18/D22 |
+| TICKET-QA-108 | F011 | A five-minute SLA watcher is enabled based only on the old blueprint | No scheduled SLA watcher is a target requirement until SLA policy and ownership are approved | D12/D18 |
+| TICKET-QA-109 | F011 | System applies proposed one-hour/four-hour/eight-hour/24-hour response targets | Do not activate response/resolution targets absent an approved SLA matrix and support-hours policy | D12/D18 |
+| TICKET-QA-110 | F005 | Developer adds faculty, college_admin, support_agent, or support_manager roles from legacy blueprint | Do not introduce roles or role mappings; retain current RBAC role vocabulary pending explicit decision | D03/D05/D06/D21 |
+| TICKET-QA-111 | F005 | Legacy /me/tickets or /admin/tickets paths are published as approved API routes | Do not treat blueprint route paths as source-confirmed API contracts; API route design remains unapproved | D14/D21/D22 |
+| TICKET-QA-112 | F003 | WebSocket room ticket:{ticketId} and ticket:message/typing/status events are enabled from legacy blueprint | Do not treat legacy realtime mechanics as target behavior; channel and event decisions remain open | D16 |
+| TICKET-QA-113 | F009 | An email is sent using a ticket-reply template from the legacy blueprint | Do not create/assume a target email template or recipient policy; follow Module 13 decisions after approval | D16 |
+| TICKET-QA-114 | F009 | Outbox emits TicketCreated, TicketReplied, TicketSlaBreached, or TicketResolved based only on legacy names | Do not treat event names/payloads as approved producer contracts; define with Modules 13, 15, 17, and 18 | D16/D17/D23 |
+| TICKET-QA-115 | F010 | System auto-closes RESOLVED tickets after seven calendar days | Do not apply the proposed timer; RESOLVED/CLOSED semantics and closure timing remain open | D01/D10/D11/D18 |
+| TICKET-QA-116 | F010 | Requester reopens a CLOSED ticket within the proposed 14-calendar-day window | Do not enforce the proposed window or reopen count until the target policy is approved | D11 |
+| TICKET-QA-117 | F013 | Ticket deletion cascades to comments/attachments or hard-deletes history based on old blueprint | Do not infer target cascade/delete behavior; preserve data until retention/archive/deletion policy is approved | D19/D20/D22 |
+
 ## Coverage summary
-92 test cases cover creation, requester ownership, staff scope, ticket detail, comments/internal confidentiality, assignment, enum validation, status changes, request-more-information, resolve/close/reopen, escalation, HOD verification, and concurrent/retry cases.
+117 documented cases cover target ticket functions, role/scope and ownership controls, schema/lifecycle validation, and 25 historical-blueprint regression guards. The additional guards are documentary/contract checks and have not been executed.
 
 Tests dependent on open decisions must remain blocked until the decision is approved.

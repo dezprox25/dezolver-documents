@@ -1,7 +1,7 @@
 # DEZOLVER — Module 14: Support Tickets
 
 **Document ID:** TICKET-FS-001  
-**Version:** 0.1  
+**Version:** 0.2 — historical legacy crosswalk and repository-snapshot verification  
 **Status:** Detailed draft — source-aligned; ticket workflow and lifecycle decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; not approval of target behavior.
@@ -45,12 +45,33 @@ The source documents establish that DEZOLVER has a support-ticket capability. Th
 | [RBAC](../../docs/source-text/RBAC.md) | Support/Tickets role permissions, role scopes, API authorization rule | Does not define TicketComment-specific permission or workflow states |
 | [Schema](../../docs/source-text/scheema.md) | SupportTicket, TicketComment, TicketStatus, TicketPriority, TicketCategory, relationships | Schema does not establish lifecycle transition rules or legacy implementation |
 | [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md) | Function-level detail, evidence labels, decision log, acceptance criteria, QA requirements | Authoring standard, not product behavior |
+| [Historical Module 14 negative reconstruction](../../functional-spec-from-old%20code/module-14-tickets/SPECIFICATION.md) | Reported legacy absence and proposed blueprint | Historical report; proposed blueprint is not target behavior |
+| [Archived legacy repository snapshot](https://github.com/dezprox25/Dezolver-old-code-/tree/1225202b5f463309f22c638cf48c10001a61a6c4) | Scoped path/schema/permission-guard verification | No frontend directory in this snapshot; frontend findings remain report-only |
 
 ### Evidence labels
 - **Source-confirmed:** explicitly present in supplied source.
 - **Derived:** logical consequence of source facts, not direct UI/workflow statement.
 - **Recommendation:** proposal only; not approved.
 - **TBD / Decision Required:** missing, ambiguous, or conflicting source behavior.
+
+### Historical legacy implementation crosswalk — not target behavior
+
+A separate historical Module 14 report records that the prior codebase had no ticketing subsystem and proposes a future architecture. That report must not be read as the current target specification.
+
+**Scoped independent check:** the archived repository snapshot is at commit 1225202b5f463309f22c638cf48c10001a61a6c4. Its repository tree contains the source root and Prisma root, 11 Prisma schema files, and no support/ticket/helpdesk path. All 11 schema files were fetched and contain no SupportTicket/Ticket/TicketComment/TicketMessage model definition. The shared permission guard was also checked and contains no ticket permission. The archived repository snapshot has no frontend directory; therefore, the historical report's frontend route/component findings (including its single advisory string at PersonDetailPage.tsx line 99) were not independently reverified from this snapshot. The report's backend and schema claims are consistent with the scoped checks; its full frontend scan remains report-only.
+
+| Legacy proposal | Current source-first target boundary |
+|---|---|
+| New Ticket / TicketMessage / TicketAttachment models | Target sources already define SupportTicket and TicketComment. No attachment entity is defined. |
+| tenantId / creatorUserId / assignedUserId | Target schema uses collegeId / requesterId / assignedToId. These identifiers are not automatically interchangeable. |
+| subject / body / isPrivate / isStaff | Target fields are title / description / message / isInternal. Do not silently translate fields or visibility semantics. |
+| ticketNumber, SLA timestamps, SLA breach flag and five-minute watcher | These fields and watcher are absent from the target schema and sources. D18/D22 remain open. |
+| OPEN / IN_PROGRESS / WAITING_FOR_USER state machine and 7-/14-day timers | Target enum is SUBMITTED / RESOLVED / ESCALATED / MORE_INFO_REQUESTED / CLOSED / REOPENED. Transitions and timers remain open under D01/D09/D10/D11. |
+| /me/tickets and /admin/tickets route set | Target sources do not define endpoint paths. These remain blueprint-only. |
+| faculty, college_admin, support_agent, support_manager roles | Target RBAC roles and scopes remain SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT. No legacy roles are adopted. |
+| Attachment storage, S3, WebSocket room/events, email template and outbox event names | Not source-defined target contracts. D15/D16/D22/D23 and Module 13 decisions gate any such design. |
+
+See the function-level crosswalk and QA cases for individual regression guards.
 
 ## 4. Terminology
 
@@ -278,7 +299,7 @@ See [TICKET decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). All decisi
 - [Function-level specifications](./FUNCTION-SPECIFICATIONS.md)
 - [QA test cases](./QA-TEST-CASES.md)
 
-**Readiness:** Detailed draft for source-based module completion. It is not an approved target workflow or implementation specification until the ticket lifecycle, role-specific actions, comment visibility, assignment, verification, notification, and audit decisions are reviewed.
+**Readiness:** Source-first detailed draft with a historical legacy crosswalk. Current target entities, enums, RBAC scopes, and page mappings are distinguished from the prior codebase's reported absence and blueprint-only proposals. All TICKET-D01–D23 remain open; no recommendation is adopted and no implementation approval is implied. The historical snapshot check is scoped: its 11 Prisma schemas and backend path/permission evidence were reviewed, but its frontend findings were not independently verified.
 
 ### Review checklist
 - [x] Source documents identified and reviewed.
@@ -288,6 +309,8 @@ See [TICKET decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). All decisi
 - [x] Function inventory and detailed drafts included.
 - [x] QA cases include expected results.
 - [x] Source gaps preserved and linked to decisions.
+- [x] Legacy negative findings and proposed target blueprint separated from current target-source contracts.
+- [x] Archived repository path/schema/permission evidence scoped and limitations recorded.
 - [ ] Ticket lifecycle and action policy approved.
 - [ ] Internal comment visibility approved.
 - [ ] Target behavior approved.

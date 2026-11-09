@@ -18,6 +18,32 @@
 
 RBAC is resource-level, not a ticket operation matrix. Backend checks role, action, scope, and ownership. Ticket and comment permissions must not be assumed identical.
 
+## Historical legacy implementation crosswalk — not target behavior
+
+**Evidence status:** LEGACY-SPEC-REPORTED with a scoped repository-snapshot check. The historical Module 14 report says the prior implementation had no ticket subsystem. The archived repository snapshot independently confirms that the root source and Prisma directories exist, that its 11 Prisma schema files contain no ticket/support model definitions, that the source tree has no support/ticket module path, and that the shared permission guard contains no ticket permission. The broader historical frontend grep is not independently reverified from this repository snapshot because it contains no frontend directory. The report's claim of one advisory frontend mention therefore remains report-only.
+
+The former specification's implementation blueprint is a proposal, not evidence of deployed behavior or an approved target contract.
+
+| Concern | Historical report / blueprint | Current target source contract | Decision boundary |
+|---|---|---|---|
+| Implementation status | Legacy support subsystem reported absent; no ticket model, route, service, queue worker, permission, or dedicated view. | Current supplied schema, Page–DB Mapping, and RBAC define a target SupportTicket capability. | Do not treat the historical absence as a reason to remove the current target capability. |
+| Main entity | Proposed model Ticket in a new support schema. | SupportTicket with the fields documented in the current schema. | Do not rename or replace without D22. |
+| Conversation entity | Proposed TicketMessage with body, isStaff, and isPrivate. | TicketComment with message and isInternal. | These are not field aliases; visibility and author rules remain D07/D20/D22. |
+| Attachments | Proposed TicketAttachment with S3 key, size, MIME type, and cascading relation. | No attachment entity or storage fields in the supplied target schema. | Attachment support, security scanning, limits, and retention remain D15/D19/D22. |
+| Tenant/requester/assignee fields | Proposed tenantId, creatorUserId, and assignedUserId. | Current schema uses collegeId, requesterId, and assignedToId. | Do not silently map tenant identity or user references; use the current target relationships. |
+| Ticket content | Proposed subject/body fields. | Current schema uses title (varchar 255) and description. | D02 controls requiredness and validation beyond the title field limit. |
+| Ticket number and SLA fields | Proposed ticketNumber, slaDueAt, firstResponseAt, closedAt, and sla_breached. | These fields are not present in the supplied SupportTicket schema. | Any schema extension requires D18/D22 and cross-module review. |
+| Status lifecycle | Proposed OPEN, IN_PROGRESS, WAITING_FOR_USER, RESOLVED, CLOSED, REOPENED. | Target enum is SUBMITTED, RESOLVED, ESCALATED, MORE_INFO_REQUESTED, CLOSED, REOPENED. | Only the target enum is source-confirmed; transition graph is D01/D09/D10/D11 and Module 17. |
+| Priority/category | Proposed lower-case priorities and string category. | Target enums are uppercase LOW/MEDIUM/HIGH/URGENT and TECHNICAL/BILLING/ACADEMIC/ACCOUNT. | Defaults, definitions, and edit permissions remain D02/D08. |
+| API routes | Proposed /me/tickets and /admin/tickets endpoints. | Supplied target sources do not define ticket API routes. | No endpoint path is approved; D14/D21/D22 and API design review required. |
+| Roles | Proposed faculty, college_admin, support_agent, and support_manager roles. | Current RBAC roles are SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT with resource-level permissions and scopes. | Do not introduce new roles or expand scope; D03/D05/D06/D21. |
+| SLA engine | Proposed priority response/resolution targets and a five-minute SLA watcher. | No SLA fields, working hours, response targets, or watcher are defined by current target sources. | SLA/support-hours/escalation policy remains D12/D18. |
+| Realtime/email events | Proposed ticket WebSocket room/events, TicketCreated/TicketReplied/TicketSlaBreached/TicketResolved events, and a ticket-reply email template. | Module 13 confirms NotificationType.TICKET only; ticket event, recipient, channel, and template contracts are not defined. | D16 and NOTIF-D01–D03/D11–D16/D24–D28 remain the cross-module gate. |
+| Delete behavior | Proposed cascading deletion of messages/attachments with Ticket. | Target deletion, archive, history, and retention behavior is not specified. | D19/D20; coordinate with Module 15 and Module 18. |
+| Automatic closure/reopen windows | Proposed auto-close after seven calendar days and reopen within fourteen days. | No closure timer or reopen window is source-defined. | D01/D10/D11/D18. |
+
+**Target-source rule:** current target schema and RBAC remain authoritative for documented target entities, fields, enums, roles, permissions, and scopes. The old-code report is used only as a historical implementation crosswalk. No proposed API, role, attachment model, SLA, timer, notification event, or lifecycle behavior above is adopted.
+
 ## TICKET-F001 — Submit/create support ticket
 **Status:** Student Create and staff resource Create source-confirmed; form details TBD. **Actors:** Student and scoped staff. **Entry:** Help & Support/API.
 
