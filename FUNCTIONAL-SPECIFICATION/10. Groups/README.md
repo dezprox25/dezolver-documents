@@ -786,7 +786,7 @@ Function QA cases GRP-QA-001–140 cover:
 
 **Readiness:** Detailed draft for later product review. Continue the all-modules-first authoring sequence; do not resolve GRP-D01–D17 during this pass. Not implementation-ready while permission, scope, membership, activity, and schema decisions remain unresolved.
 
-## 18. Function-level specifications and QA companion\n\n- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — GRP-F001–GRP-F011, detailed function templates, permissions, inputs, validations, flows, backend/data behavior, failure handling, acceptance criteria, and dependencies.\n- [QA Test Cases](./QA-TEST-CASES.md) — GRP-QA-001–GRP-QA-132.\n\n## 19. Source references
+## 18. Function-level specifications and QA companion\n\n- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — GRP-F001–GRP-F011, detailed function templates, permissions, inputs, validations, flows, backend/data behavior, failure handling, acceptance criteria, and dependencies.\n- [QA Test Cases](./QA-TEST-CASES.md) — GRP-QA-001–GRP-QA-140.\n\n## 19. Source references
 
 1. [RBAC source](../../docs/source-text/RBAC.md) — permission matrices, role scopes, tenant/section/group enforcement, audit/security rules.
 2. [Business Flow v2](../../docs/source-text/Business%20Flow%20v2.md) — Groups mediate Labs/Contests and HOD/Manager/Student flows.

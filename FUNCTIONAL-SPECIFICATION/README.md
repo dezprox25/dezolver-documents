@@ -29,8 +29,8 @@ All module upgrades must follow the [Functional Specification Standard](./FUNCTI
 | 7 | [Test Case Evaluation](./7.%20Test%20Case%20Evaluation/README.md) | Target baseline adopted (EVAL-D01–EVAL-D27); 25 function specs + 200 QA cases; aligned to Module 5 ProblemVersion and Module 6 Option B; implementation pending |
 | 8 | [Labs & Lab Scoring](./8.%20Labs%20%26%20Lab%20Scoring/README.md) | Adopted target baseline (LAB-D01–LAB-D38); 20 function specs + 188 QA cases; aligned to Modules 4–7 and 10; implementation pending |
 | 9 | [Assessments](./9.%20Assessments/README.md) | Adopted target baseline (ASMT-D01–ASMT-D36); 22 function specs + 188 QA cases; aligned to Modules 4–8 and 10; implementation pending |
-| 10 | [Groups](./10.%20Groups/README.md) | Detailed draft — Standard v1.0 aligned; 11 function specs + QA companion (132 cases); product/security review pending; decisions open |
-| 11 | [Contests](./11.%20Contests/README.md) | Detailed draft — core function specs + six submodules + QA companion (126 cases); product/architecture/security decisions open |
+| 10 | [Groups](./10.%20Groups/README.md) | Detailed draft — Standard v1.0 aligned; 11 function specs + 140 QA cases; GRP-D01–D17 remain open/deferred |
+| 11 | [Contests](./11.%20Contests/README.md) | Detailed draft — 7 core function specs + six submodules + 148 QA cases; CON-D01–D28 remain open |
 | 11.1 | [Contest Participation](./11.%20Contests/11.1%20Contest%20Participation/README.md) | Detailed draft; eligibility/registration decisions open |
 | 11.2 | [Contest Submission](./11.%20Contests/11.2%20Contest%20Submission/README.md) | Detailed draft; contest-submission linkage decision open |
 | 11.3 | [Contest Scoring](./11.%20Contests/11.3%20Contest%20Scoring/README.md) | Detailed draft; scoring formula decisions open |
@@ -45,4 +45,8 @@ All module upgrades must follow the [Functional Specification Standard](./FUNCTI
 | 17 | [Functional State Machines](./17.%20Functional%20State%20Machines/README.md) | Source-first draft — 15 function specs + 130 QA cases; 12 legacy machines cross-checked and target AssessmentAttempt, SupportTicket and Plan/Quote/Refund machines added; state/schema mapping, authority, reversal, concurrency and side effects remain decision-gated |
 | 18 | [Edge Cases & Failure Handling](./18.%20Edge%20Cases%20%26%20Failure%20Handling/README.md) | Source-first draft — 12 function specs + 132 QA cases; archived backend/frontend resilience paths rechecked; Modules 1/3/6/7/9/13/14/15/17 reconciled; error, idempotency, Redis, DB, fairness, outbox/DLQ and recovery decisions remain open |
 
-**Current sequence:** Initial detailed drafts and QA companions are now present for Modules 1–18. Next: cross-module consistency review, decision-log reconciliation, traceability validation, and product/security/architecture/QA review. Committing a draft does not approve its recommendations.
+## Cross-module review and implementation readiness
+
+The Modules 1–18 consistency review is recorded in [CROSS-MODULE-REVIEW](./CROSS-MODULE-REVIEW/README.md). The review includes [entity/schema gaps](./CROSS-MODULE-REVIEW/ENTITY-SCHEMA-ALIGNMENT.md), [RBAC/page/scope alignment](./CROSS-MODULE-REVIEW/RBAC-PAGE-DB-ALIGNMENT.md), [event/state/recovery ownership](./CROSS-MODULE-REVIEW/EVENT-STATE-RESILIENCE.md), [QA and identifier traceability](./CROSS-MODULE-REVIEW/QA-AND-ID-TRACEABILITY.md), and the [implementation readiness/dependency report](./CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md).
+
+**Current readiness:** Not implementation-ready. P0 identity/membership, canonical RBAC, shared durable event/outbox/audit contracts, adopted schema deltas and the Module 3/6 identifier collision must be resolved. Owner-module decisions in Modules 10–18 remain open/deferred as recorded. Review recommendations do not approve product behavior; no QA execution is implied.
