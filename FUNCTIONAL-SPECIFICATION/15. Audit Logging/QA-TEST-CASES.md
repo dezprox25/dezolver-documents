@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.1 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.2 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -120,9 +120,41 @@
 | AUD-QA-097 | F013 | Audit log entry is modified/deleted by normal app user | Integrity policy prevents or records mutation | AUD-D09 |
 | AUD-QA-098 | F013 | Admin exports or accesses audit data | Apply audit-of-audit access policy | AUD-D20 |
 
+## Historical implementation regression guards
+
+> These cases preserve traceability to the archived implementation. They are documentation/contract regression checks and have not been executed. Their purpose is to stop legacy field names, roles, API behavior, and defects from being mistaken for approved target behavior.
+
+| Test ID | Function | Scenario / steps | Expected result | Trace |
+|---|---|---|---|---|
+| AUD-QA-099 | Crosswalk | Compare archived AuditEntry model with target conceptual AuditLog | Preserve the schema divergence; do not silently replace or alias the target model | AUD-D01 |
+| AUD-QA-100 | F002/F009 | Implementation persists legacy tenantId as though it were a target AuditLog field | Do not add or depend on tenantId without a target schema/scope decision | AUD-D01/D05 |
+| AUD-QA-101 | F002 | Implementation maps legacy actorUserId directly to target actorId without a defined DTO/migration contract | Require explicit approved mapping; do not silently treat field names as interchangeable | AUD-D01/D04 |
+| AUD-QA-102 | F002/F006 | Implementation maps legacy resourceId/resourceType directly to target targetId/targetType | Require explicit target mapping and type validation; preserve target field limits | AUD-D01 |
+| AUD-QA-103 | F002 | Implementation maps legacy occurredAt directly to target createdAt without contract | Require an explicit canonical event timestamp and DTO mapping | AUD-D01/D17 |
+| AUD-QA-104 | F001 | Producer writes a result/status field based only on the legacy forensic description | Do not assume a target result column; target schema has no dedicated result field and decision remains open | AUD-D01/D03 |
+| AUD-QA-105 | F003 | Developer publishes legacy GET /audit/entries as an approved target API path | Treat route as historical only; target API route is not source-defined | AUD-D12/D16 |
+| AUD-QA-106 | F009 | Developer reuses legacy read:audit permission string or legacy role names | Do not replace current target role matrix with legacy roles or permission names | RBAC |
+| AUD-QA-107 | F009 | Backend scope query uses legacy principal.tenantId and platform_admin bypass as target policy | Do not adopt legacy tenant predicate; target roles and scope model must follow target sources | AUD-D05 |
+| AUD-QA-108 | F001 | Developer treats the prior report's “89 annotated endpoints” as the target coverage catalogue | Do not infer target event coverage or use 89 as a target acceptance number | AUD-D02/D17 |
+| AUD-QA-109 | F001/F012 | Audit write is only triggered by successful handler emission; a 4xx/5xx request occurs | Do not assume legacy success-only behavior is the target failure-audit policy; apply approved coverage | AUD-D03 |
+| AUD-QA-110 | F010 | Audit DB insert is invoked fire-and-forget and errors are swallowed with no observable failure | Do not copy silent audit loss as an accepted target reliability contract | AUD-D07/D18 |
+| AUD-QA-111 | F002 | New target event is written with no targetId/targetType and empty metadata by copying legacy interceptor behavior | Apply approved target context contract; no target/metadata omission rule is approved | AUD-D04/D06 |
+| AUD-QA-112 | F011 | Team assumes presence of legacy LogRedact metadata means all audit writes are redacted | Verify the actual redaction pipeline; target secret/PII allowlist remains required | AUD-D06 |
+| AUD-QA-113 | F012 | Impersonation emits both a controller annotation event and a manual service event | Apply the approved single-event/deduplication/actor-subject policy; do not reproduce accidental duplicate writes | AUD-D08/D19 |
+| AUD-QA-114 | F008 | Security Events page filters auth. while producer emits user.* | Do not import legacy prefixes; event taxonomy must use one approved target mapping | AUD-D13 |
+| AUD-QA-115 | F003/F005 | Backend response is { items, nextCursor } while envelope layer requires { items, pagination } | Do not adopt legacy response shape or assume it is a target pagination contract | AUD-D12 |
+| AUD-QA-116 | F006 | Frontend expects actorId/targetId/targetType/createdAt but backend returns actorUserId/resourceId/resourceType/occurredAt | Require a single approved target DTO; avoid silent cross-layer field mismatch | AUD-D01/D16 |
+| AUD-QA-117 | F009 | Frontend route allows only legacy platform_admin/platform_moderator while backend allows college_admin | Do not copy this legacy role/page inconsistency; target page visibility must reconcile target Page–DB Mapping and RBAC | AUD-D05/D12/D16 |
+| AUD-QA-118 | F005 | Two events share occurredAt and pagination sorts only by occurredAt while cursoring by id | Target pagination must define stable ordering; do not copy legacy tie instability | AUD-D12; Module 18 |
+| AUD-QA-119 | F013 | No export/retention/SIEM path exists in archived implementation | Treat this as historical absence only; target export, retention, archival, and forwarding remain undecided | AUD-D09/D10/D11/D18 |
+| AUD-QA-120 | F006 | UI expects actorEmail/actorRole but query returns raw audit rows without user/person join | Do not assume actor enrichment; define an approved target projection and privacy boundary | AUD-D16 |
+| AUD-QA-121 | F009 | Target audit query has no tenantId field available on AuditLog schema but tries to copy legacy tenantId filtering | Enforce a target scope predicate derived from the approved target relationship model, not a missing legacy field | AUD-D05 |
+| AUD-QA-122 | F002/F011 | IP/user-agent values are accepted using legacy field limits (varchar(50) / varchar(500)) | Validate against target schema (varchar(255) / varchar(1000)) and approved trusted-proxy/privacy policy | AUD-D01/D06/D10/D15 |
+| AUD-QA-123 | F003/F004 | Query layer adopts legacy actorUserId, from, to, limit=50, and substring action filters as target API semantics | Keep filters, defaults, query semantics, and validation decision-dependent until approved | AUD-D12 |
+
 ## Coverage summary
 
-98 cases cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, and integrity.
+123 documented cases cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, integrity, and historical implementation regression guards.
 
 ### Decision-dependent QA gates
 - AUD-D01–D20: expected results must be updated from decisions after product/security/architecture review.

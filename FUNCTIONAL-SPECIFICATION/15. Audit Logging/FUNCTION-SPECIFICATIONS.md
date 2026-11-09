@@ -1,10 +1,10 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.1 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
-> **Evidence rule:** “Legacy-verified (prior forensic record)” references the earlier module audit, not a fresh read of the source repository. “Candidate flow” and “TBD” are not approved target behavior. These documents must not be used to implement open policy as if it were decided.
+> **Evidence rule:** LEGACY-SOURCE-VERIFIED refers to direct inspection of the archived backend/frontend repositories at the commit references in the module README. These observations remain historical evidence, not target behavior. The earlier report's exact count of 89 annotated endpoints is not independently recounted here. Candidate flow and TBD are not approved target behavior.
 
 ## Shared authorization, data-scope, and audit invariants
 
@@ -24,9 +24,36 @@
 
 ---
 
+## Historical legacy implementation crosswalk — not target behavior
+
+**Archived backend:** dezprox25/Dezolver-old-code- at 1225202b5f463309f22c638cf48c10001a61a6c4.  
+**Archived frontend:** dezprox25/Dezolver-frontend at 6a4291fae561c02edba5448615317e366c241390.
+
+| Target function / concern | Legacy source evidence | Target boundary / decision gate |
+|---|---|---|
+| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads the action metadata and writes after successful handler emission. | Legacy instrumentation does not define the target audit coverage catalogue. AUD-D02/D17. |
+| AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | Canonical actor, subject, target, and event context are open. AUD-D01/D04/D06. |
+| AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Failure coverage, durability, retries, and failure visibility remain open. AUD-D03/D07/D08/D18. |
+| AUD-F011 redaction | LogRedact and redactFields exist, but the audit interceptor does not inspect their metadata or invoke the redaction helper. | Do not treat legacy decorator presence as functioning redaction. AUD-D06. |
+| AUD-F012 identity events | Auth service writes user.login.success and user.impersonate.start; impersonation controller also carries AuditAction(user.impersonate.start). | Event taxonomy, actor/subject, and duplicate policy remain open. AUD-D04/D08/D13/D19. |
+| AUD-F003/F004/F005 query | Legacy GET /audit/entries filters by action, actorUserId, from, to, limit (default 50), and cursor; order is occurredAt DESC without explicit stable ID tie-break. | Endpoint, filters, pagination, ordering, and DTO are not target contracts. AUD-D01/D12/D16; Module 18. |
+| AUD-F006 read contract | Backend emits legacy AuditEntry field names; frontend expects conceptual AuditEntry names and optional actor email/role fields. Query does not join actor details. | Do not infer frontend enrichment or field aliases as target behavior. AUD-D01/D16. |
+| AUD-F007 dashboard | Legacy platform dashboard consumes audit pages and renders recent activity using frontend DTO fields. | Target mapping confirms AuditLog on Super Admin Dashboard, but widget count/content/refresh is open. AUD-D14/D16. |
+| AUD-F008 security events | Legacy UI filters auth. while backend auth actions use user.*. | Target security taxonomy and category mapping remain open. AUD-D13. |
+| AUD-F009 authorization/scope | Legacy backend read:audit belongs to college_admin, platform_moderator, platform_admin; all except platform_admin are tenant-filtered. Legacy frontend route admits only platform_admin and platform_moderator. | Current target roles/scopes are different; target AuditLog schema has no tenantId field. Do not reuse old role gates or tenant predicate. AUD-D05. |
+| AUD-F013 export/retention | Earlier forensic report says no export, automatic retention/archive/purge, or external SIEM feature was found. | Reported absence does not choose a target feature or policy. AUD-D09/D10/D11/D18/D20. |
+
+The current target schema AuditLog and legacy backend AuditEntry are materially different. Target document has actorId, targetId, targetType, and createdAt; legacy DB has actorUserId, resourceId, resourceType, and occurredAt. Target has no tenantId or dedicated outcome/result field. See AUD-D01, AUD-D03–D05, AUD-D15, and AUD-D17.
+
+The old backend returns { items, nextCursor }, but the legacy envelope interceptor requires { items, pagination } before producing a paginated envelope. The legacy frontend service expects an array at res.data.data and separate pagination at res.data.pagination. This is a historical contract defect, not a target API response shape.
+
+The old frontend platform/audit route only admits platform_admin and platform_moderator, although the legacy backend read:audit matrix also allows college_admin. The target Page–DB Mapping and target RBAC create a separate, unresolved page/scope question; AUD-D05/D12/D16 remain open.
+
+**Coverage caveat:** prior forensic report states 89 AuditAction-annotated endpoints; this pass confirms the decorator/interceptor code and selected flows but does not independently re-count all endpoint annotations. No target coverage number is inferred.
+
 ## AUD-F001 — Record a sensitive action
 
-**Evidence/status:** Source-confirmed audit intent; legacy write instrumentation reported in prior forensic record; target coverage catalogue TBD.  
+**Evidence/status:** Source-confirmed audit intent; LEGACY-SOURCE-VERIFIED write instrumentation in archived backend; target coverage catalogue TBD.  
 **Actors:** Authenticated user, service/system actor, controller/service producing a sensitive action.  
 **Entry:** Successful or failed operation requiring an audit event.
 
@@ -62,7 +89,7 @@ Record an event that can answer who performed what action, against which target,
 ### Business rules and system behavior
 - Do not include full secrets, credentials, source code, private payment payloads, or unfiltered request bodies.
 - Actor identity must represent the real initiating principal; impersonation actor/subject distinctions remain AUD-D04/AUD-D19.
-- **Legacy-verified (prior forensic record):** `@AuditAction` annotations reportedly cover 89 controller endpoints; the global interceptor reportedly writes null target/resource fields and empty metadata. Treat count and exact instrumentation as pending source revalidation.
+- **LEGACY-SOURCE-VERIFIED:** `AuditAction` decorator and global `AuditInterceptor` are present. The interceptor writes audit entries after successful handler emissions; it derives the actor from the principal but leaves resource fields unset and writes empty metadata. The prior report's 89 endpoint count was not independently recounted.
 
 ### Success / failure
 - Success response and event acknowledgement semantics are TBD.
@@ -82,7 +109,7 @@ AUD-QA-001–008. **Unresolved:** AUD-D02, D03, D04, D06, D07, D08, D17.
 
 ## AUD-F002 — Resolve actor, subject, target, and request context
 
-**Evidence/status:** Conceptual schema source-confirmed; legacy implementation defects reported; canonical contract TBD.  
+**Evidence/status:** Conceptual target schema source-confirmed; archived legacy schema inspected; canonical mapping contract TBD.  
 **Actors:** Audit producer/interceptor/service.
 
 ### Purpose and outcome
@@ -106,7 +133,7 @@ Attach correct identity and resource context to an audit event.
 7. Persist the normalized event.
 
 ### Rules and gaps
-- The conceptual schema uses `actorId`, `targetId`, `targetType`, `createdAt`; legacy schema is reported to use `actorUserId`, `resourceId`, `resourceType`, `occurredAt`.
+- The target conceptual schema uses `actorId`, `targetId`, `targetType`, `createdAt`; archived legacy Prisma uses `actorUserId`, `resourceId`, `resourceType`, `occurredAt`.
 - Do not assume both field sets coexist in the final model.
 - Route parameters are not guaranteed to identify the actual modified resource.
 - Actor, subject, and target are separate concepts; exact relationships remain TBD.
@@ -130,7 +157,7 @@ AUD-QA-009–015. **Unresolved:** AUD-D01, D04, D06, D15, D19.
 
 ## AUD-F003 — Query and list audit entries
 
-**Evidence/status:** Audit Logs page and AuditLog/User mapping source-confirmed; `GET /audit/entries` reported as legacy-verified.  
+**Evidence/status:** Audit Logs page and AuditLog/User mapping source-confirmed; archived backend exposes `GET /audit/entries`.  
 **Actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER subject to role/scope.
 
 ### Purpose
@@ -178,7 +205,7 @@ AUD-QA-016–024. **Unresolved:** AUD-D05, D12, D16, D20.
 
 ## AUD-F004 — Filter and search audit entries
 
-**Evidence/status:** Prior forensic reconstruction reports frontend filter tabs/search; source UI behavior needs code revalidation. Target filters TBD.  
+**Evidence/status:** Archived frontend filter tabs/search were inspected; target filters and search behavior TBD.  
 **Actors:** Authorized audit viewer.
 
 ### Purpose
@@ -204,7 +231,7 @@ Narrow audit results to a useful subset without weakening access controls.
 - No filter names/default ranges are approved by the supplied sources.
 - Filter combinations, case sensitivity, text search semantics, and maximum date range are TBD.
 - Security tab taxonomy is AUD-D13.
-- Legacy forensic record reports a Security Events tab using `auth.` while event names reportedly use `user.*`; treat this as a legacy defect pending code verification.
+- **LEGACY-SOURCE-VERIFIED:** Archived frontend security filter uses `auth.` action prefixes while archived backend authentication events use `user.*`; do not carry either namespace into target taxonomy without AUD-D13.
 
 ### Acceptance
 - Filters only narrow results.
@@ -220,7 +247,7 @@ AUD-QA-025–031. **Unresolved:** AUD-D12, D13.
 
 ## AUD-F005 — Paginate and order audit results
 
-**Evidence/status:** Prior forensic record reports cursor pagination and an unstable tie-order issue. Target contract TBD.  
+**Evidence/status:** Archived backend uses an ID cursor while sorting by `occurredAt DESC` without an explicit tie-break field. Target pagination contract TBD.  
 **Actors:** Authorized viewer; API client.
 
 ### Purpose
@@ -331,7 +358,7 @@ AUD-QA-045–049. **Unresolved:** AUD-D05, D14, D16.
 
 ## AUD-F008 — View security and session events
 
-**Evidence/status:** Security / Sessions page mapping source-confirmed; audit security taxonomy TBD. Prior forensic record reports auth namespace mismatch.  
+**Evidence/status:** Security / Sessions page mapping source-confirmed; archived frontend/backend namespace mismatch inspected; target security taxonomy TBD.  
 **Actors:** Authorized staff roles; student denied audit-view access under RBAC.
 
 ### Purpose
@@ -363,7 +390,7 @@ AUD-QA-050–056. **Unresolved:** AUD-D03, D13, D19.
 
 ## AUD-F009 — Enforce audit access permission and scope
 
-**Evidence/status:** Source-confirmed RBAC. Prior forensic record reports backend permission and tenant filtering.  
+**Evidence/status:** Target RBAC source-confirmed; archived backend permission and tenant-filtering behavior inspected separately.  
 **Actors:** Backend authorization layer.
 
 ### Purpose
@@ -400,7 +427,7 @@ AUD-QA-057–065. **Unresolved:** AUD-D05, D16.
 
 ## AUD-F010 — Handle audit write failures and durability
 
-**Evidence/status:** Audit persistence exists in prior forensic record; legacy code reportedly catches insert errors silently. Target policy TBD.  
+**Evidence/status:** Archived backend audit persistence inspected; write errors are caught and ignored. Target failure policy TBD.  
 **Actors:** Audit writer, database/queue/outbox infrastructure.
 
 ### Purpose
@@ -440,7 +467,7 @@ AUD-QA-066–073. **Unresolved:** AUD-D07, D08, D17.
 
 ## AUD-F011 — Redact and minimize sensitive audit metadata
 
-**Evidence/status:** Schema has metadata/IP/user-agent; prior forensic record reports dormant LogRedact utility. Target privacy policy TBD.  
+**Evidence/status:** Target schema has metadata/IP/user-agent; archived LogRedact helper exists but is not called by AuditInterceptor. Target privacy policy TBD.  
 **Actors:** Audit producer, redaction/normalization layer, authorized viewer.
 
 ### Purpose
@@ -473,7 +500,7 @@ AUD-QA-074–081. **Unresolved:** AUD-D06, D15, D16.
 
 ## AUD-F012 — Record authentication, session, and impersonation events
 
-**Evidence/status:** Business/RBAC source says audit security events may be required; prior forensic record reports login-success and impersonation event writes. Exact coverage and attribution TBD.  
+**Evidence/status:** Business/RBAC sources identify security audit relevance; archived auth service writes login-success and impersonation events. Exact target coverage and attribution TBD.  
 **Actors:** Auth service, session service, security controller, admin initiating impersonation.
 
 ### Purpose

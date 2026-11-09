@@ -1,12 +1,12 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.1  
+**Version:** 0.2 — archived backend/frontend crosswalk and source revalidation  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
 
-> **Scope note:** This module is being upgraded from the earlier audit reconstruction. It distinguishes conceptual source requirements from the observed legacy implementation. Legacy evidence is referenced from the existing forensic reconstruction in `functional-spec-from-old code/module-15-audit/SPECIFICATION.md`; the application source tree itself is not present in this repository checkout, so line-level source claims should be revalidated against the actual codebase before implementation sign-off.
+> **Scope note:** The legacy implementation was rechecked from separate archived source repositories. Relevant backend files were fetched from dezprox25/Dezolver-old-code- at commit 1225202b5f463309f22c638cf48c10001a61a6c4; relevant frontend files were fetched from dezprox25/Dezolver-frontend at commit 6a4291fae561c02edba5448615317e366c241390. Findings directly observed in those snapshots are marked LEGACY-SOURCE-VERIFIED. They describe historical implementation, not the target contract. The earlier forensic report's count of 89 AuditAction-annotated endpoints was not independently recounted in this pass.
 
 ## 1. Purpose and module outcome
 
@@ -57,7 +57,8 @@ This specification captures:
 
 ### Evidence labels used here
 - **Source-confirmed:** explicitly present in supplied business flow, Page–DB Mapping, RBAC, or schema documents.
-- **Legacy-verified (prior forensic record):** observed in the prior Module 15 forensic reconstruction, with implementation path references.
+- **LEGACY-SOURCE-VERIFIED:** directly observed by fetching the archived backend/frontend source snapshots and identified by repository commit and file path.
+- **LEGACY-SPEC-REPORTED:** stated only in the prior forensic reconstruction and not independently re-counted or re-scanned in this pass.
 - **Derived:** conclusion drawn from multiple supplied sources.
 - **Recommendation:** proposal only; not approved.
 - **TBD / Decision Required:** missing, conflicting, or requiring product/security/technical approval.
@@ -141,10 +142,10 @@ This specification captures:
 | userAgent | varchar(1000) | Client user-agent |
 | createdAt | timestamp | Event timestamp |
 
-### 8.2 Legacy schema recorded in prior forensic reconstruction
-The previous reconstruction describes `audit.audit_entries` with `id`, `tenantId`, `actorUserId`, `action`, `resourceType`, `resourceId`, `ipAddress`, `userAgent`, `metadata`, and `occurredAt`.
+### 8.2 Archived legacy schema — source rechecked
+The archived backend prisma/audit/schema.prisma defines model AuditEntry in PostgreSQL schema audit, mapped to audit_entries. Fields are id (UUID), nullable tenantId, nullable actorUserId, action (varchar(128)), nullable resourceType (varchar(64)), nullable resourceId (UUID), nullable ipAddress (varchar(50)), nullable userAgent (varchar(500)), metadata (JSON, default {}), and occurredAt (timestamptz). Indexes are declared on (tenantId, action), actorUserId, and occurredAt.
 
-**Schema divergence:** conceptual `AuditLog.actorId/targetId/targetType/createdAt` differs from legacy `actorUserId/resourceId/resourceType/occurredAt`. This is not resolved by this draft. See AUD-D01.
+**Schema divergence:** the current target source describes AuditLog fields id, action (varchar(100)), actorId, targetId (varchar(255)), targetType (varchar(100)), metadata, ipAddress (varchar(255)), userAgent (varchar(1000)), and createdAt. The target schema does not list tenantId, result/status, or subjectId; the legacy schema does not use the target field names. These are not silently aliased. See AUD-D01, AUD-D04, AUD-D05, AUD-D15, and AUD-D17.
 
 ### 8.3 State/lifecycle
 Audit events are modeled as historical records. The source schema contains no status/state field. **Derived:** events should not be treated as mutable workflow records. Whether update/delete are technically prevented is TBD.
@@ -169,6 +170,32 @@ Audit events are modeled as historical records. The source schema contains no st
 | 16 Student Analytics | Audit data may feed reports | Do not treat raw audit logs as analytics without approved privacy/aggregation rules. |
 | 17 Functional State Machines | Lifecycle changes | Define which transitions must emit audit events. |
 | 18 Edge Cases & Failure Handling | retries, duplicates, consistency | Define audit behavior on retries, concurrency, and partial failures. |
+
+### 9.1 Historical implementation crosswalk — legacy behavior is not target policy
+
+**Archived backend snapshot:** dezprox25/Dezolver-old-code- at commit 1225202b5f463309f22c638cf48c10001a61a6c4.  
+**Archived frontend snapshot:** dezprox25/Dezolver-frontend at commit 6a4291fae561c02edba5448615317e366c241390.
+
+| Area | Legacy behavior directly observed | Current target-source boundary |
+|---|---|---|
+| Persistence model | Backend Prisma defines AuditEntry in audit.audit_entries; its fields and lengths differ from the conceptual target AuditLog. | Use the current conceptual schema as the target source. Canonical field/schema mapping remains AUD-D01. |
+| Write instrumentation | AuditAction metadata decorator exists; AuditInterceptor reads it and invokes an audit insert after a successful handler emission. | The target event catalogue and required coverage are not specified by the schema or RBAC. Do not infer target annotation coverage from legacy instrumentation. AUD-D02/D17. |
+| Event context | The interceptor writes actor/action/IP/user-agent but does not populate resourceType or resourceId and hardcodes metadata to {}. | Target event context, target attribution, and metadata allowlist remain policy decisions. Do not copy the legacy omissions as target rules. AUD-D04/D06. |
+| Failure capture and durability | The interceptor uses RxJS tap for successful emissions, creates a fire-and-forget Prisma write, and swallows rejected insert promises with an empty catch. Failed request paths do not run that success callback. | Fail-open/fail-closed behavior, durability, outbox/transaction strategy, retry, observability, and failure coverage remain open. AUD-D03/D07/D08/D17/D18. |
+| Redaction | LogRedact metadata and redactFields helper exist, but AuditInterceptor does not read the redaction metadata key or call the helper. | No legacy redaction guarantee is adopted. Target metadata allowlist and secret/PII policy remain AUD-D06. |
+| Actor/impersonation | Auth service directly writes user.login.success and user.impersonate.start; the impersonation controller is also decorated with the same user.impersonate.start action. | Actor/subject representation and duplicate-event policy remain AUD-D04/D08/D19. |
+| Query API | Backend exposes GET /audit/entries with action, actorUserId, from, to, limit (default 50), and cursor filters. Access requires legacy read:audit. | Target sources do not specify API routes, parameters, defaults, DTOs, or pagination. Do not treat this endpoint as approved. AUD-D12/D16. |
+| Query scope | Backend applies tenantId = principal.tenantId unless the principal has legacy role platform_admin; that role receives global querying. | Target RBAC roles are SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT, with College/Department/Section/Group scope. Target AuditLog schema does not list tenantId; current scope implementation needs an explicit model. AUD-D05. |
+| Legacy roles and route access | Backend grants read:audit to college_admin, platform_moderator, and platform_admin; frontend route allows only platform_admin and platform_moderator. | Neither the legacy roles nor their route gate override the current target RBAC matrix. Target page availability for scoped staff remains unclear in Page–DB Mapping. AUD-D05/D12/D16. |
+| Read response contract | Controller returns { items, nextCursor }; EnvelopeInterceptor only treats data as paginated when items and pagination are both present. The frontend service expects an array at res.data.data and pagination at res.data.pagination. | No target wire response or API contract is source-defined. This legacy mismatch is not a target response requirement. AUD-D01/D12. |
+| Frontend field contract | Legacy frontend expects actorId, targetId, targetType, and createdAt, plus optional actorEmail/actorRole; backend model returns actorUserId, resourceId, resourceType, and occurredAt, and the list query does not join user/person fields. | Target conceptual field names resemble the frontend DTO, but actor enrichment and target response projection remain unspecified. AUD-D01/D16. |
+| Pagination ordering | Controller orders by occurredAt DESC while using an ID cursor without an explicit ID tie-break sort. | Target ordering/cursor consistency is not specified; coordinate with Module 18. AUD-D12 and Module 18. |
+| Security event display | Legacy frontend filters auth. actions; backend emits auth/session actions under user.*, including user.login.success, user.logout, user.logout.all, and user.mfa.*. | Target security taxonomy is not defined. Do not import either prefix without an approved taxonomy. AUD-D13. |
+| Export/retention/SIEM | Earlier forensic report states the legacy system has no export endpoint, automated retention/archive/purge, or external SIEM integration. These absence claims are retained as report evidence. | Current target sources do not select whether these capabilities exist. AUD-D09/D10/D11/D18/D20. |
+
+**Target-source tension:** Page–DB Mapping gives the dedicated Audit Logs page to SUPER_ADMIN, while RBAC grants scoped View permission to FINANCE_TEAM, HOD, and MANAGER; Profile & Settings mappings also include AuditLog without describing the UI behavior. This is a target-source gap, not a reason to copy the legacy route gate. Keep availability, allowed data, and scope under AUD-D05/D12/D16.
+
+**Evidence limitation:** the earlier report claims exactly 89 annotated controller endpoints; this pass verified the decorator/interceptor mechanism and relevant individual source files but did not independently recount all annotations. Do not use 89 as a target coverage requirement.
 
 ## 10. Decision log
 
