@@ -1,6 +1,6 @@
 # Module 18 — Edge Cases & Failure Handling QA Test Cases
 
-**Document ID:** EDGE-FAILURE-QA-001 | **Version:** 0.1 | **Status:** QA draft; policy-dependent  
+**Document ID:** EDGE-FAILURE-QA-001 | **Version:** 0.2 | **Status:** QA draft; source-regression and target owner-module cases added; execution not performed  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Tests dependent on open policy decisions are blocked pending approval. Security, integrity, bounded retries, and safe error disclosure are mandatory quality gates.
@@ -115,8 +115,51 @@
 | ERR-QA-095 | ERR-F012 | Cleanup cron overlap | Two cleanup instances → Run simultaneously | No duplicate destructive action | ERR-F012 |
 | ERR-QA-096 | ERR-F012 | Restore/replay after archive | Archived event selected for recovery → Authorized restore/replay | Recovery access and integrity preserved | ERR-F012 |
 
+## Source-regression and owner-module integration cases
+
+> ERR-QA-097–132 are additional documentation tests. They are not executed. Decision-dependent cases remain blocked until their referenced owner decisions are approved.
+
+| Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
+|---|---|---|---|---|---|
+| ERR-QA-097 | ERR-F003 | Atomic idempotency reservation | Two same-scope requests with same key arrive before either completes | Exactly one reservation wins; handler is not invoked twice | ERR-D05/D25; SUB-D10 |
+| ERR-QA-098 | ERR-F003 | Same key used for another route or payload | Existing key is completed; submit a different method, route, context or body | Conflict; response from another operation is never replayed | ERR-D05/D06/D25 |
+| ERR-QA-099 | ERR-F003 | Anonymous idempotency namespace | Two independent callers use the same key on eligible public routes | No response or operation identity is shared; anonymous policy is explicit | ERR-D05/D25 |
+| ERR-QA-100 | ERR-F003 | Missing or invalid required key | Required endpoint called without key or with malformed key | Validation failure; required idempotency is not silently bypassed | ERR-D05/D25; SUB-D10 |
+| ERR-QA-101 | ERR-F003 | Processing reservation expires while operation runs | Mutation exceeds configured processing lease; same request is retried | Reconciliation or lease renewal prevents a second handler execution | ERR-D06/D07/D25 |
+| ERR-QA-102 | ERR-F003 | Replay response fidelity | First mutation returns non-default status and headers; repeat same completed request | Approved status/body/replay metadata are consistent | ERR-D06/D23 |
+| ERR-QA-103 | ERR-F003 | Commit succeeds but response is lost | Business mutation and outbox commit; connection drops before response; client retries same key | Committed result is reconciled/replayed; no duplicate side effect | ERR-D06/D07/D20/D25; SUB-D34 |
+| ERR-QA-104 | ERR-F003/F007 | Redis disabled versus runtime outage | Compare missing REDIS_URL with configured Redis that becomes unavailable | Distinct states follow feature-specific policy; critical idempotency is not silently bypassed | ERR-D08/D09/D26 |
+| ERR-QA-105 | ERR-F004 | Null quota for unlimited plan | Quota resolver returns null for an approved unmetered plan | Null remains unmetered only if approved; it does not fall through to starter | ERR-D10/D11/D27 |
+| ERR-QA-106 | ERR-F004 | Unknown plan or failed subscription lookup | Plan code is unknown or DB lookup fails | Explicit error/default behavior; no legacy starter fallback is assumed | ERR-D10/D11/D27 |
+| ERR-QA-107 | ERR-F004 | Fixed-window boundary burst | Requests approach quota at end of one minute and start of next | Approved algorithm/burst policy prevents unintended double admission | ERR-D10/D27 |
+| ERR-QA-108 | ERR-F004 | Concurrent quota boundary | Many requests race on final available quota units | Atomic admission enforces approved limit | ERR-D10/D11/D27 |
+| ERR-QA-109 | ERR-F004 | Retry-After accuracy | Request is limited near expiry of quota window | Retry metadata reflects actual approved retry point, not a hardcoded full window | ERR-D02/D10/D11 |
+| ERR-QA-110 | ERR-F005 | Fairness rejection does not leak slot | Tenant reaches concurrency cap; additional jobs are rejected/deferred repeatedly | Counter/lease remains accurate; rejected jobs do not consume slots permanently | ERR-D12/D28 |
+| ERR-QA-111 | ERR-F005 | Job outlives fairness lease | Active job duration exceeds lease/TTL; another same-tenant job arrives | Lease renewal/ownership prevents accidental oversubscription | ERR-D12/D28 |
+| ERR-QA-112 | ERR-F005/F007 | Missing tenant context or Redis error | Job has no tenantId or Redis increment fails | Reject/quarantine or approved global policy; no silent fairness bypass | ERR-D08/D12/D26/D28 |
+| ERR-QA-113 | ERR-F006 | Multiple outbox dispatchers claim same row | Two dispatcher instances fetch same pending batch concurrently | Durable transaction/lease allows one valid claim; duplicate processing is prevented or consumer-safe | ERR-D13/D29; FSM-D15/D16 |
+| ERR-QA-114 | ERR-F006 | Event has no registered consumer | Dispatcher receives unknown eventType | Not silently marked complete unless explicit allow-discard policy exists; alert/quarantine is observable | ERR-D13/D29 |
+| ERR-QA-115 | ERR-F006 | One of multiple consumers fails | One handler commits; another handler errors | Retry does not repeat committed side effect; per-consumer dedupe is durable | ERR-D13/D20/D29; FSM-F012 |
+| ERR-QA-116 | ERR-F006 | Consumer marker and side effect are split | Consumer writes dedupe marker; downstream mutation then fails | Marker cannot suppress required recovery; atomicity/compensation/reconciliation applies | ERR-D20/D29; SUB-D35; ASMT-D35 |
+| ERR-QA-117 | ERR-F006 | DLQ copy fails | Failed event selected for DLQ; insert to failed table fails | Original event remains recoverable and is not marked dispatched/resolved | ERR-D14/D30 |
+| ERR-QA-118 | ERR-F006 | Concurrent DLQ replay | Two authorized operators replay same unresolved entry simultaneously | One canonical replay or duplicate-safe action; source resolution is atomic | ERR-D14/D30 |
+| ERR-QA-119 | ERR-F006/F012 | DLQ diagnostic provenance | Event reaches DLQ after repeated failure | Safe classification, correlation and original event identity are retained per redaction policy | ERR-D14/D19/D21/D30 |
+| ERR-QA-120 | ERR-F012 | Cleanup races with transfer/replay | Retention job runs while event is unresolved, replaying or held | Record excluded from purge until safely resolved and retention eligibility confirmed | ERR-D14/D21/D30; Module 15 |
+| ERR-QA-121 | ERR-F007 | Redis reconnect after transient disconnect | Configured Redis loses network then returns | Approved backoff restores connection; no permanent disconnect from null retry strategy | ERR-D08/D09/D26 |
+| ERR-QA-122 | ERR-F002/F007 | Health with disabled Redis and partial DB failure | Redis absent or one schema client unavailable while platform DB responds | Health/readiness reflects actual process-critical dependencies; disabled dependency is not automatically fully healthy | ERR-D08/D17/D26/D31 |
+| ERR-QA-123 | ERR-F008 | One Prisma schema client fails at startup | Required schema client fails; platform client responds | Process readiness follows required-schema policy, not only platform DB check | ERR-D16/D17/D31 |
+| ERR-QA-124 | ERR-F008 | Pool exhaustion and P2024 mapping | DB pool reaches configured limit and query times out | Bounded safe response; observable diagnostic; no SQL leak; retry only when safe | ERR-D02/D16/D19/D31 |
+| ERR-QA-125 | ERR-F009 | Judge0 request stalls after token submission | External fetch hangs or poll deadline is reached | Module 6/7 deadline/recovery applies; after tokens exist, poll/reconcile existing tokens rather than re-submit | ERR-D15/D32; SUB-D11/D12; EVAL-D19 |
+| ERR-QA-126 | ERR-F009 | Payment webhook secret absent | Gateway webhook arrives with missing/misconfigured secret | Fail closed; no payment/subscription mutation | SUB-D30; ERR-D15 |
+| ERR-QA-127 | ERR-F009 | Payment timeout with uncertain outcome | Payment/capture/refund request times out after provider may have received it | Reconcile provider/local state with same logical idempotency identity before another financial side effect | ERR-D07/D15/D20; SUB-D31/D32/D34 |
+| ERR-QA-128 | ERR-F010 | Concurrent refresh fails | Several requests wait for one refresh; refresh endpoint fails | All waiting promises settle with safe auth failure; no request remains pending indefinitely | ERR-D18/D32 |
+| ERR-QA-129 | ERR-F010 | Logical POST retry preserves key | POST is replayed by refresh or approved retry mechanism | Original Idempotency-Key and payload fingerprint are retained | ERR-D05/D18/D25/D32; SUB-D10 |
+| ERR-QA-130 | ERR-F010 | ErrorBoundary exposes internal exception | Component throws Error containing internal data/token/SQL | UI shows safe recovery message; protected diagnostics use redaction | ERR-D03/D18/D19 |
+| ERR-QA-131 | ERR-F011 | Required audit persistence fails | Operation requires audit; DB/outbox audit write fails | Operation outcome follows approved AUD fail-open/fail-closed class; failure is observable and not silently dropped | AUD-F010; AUD-D07/D08; ERR-D19/D20 |
+| ERR-QA-132 | ERR-F011 | Notification channel fails after source commit | Domain event is committed; email/realtime channel is unavailable | Source mutation remains committed; channel retry/status follows Module 13 policy without false delivery claim or source rollback | NOTIF-F009; NOTIF-D13/D24/D25; ERR-D13/D20 |
+
 ## Coverage / gates
-- **Total:** 96 sequential cases, ERR-QA-001–096.
+- **Total:** 132 sequential cases, ERR-QA-001–132 (96 existing cases retained and 36 source-regression/owner-module integration cases added).
 - Coverage: API error envelope, trace/health, idempotency, rate limits, tenant fairness, outbox/DLQ, Redis, DB pool, external providers, frontend refresh/retry, cross-module edge cases, archive/purge.
-- ERR-D01–D24 must be resolved before target acceptance where they affect expected results.
-- Modules 1–17 must confirm domain-specific edge cases and compensation semantics.
+- ERR-D01–D32 and linked owner-module decisions must be resolved before target acceptance where they affect expected results.
+- Modules 1–17 must confirm domain-specific edge cases and compensation semantics. None of these cases is marked executed by this documentation revision.
