@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.8 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.9 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -76,7 +76,7 @@ Record an event that can answer who performed what action, against which target,
 | targetId | Canonical target field. Legacy resourceId is not an alias and may be translated only through an explicit mapping; nullability and target resolution remain TBD |
 | targetType | Canonical target field. Legacy resourceType is not an alias and may be translated only through an explicit mapping; nullability/validation remain TBD |
 | createdAt | Canonical target timestamp field. Legacy occurredAt requires explicit mapping; timezone conversion and server-time semantics remain TBD under AUD-D17 |
-| metadata | JSON context; allowlist, size and redaction TBD |
+| metadata | JSON context governed by adopted AUD-D06: strict per-event allowlist/default deny; only owner-approved keys and value shapes/types may persist. Prohibited secrets/raw request bodies are excluded. Exact per-event manifests, numeric size/nesting limits, and overflow/reject-versus-omit behavior remain technical deliverables under AUD-D06/D17. |
 | ipAddress | Schema field; trusted proxy extraction TBD |
 | userAgent | Schema field; truncation/retention TBD |
 | outcome/result | RBAC document suggests status/result is relevant; schema does not include a dedicated result column; placement TBD |
@@ -90,7 +90,7 @@ Record an event that can answer who performed what action, against which target,
 6. The caller receives the operation’s result; audit failure handling follows AUD-D07.
 
 ### Business rules and system behavior
-- Do not include full secrets, credentials, source code, private payment payloads, or unfiltered request bodies.
+- Apply AUD-D06 to every writer: persist only event-specific allowlisted keys/value shapes; never persist passwords/hashes, access/refresh tokens/hashes, MFA or recovery secrets, payment credentials/card/provider secrets/raw payment payloads, private source code, hidden/private test contents, raw request bodies, or unrestricted object dumps. Minimize personal information.
 - Actor identity must represent the real initiating principal; impersonation actor/subject distinctions remain AUD-D04/AUD-D19.
 - **LEGACY-SOURCE-VERIFIED:** `AuditAction` decorator and global `AuditInterceptor` are present. The interceptor writes audit entries after successful handler emissions; it derives the actor from the principal but leaves resource fields unset and writes empty metadata. The prior report's 89 endpoint count was not independently recounted.
 
@@ -107,7 +107,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Unresolved:** AUD-D04, D06, D07, D08, D17, outcome representation, and exact owner-module event lists.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Adopted:** AUD-D02/D03 event coverage and AUD-D04 actor/subject/target separation; AUD-D06 strict per-event metadata allowlist/default deny. **Open:** AUD-D07/D08 durability/deduplication, AUD-D17 shared envelope/outcome representation, and owner-module event manifests.
 
 ---
 
@@ -159,7 +159,7 @@ Attach correct identity and resource context to an audit event.
 - Unknown identity/target cases are represented according to policy.
 
 ### QA trace
-AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01/D04 adopted:** canonical target field names and separate actor/subject/target semantics. **Unresolved:** AUD-D06, D15, D17, D19, and anonymous/system actor representation.
+AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01/D04 adopted:** canonical target field names and separate actor/subject/target semantics. **Adopted:** AUD-D06 storage allowlist/default-deny policy applies to any subject context. **Open:** AUD-D15 IP/user-agent handling, AUD-D17 exact context key/envelope and anonymous/system actor representation, and AUD-D19 session linkage.
 
 ---
 
@@ -326,7 +326,7 @@ Inspect a single event with permitted actor, target, timestamp, and contextual d
 - Missing target/actor does not crash the page.
 
 ### QA trace
-AUD-QA-039–044, AUD-QA-102, AUD-QA-116, AUD-QA-120. **AUD-D05 adopted:** detail must apply the same or stricter target-resource/viewer-scope predicate as list. **Unresolved:** AUD-D06, D16.
+AUD-QA-039–044, AUD-QA-102, AUD-QA-116, AUD-QA-120. **AUD-D05 adopted:** detail must apply the same or stricter target-resource/viewer-scope predicate as list. **Open:** AUD-D16 viewer-specific field masking/projection. Storage-time metadata allowlisting is already adopted under AUD-D06.
 
 ---
 
@@ -554,7 +554,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 - Failed authentication/security events follow approved coverage.
 
 ### QA trace
-AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **AUD-D03/D04 adopted:** failed login is required; actor/subject/target are distinct; other failures need owner classification. **Unresolved:** AUD-D06, D08, D13, D17, D19, and outcome representation.
+AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **AUD-D03/D04 adopted:** failed login is required; actor/subject/target are distinct; other failures need owner classification. **Adopted:** AUD-D03/D04/D06 — failed-login coverage, actor/subject/target separation, and strict per-event metadata allowlist/default deny. **Open:** AUD-D08 deduplication, AUD-D13 taxonomy, AUD-D17 event envelope/outcome encoding, and AUD-D19 session linkage.
 
 ---
 
