@@ -58,3 +58,80 @@ AUD-D05 resolves audit-event visibility as target-resource scope: a scoped staff
 ## 6. Canonicalization gate
 
 The RBAC source is not yet fully canonicalized. Update the central platform/page/API matrices to match the adopted owner rules, add missing Section actions, and explicitly resolve the still-open Group, Contest, Ticket, Notification, Certificate and Audit decisions before deriving implementation policies.
+
+
+## 7. Canonical authorization contract
+
+**Status:** The common identity and data-scope direction is adopted by Modules 1 and 2. The complete resource/action/page/API matrix is not yet canonicalized across all modules. This section establishes the shared resolution rules and reconciles only decisions already adopted by their owners.
+
+### 7.1 Authority and precedence
+
+Apply authorization in this order:
+
+1. The source RBAC document provides the original role, page/API, action, and data-scope baseline.
+2. Approved owner-module decisions refine or supersede that baseline for their owned resources. Generic CRUD labels never override an explicit owner decision.
+3. Page–DB Mapping documents page/entity association only; it is not a permission grant.
+4. Where the owner decision is open, conflicting, or lacks a safe scope/field projection, do not infer permission from a page listing, creator identity, a client-supplied organization ID, invite code, legacy Cohort claim, or broad CRUD flag. Keep the operation blocked until the owner decision is adopted.
+
+### 7.2 Identity and request-resolution sequence
+
+For every protected request, the application must resolve:
+
+1. **Global identity:** authenticate the global User; require `User.status = ACTIVE`.
+2. **Session:** validate expiry, revocation, and security state. A stale session must not continue using a changed or revoked membership.
+3. **Active workspace:** for tenant-scoped access, resolve a membership belonging to that User. Role and organizational scope come from this membership, not from direct `User.role`, `User.collegeId`, `User.departmentId`, or `User.sectionId` values.
+4. **Membership and organization lifecycle:** require the membership to be eligible and all relevant College/Department/Section ancestors to be ACTIVE. College availability and Subscription entitlements are separate checks; billing status does not silently rewrite College status.
+5. **Action permission:** evaluate the exact resource operation against the owner's adopted role/action rule. Separate ordinary CRUD from privileged lifecycle, assignment, financial, impersonation, publication, and destructive actions.
+6. **Data scope:** constrain the query to trusted relationships for the active membership and the resource's owner module. Never accept a client-supplied tenant/scope identifier as authority.
+7. **Relationship and field projection:** check ownership, assignment, audience, and permitted field projection before returning or mutating data. Apply field-level restrictions to source code, hidden tests, financial details, internal ticket comments, audit metadata, and other protected content.
+8. **Non-enumerating response:** follow ORG-D36: return 404 for a resource outside the actor's data scope; return 403 when the resource is in scope but the action is not permitted. Use generic error payloads.
+
+### 7.3 Adopted role and scope baseline
+
+| Role | Scope authority | Adopted guardrails that must be reflected in the canonical matrix |
+|---|---|---|
+| `SUPER_ADMIN` | Platform-wide | Global platform administration. Organization status changes and controlled parent migrations remain subject to the owning module's lifecycle and audit rules. |
+| `FINANCE_TEAM` | Assigned College membership | Finance/subscription relationship and HOD/Manager provisioning within College scope. Does not directly create Students under AUTH-D21/AUTH-D25. In Module 2, sees basic Department details and aggregate Section counts only; no Section academic detail or Section administration. May assign HOD within its College, but cannot change Department parent or seat fields. |
+| `HOD` | Assigned College + Department membership | Sees limited parent-College identity context only; no College administration, College API access, or financial fields. May update the assigned Department name/code only. May administer Sections under the assigned Department as permitted by ORG-D24–D28/D42. |
+| `MANAGER` | Explicitly assigned Section membership(s), plus only permitted Group context | Student administration is scoped and limited by AUTH-D12. Manager cannot change Student email, password/reset, role, College transfer, or restricted reassignment actions. Module 2 organization-structure visibility is read-only and limited to assigned Section(s) and permitted Group context; no Section administration. |
+| `STUDENT` | Self + explicitly permitted academic data | No authority is implied by staff page mappings or by generic View/Create labels. Access depends on the academic owner module's audience, enrollment, assignment, and ownership rules. No Student Audit Logs permission is granted by the Page–DB Mapping. |
+
+**Important:** This is the adopted scope baseline, not a complete list of every resource action. Module-specific decisions remain authoritative for the detailed permission rows.
+
+### 7.4 Cross-source corrections required
+
+| Existing mismatch | Canonical interpretation | Required central-matrix change |
+|---|---|---|
+| `FINANCE_TEAM` exists in source RBAC but not in schema Role enum | It is a first-class tenant role on a College-scoped membership | Add it to the target role model; resolve all tenant roles from membership |
+| HOD College View appears in one source matrix | ORG-D12 permits limited parent College identity context only | Remove College administration/API permission; define the safe parent-context projection |
+| Section Management has no sufficiently explicit canonical action row | ORG-D24–D28/D42 give SUPER_ADMIN and assigned HOD controlled Section administration; Finance aggregate-only and Manager read-only assigned context | Add explicit page/API/action/scope rows; distinguish archive/restore and migration from ordinary update |
+| Manager User Management uses broad CRUD wording | AUTH-D12 allows only scoped Student-management actions with explicit restrictions | Replace generic Update/Delete wording with named actions and field restrictions |
+| Finance College scope could imply full hierarchy visibility | ORG-D13/ORG-D26 limit Finance to basic Department details and aggregate Section counts | Use aggregate projections; do not expose Section academic detail through list/detail endpoints |
+| Page–DB Mapping lists AuditLog for Student | Page mapping is not authorization and RBAC gives Student no Audit Logs permission | Preserve Student denial pending any future owner decision |
+| Generic resource View/Create/Update/Delete may imply lifecycle actions | Owner decisions separate draft edits, publish/archive, assignment, payment/refund, impersonation, and other privileged transitions | Add distinct action permissions; do not infer a transition from CRUD |
+
+### 7.5 Authorization dependencies still open
+
+- Module 10 Group scope and Manager-to-Group membership/permissions.
+- Module 11 Contest scope, registration, participation, scoring and staff actions.
+- Module 12 Certificate template, issuance, revocation and verification permissions.
+- Module 13 Notification recipient/audience and broadcast/administrative actions.
+- Module 14 Ticket ownership, assignment, internal comments, escalation and resolution actions.
+- Module 15 exact audit page availability, viewer projections, metadata masking, temporal/multi-target scope history and access-to-audit controls.
+- Module 16 Analytics visibility, privacy and role-specific aggregation.
+- Module 17 lifecycle transition permissions and authority boundaries.
+- Module 18 operational/error/recovery actions and privileged support controls.
+- Complete route-by-route API permission coverage, shared policy naming, and automated authorization test mapping.
+
+### 7.6 Authorization exit checklist
+
+- [ ] Produce one central matrix with a unique row per role + resource + action + scope + field projection.
+- [ ] Reconcile every central page/API entry against owner-module decisions; identify the owner decision for each allowed action.
+- [ ] Add explicit Section actions and the limited HOD parent-College context.
+- [ ] Normalize Manager Student administration and Finance aggregate-only visibility.
+- [ ] Keep undecided Group, Contest, Certificate, Notification, Ticket, Analytics, Audit, State Machine, and Edge actions blocked until their owner decisions are adopted.
+- [ ] Define and test the server-side membership resolver, parent-status checks, ownership/audience checks, and 404/403 behavior.
+- [ ] Prove membership changes revoke only affected sessions and do not broaden or silently transfer scope.
+- [ ] Run negative tests for cross-College, cross-Department, cross-Section, cross-Group, hidden-field, and direct-object-reference access.
+
+**Readiness:** Shared identity/scope and request-resolution rules are now consolidated. The canonical resource/action/page/API matrix remains an open P0 deliverable until every owner module has been reconciled and the authorization tests pass.
