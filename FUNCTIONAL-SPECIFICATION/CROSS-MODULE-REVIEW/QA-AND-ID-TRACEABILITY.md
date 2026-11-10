@@ -11,7 +11,7 @@
 | 3 — Subscription & Seats | SUB-QA-001–132 | 132 |
 | 4 — Course & Enrollment | COURSE-QA-001–180 | 180 |
 | 5 — Problem Management | PROB-QA-001–200 | 200 |
-| 6 — Code Submission | SUB-QA-001–180 | 180 |
+| 6 — Code Submission | SUBMIT-QA-001–180 | 180 |
 | 7 — Evaluation | EVAL-QA-001–200 | 200 |
 | 8 — Labs | LAB-QA-001–188 | 188 |
 | 9 — Assessments | ASMT-QA-001–188 | 188 |
@@ -28,21 +28,24 @@
 
 The case count is the sum of distinct test identifiers in each module QA file. Each module's own sequence was checked for gaps.
 
-## 2. P0 namespace collision: Modules 3 and 6
+## 2. Completed P0 namespace repair: Modules 3 and 6
 
-Module 3 uses:
-- SUB-D01–SUB-D40
-- SUB-QA-001–SUB-QA-132
+Module 3 retains its Subscription namespaces:
+- Decision IDs: `SUB-D01–SUB-D40`
+- QA IDs: `SUB-QA-001–SUB-QA-132`
+- Validation rules: `SUB-V01–SUB-V10`
+- Business rules: `SUB-R01–SUB-R10`
+- Decision document ID: `DEZ-SUB-DEC-003`
 
-Module 6 uses:
-- SUB-D01–SUB-D28
-- SUB-QA-001–SUB-QA-180
+Module 6 now uses its submission-specific namespaces:
+- Decision IDs: `SUBMIT-D01–SUBMIT-D28`
+- QA IDs: `SUBMIT-QA-001–SUBMIT-QA-180`
+- Integration/validation requirements in README §8: `SUBMIT-IV01–SUBMIT-IV15`
+- Validation rules in README §19: `SUBMIT-V01–SUBMIT-V28`
+- Business rules in README §19: `SUBMIT-R01–SUBMIT-R20`
+- Decision document ID: `DEZ-SUBMIT-DECISIONS-006`
 
-The first 28 decision IDs and first 132 QA IDs overlap. A trace using only the bare identifier cannot determine whether it refers to billing/subscription or code submission.
-
-There are 132 overlapping QA ID strings, so 2,523 module test cases reduce to 2,391 unique identifier strings across the repository until a migration is completed.
-
-**Suggested migration, not approved:** retain SUB identifiers for Module 3 and migrate Module 6 to SUBMIT-D and SUBMIT-QA, matching its existing function prefix SUBMIT-F001–SUBMIT-F025. This migration must update Modules 6, 7, 8, 9, 11, 17, 18 and any external test-management links atomically. Do not partially rename references.
+The previous 28 decision-ID and 132 QA-ID collisions are resolved. The `SUBMIT-IV`, `SUBMIT-V`, and `SUBMIT-R` prefixes also separate the corresponding Module 6 rule sets from Module 3. Module 6 §8 and §19 validation series now have distinct identifiers. No QA case or product decision was added or removed.
 
 ## 3. Stale QA references corrected
 
@@ -82,86 +85,71 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 ## 5. Additional traceability observations
 
-- Module 3's adopted decision table uses local D01–D40 labels; surrounding text references them as SUB-D01–SUB-D40. Normalize this during the shared SUB namespace migration.
+- Module 3's adopted decision table now uses explicit SUB-D01–SUB-D40 identifiers in its first column.
 - Modules 10 and 11 QA files contain the higher counts listed above; their central index figures were stale.
 - Several modules explicitly mark tests as decision-gated, implementation-gated or unexecuted. No repository evidence shows that the QA cases across Modules 1–18 were executed in this review.
-- Until the Module 3/6 namespace is migrated, use the module path plus ID as the minimum trace key. Do not use bare SUB-QA-001 in global dashboards, defect reports or test-run records.
+- Module 3 and Module 6 now have distinct repository-wide decision/QA/rule prefixes. External test-management systems and exported historical runs still require reconciliation because they were not accessible in this repository review.
 
 ## 6. QA sign-off gate
 
-1. Approve the identifier migration and update all cross-references in one change.
+1. Verify this repository migration and separately reconcile external test-management exports and historical run references.
 2. Confirm every QA test maps to a function and owner decision or source rule.
 3. Distinguish decision-blocked, implementation-blocked, not-run and executed states.
 4. Add cross-module runs for membership/seat/enrollment; ProblemVersion/submission/evaluation; Lab/Assessment/Contest submissions; outbox/audit/notification; and certificate/analytics eligibility.
 5. Preserve the old identifier mapping when cases are renamed or split.
 
 
-## 7. Module 3 / Module 6 namespace migration map — verified proposal
+## 7. Module 3 / Module 6 namespace migration — completed
 
-**Status:** Repository reference scan completed for the functional specification set. The mapping below is a proposed, selective rename plan only. No decision IDs, QA IDs, test filenames, module references, or external test records have been renamed.
+**Status:** Implemented on branch `spec-repair` as one repository change and verified against affected files. This is an identifier/documentation migration only; no product decision or QA outcome changed.
 
-### 7.1 Canonical namespace proposal
+### 7.1 Canonical namespace after repair
 
-| Owner | Current decision namespace | Proposed decision namespace | Current QA namespace | Proposed QA namespace |
-|---|---|---|---|---|
-| Module 3 — Subscription & Seat Management | `SUB-D01–SUB-D40` | Retain `SUB-D01–SUB-D40` | `SUB-QA-001–SUB-QA-132` | Retain `SUB-QA-001–SUB-QA-132` |
-| Module 6 — Code Submission & Judge0 | `SUB-D01–SUB-D28` | `SUBMIT-D01–SUBMIT-D28` | `SUB-QA-001–SUB-QA-180` | `SUBMIT-QA-001–SUBMIT-QA-180` |
+| Owner | Decision IDs | QA IDs | Integration/validation requirements | Validation rules | Business rules | Decision document ID |
+|---|---|---|---|---|---|---|
+| Module 3 — Subscription & Seat Management | `SUB-D01–SUB-D40` | `SUB-QA-001–SUB-QA-132` | `SUB-V01–SUB-V10` | `SUB-V01–SUB-V10` | `SUB-R01–SUB-R10` | `DEZ-SUB-DEC-003` |
+| Module 6 — Code Submission & Judge0 | `SUBMIT-D01–SUBMIT-D28` | `SUBMIT-QA-001–SUBMIT-QA-180` | `SUBMIT-IV01–SUBMIT-IV15` (README §8) | `SUBMIT-V01–SUBMIT-V28` (README §19) | `SUBMIT-R01–SUBMIT-R20` (README §19) | `DEZ-SUBMIT-DECISIONS-006` |
 
-**Why this proposal:** Module 6 already owns the `SUBMIT-F001–SUBMIT-F025` function namespace. Using `SUBMIT-D` and `SUBMIT-QA` makes its decision and test identifiers consistent with its function identifiers, while preserving Module 3's existing Subscription `SUB` namespace.
+Module 6 §8 and §19 use distinct `SUBMIT-IV` and `SUBMIT-V` series. Module 3's existing Subscription identifiers remain unchanged.
 
-### 7.2 Exact collision and count effect
+### 7.2 Verified collision and inventory results
 
-- Decision collisions: `SUB-D01–SUB-D28` — 28 overlapping identifier strings.
-- QA collisions: `SUB-QA-001–SUB-QA-132` — 132 overlapping identifier strings.
-- Current module QA inventory: 2,523 test cases.
-- Current distinct bare QA ID strings: 2,391.
-- After an approved and complete Module 6 rename: 2,523 distinct bare QA ID strings, assuming the full repository and any connected test-management system are updated and no other collisions are introduced.
-- The inventory count remains 2,523; renaming does not add, remove, pass, or execute tests.
+- 28 decision IDs formerly overlapped; Module 6 now uses `SUBMIT-D`.
+- 132 QA IDs formerly overlapped; Module 6 now uses `SUBMIT-QA`.
+- Validation-rule prefix overlap is resolved by Module 6's `SUBMIT-V` prefix.
+- Business-rule prefix overlap is resolved by Module 6's `SUBMIT-R` prefix.
+- Module 6 §8 integration/validation requirement rows use `SUBMIT-IV01–SUBMIT-IV15`.
+- Module 6 §19 validation-rule and business-rule rows use `SUBMIT-V01–SUBMIT-V28` and `SUBMIT-R01–SUBMIT-R20`.
+- Module 6 decision document ID is `DEZ-SUBMIT-DECISIONS-006`; Module 3 remains `DEZ-SUB-DEC-003`.
+- QA inventory remains **2,523 rows**, now with **2,523 distinct bare QA row IDs**. No tests were added, removed, executed, or marked passed.
 
-### 7.3 Cross-reference ownership map
+### 7.3 Selective cross-reference migration
 
-Only references verified in the repository scan are listed below. The “proposed target” column applies only if the Module 6 namespace migration is approved.
+| File / location | Module 6 references migrated | Module 3 references intentionally retained |
+|---|---|---|
+| Module 6 `README.md` | All `SUB-D`, `SUB-QA`, `SUB-V`, `SUB-R` tokens → `SUBMIT-`; §8 V01–V15 → `SUBMIT-IV` | None found in Module 6 owner files |
+| Module 6 `ADOPTED-DECISIONS.md` | Decision IDs → `SUBMIT-D01–D28`; document ID renamed | None |
+| Module 6 `QA-TEST-CASES.md` | All 180 QA IDs and internal decision references → `SUBMIT-` | None |
+| Module 17 `FUNCTION-SPECIFICATIONS.md`, FSM-F004 | Submission lifecycle/rejudge references D05/D13/D14/D18/D20/D24/D28 → `SUBMIT-D` | FSM-F001/F007/F015 subscription references stay `SUB-D` |
+| Module 17 `QA-TEST-CASES.md` | FSM-QA-104 and FSM-QA-126–128 submission/rejudge references → `SUBMIT-D` | FSM-F015 Plan/quote/payment references stay `SUB-D` |
+| Module 17 `README.md` | Module 6 state reference D05 → `SUBMIT-D05` | College/Subscription D15 remains Module 3 `SUB-D15` |
+| Module 18 `FUNCTION-SPECIFICATIONS.md` | ERR-F003 D10/D28; ERR-F004/F005 D22; ERR-F009 D11/D12; ERR-F012 D19 → `SUBMIT-D` | ERR-F003 D34; ERR-F009 D30/D31/D34; ERR-F012 D38 remain Module 3 |
+| Module 18 README and QA | Module 6 idempotency, fairness and Judge0 retry/deadline references → `SUBMIT-D` | Payment/webhook/refund references D30/D31/D32/D34/D35 stay Module 3 |
+| Functional Specification index | Module 6 decision range updated to `SUBMIT-D01–D28` | Module 3 remains `SUB-D01–D40` |
+| Cross-module review | Module 6 references in Entity Schema, Event/State/Resilience, RBAC/Page/DB and Readiness updated | Module 3 financial references remain `SUB-D` |
 
-| File / location | Existing reference | Owner meaning | Proposed treatment |
-|---|---|---|---|
-| Module 6 `ADOPTED-DECISIONS.md` | `SUB-D01–SUB-D28` | Module 6 submission/Judge0 decisions | Rename all 28 IDs to `SUBMIT-D01–D28` |
-| Module 6 `QA-TEST-CASES.md` | `SUB-QA-001–180` | Module 6 submission/Judge0 QA cases | Rename all 180 IDs to `SUBMIT-QA-001–180`; update all references within the file |
-| Module 6 `README.md` | `SUB-D01–D28` | Module 6 target-decision trace and overview | Rename Module 6 decision references only |
-| `17. Functional State Machines/FUNCTION-SPECIFICATIONS.md`, FSM-F004 | `SUB-D05/D13/D14/D18/D20/D24/D28` | Module 6 submission lifecycle, processing, cancellation, rejudge, events and attempt atomicity | Change to corresponding `SUBMIT-D` references |
-| `18. Edge Cases & Failure Handling/FUNCTION-SPECIFICATIONS.md`, ERR-F003 | `SUB-D10/D28` | Module 6 submission idempotency and attempt replay | Change to `SUBMIT-D10/D28`; keep Module 3 `SUB-D34` unchanged |
-| Same file, ERR-F004 | `SUB-D22` | Module 6 submission rate/fairness limits | Change to `SUBMIT-D22` |
-| Same file, ERR-F005 | `SUB-D22` | Module 6 weighted fair scheduling for code submissions | Change to `SUBMIT-D22` |
-| Same file, ERR-F009 | `SUB-D11/D12` | Module 6 Judge0 retry/deadline/polling contract | Change to `SUBMIT-D11/D12`; retain Module 3 `SUB-D30/D31/D34` unchanged |
-| Same file, ERR-F012 | `SUB-D19` and `SUB-D38` | Module 6 academic source/history retention and Module 3 financial/subscription retention, respectively | Qualify as Module 6 `SUBMIT-D19`; preserve Module 3 `SUB-D38` |
-| `15. Audit Logging/FUNCTION-SPECIFICATIONS.md` | `SUB-D31/SUB-D37` | Module 3 failed/timed-out payment coverage and financial audit catalogue | Keep as Module 3 `SUB-D`; do not rename |
-| `15. Audit Logging/QA-TEST-CASES.md` | `SUB-D31/SUB-D37` | Module 3 payment-attempt audit coverage and metadata privacy | Keep as Module 3 `SUB-D`; do not rename |
-| `15. Audit Logging/README.md` | `SUB-D31/SUB-D37` | Module 3 financial audit ownership | Keep as Module 3 `SUB-D`; do not rename |
-| `17. Functional State Machines/FUNCTION-SPECIFICATIONS.md`, FSM-F001/F007/F015 | `SUB-D15`, `SUB-D11–D18`, `SUB-D02–D06/D11/D16/D27/D28/D30–D40` | Module 3 College/subscription, invoice/payment, Plan/quote/refund lifecycle | Keep as Module 3 `SUB-D`; do not rename |
-| Functional Specification index | Module 3 and Module 6 each show their current `SUB-D` ranges | Module-level summaries | After approval, change only Module 6 summary to `SUBMIT-D01–SUBMIT-D28` and update its wording; Module 3 remains `SUB-D` |
+### 7.4 Repository verification
 
-### 7.4 Repository scan result
+- Module 6's three owner files contain no remaining `SUB-D##`, `SUB-QA-###`, `SUB-V##`, or `SUB-R##` identifiers.
+- Module 6 has 180 `SUBMIT-QA-001–SUBMIT-QA-180` rows.
+- Module 3's adopted-decision table has 40 prefixed `SUB-D01–SUB-D40` rows.
+- All module QA files total 2,523 QA rows and 2,523 distinct bare row IDs.
+- Module 15 `SUB-D31/SUB-D37` references remain Module 3 financial audit references.
+- Module 17 FSM-F001/F007/F015 and Module 18 payment/subscription references remain Module 3 `SUB-D` where topics identify the commercial domain.
+- External test-management systems and exported historical runs were not accessible; only repository references were verified.
 
-The repository scan covered the Module 3 and 6 decision/README/QA files, Modules 1–2 and 4–5, Modules 7–16, Module 11 submodule documents, Modules 17–18, the Functional Specification index, the cross-module QA/readiness review and system reference.
+### 7.5 Migration result and remaining external dependency
 
-Verified findings:
+The earlier proposal is superseded by this completed repository-only namespace repair. Module 3 IDs and all product decisions remain unchanged. External test-management exports, defect links, dashboards, and historical run references require separate reconciliation before any external cutover.
 
-- Direct Module 6 decision cross-references outside its owner module were found in Module 17 FSM-F004 and Module 18 ERR-F003/F004/F005/F009/F012.
-- Module 15 contains `SUB-D31/SUB-D37` references owned by **Module 3**. These must remain unchanged.
-- Module 17's FSM-F001, FSM-F007 and FSM-F015 `SUB-D` references are owned by **Module 3** and must remain unchanged.
-- No `SUB-QA-###` cross-references were found outside the Module 3/6 QA owners and current identifier-traceability inventory in the scanned repository documents.
-- Modules 7–9, 10–14 and 16 did not contain direct `SUB-D` or `SUB-QA` references in the scanned files. Their integration links are primarily through function/event/owner contracts and must still be checked after the rename with a repository-wide search.
-- No external test-management system or exported reports were available in this repository scan. They remain a pre-cutover verification dependency.
-
-### 7.5 Controlled migration procedure
-
-1. Obtain explicit Product Owner approval for retaining Module 3 `SUB` and renaming Module 6 to `SUBMIT`.
-2. Freeze the reference inventory and export any connected test-management IDs, defect links, dashboards and historical run references.
-3. Generate an old-ID → new-ID mapping for all 28 Module 6 decisions and 180 Module 6 QA cases; preserve the Module 3 IDs unchanged.
-4. Update Module 6 owner files and the exact cross-reference rows listed in §7.3 in one atomic documentation change.
-5. Update the Functional Specification index and any cross-module references with module ownership explicit.
-6. Search the full repository for old Module 6 IDs and verify every remaining `SUB-D` occurrence belongs to Module 3.
-7. Verify all 2,523 QA cases remain present, the Module 6 QA sequence has no gaps, all references resolve, and the old-to-new map is retained.
-8. Update external systems only after their records are backed up and the same mapping is applied.
-9. Record approval, commit, validation output and test-management reconciliation evidence.
-
-**Current policy:** use the module path plus ID as the trace key until the rename is approved and verified. Do not use a bare `SUB-QA-001` or `SUB-D01` as a global identifier.
+**Current policy:** `SUB-` is reserved for Module 3 Subscription identifiers; `SUBMIT-` is reserved for Module 6 submission identifiers. Use the prefixed ID as the global trace key.

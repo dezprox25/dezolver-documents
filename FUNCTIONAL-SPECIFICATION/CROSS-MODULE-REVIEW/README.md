@@ -19,19 +19,19 @@ The 18 module specifications are present, but their target contracts do not yet 
 | QA cases documented | 2,523 |
 | Adopted decision rows in Modules 1–9 | 301 |
 | Open/deferred decision rows in Modules 10–18 | 218 |
-| Overlapping Module 3 / Module 6 decision IDs | SUB-D01–SUB-D28 |
-| Overlapping Module 3 / Module 6 QA IDs | SUB-QA-001–SUB-QA-132 |
-| Distinct QA ID strings after that collision | 2,391 |
+| Previous Module 3 / Module 6 decision-ID collision | 28 (resolved in repository) |
+| Previous Module 3 / Module 6 QA-ID collision | 132 (resolved in repository) |
+| Distinct QA ID strings after repair | 2,523 |
 | Application code changed | 0 |
 | QA execution performed | No |
 
-The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 and Module 6 each use SUB-QA identifiers, so the same 132 strings occur in both modules until an approved namespace migration is completed.
+The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 retains `SUB-QA`; Module 6 now uses `SUBMIT-QA`, so the repository contains 2,523 distinct bare QA row IDs. Module 6's validation and business-rule series also use `SUBMIT-IV`, `SUBMIT-V`, and `SUBMIT-R`.
 
 ## 2. Highest-priority findings
 
 | Priority | Finding | Why it blocks implementation | Detail |
 |---|---|---|---|
-| P0 | Module 3 and Module 6 share SUB-D and SUB-QA identifiers | A decision or test result cannot be identified from its ID alone | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
+| P0 (repository repair complete) | Module 3/6 previously shared SUB decision/QA/validation/business-rule identifiers | Repository references are now separated by owner; external test-management IDs and historical runs were not accessible for reconciliation | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 | P0 | Target identity/membership contract is missing from supplied schema | Role and organizational scope cannot be resolved from the schema alone | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
 | P0 | Canonical RBAC conflicts with adopted owner-module rules | The same role/resource may yield different action permissions depending on the matrix or module consulted | [RBAC/page/DB alignment](./RBAC-PAGE-DB-ALIGNMENT.md) |
 | P0 | A shared durable event/outbox/audit contract is assumed but absent from target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
@@ -65,7 +65,7 @@ The schema is a transcription of the conceptual ER diagram. Page–DB Mapping re
 | 3 — Subscription & Seats | 24 | 132 | 40 adopted | Plan, subscription, quote, invoice, webhook, refund and seat schema required |
 | 4 — Course & Enrollment | 25 | 180 | 40 adopted | Enrollment state, audience and outbox integration required |
 | 5 — Problem Management | 25 | 200 | 25 adopted | Problem status, audience and immutable version schema required |
-| 6 — Code Submission | 25 | 180 | 28 adopted | Option B persistence, processing state and identifier migration required |
+| 6 — Code Submission | 25 | 180 | 28 adopted | Option B persistence and processing-state schema required; SUBMIT identifier namespace established |
 | 7 — Evaluation | 25 | 200 | 27 adopted | Run/result persistence and Module 5/6 integration required |
 | 8 — Labs | 20 | 188 | 38 adopted | Revision, audience, attempt and score-history schema required |
 | 9 — Assessments | 22 | 188 | 36 adopted | Revision, attempt, score-history and result-release schema required |
@@ -109,6 +109,6 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 
 **Overall status: NOT IMPLEMENTATION-READY.**
 
-The adopted direction in Modules 1–9 is a useful product baseline, but implementation needs the identity/membership contract, canonical RBAC, domain schema deltas, durable event/outbox/audit contract and identifier collision resolved first. Modules 10–18 require their remaining owner decisions before their target behavior is treated as approved.
+The adopted direction in Modules 1–9 is a useful product baseline, but implementation needs the identity/membership contract, canonical RBAC, domain schema deltas, durable event/outbox/audit contract resolved first. The repository identifier collision is repaired; external test-management reconciliation remains. Modules 10–18 require their remaining owner decisions before their target behavior is treated as approved.
 
 The immediate next step is to close shared P0 contracts, then allow each owning module to close its decisions and schema migrations in dependency order. This review does not approve any new product behavior.

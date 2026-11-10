@@ -40,7 +40,7 @@
 | P0 | Problem lifecycle/audience | No Problem.status, ProblemSection or ProblemVersion | PROB-D02/D05/D17 require DRAFT/PUBLISHED/ARCHIVED, explicit audience and immutable published snapshots | M4–M7 | Blocking |
 | P0 | TestCase version binding | TestCase belongs only to Problem | PROB-D12/D13/D17 and EVAL-D09/D20 require ordered TestCase snapshots pinned to ProblemVersion | M5–M7 | Blocking |
 | P0 | CodeSubmission Option B | Existing CodeSubmission has judge0Token/verdict; no SubmissionRun/JudgeRun or ProcessingStatus | M6 adopts parent + SubmissionRun + JudgeRun, separate processing status, context and attempt data | M5–M9, M11 | Blocking |
-| P0 | Submission idempotency/outbox | No canonical submission idempotency/attempt/outbox model | SUB-D05/D10/D24/D28 require atomic creation, Student/context key, durable events and replay without extra attempt | M6, M9, M18 | Blocking |
+| P0 | Submission idempotency/outbox | No canonical submission idempotency/attempt/outbox model | SUBMIT-D05/D10/D24/D28 require atomic creation, Student/context key, durable events and replay without extra attempt | M6, M9, M18 | Blocking |
 | P1 | Lab revision/history | LabAssignment/LabSubmission lack revision and score history | LAB-D25–D34 require LabAssignmentRevision, pinned ProblemVersion, accepted timestamps, score history and one-to-one CodeSubmission relationship | M4–M8, M10 | Required |
 | P1 | Lab audience | No LabSection relation | LAB-D32 requires explicit Section targeting where SECTION_ONLY is used | M2, M4, M5, M8 | Required |
 | P0 | Assessment revisions/attempts | Only Assessment and AssessmentProblem | ASMT-D11–D24/D33–D35 require revision, attempt, section, result/history and integrity models | M6, M7, M9, M10, M17 | Blocking |

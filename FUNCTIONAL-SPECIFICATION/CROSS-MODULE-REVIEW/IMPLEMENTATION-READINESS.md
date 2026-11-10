@@ -20,7 +20,7 @@
 | 3 — Subscription & Seats | SUB-D01–D40 adopted | Plan/version, Subscription.PENDING/snapshot, quote/invoice terms, WebhookEvent, PaymentRefund and seat ledger | Adopted baseline / schema-blocked |
 | 4 — Course & Enrollment | COURSE-D01–D40 adopted | Enrollment state/history, audience, idempotent automatic enrollment events | Adopted baseline / integration-blocked |
 | 5 — Problem Management | PROB-D01–D25 adopted | Problem status, ProblemSection, immutable ProblemVersion and TestCase snapshots | Adopted baseline / schema-blocked |
-| 6 — Code Submission | SUB-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts, outbox and SUB namespace migration | Adopted baseline / schema + traceability blocked |
+| 6 — Code Submission | SUBMIT-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts and outbox | Adopted baseline / schema-blocked |
 | 7 — Evaluation | EVAL-D01–D27 adopted | Result/run persistence, hidden-data projections, Module 5/6 integration | Adopted baseline / integration-blocked |
 | 8 — Labs | LAB-D01–D38 adopted | LabAssignmentRevision, LabSection, attempt/version linkage and score history | Adopted baseline / schema-blocked |
 | 9 — Assessments | ASMT-D01–D36 adopted | AssessmentRevision/Attempt, section, score/history/integrity and Module 6/7 integration | Adopted baseline / schema-blocked |
@@ -137,7 +137,7 @@ This review does not approve options in those registers.
 
 ### 7.1 Correct current baseline
 
-The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases contain 132 overlapping identifier strings across Modules 3 and 6, leaving 2,391 distinct bare QA ID strings until the proposed namespace migration is approved and completed.
+The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases now have 2,523 distinct bare QA row IDs after the repository Module 3/6 namespace repair. The QA inventory count is unchanged.
 
 These are documentation inventory measures only. They do not indicate implementation or test completion.
 
@@ -159,7 +159,7 @@ The following nine two-deliverable batches are complete and recorded below:
 1. Identity/membership + RBAC contract.
 2. Event/outbox/recovery ownership proposal + readiness gates.
 3. Target schema blueprint + migration/backfill register.
-4. Module 3/6 decision and QA namespace collision map.
+4. Module 3/6 four-series identifier migration.
 5. Groups + Contests owner-contract reconciliation.
 6. Certificates + Notifications owner-contract reconciliation.
 7. Support Tickets + Audit producer-boundary reconciliation.
@@ -191,23 +191,23 @@ This gate permits estimation and detailed design; it does **not** mean productio
 **Current verdict:** Identity, RBAC, event ownership, target schema and migration planning are now consolidated as documentation artifacts. Physical schema approval, unresolved product decisions, migrations, implementation and QA evidence remain outstanding. Platform remains **NOT IMPLEMENTATION-READY**.
 
 
-### 7.6 Batch 4 — Identifier migration map completed
+### 7.6 Batch A — Module 3/6 identifier migration completed
 
-The Module 3/6 collision scan is complete across the repository documentation set. The detailed owner mapping and exact selective cross-reference list are in [QA and ID Traceability §7](./QA-AND-ID-TRACEABILITY.md#7-module-3--module-6-namespace-migration-map--verified-proposal).
+The four Module 3/6 identifier series were migrated selectively across the repository documentation set. The completed mapping and selective cross-reference record is in [QA and ID Traceability §7](./QA-AND-ID-TRACEABILITY.md#7-module-3--module-6-namespace-migration--completed).
 
 | Item | Result |
 |---|---|
-| Current collision | 28 decision IDs and 132 QA IDs |
-| Proposed convention | Keep Module 3 `SUB-D/SUB-QA`; migrate Module 6 to `SUBMIT-D/SUBMIT-QA` |
-| Verified external Module 6 decision cross-reference owners | Module 17 FSM-F004; Module 18 ERR-F003/F004/F005/F009/F012 |
+| Previous collisions | 28 decision IDs, 132 QA IDs, and shared SUB-V/SUB-R series |
+| Completed convention | Module 3 retains `SUB-`; Module 6 uses `SUBMIT-D/QA/V/R` and `SUBMIT-IV` in README §8 |
+| Verified internal cross-reference owners | Module 17 FSM-F004/QA; Module 18 ERR-F003/F004/F005/F009/F012; cross-review files updated |
 | Confirmed Module 3 references that must remain unchanged | Module 15 audit docs; Module 17 FSM-F001/F007/F015; Module 18 ERR-F003/F009/F012 |
 | External QA-ID references found in scanned repository | None outside Module 3/6 QA owners and trace inventory |
-| Identifier renames performed | **0** — pending explicit approval |
-| Required next action | Owner approval, then atomic rename and full old-ID scan |
+| Identifier renames performed | Module 6 decision, QA, validation, business-rule and decision-document IDs migrated; Module 3 retained |
+| Remaining external dependency | Test-management exports and historical run references were not accessible |
 
-The module QA inventory remains 2,523 cases. An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
+The module QA inventory remains 2,523 cases and now has 2,523 distinct bare QA row IDs. No QA test was executed or marked passed.
 
-**Batch 4 status:** Mapping and internal repository reference scan complete. ID migration itself is not approved or executed; external test-management links remain to be reconciled.
+**Batch A status:** Repository namespace migration complete and internal references verified. External test-management links and historical run references remain outside the repository evidence.
 
 
 ### 7.7 Batch 5 — Groups and Contests source reconciliation completed

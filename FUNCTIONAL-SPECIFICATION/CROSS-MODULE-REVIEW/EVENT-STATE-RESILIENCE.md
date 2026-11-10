@@ -29,7 +29,7 @@
 
 Several adopted owner modules rely on durable events:
 
-- M6 SUB-D03/D05/D24 needs async outbox/worker and committed accepted/started/graded/failed/rejudge events.
+- M6 SUBMIT-D03/D05/D24 needs async outbox/worker and committed accepted/started/graded/failed/rejudge events.
 - M7 EVAL-D22 emits SubmissionGraded after aggregate commit and dedupes eventId/runId.
 - M8 LAB-D35 requires durable outbox, at-least-once delivery and consumer dedupe.
 - M9 ASMT-D31/D35 requires safe outbox events and transactional attempt/revision/result side effects.
