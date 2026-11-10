@@ -377,3 +377,47 @@ Cross-module guardrails include: Module 1 must never emit credential material; M
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.
 5. Only approved decisions may be converted into target requirements.
+
+## 14. Module 14 Support Ticket audit boundary
+
+**Status:** Cross-module ownership guidance. This section does not adopt TICKET-D17, create a new audit event, or close AUD-D07–D20.
+
+### 14.1 Ownership
+
+- Module 14 owns the SupportTicket and TicketComment business records and must classify which ticket operations are audit-required.
+- Module 15 owns canonical AuditLog semantics, central event governance, actor/subject/target attribution, metadata privacy, visibility policy and retention decisions.
+- Module 13 owns notification delivery. NotificationType.TICKET does not imply an audit event and an audit event does not imply a notification.
+- Module 17 owns the shared transition framework; Module 14 owns its Ticket-specific transition graph.
+- Module 18 owns shared retry, idempotency and recovery. It does not choose which Ticket operation is business-critical or audit-required.
+
+### 14.2 Adopted audit rules that apply to any Ticket event
+
+1. The initiating authenticated user is the actor; an impersonated user, if applicable, is a separate subject context under AUD-D04; the SupportTicket or TicketComment is the affected target.
+2. For scoped staff viewers, AUD-D05 visibility must be derived from the affected target resource and bounded by the viewer's active membership. Actor or requester membership does not independently grant audit visibility.
+3. The current Ticket schema has collegeId but no direct Department/Section/Group scope field. Module 14 must define an authoritative ticket target-scope resolution before scoped audit visibility can be implemented. If scope is unknown or ambiguous, the record is hidden from scoped roles by default; Super Admin retains global view.
+4. AUD-D06 applies to every Ticket audit writer: strict per-event allowlist with default deny. Module 14 must list the exact permitted metadata keys and value shapes/types for each required ticket event before implementation.
+5. Do not persist raw ticket description, internal comment body, attachments, access credentials, secrets or unrestricted ticket/comment snapshots as audit metadata. A ticket identifier or safe status/action reference may be considered only if explicitly included in the event's allowlist.
+6. AUD-D03 applies to failures: a Ticket failure is audited only when Module 14 classifies that exact failure as required. No generic 4xx/5xx or all unauthorized ticket requests are automatically audited.
+7. AUD-D07/D08 still govern audit writer durability and duplicate handling. Do not silently catch audit persistence failure. Preserve LAB-D35 as a Lab-only fail-closed rule; it is not a global Ticket or platform policy.
+
+### 14.3 Required Module 14 producer manifest
+
+Before an event is treated as required, Module 14 must provide:
+
+| Manifest item | Required owner detail |
+|---|---|
+| Action/event name | Exact event name and the Ticket operation it represents |
+| Trigger | Successful operation and any explicitly classified failure condition |
+| Target | SupportTicket or TicketComment target type/ID and parent relationship where needed |
+| Actor/subject | Authenticated actor; separate impersonated subject only where relevant and allowlisted |
+| Context | Minimal event-specific metadata key/value allowlist, including types and value shapes |
+| Scope | Authoritative target-resource College/Department/Section resolution and behavior after reassignment/transfer |
+| Deduplication | Stable event identity/operation identity to be reconciled under AUD-D08 and Module 18 |
+| Durability | Required event delivery and operation response behavior, pending AUD-D07 and Module 18 |
+| Retention | Ticket and audit retention/legal-hold alignment, pending TICKET-D17/AUD-D10 |
+
+Potential candidate operations such as create, assign/reassign, public reply, internal comment, status change, escalation, resolution, closure, reopen and HOD verification are **not automatically mandatory events**. Module 14 must classify them; Module 15 then consolidates the resulting owner catalogue under AUD-D02/D03.
+
+### 14.4 Readiness
+
+Ticket event governance cannot be finalized from the current SupportTicket schema alone. TICKET-D05/D06/D07/D13/D17/D21/D22 must establish authoritative ticket scope, actor rights and record relationships; TICKET-D16 determines any notification linkage. AUD-D07–D20 remain governed by their own open decisions. No new AuditLog column or migration is implied.
