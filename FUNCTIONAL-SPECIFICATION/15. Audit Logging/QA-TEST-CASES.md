@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.4 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.5 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -71,7 +71,7 @@
 | AUD-QA-048 | F007 | Audit API fails on dashboard | Error/loading state; no crash or stale cross-scope data | AUD-D14 |
 | AUD-QA-049 | F007 | Dashboard activity click-through | Navigates to Audit Logs without bypassing access checks | Security |
 | AUD-QA-050 | F008 | Login success event exists and viewer filters security events | Event appears under approved taxonomy | AUD-D13 |
-| AUD-QA-051 | F008 | Login failure event occurs | Captured or excluded per approved failure coverage | AUD-D03 |
+| AUD-QA-051 | F008 | Login failure event occurs | Audit event is captured as required by AUTH-D15 and AUD-D03; credentials, passwords and authentication secrets are not recorded | AUTH-D15/AUD-D03/AUD-D06 |
 | AUD-QA-052 | F008 | MFA enrollment/failure event occurs | Category and event visibility follow policy | AUD-D13 |
 | AUD-QA-053 | F008 | Session revocation event occurs | Correct actor/target/session linkage follows policy | AUD-D13 |
 | AUD-QA-054 | F008 | Impersonation start/end events occur | Correct taxonomy and actor/subject attribution | AUD-D19 |
@@ -89,7 +89,7 @@
 | AUD-QA-066 | F010 | Audit database is unavailable | Apply fail-open/fail-closed policy and report failure | AUD-D07 |
 | AUD-QA-067 | F010 | Audit insert times out after DB may have committed | Retry behavior avoids uncontrolled duplicate events | AUD-D08 |
 | AUD-QA-068 | F010 | Audit event insert fails and is retried | Retry count/backoff/terminal failure follows policy | AUD-D07 |
-| AUD-QA-069 | F010 | Critical admin operation’s audit write fails | Operation behavior follows critical-action policy | AUD-D07 |
+| AUD-QA-069 | F010 | Required privileged Lab audit action cannot durably record its audit event | Lab operation fails closed per LAB-D35; do not generalize this Lab-owned rule to every module or action class | LAB-D35/AUD-D07 |
 | AUD-QA-070 | F010 | Non-critical operation’s audit write fails | Operation behavior follows fail-open/fail-closed policy | AUD-D07 |
 | AUD-QA-071 | F010 | Failure is caught by audit writer | Failure is observable through log/metric/alert policy | AUD-D07 |
 | AUD-QA-072 | F010 | Audit writer/outbox/queue is unavailable | Defined durability behavior; no silent loss | AUD-D07 |
@@ -103,13 +103,13 @@
 | AUD-QA-080 | F011 | Metadata exceeds approved size limit | Reject/truncate/summarize according to policy | AUD-D06 |
 | AUD-QA-081 | F011 | Viewer is less privileged than event metadata classification | Masked/omitted data returned | AUD-D16 |
 | AUD-QA-082 | F012 | Login success event is produced | Event persisted with approved identity attribution | AUD-D13 |
-| AUD-QA-083 | F012 | Login failure / invalid credential attempt occurs | Event captured or excluded per explicit policy | AUD-D03 |
+| AUD-QA-083 | F012 | Login failure / invalid credential attempt occurs | Audit event is captured under AUTH-D15/AUD-D03; do not persist the submitted password, token, MFA secret or raw credential payload | AUTH-D15/AUD-D03/AUD-D06 |
 | AUD-QA-084 | F012 | Logout or logout-all occurs | Event names and actor are consistent | AUD-D13 |
 | AUD-QA-085 | F012 | MFA enrollment or challenge fails | Event captures approved result/context without secret | AUD-D13 |
 | AUD-QA-086 | F012 | Admin revokes another user’s session | Actor and target are distinguished | AUD-D04 |
 | AUD-QA-087 | F012 | Impersonation begins | Actor admin and subject are distinguishable | AUD-D19 |
 | AUD-QA-088 | F012 | Impersonation action triggers interceptor and manual log path | Duplicate behavior matches approved dedupe/ownership policy | AUD-D08 |
-| AUD-QA-089 | F012 | Unauthorized operation is rejected (403) | Security failure event handled according to approved failure policy | AUD-D03 |
+| AUD-QA-089 | F012 | Unauthorized operation is rejected (403) | Audit only when the owning module has explicitly classified this authorization-failure condition as security-sensitive and required; a generic 403 is not automatically logged | AUD-D03 |
 | AUD-QA-090 | F012 | Authentication fails before principal is established | Anonymous/system actor policy is followed | AUD-D04 |
 | AUD-QA-091 | F013 | Authorized user requests export | Export only allowed fields and scoped records | AUD-D11 |
 | AUD-QA-092 | F013 | User attempts export without export permission | Deny; no file produced | AUD-D11 |
@@ -136,7 +136,7 @@
 | AUD-QA-106 | F009 | Developer reuses legacy read:audit permission string or legacy role names | Do not replace current target role matrix with legacy roles or permission names | RBAC |
 | AUD-QA-107 | F009 | Backend scope query uses legacy principal.tenantId and platform_admin bypass as target policy | Do not adopt legacy tenant predicate; target roles and scope model must follow target sources | AUD-D05 |
 | AUD-QA-108 | F001 | Developer treats the prior report's “89 annotated endpoints” as the target coverage catalogue | Do not infer target event coverage or use 89 as a target acceptance number | AUD-D02/D17 |
-| AUD-QA-109 | F001/F012 | Audit write is only triggered by successful handler emission; a 4xx/5xx request occurs | Do not assume legacy success-only behavior is the target failure-audit policy; apply approved coverage | AUD-D03 |
+| AUD-QA-109 | F001/F012 | Legacy success-only interceptor is used for a failed login, failed/timed-out payment attempt, and an unrelated generic 4xx/5xx | Failed login and failed/timed-out payment attempt are captured under AUTH-D15 and SUB-D31/SUB-D37; unrelated failures are not blanket-logged unless their owner catalogue explicitly classifies them | AUD-D03/AUTH-D15/SUB-D31/SUB-D37 |
 | AUD-QA-110 | F010 | Audit DB insert is invoked fire-and-forget and errors are swallowed with no observable failure | Do not copy silent audit loss as an accepted target reliability contract | AUD-D07/D18 |
 | AUD-QA-111 | F002 | New target event is written with no targetId/targetType and empty metadata by copying legacy interceptor behavior | Apply approved target context contract; no target/metadata omission rule is approved | AUD-D04/D06 |
 | AUD-QA-112 | F011 | Team assumes presence of legacy LogRedact metadata means all audit writes are redacted | Verify the actual redaction pipeline; target secret/PII allowlist remains required | AUD-D06 |
@@ -159,6 +159,7 @@
 ### Decision-dependent QA gates
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
 - **AUD-D02 is adopted:** use the central baseline anchors and the exact event catalogue owned by each relevant module. Module owners must classify applicable RBAC candidates as required or not required with rationale.
-- **AUD-D03–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
+- **AUD-D03 is adopted:** every successful catalogue-required action is audited; failures are audited only when the owner module classifies the failure as required. AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts are mandatory examples. Generic 4xx/5xx and ordinary 403 responses are not automatically audited.
+- **AUD-D04–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.

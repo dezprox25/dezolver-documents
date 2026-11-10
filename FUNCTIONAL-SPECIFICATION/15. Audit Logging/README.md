@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.4 — AUD-D01/D02 adopted; coverage governance recorded  
+**Version:** 0.5 — AUD-D01/D02/D03 adopted; failure coverage policy recorded  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -113,7 +113,7 @@ This specification captures:
 
 | ID | Function | Evidence / status |
 |---|---|---|
-| AUD-F001 | Record audit events for sensitive actions | Central baseline + module-owned catalogue governance adopted (AUD-D02); exact event names/triggers remain to be specified by each owning module |
+| AUD-F001 | Record audit events for sensitive actions | Successful catalogue-required operations and module-classified failures are covered by adopted AUD-D03; exact event names/triggers remain owner-module responsibilities |
 | AUD-F002 | Record actor/action/target/time/context fields | Source-confirmed schema fields; legacy resource/context capture defect reported |
 | AUD-F003 | Query and list audit logs | Page/entity mapping source-confirmed; legacy endpoint reported |
 | AUD-F004 | Filter/search audit logs | UI legacy filters reported; target filter vocabulary TBD |
@@ -124,7 +124,7 @@ This specification captures:
 | AUD-F009 | Enforce audit access permissions and data scope | Source-confirmed RBAC rules |
 | AUD-F010 | Handle audit write failures | Prior legacy failure mode reported; target durability policy TBD |
 | AUD-F011 | Redact/minimize sensitive metadata | Prior legacy dead redaction decorator reported; policy TBD |
-| AUD-F012 | Audit authentication and impersonation events | Module 1 AUTH-D15 adopts authentication, session, user-lifecycle, role/scope, impersonation and profile event scope; event taxonomy and actor/outcome detail remain open |
+| AUD-F012 | Audit authentication and impersonation events | Module 1 AUTH-D15 explicitly includes successful and failed login plus identity/session events; failed-login audit coverage is adopted under AUD-D03, while taxonomy and actor/outcome representation remain open |
 | AUD-F013 | Retain, export, or purge audit records | No source-defined export/retention/purge behavior; capability/policy TBD |
 
 ## 8. Data and state reference
@@ -199,7 +199,7 @@ Audit events are modeled as historical records. The source schema contains no st
 | Persistence model | Backend Prisma defines AuditEntry in audit.audit_entries; its fields and lengths differ from the conceptual target AuditLog. | Canonical target field names are adopted under AUD-D01; explicit legacy translation is summarized in §8.2. No migration or runtime persistence design is approved. |
 | Write instrumentation | AuditAction metadata decorator exists; AuditInterceptor reads it and invokes an audit insert after a successful handler emission. | The target event catalogue and required coverage are not specified by the schema or RBAC. Do not infer target annotation coverage from legacy instrumentation. AUD-D02/D17. |
 | Event context | The interceptor writes actor/action/IP/user-agent but does not populate resourceType or resourceId and hardcodes metadata to {}. | Target event context, target attribution, and metadata allowlist remain policy decisions. Do not copy the legacy omissions as target rules. AUD-D04/D06. |
-| Failure capture and durability | The interceptor uses RxJS tap for successful emissions, creates a fire-and-forget Prisma write, and swallows rejected insert promises with an empty catch. Failed request paths do not run that success callback. | Fail-open/fail-closed behavior, durability, outbox/transaction strategy, retry, observability, and failure coverage remain open. AUD-D03/D07/D08/D17/D18. |
+| Failure capture and durability | The interceptor uses RxJS tap for successful emissions, creates a fire-and-forget Prisma write, and swallows rejected insert promises with an empty catch. Failed request paths do not run that success callback. | AUD-D03 now requires module-classified failures as well as successful catalogue-required actions; legacy success-only instrumentation is not the target rule. Audit-store durability, fail-open/fail-closed behavior, retry, and observability remain AUD-D07/D08/D17/D18. |
 | Redaction | LogRedact metadata and redactFields helper exist, but AuditInterceptor does not read the redaction metadata key or call the helper. | No legacy redaction guarantee is adopted. Target metadata allowlist and secret/PII policy remain AUD-D06. |
 | Actor/impersonation | Auth service directly writes user.login.success and user.impersonate.start; the impersonation controller is also decorated with the same user.impersonate.start action. | Actor/subject representation and duplicate-event policy remain AUD-D04/D08/D19. |
 | Query API | Backend exposes GET /audit/entries with action, actorUserId, from, to, limit (default 50), and cursor filters. Access requires legacy read:audit. | Target sources do not specify API routes, parameters, defaults, DTOs, or pagination. Do not treat this endpoint as approved. AUD-D12/D16. |
@@ -236,7 +236,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - The module owning the business operation defines the functional event trigger and expected business context. Module 15 maintains the shared audit policy and consolidated coverage view.
 - A database write is not automatically an audit event merely because it is a write. Routine page views/reads are not automatically included; read/access auditing must be explicitly classified.
 - A prior legacy endpoint/decorator count is not a target coverage catalogue. Historical instrumentation is evidence only and cannot replace module-owned catalogues.
-- AUD-D03–D08, AUD-D13, and AUD-D15–D20 continue to govern success/failure capture, actor/subject attribution, scope, metadata/privacy, durability, duplicates, taxonomy, IP/user-agent, cross-module contract, audit integrity/access, and retention. AUD-D02 does not resolve those separate decisions.
+- AUD-D04–D08, AUD-D13, and AUD-D15–D20 continue to govern actor/subject attribution, scope, metadata/privacy, durability, duplicates, taxonomy, IP/user-agent, cross-module contract, audit integrity/access, and retention. AUD-D03 separately defines which module-classified failures are audit events; it does not define outcome storage or audit-store durability.
 
 | Owner / evidence | Adopted or source-defined coverage to carry into the catalogue |
 |---|---|
@@ -245,13 +245,38 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 | Module 3 — SUB-D37 | Plan versions; quotes; subscription changes; invoices; payment attempts/confirmation/refunds; seat purchases/allocations/overrides; access impact |
 | Remaining owning modules — RBAC source | Course/Lab/academic-resource administration; Assessment/Contest administration; Group membership/access; important configuration and other sensitive administrative operations. Exact event inclusion must be decided and documented by the relevant owner module. |
 
+### 9.3 Success and failure event coverage — AUD-D03
+
+**Decision:** Option A — successful catalogue-required actions plus failures explicitly classified by the owning module. Adopted by the product owner on 2026-11-10.
+
+- Every successful operation included in an approved owner-module event catalogue must produce its defined audit event.
+- A failed operation produces an audit event only when the owning module has explicitly classified that failure condition as audit-required. The module must identify the failure class/trigger in its catalogue; the rule is not a blanket instruction to log all failed requests.
+- Existing adopted failure anchors remain mandatory:
+  - **Failed login:** Module 1 AUTH-D15 explicitly includes successful and failed login. Failed login attempts must therefore be audited, without recording passwords, tokens, MFA secrets, recovery codes, or raw credential payloads.
+  - **Failed or timed-out payment attempt:** Module 3 SUB-D31 requires failed/time-out attempts to remain traceable, while SUB-D37 adopts audit coverage for payment attempts. Treat the failed/time-out attempt as part of the Module 3 audited payment-attempt catalogue; preserve its retry/reconciliation identity and never fabricate payment success.
+  - **Other security/authorization failures:** capture only where the owner module classifies the failure as security-sensitive and required. A 403 response by itself does not automatically create an audit event.
+- Do not automatically audit every HTTP 4xx/5xx, validation error, malformed request, ordinary business-rule rejection, or dependency error. The owning module may classify a specific failure class as required where the risk and expected value justify it.
+- **Audit persistence failure is a separate concern:** failure to durably write a required audit event is governed by AUD-D07/D08 and Module 18, not by the business-operation failure rule in AUD-D03.
+- **Preserve the Module 8 exception:** LAB-D35 requires fail-closed behavior for required privileged Lab audit actions when audit cannot be durably recorded. This remains a Lab-owned adopted rule; it must not be generalized to every module without owner approval.
+- AUD-D03 does not add a `result`/`status` column to the canonical AuditLog schema. How an event's outcome is represented in the action name, metadata, or shared event envelope remains a separate schema/privacy/contract question under AUD-D06/D13/D17.
+
+| Failure category | Audit requirement after AUD-D03 | Owner evidence |
+|---|---|---|
+| Successful catalogue-required operation | Audit event required | AUD-D02 and owning module catalogue |
+| Failed login | Audit event required | AUTH-D15 |
+| Failed/timed-out payment attempt | Audit event required as a classified payment-attempt event; preserve retry/reconciliation linkage | SUB-D31 and SUB-D37 |
+| Specific authorization/security failure | Audit only when the owning module explicitly classifies it as required | RBAC source says failed operations may be recorded where required; owner catalogue must define scope |
+| Ordinary validation/business-rule rejection or generic 4xx/5xx | No blanket audit event; owner may explicitly classify a particular condition | AUD-D03 |
+| Audit writer/database/queue unavailable | Apply AUD-D07/D08 and Module 18; do not confuse persistence failure with business-operation failure | AUD-D07; Module 18 |
+| Required privileged Lab audit action cannot be durably recorded | Fail closed for the Lab-owned action class | LAB-D35; do not generalize globally |
+
 ## 10. Decision log
 
 | ID | Decision required | Options / considerations | Status |
 |---|---|---|---|
 | AUD-D01 | Canonical audit field naming and schema | Adopt the conceptual target `AuditLog` schema as canonical; explicitly map legacy fields only where migration/integration requires it | **Adopted — Option A (2026-11-10)** |
 | AUD-D02 | Audit event coverage catalogue | Central mandatory baseline anchors from adopted owner decisions plus detailed event catalogues owned by each relevant module; owners classify source RBAC candidates as required/not required with rationale | **Adopted — Option A (2026-11-10)** |
-| AUD-D03 | Success and failure event coverage | Success only; all relevant 4xx/5xx; selected security failures; avoid noise/PII | Open |
+| AUD-D03 | Success and failure event coverage | Audit every successful catalogue-required action; also audit only those failed conditions explicitly classified as required by the owning module, preserving adopted failed-login and failed/timed-out payment-attempt requirements; do not log every 4xx/5xx | **Adopted — Option A (2026-11-10)** |
 | AUD-D04 | Actor vs subject/target representation | Actor only; actor + subject + target; impersonation actor/subject separation | Open |
 | AUD-D05 | Tenant/department/section scope semantics | Scope by target resource, actor, both, or a special global-audit permission | Open |
 | AUD-D06 | Metadata allowlist and PII redaction | Explicit per-event allowlist, structured schema, redaction policy, secret exclusion | Open |
@@ -272,6 +297,8 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 
 
+**AUD-D03 decision record — 2026-11-10:** Option A was selected by the product owner. Every successful catalogue-required action must generate its defined audit event. A failed operation must generate an audit event only when the owning module explicitly classifies that failure condition as required. This preserves mandatory failed-login capture in AUTH-D15 and failed/timed-out payment-attempt traceability/audit in SUB-D31/SUB-D37. Other security/authorization failures may be captured when explicitly classified; ordinary 403s and generic 4xx/5xx are not automatically audited. Audit-writer/database/queue failures remain AUD-D07/D08/Module 18, and LAB-D35 remains a Lab-only fail-closed rule for required privileged Lab audit actions. AUD-D03 does not add a result/status column or determine the event outcome representation. No implementation is authorized.
+
 **AUD-D02 decision record — 2026-11-10:** Option A was selected by the product owner. Audit governance uses a central mandatory baseline plus module-owned event catalogues. The concrete baseline anchors are existing adopted event scopes from Module 1 AUTH-D15, Module 2 ORG-D04/ORG-D22/ORG-D27, and Module 3 SUB-D37. Additional candidate actions are drawn from the source RBAC audit list and must be classified by their owning module as required or not required, with rationale. Each owner defines the precise event names and triggers. This decision does not make every database write or routine read auditable; it does not resolve success/failure coverage, actor/subject fields, scope, metadata, retention, event envelope, durability, or deduplication; and it does not authorize implementation.
 
 **AUD-D01 decision record — 2026-11-10:** Option A was selected by the product owner. The conceptual target `AuditLog` fields listed in §8.1 are canonical: `id`, `action`, `actorId`, `targetId`, `targetType`, `metadata`, `ipAddress`, `userAgent`, and `createdAt`. Archived `AuditEntry` names such as `actorUserId`, `resourceId`, `resourceType`, and `occurredAt` are legacy-only and require an explicit mapping if encountered during migration or integration. This is a documentation/product decision only. It does not authorise schema migrations, database changes, code changes, or implementation. `tenantId`, `subjectId`, and result/status semantics are not added by this decision; related questions remain with AUD-D04, AUD-D05, and their respective owner decisions.
@@ -282,7 +309,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - **Product approval:** Pending.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
-- **Implementation readiness:** Not ready until the remaining decisions AUD-D03–D20, exact module-owned event catalogues, and required product, security/privacy, and architecture approvals are complete.
+- **Implementation readiness:** Not ready until the remaining decisions AUD-D04–D20, exact module-owned event catalogues, outcome representation, durability/privacy contracts, and required product, security/privacy, and architecture approvals are complete.
 - **Repository status:** Draft; commit does not imply approval.
 
 ## 12. Readiness checklist
@@ -296,13 +323,14 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - [x] Function-level specifications and QA companion created.
 - [ ] Canonical schema/DTO approved.
 - [x] Event coverage governance model (central baseline + module-owned catalogues) adopted under AUD-D02.
-- [ ] Exact event lists, success/failure capture, and cross-module producer contract completed.
+- [ ] Exact module-owned event lists and cross-module producer contract completed.
+- [ ] Outcome representation, audit durability, privacy, and retention approved.
 - [ ] Retention/export/privacy/security policy approved.
 - [ ] Target requirements approved.
 
 ## 13. Review and approval workflow
 
-1. Product reviews the remaining decisions AUD-D03–D20 and completes the exact event catalogues with each owning module.
+1. Product reviews the remaining decisions AUD-D04–D20 and completes the exact event catalogues with each owning module.
 2. Security/privacy reviews event coverage, metadata, failure capture, actor attribution, and retention.
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.

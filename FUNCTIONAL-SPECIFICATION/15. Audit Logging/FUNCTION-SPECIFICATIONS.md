@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.4 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.5 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -31,9 +31,9 @@
 
 | Target function / concern | Legacy source evidence | Target boundary / decision gate |
 |---|---|---|
-| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads action metadata and writes after successful handler emission. | Legacy instrumentation does not define target coverage. AUD-D02 adopts a central mandatory baseline grounded in AUTH-D15, ORG-D04/D22/D27 and SUB-D37, plus exact event catalogues owned by each relevant module. AUD-D03/D17 remain open for failure coverage and shared contract. |
+| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads action metadata and writes after successful handler emission. | AUD-D02 adopts a central baseline plus owner catalogues. AUD-D03 now requires every successful catalogue-required action and only explicitly module-classified failures (including AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts). Generic 4xx/5xx are not automatically logged; outcome/event envelope contract remains AUD-D17. |
 | AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | Canonical target field names are adopted under AUD-D01; actor/subject semantics, target resolution, and event context remain open. AUD-D04/D06. |
-| AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Failure coverage, durability, retries, and failure visibility remain open. AUD-D03/D07/D08/D18. |
+| AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Business-operation failure coverage is governed by adopted AUD-D03; audit-store durability, retry, and visibility remain open under AUD-D07/D08/D18. Preserve LAB-D35 as a Lab-only fail-closed rule. |
 | AUD-F011 redaction | LogRedact and redactFields exist, but the audit interceptor does not inspect their metadata or invoke the redaction helper. | Do not treat legacy decorator presence as functioning redaction. AUD-D06. |
 | AUD-F012 identity events | Auth service writes user.login.success and user.impersonate.start; impersonation controller also carries AuditAction(user.impersonate.start). | Event taxonomy, actor/subject, and duplicate policy remain open. AUD-D04/D08/D13/D19. |
 | AUD-F003/F004/F005 query | Legacy GET /audit/entries filters by action, actorUserId, from, to, limit (default 50), and cursor; order is occurredAt DESC without explicit stable ID tie-break. | Endpoint, filters, pagination, ordering, and DTO are not target contracts. AUD-D01/D12/D16; Module 18. |
@@ -53,7 +53,7 @@ The old frontend platform/audit route only admits platform_admin and platform_mo
 
 ## AUD-F001 — Record a sensitive action
 
-**Evidence/status:** Source-confirmed audit intent; AUD-D02 central-baseline + module-owned-catalogue governance adopted; exact event names/triggers remain to be specified by each owning module; archived write instrumentation is historical evidence only.  
+**Evidence/status:** Source-confirmed audit intent; AUD-D02 coverage governance and AUD-D03 success/classified-failure rules adopted; exact event names/triggers and outcome representation remain to be specified; archived write instrumentation is historical evidence only.  
 **Actors:** Authenticated user, service/system actor, controller/service producing a sensitive action.  
 **Entry:** Successful or failed operation requiring an audit event.
 
@@ -92,9 +92,10 @@ Record an event that can answer who performed what action, against which target,
 - **LEGACY-SOURCE-VERIFIED:** `AuditAction` decorator and global `AuditInterceptor` are present. The interceptor writes audit entries after successful handler emissions; it derives the actor from the principal but leaves resource fields unset and writes empty metadata. The prior report's 89 endpoint count was not independently recounted.
 
 ### Success / failure
-- Success response and event acknowledgement semantics are TBD.
-- Audit persistence failure must not silently be interpreted as success until fail-open/fail-closed policy is decided.
-- Retry/deduplication semantics are AUD-D08 and Module 18.
+- Each successful operation classified as audit-required must produce its defined audit event.
+- A failed operation produces an audit event only when its failure condition is explicitly classified as required by the owning module. Failed login (AUTH-D15) and failed/timed-out payment attempts (SUB-D31/SUB-D37) are adopted examples; generic 4xx/5xx are not automatically logged.
+- Outcome representation and acknowledgement contract remain open under AUD-D06/D17; no result/status column is added by AUD-D03.
+- Audit persistence failure follows AUD-D07/D08 and Module 18.
 
 ### Acceptance criteria
 - An approved audit-required operation produces a record with correct actor/action/time.
@@ -103,7 +104,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02 adopted:** central baseline + module-owned catalogues (AUTH-D15, ORG-D04/D22/D27, SUB-D37 anchors). **Unresolved:** AUD-D03, D04, D06, D07, D08, D17, and exact owner-module event lists.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Unresolved:** AUD-D04, D06, D07, D08, D17, outcome representation, and exact owner-module event lists.
 
 ---
 
@@ -453,6 +454,7 @@ Define how the application behaves when it cannot persist a required audit event
 - No silent catch-and-ignore without approved observability.
 - Retry/deduplication behavior is AUD-D08 and Module 18.
 - Transactional atomicity vs asynchronous durability is AUD-D07.
+- Preserve Module 8 LAB-D35: required privileged Lab audit actions fail closed if audit cannot be durably recorded. This is a Lab-owned adopted rule, not a global fail-closed rule for all modules.
 
 ### Acceptance
 - Audit failures are observable.
@@ -500,21 +502,17 @@ AUD-QA-074–081, AUD-QA-112, AUD-QA-122. **Unresolved:** AUD-D06, D15, D16.
 
 ## AUD-F012 — Record authentication, session, and impersonation events
 
-**Evidence/status:** Business/RBAC sources identify security audit relevance; archived auth service writes login-success and impersonation events. Exact target coverage and attribution TBD.  
+**Evidence/status:** AUTH-D15 adopts successful and failed login plus identity/session event coverage; AUD-D03 adopts owner-classified failure capture. Event taxonomy, actor attribution and outcome representation remain decision-dependent.  
 **Actors:** Auth service, session service, security controller, admin initiating impersonation.
 
 ### Purpose
 Provide traceability for security-sensitive identity lifecycle actions.
 
-### Event categories to review (not approved coverage)
-- Login success/failure.
-- Logout / logout-all.
-- MFA enrollment, challenge, failure, recovery.
-- Session/token revocation.
-- Impersonation start/end.
-- Role/permission changes.
-- Access denied / authorization failures.
-- Account suspension/deletion.
+### Adopted event scope and remaining catalogue detail
+- AUTH-D15 requires successful/failed login, logout/session revocation, password/MFA changes, user create/update/suspend/deactivate, role/scope changes, impersonation, and profile changes.
+- AUTH-D15 does not itself enable MFA; MFA events apply when the feature is available.
+- Specific authorization-denial events are included only when the relevant owner module classifies the failure as required; not every 403 is audited.
+- Exact event names, anonymous actor representation, and the event outcome field/metadata mapping remain open under AUD-D04/D06/D13/D17.
 
 ### Candidate flow
 1. Identity/security operation occurs.
@@ -527,8 +525,9 @@ Provide traceability for security-sensitive identity lifecycle actions.
 ### Rules/gaps
 - Actor vs impersonated user must not be conflated.
 - Never store raw token, password, MFA secret, or recovery code.
-- Failure event inclusion and authentication-before-principal behavior are TBD.
-- Legacy prior-audit report claims login success is manually logged and impersonation may be double-logged; validate and decide expected behavior.
+- Failed login capture is required by AUTH-D15 and AUD-D03. Other failed authentication/security conditions must follow explicit owner-module classification.
+- Authentication failures before principal establishment still require actor/anonymous representation policy under AUD-D04.
+- Legacy prior-audit report claims login success is manually logged and impersonation may be double-logged; target duplicate behavior remains AUD-D08/D19.
 
 ### Acceptance
 - Security events have consistent taxonomy and attribution.
@@ -537,7 +536,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 - Failed authentication/security events follow approved coverage.
 
 ### QA trace
-AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **Unresolved:** AUD-D03, D04, D08, D13, D19.
+AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **AUD-D03 adopted:** failed login is required; other failures need owner classification. **Unresolved:** AUD-D04, D08, D13, D19, and outcome representation.
 
 ---
 
@@ -583,5 +582,5 @@ AUD-QA-091–098, AUD-QA-119. **Unresolved:** AUD-D09, D10, D11, D20.
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01 and AUD-D02 adopted; remaining open decisions AUD-D03–D20 |
+| Product/security decisions | AUD-D01–D03 adopted; remaining open decisions AUD-D04–D20 |
 | Implementation readiness | Blocked until applicable decisions are approved |
