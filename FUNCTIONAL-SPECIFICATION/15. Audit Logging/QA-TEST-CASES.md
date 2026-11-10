@@ -126,7 +126,7 @@
 
 | Test ID | Function | Scenario / steps | Expected result | Trace |
 |---|---|---|---|---|
-| AUD-QA-099 | Crosswalk | Compare archived AuditEntry model with target conceptual AuditLog | Preserve the schema divergence; do not silently replace or alias the target model | AUD-D01 |
+| AUD-QA-099 | F001/F002 crosswalk | Compare archived AuditEntry model with target conceptual AuditLog | Preserve the schema divergence; use canonical target field names and require explicit mapping; do not silently replace or alias the target model | AUD-D01 |
 | AUD-QA-100 | F002/F009 | Implementation persists legacy tenantId as though it were a target AuditLog field | Do not add tenantId to canonical AuditLog; define any required scope relationship separately under AUD-D05 | AUD-D01/D05 |
 | AUD-QA-101 | F002 | Implementation maps legacy actorUserId directly to target actorId without an explicit mapping contract | Require an explicit migration/integration mapping and actor-semantics check; do not silently treat field names as interchangeable | AUD-D01/D04 |
 | AUD-QA-102 | F002/F006 | Implementation maps legacy resourceId/resourceType directly to target targetId/targetType | Require explicit target mapping and type validation; preserve target field limits | AUD-D01 |

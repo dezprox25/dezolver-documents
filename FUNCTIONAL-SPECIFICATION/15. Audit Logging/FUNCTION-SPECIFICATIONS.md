@@ -103,7 +103,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008. **Unresolved:** AUD-D02, D03, D04, D06, D07, D08, D17.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **Unresolved:** AUD-D02, D03, D04, D06, D07, D08, D17.
 
 ---
 
@@ -151,7 +151,7 @@ Attach correct identity and resource context to an audit event.
 - Unknown identity/target cases are represented according to policy.
 
 ### QA trace
-AUD-QA-009–015. **AUD-D01 adopted** for canonical target field names. **Unresolved:** AUD-D04, D06, D15, D19.
+AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01 adopted** for canonical target field names. **Unresolved:** AUD-D04, D06, D15, D19.
 
 ---
 
@@ -199,7 +199,7 @@ Retrieve authorized audit events for investigation and compliance review.
 - Response schema matches frontend DTO and envelope.
 
 ### QA trace
-AUD-QA-016–024. **Unresolved:** AUD-D05, D12, D16, D20.
+AUD-QA-016–024, AUD-QA-105, AUD-QA-115, AUD-QA-123. **Unresolved:** AUD-D05, D12, D16, D20.
 
 ---
 
@@ -241,7 +241,7 @@ Narrow audit results to a useful subset without weakening access controls.
 - Security-category results match the approved event taxonomy.
 
 ### QA trace
-AUD-QA-025–031. **Unresolved:** AUD-D12, D13.
+AUD-QA-025–031, AUD-QA-123. **Unresolved:** AUD-D12, D13.
 
 ---
 
@@ -282,7 +282,7 @@ Concurrent inserts and changes in sort keys require a chosen consistency strateg
 - Cursor validation and invalid-cursor response are defined.
 
 ### QA trace
-AUD-QA-032–038. **Unresolved:** AUD-D12, D05, Module 18.
+AUD-QA-032–038, AUD-QA-115, AUD-QA-118. **Unresolved:** AUD-D12, D05, Module 18.
 
 ---
 
@@ -314,7 +314,7 @@ Inspect a single event with permitted actor, target, timestamp, and contextual d
 - Missing target/actor does not crash the page.
 
 ### QA trace
-AUD-QA-039–044. **Unresolved:** AUD-D06, D05, D16.
+AUD-QA-039–044, AUD-QA-102, AUD-QA-116, AUD-QA-120. **Unresolved:** AUD-D06, D05, D16.
 
 ---
 
@@ -384,7 +384,7 @@ Inspect security-related actions such as authentication, MFA, session revocation
 - Failure event policy is explicit.
 
 ### QA trace
-AUD-QA-050–056. **Unresolved:** AUD-D03, D13, D19.
+AUD-QA-050–056, AUD-QA-114. **Unresolved:** AUD-D03, D13, D19.
 
 ---
 
@@ -421,7 +421,7 @@ Prevent disclosure of audit data to unauthorized users or across organizational 
 - Role changes are reflected according to token/session authorization policy (Module 1).
 
 ### QA trace
-AUD-QA-057–065. **Unresolved:** AUD-D05, D16.
+AUD-QA-057–065, AUD-QA-100, AUD-QA-106, AUD-QA-107, AUD-QA-117, AUD-QA-121. **Unresolved:** AUD-D05, D16.
 
 ---
 
@@ -461,7 +461,7 @@ Define how the application behaves when it cannot persist a required audit event
 - Retries do not create uncontrolled duplicates.
 
 ### QA trace
-AUD-QA-066–073. **Unresolved:** AUD-D07, D08, D17.
+AUD-QA-066–073, AUD-QA-110. **Unresolved:** AUD-D07, D08, D17.
 
 ---
 
@@ -494,7 +494,7 @@ Preserve useful forensic context while avoiding unnecessary sensitive-data captu
 - Authorized display still masks fields not approved for that viewer.
 
 ### QA trace
-AUD-QA-074–081. **Unresolved:** AUD-D06, D15, D16.
+AUD-QA-074–081, AUD-QA-112, AUD-QA-122. **Unresolved:** AUD-D06, D15, D16.
 
 ---
 
@@ -537,7 +537,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 - Failed authentication/security events follow approved coverage.
 
 ### QA trace
-AUD-QA-082–090. **Unresolved:** AUD-D03, D04, D08, D13, D19.
+AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **Unresolved:** AUD-D03, D04, D08, D13, D19.
 
 ---
 
@@ -573,7 +573,7 @@ A retention/export policy and authorization matrix must be approved before behav
 - Export/purge activity is traceable if approved.
 
 ### QA trace
-AUD-QA-091–098. **Unresolved:** AUD-D09, D10, D11, D20.
+AUD-QA-091–098, AUD-QA-119. **Unresolved:** AUD-D09, D10, D11, D20.
 
 ---
 
