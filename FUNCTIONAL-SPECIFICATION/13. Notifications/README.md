@@ -258,3 +258,58 @@ See [NOTIF decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). All open it
 - [x] Source discrepancies preserved.
 - [ ] Product decisions resolved.
 - [ ] Target behavior approved.
+
+
+## 13. Cross-module reconciliation after Modules 1–12 adoption
+
+**Purpose:** Establish what notification infrastructure is already constrained by the target schema and owner decisions. This section does not adopt NOTIF-D01–D28, choose delivery channels or authorize new Notification fields.
+
+### 13.1 Target schema contract already established
+
+The target Notification is a **per-recipient inbox record** with the supplied fields only:
+
+| Field | Source meaning | Contract boundary |
+|---|---|---|
+| id | Notification record identity | Server-generated |
+| recipientId | User who receives this record | Derived from trusted owner-event recipient resolution; client must not select arbitrary recipients |
+| title | varchar(255) | Content and blank/size policy still open |
+| message | text | Safe minimal text projection; exact format/size policy open |
+| type | NotificationType enum | Category: SYSTEM, ASSIGNMENT, GRADE, CONTEST, BILLING, TICKET; enum does not define trigger, recipient, template or channel |
+| linkUrl | varchar(1024) | Not an authorization token; destination must reauthorize. Scheme/host allowlist remains NOTIF-D18 |
+| isRead | boolean | Inbox read state only; not email/realtime delivery state |
+| createdAt | timestamp | Server-generated; exact initial-state/ordering policy remains open |
+
+The schema does **not** contain sender/creator, channel, deliveryStatus, attemptCount, deliveredAt, readAt, dismissedAt, archivedAt, preference, template version or per-channel delivery history. Do not silently add or infer these fields.
+
+### 13.2 Owner-authoritative producer and consumer boundaries
+
+| Producer / owner | Existing target contract | Notification implication | Decision boundary |
+|---|---|---|---|
+| Module 1 — Authentication | AUTH decisions select security email events for password changed/reset and email changed; reset token is single-use and 15-minute. MFA toggle, role/scope change, suspension/deactivation and new-device email are not selected under current decisions. | Keep secure account emails separate from inbox content; never place reset tokens or credentials in a Notification record. | NOTIF must decide whether any approved AUTH security event also creates an in-app record and which channel policy applies. |
+| Module 3 — Billing | SUB-D12 allows configurable renewal reminders; Modules 3 owns invoice/payment/subscription facts and financial recipients. | Billing facts originate in Module 3. Resolve recipient from approved College billing contacts; do not use a College ID as an email address. | Exact reminder events, recipient/contact precedence, email/in-app policy and templates remain open. |
+| Module 4 — Course & Enrollment | COURSE-D11–D16 define automatic eligible enrollment, idempotency and withdrawal; COURSE-D38 makes completion HOD-verified. | Do not infer Course completion from solving Problems/Labs/Assessments/Contests. Any enrollment/completion notice must be tied to the actual owner event. | Which Course events create a notification and the corresponding recipients/channels remain NOTIF choices. |
+| Modules 6–7 — Submission/Evaluation | Module 7 emits SubmissionGraded after aggregate commit; Module 6/7 owns safe result data and hidden-case privacy. | A grading notification, if approved, must use only a safe committed result projection; no code, Judge0 tokens or hidden-test details. | Emitting a domain event does not by itself approve an inbox, email or realtime notice. |
+| Module 8 — Labs | LAB-D28 permits Module 13 notification according to notification configuration; Module 8 owns Lab event facts. | Lab is a candidate producer; recipient is Student/authorized staff only under a named trigger. | Exact Lab triggers, recipients and channels remain open. |
+| Module 9 — Assessments | ASMT-D31 describes safe committed lifecycle/assignment/result events, but cross-module review treats its notification integration as pending reconciliation. | Do not treat its event descriptions as a final notification catalogue without confirming Module 9/13 owner agreement. | Event-by-event triggers and result-release conditions remain open. |
+| Module 10 — Groups | Group membership and associations are source entities; no Group notification trigger is adopted. | No broadcast on join, leave, assignment or Group edit by inference. | Group producer events/recipients require Group and NOTIF decisions. |
+| Module 11 — Contests | CON-D22 remains open; legacy 24h/1h reminders are excluded from target defaults. | Do not notify for Contest state, registration, results or reminders until approved. | Contest event/recipient/channel schedule remains open. |
+| Module 12 — Certificates | CERT-D21 remains open; no target issuance event is approved. | Do not import legacy CertificateIssued/CertificateRevoked email/socket behavior. | Certificate trigger and audience depend on approved eligibility/issuance plus NOTIF channel policy. |
+| Module 14 — Support Tickets | NotificationType.TICKET exists, but Module 14 has not approved ticket notification events or recipients. | Enum presence alone does not create ticket notifications. | Ticket create/comment/assignment/escalation/status notices remain open. |
+| Module 15 — Audit | AUD-D01–D06 establish audit governance and D06 strict per-event allowlist/default-deny metadata. AuditLog and Notification are different records. | Notification delivery success/failure must not be used as a substitute for an audit event. No secrets, tokens, raw payment payloads, source code or hidden testcase material. | Exact notification/audit event linkage and audit coverage belongs to Module 15 and the emitting owner. |
+| Module 18 — Recovery | Module 18 owns shared retry, idempotency, partial failure, DLQ and replay; Module 18 decisions remain open. | Persisted Notification, email attempt and realtime frame are separate outcomes. A successful frame does not prove durable inbox creation or delivery. | Queue/outbox/dedupe/ack and per-channel retry policies require architecture decisions. |
+
+### 13.3 Page and RBAC facts vs permissions
+
+- The source Page–DB Mapping lists Notifications for Finance Team, HOD, Manager and Student; Student Dashboard also lists Notification in v2 but not the original mapping. This page mapping is not an API permission grant.
+- Source RBAC provides Super Admin V/C/U/D, Finance/HOD/Manager scoped V/C/U and Student V OWN. It does not specify whether staff C/U means compose, send, edit content, mark another recipient read or administer the inbox.
+- The source mapping has no Super Admin Notifications page despite Super Admin resource CRUD in RBAC. This mismatch remains NOTIF-D20.
+- Student own-record scope is source-confirmed. Staff multi-recipient access, broadcast and recipient-admin behavior are not implied by page availability.
+- NOTIF-F003 read-state behavior must remain scoped to recipient-owned records until a separate staff permission is approved.
+
+### 13.4 Questions existing documents cannot safely decide
+
+The main sources do not settle: event-to-notification triggers (D01); recipient rules (D02); enum mapping for each event (D03); meaning of staff create/update (D04); staff list/detail scope (D05); read-state permissions (D06); producer vs user-created notification model (D07); list/detail UX (D08); click/link navigation (D09); initial isRead/auto-read (D10); channels (D11); templates/localization/content (D12); delivery state/retry/failure (D13); Dashboard widget mismatch (D14); preferences/opt-out (D15); dedupe policy (D16); retention/dismiss/delete (D17); URL allowlist (D18); sender/channel/readAt/delivery schema (D19); Super Admin page/API mapping (D20); audit event linkage (D21); realtime/polling (D22); lifecycle after deactivation (D23); per-event channel policy (D24); final event envelope/durability (D25); transactional email security contract (D26); private WebSocket scope/reconnect (D27); and per-channel delivery history model (D28).
+
+### 13.5 Readiness boundary
+
+The target Notification row, recipient ownership, NotificationType categories, role/page source evidence and separation of inbox persistence from delivery are now reconciled. NOTIF-D01–D28 remain open where actual channel, event, recipient, preference, retention, permission or schema choices are needed. Module 13 remains **not implementation-ready** until those owner decisions and the shared event/recovery contract are approved.
