@@ -120,3 +120,64 @@ This review does not approve options in those registers.
 - Source code, hidden tests, financial data, internal ticket comments and audit metadata remain protected by approved scopes.
 
 **Current verdict:** The documentation baseline is substantially complete; platform implementation readiness is not. No application code or QA execution evidence was produced by this review.
+
+
+## 7. Foundation consolidation progress and remaining gates
+
+**Latest documentation pass:** Two foundation batches have been consolidated in the cross-module review. This records documentation progress only; it does not represent schema implementation, application code, migration execution, or QA execution.
+
+| Batch | Updated review artifact | Result | Remaining blocker |
+|---|---|---|---|
+| 1A — Identity and membership | [Entity Schema Alignment](./ENTITY-SCHEMA-ALIGNMENT.md) §7 | Global User, membership-owned role/scope, separated lifecycle states, membership-aware session rules and schema delta are documented | Exact UserMembership shape/status, legacy backfill, active context and session FK/representation still require engineering approval |
+| 1B — RBAC | [RBAC/Page/DB Alignment](./RBAC-PAGE-DB-ALIGNMENT.md) §7 | Canonical request authorization sequence and adopted role/scope refinements are documented | Full resource/action/page/API matrix and route-level tests remain open |
+| 2A — Event architecture | [Event/State/Resilience](./EVENT-STATE-RESILIENCE.md) §6 | Owner boundaries and a transactional-outbox candidate are documented as a proposal | Envelope, transaction semantics, dedupe, acknowledgment, retry/DLQ/replay and owner approvals remain open |
+| 2B — Readiness | This section | Readiness gates and next execution order consolidated | P0 contracts, remaining owner decisions, migrations, implementation and QA evidence remain outstanding |
+
+### 7.1 Correct current baseline
+
+The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases contain 132 overlapping identifier strings across Modules 3 and 6, leaving 2,391 distinct bare QA ID strings until the proposed namespace migration is approved and completed.
+
+These are documentation inventory measures only. They do not indicate implementation or test completion.
+
+### 7.2 P0 gate status after the two batches
+
+| P0 | Current documentation status | What still prevents closure |
+|---|---|---|
+| CMR-P0-01 — Identity/membership | Target rules consolidated in Entity Schema Alignment §7 | Owner-approved relational model, membership status lifecycle, legacy data migration/backfill, active-context/session model, indexes/FKs and implementation tests |
+| CMR-P0-02 — Canonical RBAC | Authorization rules consolidated in RBAC/Page/DB Alignment §7 | Complete resource/action/scope/field-projection matrix, owner reconciliation for open modules, API policy implementation and security tests |
+| CMR-P0-03 — Shared events/outbox | Proposed architecture documented in Event/State/Resilience §6 | Product/architecture approval, final envelope/schema, producer atomicity, consumer dedupe/ack, M18 recovery policy, migrations and cross-module tests |
+| CMR-P0-04 — Audit contract | AUD-D01–D06 adopted; event durability/context gaps documented | AUD-D07–D20 decisions, producer catalogues/allowlists, audit-specific failure policy, scope history/context encoding and implementation |
+| CMR-P0-05 — M3/M6 ID collision | Collision and safe migration proposal documented in QA traceability review | Owner-approved full namespace mapping; update every reference atomically and verify no duplicate identifiers |
+| CMR-P0-06 — Academic schema | Missing adopted target entities/fields inventoried | Approved ERD, field/cardinality/constraint decisions, migrations/backfill and integration tests |
+
+### 7.3 Fast execution order — two deliverables per batch
+
+1. **Batch 1 — Complete:** identity/membership and RBAC consolidation.
+2. **Batch 2 — Documented proposal:** event/outbox/recovery and updated implementation-readiness gate.
+3. **Batch 3 — Master schema:** consolidate the adopted schema deltas into one canonical ERD/schema specification and a separate migration/backfill register. Do not write migrations.
+4. **Batch 4 — Identifier and QA traceability:** prepare the complete Module 3/6 namespace mapping and update plan; do not rename identifiers until the full cross-reference set is verified.
+5. **Batch 5 — Owner decisions:** close remaining Modules 10–18 decisions in two-module batches where dependencies permit. Module 15 AUD-D07 is next in its owner decision sequence; its recommended outbox option remains unapproved.
+6. **Batch 6 — Integration contracts:** produce API/event/state ownership matrices for the academic and platform modules after their owner decisions are stable.
+7. **Batch 7 — Engineering handoff:** convert only approved contracts into implementation epics, dependency order and acceptance criteria.
+
+### 7.4 Definition of documentation-ready for engineering estimation
+
+A module or shared platform slice can enter engineering estimation only when:
+
+- Its owner decisions are adopted or explicitly marked as deferred with an agreed exclusion.
+- Canonical entities, fields, relationships, constraints and data ownership are traceable.
+- Every action has role, scope, field projection and state-transition authority.
+- Producer/consumer contracts specify payload, delivery, dedupe and failure ownership where applicable.
+- QA cases are uniquely identified and trace to a function and decision/source rule.
+- Dependencies and migration/backfill assumptions are explicit.
+
+This gate permits estimation and detailed design; it does **not** mean production release-ready.
+
+### 7.5 What is deliberately not being done
+
+- No application code, migration, database table, API, worker, queue or UI has been created or modified by this documentation pass.
+- No open product decision has been silently approved by adding a recommended architecture.
+- No current QA case is marked passed; test execution evidence must come from the engineering/QA environment.
+- The source schema remains an unchanged conceptual baseline until approved target schema work is separately authorized.
+
+**Current verdict:** The foundation is clearer and two cross-module design contracts plus one event architecture proposal are documented. Platform remains **NOT IMPLEMENTATION-READY**.
