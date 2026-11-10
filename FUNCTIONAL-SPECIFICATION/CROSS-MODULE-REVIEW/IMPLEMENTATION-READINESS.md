@@ -183,3 +183,22 @@ This gate permits estimation and detailed design; it does **not** mean productio
 - The source schema remains an unchanged conceptual baseline until approved target schema work is separately authorized.
 
 **Current verdict:** Identity, RBAC, event ownership, target schema and migration planning are now consolidated as documentation artifacts. Physical schema approval, unresolved product decisions, migrations, implementation and QA evidence remain outstanding. Platform remains **NOT IMPLEMENTATION-READY**.
+
+
+### 7.6 Batch 4 — Identifier migration map completed
+
+The Module 3/6 collision scan is complete across the repository documentation set. The detailed owner mapping and exact selective cross-reference list are in [QA and ID Traceability §7](./QA-AND-ID-TRACEABILITY.md#7-module-3--module-6-namespace-migration-map--verified-proposal).
+
+| Item | Result |
+|---|---|
+| Current collision | 28 decision IDs and 132 QA IDs |
+| Proposed convention | Keep Module 3 `SUB-D/SUB-QA`; migrate Module 6 to `SUBMIT-D/SUBMIT-QA` |
+| Verified external Module 6 decision cross-reference owners | Module 17 FSM-F004; Module 18 ERR-F003/F004/F005/F009/F012 |
+| Confirmed Module 3 references that must remain unchanged | Module 15 audit docs; Module 17 FSM-F001/F007/F015; Module 18 ERR-F003/F009/F012 |
+| External QA-ID references found in scanned repository | None outside Module 3/6 QA owners and trace inventory |
+| Identifier renames performed | **0** — pending explicit approval |
+| Required next action | Owner approval, then atomic rename and full old-ID scan |
+
+The module QA inventory remains 2,523 cases. An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
+
+**Batch 4 status:** Mapping and internal repository reference scan complete. ID migration itself is not approved or executed; external test-management links remain to be reconciled.
