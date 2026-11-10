@@ -94,6 +94,9 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 8. [Groups owner-contract reconciliation](../10.%20Groups/README.md#16-cross-module-reconciliation-after-modules-19-adoption)
 9. [Contests owner-contract reconciliation](../11.%20Contests/README.md#13-cross-module-reconciliation-after-modules-19-adoption)
 
+10. [Certificates owner-contract reconciliation](../12.%20Certificates/README.md#16-cross-module-reconciliation-after-modules-111-adoption)
+11. [Notifications owner-contract reconciliation](../13.%20Notifications/README.md#13-cross-module-reconciliation-after-modules-112-adoption)
+
 ## 7. Review outcome
 
 **Overall status: NOT IMPLEMENTATION-READY.**
