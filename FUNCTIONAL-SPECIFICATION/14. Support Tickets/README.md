@@ -314,3 +314,46 @@ See [TICKET decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). All decisi
 - [ ] Ticket lifecycle and action policy approved.
 - [ ] Internal comment visibility approved.
 - [ ] Target behavior approved.
+
+## 14. Cross-module reconciliation — identity, audit, notifications and lifecycle
+
+**Purpose:** Reuse the approved platform contracts and distinguish target-source facts from ticket product choices. This does not close TICKET-D01–D23 or approve a new Ticket schema.
+
+### 14.1 What the current schema and platform decisions already settle
+
+| Area | Source/owner fact | Required Module 14 interpretation | Still open |
+|---|---|---|---|
+| Ticket record | SupportTicket fields: id, collegeId, requesterId, assignedToId, category, priority, status, title, description, resolutionNotes, escalationNotes, resolvedAt, escalatedAt, createdAt, updatedAt | These are the supplied target fields. Requester/College/assignee identity is server-validated; do not accept forged IDs as authority. | Required/default fields, assignee selection, assignment history and any new fields. |
+| Comment record | TicketComment fields: id, ticketId, authorId, message, isInternal, createdAt | Author is authenticated actor; comment must belong to the ticket; isInternal is a visibility-sensitive field. | Who can post internal/public comments, who may see them, editing/deleting and history. |
+| Enums | TicketCategory = TECHNICAL/BILLING/ACADEMIC/ACCOUNT; TicketPriority = LOW/MEDIUM/HIGH/URGENT; TicketStatus = SUBMITTED/RESOLVED/ESCALATED/MORE_INFO_REQUESTED/CLOSED/REOPENED | Use only these current enum values unless an explicit owner-approved schema change is made. An enum is not a transition graph. | Defaults, priority semantics, initial status and permitted transitions. |
+| Requester ownership | RBAC gives Student Create/View Own; SupportTicket has requesterId and a User relationship | Student can create and retrieve own tickets only; requester identity comes from the authenticated principal. | Comment, edit, close, reopen, cancellation and category/priority mutation rights. |
+| Staff scope | Source RBAC provides Finance College, HOD College+Department, Manager assigned Section/permitted Group and Super Admin global scope | Every operation must resolve active membership and ticket ownership/assignment scope. Use canonical membership/RBAC; page mapping is not a permission grant. | Whether staff can see own, assigned, queue or all in-scope tickets; category and action permissions. |
+| Ticket Verification | HOD Ticket Verification page appears in Page–DB Mapping | Page existence alone does not establish what is verified, what changes, or whether a separate action/field is required. | Verification semantics, fields, permissions and state effect. |
+| SLA/attachments/history | Not present in the supplied SupportTicket/TicketComment schema | No ticket number, SLA timer, support hours, attachment store, assignment history, comment updatedAt, read receipt or satisfaction model is assumed. | Add only after a business requirement and explicit schema decision. |
+
+### 14.2 Adopted cross-module controls
+
+- **Module 1:** authenticate global User; derive requester/actor identity from the session; enforce active account and affected membership. Do not use client-provided requesterId or assignedToId as permission.
+- **Module 2:** resolve Finance/HOD/Manager organization scope through active membership and trusted College/Department/Section relations. A ticket's College ID alone does not prove that a HOD or Manager may access its content.
+- **Module 13:** NotificationType.TICKET is only an enum category. No ticket notification is triggered until Module 14 defines the event, recipient and content and Module 13 approves channel/delivery behavior.
+- **Module 15:** a Ticket audit event, where Module 14 classifies it as required, follows AUD-D01–D06. The actual actor, affected Ticket/Comment target and any impersonated subject remain distinct. Scoped audit visibility follows the affected target resource and active viewer membership. Ticket descriptions, internal comment bodies, attachments and unneeded personal data are not copied into metadata by default; every permitted metadata key/value shape must be explicitly allowlisted.
+- **Module 17:** owns the shared transition framework; Module 14 remains the business owner for Ticket transitions. TICKET-D01/D09/D10/D11/D12 still define the ticket-specific graph/timers.
+- **Module 18:** owns idempotency, concurrency, retries and recovery mechanics. It does not choose ticket business semantics or a status transition.
+
+### 14.3 Scope issue requiring explicit design
+
+The current SupportTicket entity has collegeId, requesterId and assignedToId, but no direct departmentId, sectionId or groupId. Therefore:
+
+- College-scoped Finance access may be evaluated against the ticket's College relationship, subject to its permitted fields/actions.
+- HOD and Manager access cannot be broadened to every ticket in the same College or inferred from who created/assigned the ticket alone.
+- If requester/assignee relationships are used to resolve Department/Section scope, the contract must state which relationship is authoritative, whether the scope is captured at ticket creation or evaluated currently, and how transfer/reassignment/history works.
+- Alternatively, an explicit ticket scope relationship/field may be designed, but no such schema addition is approved.
+- Until an authoritative target-resource scope is established, deny or hide the ticket from scoped roles whose access cannot be proven. This preserves least privilege and aligns with AUD-D05 for audit visibility.
+
+### 14.4 Genuine ticket decisions that remain open
+
+The following are not answered by the current schema/RBAC: TICKET-D01 lifecycle graph; D02 defaults/required fields; D03 role/category creation eligibility; D04 requester changes; D05 staff queue/assignment visibility; D06 assignment rights; D07 comment permissions/internal visibility; D08 category/priority rules; D09 more-information response; D10 resolved-vs-closed/timestamps; D11 reopen rules; D12 escalation/SLA; D13 HOD verification; D14 page behavior; D15 attachments; D16 notification triggers/recipients/channels; D17 audit and retention; D18 service targets/support hours; D19 deletion/retention; D20 edit/delete history; D21 staff category/scope; D22 added fields; and D23 retry/concurrency policy. Owner modules provide boundaries, not answers to these ticket-specific choices.
+
+### 14.5 Readiness boundary
+
+The source schema and RBAC are now reconciled with identity, audit, notification and state/recovery ownership. Module 14 remains **not implementation-ready** while ticket lifecycle, scope, assignment, internal-comment visibility, SLA/escalation, verification and retention policies remain open.
