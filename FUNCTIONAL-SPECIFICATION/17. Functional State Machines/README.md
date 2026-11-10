@@ -224,3 +224,94 @@ The inventory now contains 15 Module 17 functions: the original 12 historical do
 4. Module 18 resolves retries, ordering, concurrency, and partial-failure semantics.
 5. QA updates decision-dependent tests.
 6. Approved decisions become target requirements; legacy behavior remains separately labeled.
+
+
+## 11. Cross-module reconciliation — state ownership, target baselines and open transitions
+
+**Purpose:** Establish Module 17 as the shared transition-governance reference while preserving each domain owner's authority. This section narrows FSM-D01–D25 using adopted owner-module contracts; it does not approve remaining decisions or authorize schema changes.
+
+### 11.1 Canonical state ownership
+
+1. **Domain owners control business state.** Modules 1–16 own their entities, business preconditions, permitted transitions, side effects and history requirements. Module 17 cross-references these rules and defines shared transition invariants; it does not take ownership of College, Contest, Submission, Course, Problem, Lab, Assessment, Certificate, Ticket or financial state.
+2. **Module 17 coordinates the transition contract.** For a state-changing command/event: authenticate; resolve active membership/scope; load authoritative current state/version; validate named transition and guards; persist under the owner's transaction/version contract; create required durable event intent; execute side effects idempotently; return persisted state.
+3. **Module 18 owns recovery mechanics.** Retry, dedupe, idempotency, ordering, outbox/DLQ, replay and partial failure do not redefine domain state or transition permissions.
+4. **Module 13 owns notification delivery; Module 15 owns audit governance.** A state change does not automatically imply a notification or every possible audit failure class. Owner catalogues plus AUD-D02/D03 govern audit; NOTIF decisions govern recipients/channels.
+5. Adopted owner decisions override legacy state names and historical implementation. Old status names, cron intervals, retry thresholds and side effects are not target requirements unless separately adopted.
+6. A schema enum is not a transition graph. Actor, current/target state, guards, timestamps, side effects, reversibility and concurrency still need owner rules.
+7. User status, membership status, organizational status and Subscription status are separate state authorities.
+
+### 11.2 Adopted target baselines to carry into the state catalogue
+
+| Domain | Owner baseline | Module 17 alignment | Remaining work |
+|---|---|---|---|
+| User/membership | M1 AUTH-D01–D25; M2 ORG-D31–D39 | User INVITED/ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED; only ACTIVE authenticates; membership status separate; membership-scoped role/session | Invitation and membership lifecycle, exact schema/migration |
+| Organization | M2 ORG decisions | College/Department/Section statuses separate; parent inactivity gates access but does not rewrite child status; parent moves controlled | College reversibility, access effects, restore/delete and full graph |
+| Subscription/billing | M3 SUB-D01–D40 | PENDING/ACTIVE/GRACE_PERIOD/SUSPENDED/CANCELLED; provider-authoritative settlement; refunds separate immutable records | Transition/timing matrix and schema details |
+| Problem/content | M5 PROB-D01–D25 | DRAFT/PUBLISHED/ARCHIVED; published ProblemVersion/TestCase snapshots immutable; no hard delete | Guards, references, concurrency/history |
+| Submission/evaluation | M6 Option B; M7 EVAL-D01–D27 | Submission/SubmissionRun/JudgeRun distinct; ProcessingStatus separate from JudgeVerdict; no PARTIAL verdict v1; infrastructure failure is not Wrong Answer; rejudge preserves run history | Exact persisted states/schema and event/recovery contracts |
+| Course/enrollment | M4 COURSE-D01–D40 | Eligible enrollment sync idempotent; Course completion HOD-verified; withdrawal reasoned/history-preserving | Transition history, event and concurrency details |
+| Labs | M8 LAB-D01–D38 | Revision-pinned assignments; individual attempts/results; M7 final evaluation feeds score; best/latest distinct; LAB-D35 only for required privileged Lab audit actions | Full Lab lifecycle, schema and event catalogue |
+| Assessments | M9 ASMT-D01–D36 | Immutable revisions; explicit Start creates attempt; one active attempt; server deadline; FINALIZING/RECOVERY_REQUIRED; results gated by release policy | Persisted status/history schema and concurrency |
+| Groups | M10 GRP-D01–D17 open | Group membership does not create shared Lab/Assessment results | Group lifecycle, member exit/history and association behavior |
+| Contests | M11 CON-D01–D28 open | UPCOMING/LIVE/ENDED plus isActive; Participant has joinedAt; GroupContest is not participant/team; M6 owns submission context | State/isActive precedence, schedule, registration, team, scoring, cancellation, tie/payment |
+| Certificates | M12 CERT-D01–D28 open | No target certificate/template status/revocation/expiry fields; Course/Contest relationships do not establish eligibility | Issue/revoke/reissue/template graph and schema |
+| Notifications | M13 NOTIF-D01–D28 open | isRead is inbox state, not delivery state | Trigger/delivery/read/dismiss/history model |
+| Tickets | M14 TICKET-D01–D23 open | TicketStatus enum does not define transitions | Actor rights, graph, comment visibility, SLA, assignment/history |
+| Audit | M15 AUD-D01–D06 adopted; D07–D20 open | Canonical attribution, target visibility and metadata policy apply; audit durability is separate | Durability, dedupe, integrity, retention, export, context/access |
+| Analytics | M16 ANA-D01–D23 open | Analytics consumes finalized owner states/results; it is not a state authority; roadmap progress absent | Roadmap model, metrics, rating, aggregation/freshness |
+| Recovery | M18 ERR-D01–D32 open | Recovery preserves owner state and cannot turn incomplete processing into final business outcomes | Retry/DLQ/replay/ordering/transaction/health/retention |
+
+### 11.3 Cross-cutting transition invariants
+
+- **Authorization first:** resolve global User, valid session, active membership/workspace and active organization ancestors before action/resource checks. Never accept client-supplied status or organization scope as authority.
+- **Owner-defined guards:** current state/version, time boundary, audience/eligibility, parent status and resource relationship are validated by the domain owner.
+- **Commit before success:** return success only after the owner's state is durably committed. The proposed shared outbox is not yet approved; atomicity and fail-open/fail-closed remain open.
+- **At-least-once delivery:** asynchronous deliveries may repeat; consumers must deduplicate using the event identity and owner state guard approved by architecture. The shared event envelope and acknowledgment contract remain open.
+- **No stale overwrite:** use concurrency/version protection for competing admin, scheduler and worker transitions. A retry must re-evaluate current state.
+- **No state conflation:** business status, processing state, verdict, delivery status, inbox read state, entitlement and account/membership status are independent.
+- **Preserve history:** published revisions, financial snapshots, runs, attempts, scores, issued certificates, tickets/comments and audit history must follow owner retention policy; terminal status is not permission to delete.
+- **Explicit reversals:** archive, suspend, cancel, revoke, withdraw, reopen, refund, restore and replay are distinct owner-defined transitions with actor, reason, guard and side effects.
+- **Server time:** use server-authoritative absolute timestamps; browser timers do not define deadlines. Exact timezone and inclusive boundaries remain owner decisions.
+- **Separate audit and notification effects:** do not infer audit or notification from every state transition.
+- **Recovery is not success:** queue/Judge0/provider/renderer/network failures cannot be turned into a successful business outcome or false academic verdict.
+- **Current scope controls access:** a historical actor or prior membership does not grant current access to state history or derived views.
+
+### 11.4 Target schema/state gaps
+
+Existing owner reviews already identify these source-schema gaps: no UserMembership or Invitation; User EntityStatus lacks INVITED; Department/Section status absent; SubscriptionStatus lacks PENDING; Plan version/Quote/PaymentRefund/WebhookEvent/seat ledger incomplete; ProblemVersion/TestCase snapshots absent; SubmissionRun/JudgeRun/ProcessingStatus incomplete; Lab revision/score history absent; Assessment revision/attempt/score/integrity entities absent; ContestParticipant has no status/payment; Certificate lifecycle fields absent; Ticket state/assignment history/SLA absent; Roadmap/PathProgress/RoomProgress absent; shared OutboxEvent/ConsumedEvent/DLQ/transition-history model not approved.
+
+These do not authorize a generic StateHistory table, new audit/result/status column or a migration by inference. Entity choices and history persistence require owner approval.
+
+### 11.5 FSM decision register — narrowed vs still open
+
+| Decision | Existing owner/source contract now available | Still requires explicit decision |
+|---|---|---|
+| FSM-D01 state names | Adopted owner enums/statuses supersede legacy strings for M1–M9 | Canonical inventory, naming and migration compatibility |
+| FSM-D02 transition authority | Identity/membership and RBAC resolution contract consolidated | Full per-transition role/action/scope matrix |
+| FSM-D03 College lifecycle | College is not legacy Tenant; status separate from Subscription | Reversibility, access and retention graph |
+| FSM-D04/D05 Contest | Target enum and participant source shape known | Schedule, registration, payment and participant lifecycle |
+| FSM-D06 submission | M6/M7 parent/run/verdict and rejudge baseline adopted | Remaining persisted states and recovery integration |
+| FSM-D07 path/room | No target roadmap model; M12 owns certificate eligibility | Whether roadmap is target v1 and its academic completion model |
+| FSM-D08 User/invitation | M1 User status and separate membership/session direction adopted | Invitation/membership lifecycle and schema |
+| FSM-D09 financial | M3 target state direction adopted | Exact transition and reconciliation matrix |
+| FSM-D10 content | M5 Problem/version baseline adopted | Full guards and downstream version dependencies |
+| FSM-D11 Assessment/problem | M5/M9 lifecycle/revision direction adopted | Schedule, active attempt, edit freeze/archive interactions |
+| FSM-D12 Certificate | M12 target gaps/ownership mapped | Eligibility, issue/revoke/reissue/template transitions |
+| FSM-D13 launch | Legacy launch service is not target state evidence | Whether target launch phase exists; rollback/separation of duties |
+| FSM-D14 outbox | Shared event dependency and outbox proposal documented | Approve storage, retry, DLQ, replay and retention |
+| FSM-D15/D16 transaction/concurrency | Owner transaction/version guards and idempotent effects identified | Atomicity/saga, locking/version and compensation strategy |
+| FSM-D17 events | M15 AUD-D01–D06 and M13/M18 boundaries known | Exact transition event catalogue, audit/notification classification and envelope |
+| FSM-D18 cascade | Parent/child, membership, version and entitlement dependencies inventoried | Complete cascade/revoke/transfer matrix by owner |
+| FSM-D19 time | UTC/server-authoritative time is cross-platform baseline | Per-domain timezone, inclusivity, grace and late scheduler rules |
+| FSM-D20 history | Owners require preservation of financial, academic, audit and ticket records | Shared vs owner-specific history, corrections, retention and backfill |
+| FSM-D21 frontend | UI reflects persisted owner state and safe conflict/stale result | Global refresh/optimistic/reconciliation behavior |
+| FSM-D22 ownership | Domain owner vs M17 vs M18 vs M13/M15 responsibilities documented | Final event/transaction contract and unresolved module conflicts |
+| FSM-D23 schema | Required target gaps inventoried in schema blueprint/register | Exact DDL, backfill and compatibility |
+| FSM-D24 inventory | 15 lifecycle areas include AssessmentAttempt, SupportTicket and Plan/Quote/Refund | Additional state machines needed for first release |
+| FSM-D25 legacy mapping | Legacy states are not target aliases | Entity-by-entity map/quarantine/read-only retention |
+
+Understanding a cross-reference does not close the corresponding FSM decision. The owner-module decision remains authoritative for business behavior.
+
+### 11.6 Readiness boundary
+
+Module 17 now has an explicit ownership baseline and consolidated schema-gap view. It remains **not implementation-ready** until owner transition graphs, permissions, history, event/outbox, transaction/concurrency, time/reversal and legacy-migration decisions are approved and traced to QA. No shared state-history table or global transition engine implementation is implied.
