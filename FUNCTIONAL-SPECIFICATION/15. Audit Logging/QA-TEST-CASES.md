@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.8 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.9 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -160,9 +160,10 @@
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
 - **AUD-D02 is adopted:** use the central baseline anchors and the exact event catalogue owned by each relevant module. Module owners must classify applicable RBAC candidates as required or not required with rationale.
 - **AUD-D03 is adopted:** every successful catalogue-required action is audited; failures are audited only when the owner module classifies the failure as required. AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts are mandatory examples. Generic 4xx/5xx and ordinary 403 responses are not automatically audited.
-- **AUD-D04 is adopted:** keep actual actor, impersonated subject and affected target distinct; use event context for the subject and do not add a subjectId AuditLog column. Exact context encoding remains AUD-D06/D17; impersonation-session linkage remains AUD-D19.
+- **AUD-D04 is adopted:** keep actual actor, impersonated subject and affected target distinct; use event context for the subject and do not add a subjectId AuditLog column. The subject attribute must be explicitly allowlisted under AUD-D06; its exact key/encoding and shared envelope remain AUD-D17; impersonation-session linkage remains AUD-D19.
 - **AUD-D05 is adopted:** scoped staff visibility follows affected target-resource scope bounded by viewer active membership; actor/subject membership does not govern visibility, and unscoped/ambiguous events are hidden from scoped roles by default. SUPER_ADMIN retains global view; no scope columns are added.
-- **AUD-D06 is adopted:** strict per-event metadata allowlist with default deny; unknown/unapproved fields, raw request bodies and prohibited secret/payment/source/test content are never persisted. Personal data is minimized and the same rule applies to interceptor/manual/worker/provider writers. Viewer masking remains AUD-D16; IP/user-agent AUD-D15; exact event key/envelope AUD-D17.
-- **AUD-D07–D20 remain open:** numerical size/nesting limits, overflow behavior, exact per-event allowlist manifests, and other technical contracts remain to be completed by owner modules and security/architecture review.
+- **AUD-D06 is adopted:** strict per-event metadata allowlist with default deny; unknown/unapproved fields, raw request bodies and prohibited secret/payment/source/test content are never persisted. Personal data is minimized and the same rule applies to interceptor/manual/worker/provider writers. Viewer masking remains AUD-D16; IP/user-agent handling AUD-D15; exact event key/envelope AUD-D17.
+- **AUD-D06 technical completion remains required but is not an open policy choice:** each producer module must publish its event-specific keys/value shapes, numeric size/nesting limits, and reject-versus-omit/overflow behavior. QA cases that depend on those exact values remain blocked until their owner specification supplies them.
+- **AUD-D07–D20 remain open product decisions:** durability, deduplication, integrity, retention, export, query/UI behavior, taxonomy, IP/user-agent policy, viewer masking, shared event contract, logging separation, impersonation linkage and audit-of-audit requirements.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.
