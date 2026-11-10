@@ -86,3 +86,86 @@ LAB-D35 adopts fail-closed behavior for required privileged Lab audit actions if
 - Define Notification dedupe per recipient/channel and delivery history model, or explicitly decide not to persist it.
 - Define analytics ingestion/rebuild/idempotency only after metric and source-of-truth decisions are adopted.
 - Keep provider webhooks separate from internal events; enforce SUB-D30 secret/signature fail-closed and SUB-D34 provider-event uniqueness.
+
+
+## 6. Shared event and recovery contract — proposed architecture baseline
+
+**Status:** Cross-module requirements are consolidated here as a design proposal. This section is not an adopted AUD-D07/D08 decision, does not close M13/M17/M18 decisions, and does not approve schema changes or implementation.
+
+### 6.1 Ownership boundaries
+
+| Responsibility | Owner | Boundary |
+|---|---|---|
+| Business record and domain state | Owning domain module (M1–M14, M16) | The owner validates the action, owns the authoritative record/state, and decides whether an event is required. Consumers must not rewrite the owner's domain state. |
+| Internal event production | Owning module + shared event infrastructure | Event intent must be tied to the owner's committed business operation under the transaction model eventually approved. |
+| Event envelope and consumer delivery mechanics | Shared architecture, coordinated by M18 | One versioned contract for identity, schema version, correlation, dispatch, acknowledgment, duplicate delivery and recovery. |
+| Audit event taxonomy, attribution, visibility and retention | M15 | The audit record is distinct from application logs, metrics and notification delivery. M15 decides which events are audited and who may view them. |
+| Recipient resolution and notification delivery | M13 | Notifications consume committed owner events; recipient/channel delivery state is not the source of truth for the business operation. |
+| Lifecycle transitions and transition history ownership | M17 framework + domain owner | M17 governs shared transition invariants; the domain owner remains authoritative for its business state and allowed transitions. |
+| Retry, dedupe, DLQ, replay, health and recovery | M18 | Recovery mechanics must not overwrite or reinterpret the owning module's business status, verdict or result. |
+
+### 6.2 Candidate event envelope
+
+Use one versioned internal envelope. The following are candidate logical attributes for architecture review, not approved database columns or final wire names:
+
+| Attribute | Purpose | Status |
+|---|---|---|
+| `eventId` | Stable unique event identity across redelivery and replay | Required by cross-module dedupe needs; exact generation/storage contract open |
+| `eventType` | Domain event name | Required concept; catalogue is owner-maintained and not yet complete |
+| `schemaVersion` | Payload/envelope compatibility | Proposed shared contract |
+| `producerModule` | Identifies the authoritative producer | Proposed shared contract |
+| `aggregateType` + `aggregateId` | Identifies the owner record whose state changed | Proposed; exact aggregate/version rules open |
+| `occurredAt` | Owner event time in a consistent timezone/format | Proposed shared contract |
+| `correlationId` | Links work across a request/workflow | Cross-module need identified; exact propagation rules open |
+| `causationId` | Links an event to the event/command that caused it | Optional candidate; adoption open |
+| `payload` | Minimal data required by the named consumer(s) | Must obey AUD-D06: per-event allowlist, default deny, data minimization and prohibited-secret exclusion |
+| Actor/subject/target context | Supports attribution where required | Must preserve AUD-D04 semantics; exact context encoding remains AUD-D17/open |
+
+Do not treat a tenant or College identifier inside a message as authorization. Consumers must resolve access and ownership using trusted persisted relationships. For audit visibility, AUD-D05 uses affected target-resource scope bounded by the viewer's active membership; actor/subject scope is not a shortcut.
+
+### 6.3 Candidate transactional outbox flow
+
+**Recommended candidate for architecture review — not approved as the global policy:**
+
+1. The owner validates the command and current resource scope.
+2. In one database transaction, the owner persists the business state change and a durable outbox intent for each required internal event.
+3. If that database transaction/outbox write fails, the business write does not commit.
+4. After commit, a dispatcher claims and publishes pending outbox records. Queue or consumer unavailability delays delivery; it does not erase the already committed outbox intent.
+5. A consumer validates the envelope and processes it idempotently. The consumer commits its own side effects and its event-consumption/dedupe record atomically where they share a database.
+6. Acknowledge delivery only after the consumer's durable commit. Redelivery is expected; consumers must not depend on exactly-once transport.
+7. Failed delivery remains observable and retryable. Exhaustion/DLQ thresholds, backoff schedule, claim lease, ordering, retention and replay authorization remain M18 architecture decisions.
+
+This candidate separates **business commit** from **downstream delivery** while preserving durable intent. It does not, by itself, settle the stricter requirement for audit actions that must not succeed unless an audit record is already durable.
+
+### 6.4 Audit-specific durability boundary
+
+- AUD-D01–D06 remain the adopted baseline: canonical audit field direction; central baseline plus owner event catalogues; owner-classified success/failure coverage; actor/subject/target separation; target-resource visibility bounded by viewer membership; and strict per-event allowlist/default-deny metadata.
+- AUD-D07 remains open. It must decide the audit durability boundary for DB/queue failure and whether required audit persistence is synchronous, transactionally accepted through an outbox, or another owner-approved mechanism.
+- AUD-D08 remains open for duplicate event handling. Stable event identity and idempotent audit consumption are candidate requirements, not a closed decision.
+- AUD-D17 remains open for subject/scope/context encoding and temporal/multi-target scope representation.
+- Preserve **LAB-D35**: required privileged Lab audit actions fail closed when the audit record cannot be durably recorded. This Lab-owned rule must not be generalized to every module without explicit owner approval.
+- Do not silently swallow audit write, queue, transaction, timeout or acknowledgment failures. Exact producer response, retry and observability behavior must be reconciled with AUD-D07 and ERR decisions.
+- D06 applies to every writer path, including interceptors/decorators, manual services, workers and provider callbacks. No raw request bodies, secrets, payment payload dumps, private source code or hidden test content.
+
+### 6.5 Notification and provider boundaries
+
+- Notification delivery is downstream of committed owner events. A channel failure must not reverse an already committed business operation where the owner module defines notification delivery as independent.
+- `Notification.isRead` represents inbox state, not email/push/realtime delivery state.
+- Recipient/channel dedupe, delivery attempts, channel ordering, failure status and delivery history remain NOTIF-D decisions.
+- External payment-provider webhooks are not internal domain events. Provider signature verification and provider-event uniqueness remain Module 3 requirements; provider callback retry/reconciliation is coordinated with M18.
+- Analytics consumes approved, minimal projections after owner state commits. Analytics must not become a competing source of truth.
+
+### 6.6 Cross-module event contract exit checklist
+
+- [ ] Approve the event envelope fields, schema versioning and compatibility rules.
+- [ ] Approve producer transaction/outbox atomicity and outbox storage/claim model.
+- [ ] Approve consumer dedupe key, transaction boundary and acknowledgment semantics.
+- [ ] Approve retry/backoff, ordering, dead-letter threshold, replay authorization and retention.
+- [ ] Approve audit-specific durability/failure policy under AUD-D07; retain LAB-D35 without globalizing it.
+- [ ] Approve duplicate audit/event behavior under AUD-D08.
+- [ ] Approve audit subject/target/scope context under AUD-D17 and preserve AUD-D05 visibility rules.
+- [ ] Complete each producer module's event catalogue and D06 metadata allowlist; identify consumer and payload projection.
+- [ ] Reconcile notification delivery/dedupe and analytics ingestion with their owner decisions.
+- [ ] Add failure-injection, duplicate, out-of-order, partial-consumer, replay and tenant-isolation QA before implementation sign-off.
+
+**Readiness:** The owner boundaries and recommended architecture candidate are documented. Global event/outbox/audit behavior remains unapproved until the relevant product and architecture decisions are closed.
