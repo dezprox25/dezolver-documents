@@ -307,3 +307,75 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 4. Module 11/12/17 owners resolve rating/certificate/state-machine dependencies.
 5. QA updates decision-dependent expected outcomes.
 6. Only approved decisions are converted into target requirements; legacy formulas, roles, routes, models and mock UI are not adopted by implication.
+
+
+## 15. Cross-module reconciliation — analytics source of truth, privacy and ownership
+
+**Purpose:** Reuse adopted owner contracts and distinguish source-backed analytics inputs from unapproved metrics, learning-completion logic and rating algorithms. This section does not close ANA-D01–D23 or create analytics schema.
+
+### 15.1 Canonical data ownership
+
+| Domain | Owner | Analytics may consume | Analytics must not do |
+|---|---|---|---|
+| User, membership, role, organization scope | M1/M2 | Authenticated principal, active membership and trusted scope | Maintain duplicate identity, membership or authorization |
+| Course/enrollment/completion | M4 | CourseEnrollment and owner-confirmed completion | Infer completion from activity counts or change enrollment state |
+| Problem/version/audience | M5 | Approved problem/version references | Change publication, audience, TestCase visibility or version history |
+| Submission/evaluation | M6/M7 | Finalized safe result and score projections | Re-evaluate submissions, treat infrastructure failures as wrong answers or expose source/hidden cases |
+| Labs/Assessments | M8/M9 | Finalized individual attempts and scores after owner commit/release | Recalculate owner scores differently or expose unreleased results |
+| Contests | M11 | Approved ContestParticipant and ContestScoreRank | Treat GroupContest as registration/team entry or infer a global rating |
+| Certificates | M12 | Issued certificate facts under M12 access rules | Issue credentials or infer eligibility from analytics |
+| Notifications/Audit | M13/M15 | Approved minimal projections where permitted | Treat notification delivery as proof of a business event or analytics as an audit log |
+| Lifecycle/recovery | M17/M18 | Persisted owner state and approved projections | Become a second state machine or let replay overwrite owner state |
+
+### 15.2 Page and role boundaries
+
+- Target Page–DB Mapping identifies Student Dashboard, HOD Department Analytics, Manager Student Performance, Student Leaderboard and Career Roadmaps/My Roadmap Progress. These are page/entity mappings, not permission grants or KPI definitions.
+- Target RBAC contains SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER and STUDENT. No separate Faculty/Instructor role is present. Do not add one under ANA-D03 without platform-wide approval.
+- HOD Department Analytics is bounded by College+Department; Manager Student Performance by explicitly assigned Section/Group membership; Student access is self/permitted academic data. Finance's College scope does not create an Analytics page or academic-data permission by implication.
+- Every query and drill-down must resolve active membership server-side. Client-supplied College/Department/Section/Group IDs cannot widen data scope.
+- Group membership alone does not authorize access to all members' private Student details; cohort definition and drill-down rules require approval.
+
+### 15.3 Target source inventory vs KPI catalogue
+
+| Source | Existing evidence | Still requires definition |
+|---|---|---|
+| Dashboard | User, CourseEnrollment, LabSubmission, ContestParticipant, ContestScoreRank, Notification mapped | KPI names/formulas, periods, role scope, freshness and empty/error behavior |
+| Course | CourseEnrollment timestamps; M4 completion is HOD-verified | Active/completed/withdrawn counts and historical membership rules |
+| Submission/evaluation | M6 runs and M7 finalized results | Attempt denominator, latest vs best, pass rate, rejudge and failure exclusions |
+| Labs/Assessments | M8 attempts/scores; M9 AssessmentRevision/Attempt and M7 results | Completion/attempt denominator, pass threshold, score aggregation, incomplete/recovery treatment and release |
+| Contests | M11 Participant and ScoreRank | Registration vs participation, eligibility, disqualification, tie and finalization |
+| Cohorts | M2 organization + membership; M10 GroupMember | Cohort definition/snapshot, transfer handling, minimum threshold and drill-down |
+| Roadmaps | Page mapping names Roadmap/User; supplied schema lacks Roadmap, Path, PathStep, PathProgress and RoomProgress | Whether roadmap is in target v1; model, required/optional steps, progress and aggregation |
+| Rating | Target Leaderboard maps to ContestScoreRank; no target platformRating field/entity | Whether a separate cross-Contest rating is wanted and its formula/version/correction policy |
+
+Do not convert a page label or database field into a KPI without a formula and authoritative source. Legacy hardcoded dashboard values, browser reducers, skipped-as-complete logic, ELO constants and Redis leaderboard are historical evidence, not target requirements.
+
+### 15.4 Completion, certificates and progress
+
+- M4 COURSE-D38 makes Course completion HOD-verified. Analytics may display that status; it must not calculate or award Course completion.
+- M8 owns Lab completion/score; M9 owns Assessment attempts/results. Neither automatically completes a Course.
+- M12 owns certificate eligibility/issuance. CERT-D01/D20 remain open; analytics progress cannot create certificate entitlement.
+- Legacy progress counted skipped and non-room items as complete. This is not adopted target policy; a skipped activity cannot imply learning completion or certificate eligibility.
+- The supplied target schema has no Roadmap/PathProgress/RoomProgress records. Do not treat the legacy model as the target design.
+
+### 15.5 Leaderboard vs platform rating
+
+- The target Student Leaderboard maps to ContestScoreRank and is a Contest standings surface.
+- M11 owns Contest ranking, provisional/final release and tie rules; CON-D18/D19 remain open. ANA-D12 must align with M11 and not redefine rank semantics.
+- Platform-wide rating is a separate product concept. No target field/entity or rating algorithm is approved. Legacy initial rating 1200, K-factor 32, floor 100 and Redis global leaderboard are not adopted.
+- If a separate rating is later approved, M16 owns its metric policy, M11 supplies eligible finalized outcomes and M18 governs idempotent recalculation.
+
+### 15.6 Privacy and operational controls
+
+- Student-level analytics needs explicit role/action/ownership permission; a page mapping does not grant unrestricted learner drill-down.
+- Minimum cohort threshold/re-identification protection is ANA-D16; do not invent a numerical value.
+- Export is ANA-D17 and must align with RBAC, audit and data minimization; no CSV/XLSX permission is inferred.
+- Retention/deletion remains ANA-D18 and owner-module policy; analytics has no independent retention authority.
+- Metric versioning must preserve historical comparability (ANA-D20). Freshness, lag, completeness and failure must be observable (ANA-D19/D21).
+- The event/outbox design in the cross-module review remains a proposal. ANA-D07/D15/D22 do not select a queue, OLAP service, cache, refresh interval or event envelope.
+
+### 15.7 Decision boundary
+
+Owner contracts narrow ANA-D03 (no Faculty role in current RBAC), ANA-D05 (M12 owns certificate eligibility), ANA-D09/10 (consume M7/M11 results), ANA-D12 (ContestScoreRank standings, not automatic ELO), ANA-D13/14 (separate rating still a product choice), ANA-D22 (shared event contract still open) and ANA-D23 (roadmap/source schema gap). ANA-D01/02/04/06/08/11/15–21 also require product, privacy or architecture decisions.
+
+**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until metrics, source-model gaps, permissions, privacy, rating, event and aggregation decisions are approved.
