@@ -1,7 +1,7 @@
 # DEZOLVER — Module 18: Edge Cases & Failure Handling
 
 **Document ID:** EDGE-FAILURE-FS-001  
-**Version:** 0.2 — archived backend/frontend source crosswalk and target owner-module reconciliation  
+**Version:** 0.3 — Module 15 AUD-D06/D07 audit contract cross-reference aligned  
 **Status:** Source-first draft — scoped legacy mechanisms rechecked; target retry, idempotency, dependency, error, recovery and operational policies remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Source reconstruction:** [Earlier Module 18 forensic specification](../../functional-spec-from-old%20code/module-18-edge-cases/SPECIFICATION.md)
@@ -135,7 +135,7 @@ These are source-level findings, not production exploit demonstrations or proof 
 | Module 12 — Certificates | Eligibility, duplicate issue/reissue, artifact failure and retention remain CERT-owned. Renderer/QR failure must not be reported as successful issuance. |
 | Module 13 — Notifications | NOTIF-F009 proposes committed source events, stable event/recipient/channel dedupe and independent channel dispatch so delivery failure does not change the source-domain result. NOTIF-D13/D16/D24–D28 remain open; do not assume a target delivery queue/schema. |
 | Module 14 — Support Tickets | TICKET-D23 keeps retry/idempotency, duplicate and concurrent update behavior open. Ticket transition policy remains Module 14-owned. |
-| Module 15 — Audit Logging | AUD-F010 requires observable audit failures and says critical events must not be silently lost; operation-class fail-open/fail-closed and transaction/outbox durability remain AUD-D07/D08 plus Module 18 decisions. |
+| Module 15 — Audit Logging | AUD-D06's strict per-event metadata allowlist/default-deny storage rule applies to every audit writer. AUD-F010 requires observable audit failures and no silent loss; operation-class fail-open/fail-closed and transaction/outbox durability remain AUD-D07/D08 plus Module 18 decisions. Preserve LAB-D35 as a Lab-only fail-closed rule. |
 | Module 16 — Student Analytics | Aggregation is derived from canonical owner data; duplicate/out-of-order events must not double-count or produce unsupported completion/credential eligibility. |
 | Module 17 — Functional State Machines | FSM-F012 requires idempotent consumers for at-least-once delivery; retries, ordering, leases, DLQ, replay, retention and partial failure are delegated to Module 18. |
 
