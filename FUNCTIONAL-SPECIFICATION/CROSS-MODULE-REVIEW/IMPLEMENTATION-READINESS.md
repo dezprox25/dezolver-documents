@@ -238,3 +238,15 @@ The source reconciliation is documented in the Module 12 and Module 13 README fi
 Module 14 README now requires a trusted target-scope resolution because the current SupportTicket schema stores College/requester/assignee but no Department/Section/Group fields. Module 15 README records that any Ticket audit metadata must be allowlisted and that Ticket descriptions/internal comments/attachments are not copied by default. No ticket workflow or AUD-D07 decision has been approved by this reconciliation.
 
 **Batch 7 status:** Cross-module ownership and target schema boundaries documented. Product decisions and technical contracts remain open.
+
+
+### 7.10 Batch 8 — Student Analytics and State Machines reconciliation completed
+
+| Module | Source-resolved boundary | Decisions still open |
+|---|---|---|
+| 16 — Student Analytics | Owner data authority M1–M15; target Leaderboard is ContestScoreRank-based; Course completion is HOD-verified; M12 owns certificate eligibility; no target Roadmap/PathProgress/RoomProgress or platformRating model; no Faculty role in RBAC | Metric formulas/KPIs, access matrix, path/progress model, zero-step and skip rules, Contest ranking and any separate rating, privacy threshold, export, retention, freshness and analytics architecture |
+| 17 — Functional State Machines | Domain owner retains business-state authority; M17 coordinates shared transition invariants; M18 owns recovery; M13 notification and M15 audit side effects remain separate; adopted target state baselines consolidated | Exact per-domain transition graphs, transition permissions, state history, transaction/concurrency, outbox/DLQ/replay, timing/reversal and legacy migration policy |
+
+Module 16 and Module 17 README files now contain cross-module reconciliations. These narrow the decision space but do not close ANA-D01–D23 or FSM-D01–D25. Historical analytics calculations and legacy state transitions are not adopted as target behavior.
+
+**Batch 8 status:** Owner-contract reconciliation documented and indexed. Analytics and state-machine product/architecture decisions remain open.
