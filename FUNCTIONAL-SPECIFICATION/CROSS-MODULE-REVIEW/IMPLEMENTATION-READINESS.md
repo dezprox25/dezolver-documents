@@ -214,3 +214,15 @@ The module QA inventory remains 2,523 cases. An approved complete rename would p
 These are source-derived owner constraints, not newly adopted Module 10 or 11 decisions. The owner decision logs remain unapproved where product choices are still required.
 
 **Batch 5 status:** Reconciliation documented in Module 10 and Module 11 README files, linked from the cross-module review index. No schema or QA changes and no product decisions were silently approved.
+
+
+### 7.8 Batch 6 — Certificates and Notifications source reconciliation completed
+
+| Module | Owner contracts already established | Open decisions that remain |
+|---|---|---|
+| 12 — Certificates | Target source model only has Course/Contest achievement relations; Module 4 owns HOD-verified Course completion; Module 11 owns Contest results; Modules 13/15/17/18 own notification, audit, state and recovery boundaries; RBAC owns baseline role scope | Eligibility, issue trigger/authority, source cardinality, template security/versioning, PDF/QR/verification, revocation/expiry, retention and notification details |
+| 13 — Notifications | Target Notification is a per-recipient inbox row; NotificationType is a category enum; authenticated recipient ownership applies; Modules 1/3/4/6–12 own source events; Module 15 owns audit and Module 18 owns recovery | Event and recipient catalogue, staff create/update/read permissions, channel policy, templates, preferences, retention, dedupe, event envelope, email security, WebSocket scope and delivery history |
+
+The source reconciliation is documented in the Module 12 and Module 13 README files and linked from the cross-module index. It does not adopt CERT-D01–D28 or NOTIF-D01–D28 and does not add schema fields, event triggers or delivery channels.
+
+**Batch 6 status:** Source-reuse pass complete; decision log and engineering readiness remain open.
