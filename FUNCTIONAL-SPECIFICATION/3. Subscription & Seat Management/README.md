@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Document ID:** DEZ-SUB-FS-003  
-**Version:** 0.3 — Adopted SaaS pricing, billing and seat-management baseline  
+**Version:** 0.4 — Audit metadata policy cross-reference aligned to AUD-D06  
 **Status:** Product baseline adopted (SUB-D01–SUB-D40); schema and cross-module implementation pending  
 **Scope:** Plan catalogue, college subscription, subscription periods and renewal, pricing quotes, invoices, payment transactions, and seat purchase / allocation / usage  
 **QA companion:** [SUB QA Test Cases](./QA-TEST-CASES.md)
@@ -1014,7 +1014,7 @@ The detail below follows the Standard’s required questions. Function-specific 
 - **Requirement status:** RBAC source identifies sensitive subscription/payment/invoice changes; detailed event list belongs to Module 15.
 - **Actor:** system.
 - **Flow:** approved financial action occurs → emit audit event with actor, target, scope, action and approved metadata → audit store handles retention/visibility.
-- **Privacy:** avoid secrets, full payment credentials, or unnecessary gateway payload in audit.
+- **Privacy:** comply with AUD-D06 strict per-event allowlist/default deny. Module 3 owns the exact safe keys/value shapes for financial events; only approved business/payment references may be persisted. Never include payment credentials, card data, provider secrets, raw provider payloads, or unnecessary customer/bank data.
 - **Acceptance:** critical subscription/payment/invoice/seat changes are auditable according to Module 15; audit failure behavior is coordinated with Module 18.
 - **QA:** SUB-QA-115–117.
 - **Adopted decision reference:** [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md); use the function behavior overlay in Section 21 for the authoritative target rule.
@@ -1079,7 +1079,7 @@ Apply the adopted policy in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md). Impl
 - Module 2: College/Department hierarchy, status, seat field ownership.
 - Module 4: enrollment/student seat-count trigger and eligibility.
 - Module 13: renewal/invoice/payment failure notifications.
-- Module 15: billing and payment audit event catalog.
+- Module 15: billing and payment audit event catalogue and platform-wide AUD-D06 storage policy; Module 3 owns the exact per-event financial metadata allowlists.
 - Module 17: Plan/Quote/Subscription/Invoice/Payment state transitions.
 - Module 18: payment retries, partial failure, reconciliation and race conditions.
 
