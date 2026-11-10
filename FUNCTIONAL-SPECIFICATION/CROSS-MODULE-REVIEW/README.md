@@ -91,6 +91,9 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 6. [Canonical target schema blueprint — design draft](./TARGET-SCHEMA-BLUEPRINT.md)
 7. [Schema migration and backfill register — planning only](./SCHEMA-MIGRATION-REGISTER.md)
 
+8. [Groups owner-contract reconciliation](../10.%20Groups/README.md#16-cross-module-reconciliation-after-modules-19-adoption)
+9. [Contests owner-contract reconciliation](../11.%20Contests/README.md#13-cross-module-reconciliation-after-modules-19-adoption)
+
 ## 7. Review outcome
 
 **Overall status: NOT IMPLEMENTATION-READY.**
