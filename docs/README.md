@@ -2,6 +2,10 @@
 
 This folder contains developer-facing documentation extracted from the source PDFs maintained in the DEZOLVER Google Drive folder.
 
+## Architecture documentation
+
+The architecture decision and implementation blueprint is maintained in [`ARCHITECTURE/`](../ARCHITECTURE/README.md). Start with the architecture ADR, then review system topology, module boundaries, backend/data design, events and resilience, Judge0 execution, security, deployment, roadmap and open approval decisions.
+
 ## Source document inventory
 
 | Document | Pages | Size | Purpose |
