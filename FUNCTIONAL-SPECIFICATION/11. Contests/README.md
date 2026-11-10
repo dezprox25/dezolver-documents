@@ -327,3 +327,60 @@ No target state transition is approved in this draft. The historical Event repor
 - [ ] Implementation readiness approved.
 
 **Review status:** Source-first Module 11 draft updated after reviewing the target module, all six target submodule notes, the historical old-code Module 11 forensic report, main source documents and cross-module contracts. CON-D01–D28 remain open. Do not adopt decisions during the all-modules-first pass. The historical report was reviewed as a document; raw legacy application source was not independently retrieved in this update.
+
+
+## 13. Cross-module reconciliation after Modules 1–9 adoption
+
+**Purpose:** Record Contest requirements already fixed by adopted owner-module contracts and distinguish them from genuine Contest product decisions. This section does not close CON-D01–D28 by inference and does not approve new schema fields.
+
+### 13.1 Owner-authoritative contracts — do not duplicate or contradict
+
+| Contest decision area | Existing owner contract | Required Contest behavior | What remains open |
+|---|---|---|---|
+| Submission association — CON-D12 | SUB-D07/D26/D27 (Module 6) | Contest CodeSubmission uses `context=CONTEST` and `contextId=Contest.id`. Module 6 owns CodeSubmission → SubmissionRun → JudgeRun. Module 11 validates ContestProblem association, participant eligibility and Contest policy before allowing the submission. Do not invent a separate duplicate submission parent. | Contest-specific participant model, attempt count and scoring remain under Module 11. |
+| Problem version / integrity — CON-D11 | PROB-D17/D18 (Module 5), LAB-D13/D27 and ASMT-D11/D12 (Modules 8/9) | A Contest submission/evaluation must use a stable published ProblemVersion. New Problem publication must not silently change the inputs used for an existing accepted submission. | Contest-level snapshot/freeze timing, whether edits are blocked after publication, and exact ContestProblem-to-ProblemVersion persistence need an owner decision and schema definition. |
+| Judge execution vs Contest duration — CON-D14 | PROB-D11 (Module 5), SUB-D02/D12/D15 (Module 6), ASMT-D15 (Module 9) | Per-testcase CPU/memory limits are ProblemVersion/Judge0 execution settings. Contest start/end and participant availability are separate Contest timing rules; Contest duration is not passed to Judge0 as CPU/memory allowance. | Contest-specific schedule, grace/late submission boundary and maximum execution configuration still need explicit limits if different from ProblemVersion defaults. |
+| Submission request protection — CON-D13 | SUB-D09/D10/D11/D12/D22/D28 (Module 6); ERR-D decisions (Module 18) | Module 6 Idempotency-Key, accepted-submission rate/in-flight defaults, pre-handoff retry and Judge0 polling/reconciliation contracts apply to Contest submissions. | Any additional Contest-specific maximum accepted attempts, late-submission handling and owner-level retry eligibility remain open. |
+| Evaluation/verdict/hidden-case privacy — CON-D24 | EVAL-D01–D17/D22/D24–D27 (Module 7); ASMT-D25 (Module 9) | Module 7 owns final testcase verdict/percentage, hidden testcase masking and infrastructure-failure handling. Contest must not expose hidden inputs/outputs, hidden testcase count/order/status/diagnostics or treat an infrastructure failure as a Student wrong answer. | Contest score/rank disclosure timing, provisional/final standings and visibility of other participants' scores remain CON-D18/D24 choices. |
+| Group association — CON-D09/D21 | Module 10 owns GroupContest and Group membership; LAB-D16 and ASMT-D18 establish individual activity attempts in their own domains | A GroupContest link alone must not create ContestParticipant records, team registration, shared submissions, shared scores or ranks. Module 6 submissions remain Student-owned unless a Contest team model is explicitly adopted. | Individual vs team Contest participation and member-change/withdrawal/unlink behavior remain genuine Contest decisions. |
+| Audit and notifications — CON-D22 | Module 15 owns audit governance; Module 13 owns notification recipient/channel/delivery; Module 18 owns retry/recovery | Contest owns the decision to emit its domain events; audit payloads must comply with AUD-D01–D06, especially the strict metadata allowlist/default-deny rule. Notification delivery must go through Module 13. | Exact Contest event catalogue, recipients, reminders, channels, delivery history and audit retention coordination remain owner decisions. |
+| Certificates and rating — CON-D25/27 | Module 12 owns certificate eligibility/issue/verification; Module 16 owns analytics/rating | Contest publishes approved final standings/achievement facts to the owning consumers. Legacy top-three certificates and legacy ELO constants are not target defaults. | Whether a Contest awards certificates, counts toward rating, or contributes to a global leaderboard remains a Product decision coordinated with Modules 12/16. |
+
+### 13.2 What the current Contest schema and source actually settle
+
+- Contest has a College relationship, ContestStatus values UPCOMING/LIVE/ENDED, a separate isActive field, schedule timestamps and related ContestProblem, ContestParticipant, ContestScoreRank, and GroupContest entities.
+- ContestProblem includes contestId, problemId, pointsWeight and orderIndex. The source does not define the meaning/range of pointsWeight or how it maps to the Module 7 integer evaluation percentage.
+- ContestParticipant identifies a Student through studentId and joinedAt. That is an individual-participant source shape; it does not, by itself, rule out a future team model, but no team entity or team submission contract is provided.
+- GroupContest stores a Group–Contest association. It is not equivalent to participant registration.
+- The conceptual schema does not provide a ProblemVersion foreign key on ContestProblem, fee/payment fields, explicit registration status/capacity, penalty unit, tie policy, leaderboard release policy or a real-time delivery contract.
+- Business Flow v2 confirms the high-level flow from Group → Contest → Contest Problems → Student participation → CodeSubmission → Judge0 → evaluation → score/rank. It does not settle detailed registration, scoring, penalties, ranking, or tie behavior.
+- Legacy Event payment, cancellation refund, ELO, top-three certificate and WebSocket behavior is historical evidence only; it must not be imported as target behavior without adoption.
+
+### 13.3 Contest questions narrowed by existing owner decisions
+
+| Decision | Resolved boundary | Genuine choice still required |
+|---|---|---|
+| CON-D01 scope | Authentication/membership uses College + role-specific Department/Section/Group scope (AUTH-D11, ORG-D32/D34). | Whether Contest is College-wide, Department-scoped, explicit Section-targeted, or supports selected scope levels; exact persistence model. |
+| CON-D02 Manager permission | The canonical RBAC process requires named actions and explicit owner scope, not generic CRUD. | Whether Manager can draft/create/update a Contest and whether any lifecycle actions are allowed; Delete should not be inferred from CRUD*. |
+| CON-D03 Finance view | Finance scope is assigned College; it must not receive academic/Student detail by implication. | Whether Contest metadata-only view is granted at all, and exact fields/page. |
+| CON-D04/D05 lifecycle/time | UTC/server time and owner-controlled state transitions are platform conventions; Module 17 owns the transition framework. | Status/isActive precedence, manual/scheduled transition rights, start/end inclusivity, publish visibility, cancellation/reopen/reschedule. |
+| CON-D07/D10 registration | ContestParticipant is the target participant record; idempotency and duplicate-safety should follow shared patterns. | Student self-registration vs staff assignment, registration windows, unregistration, capacity and duplicate response semantics. |
+| CON-D08 eligibility | Active User + valid membership/scope, active College/Section, applicable Module 3 entitlement, Module 5 Problem visibility and optional Group eligibility are separate owner checks. | Which additional enrollment, academicBatch, subscription and Group rules apply to each Contest type. |
+| CON-D09 participation model | GroupContest does not auto-register members; Module 6 context is Student-owned. | Individual vs team participation and any team identity, member snapshot, submission or scoring model. |
+| CON-D11 snapshot | Published ProblemVersion is immutable and must be the version evaluated. | When Contest pins versions and how published/live Problem list changes are handled. |
+| CON-D12 submission context | Resolved by Module 6: `context=CONTEST`, `contextId=Contest.id`. | No duplicate CodeSubmission model; only additional Contest-specific policy fields if justified. |
+| CON-D13 limits | Module 6 global submission rate, in-flight, idempotency and retry safeguards apply. | Contest-specific attempt cap, deadline and late-submission policy. |
+| CON-D14 runtime | Judge0 CPU/memory belongs to ProblemVersion; Contest time window is separate. | Contest-specific maximum execution configuration, if any. |
+| CON-D15/16/17 scoring and penalty | Module 7 provides finalized evaluation percentage/verdict and event identity. | PointsWeight meaning, conversion/total formula, penalty unit/formula, rejudge recomputation, finalization and manual override policy. |
+| CON-D18/19 ranking/ties | Module 16 owns platform rating; ContestScoreRank is Contest-owned standings. | Ranking order, provisional/final fields, visibility/release, tie-break and equal-rank behavior. |
+| CON-D20/21 lifecycle and membership | Preserve historical submissions/scores and defer to owner modules' state/recovery controls. | Contest cancel/archive/delete/reopen/reschedule, member changes, GroupContest unlink and in-flight participation effects. |
+| CON-D22 notifications/audit | Module 13 delivery and Module 15 audit governance; Module 18 recovery. | Domain event list, recipients, schedules, audit catalogue ownership and retention integration. |
+| CON-D23 integrity | Database constraints must prevent duplicate logical participation/association/result records. | Exact uniqueness/cardinality/index design after individual-vs-team and re-registration decisions. |
+| CON-D24 privacy | Module 7 hidden-case masking and safe evaluation outcomes apply. | Contest leaderboard score disclosure and release time. |
+| CON-D25/27 consumers | Modules 12 and 16 are the owners for certificate and platform rating behavior. | Contest-specific award/rating eligibility and whether/how Contest outcomes contribute. |
+| CON-D26 paid entry | No paid-entry behavior is established by target Contest schema or source Business Flow v2; legacy paid Event flow is not target. | Explicitly approve free-only v1 or define a paid-entry extension under Module 3. |
+| CON-D28 live leaderboard | Module 13 owns delivery channels; Module 18 owns recovery; neither requires WebSocket by default. | Choose real-time push vs polling/read API and define freshness, authorization and payload. |
+
+### 13.4 Readiness boundary
+
+Module 6 has already resolved Contest submission context; Modules 5–9 have resolved important evaluation, version and activity-isolation constraints. These owner contracts should be reused, not re-decided in Module 11. Contest remains **not implementation-ready** while the participation model, scope, lifecycle, scoring/penalty, ranking/ties, paid entry, result release and member-change policies remain open. The CON-D01–D28 decision log is not marked approved by this reconciliation.
