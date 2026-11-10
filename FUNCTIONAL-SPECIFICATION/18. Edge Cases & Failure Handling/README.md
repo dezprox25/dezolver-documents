@@ -223,3 +223,80 @@ All decisions below remain **Open**. Evidence review does not approve remediatio
 4. Frontend owners align refresh-queue settlement, safe error display and stable mutation identity.
 5. Operations approve health/readiness, telemetry, alerting, replay authority and retention.
 6. QA validates the updated 132-case suite after decisions and implementation are available.
+
+
+## 12. Cross-module resilience reconciliation — owner rules and shared recovery boundary
+
+**Purpose:** Preserve adopted domain-specific failure behavior while defining Module 18's shared reliability responsibility. This section does not close ERR-D01–D32 and does not select global infrastructure constants, retry limits, circuit-breaker thresholds or fail-open/fail-closed behavior.
+
+### 12.1 Shared Module 18 responsibility
+
+Module 18 owns shared implementation contracts for:
+- error envelope/status mapping, safe diagnostics and request/event correlation;
+- atomic idempotency reservation, operation binding and response replay;
+- global/route/tenant rate-limit and quota coordination;
+- tenant-aware worker fairness, leases and rejected-job lifecycle;
+- outbox dispatch, consumer acknowledgment, duplicate delivery, DLQ, replay and recovery;
+- Redis dependency classification, degraded modes and reconnection;
+- database pool budgets, startup/readiness and overload handling;
+- external dependency deadlines, retry/circuit-breaker and unknown outcome reconciliation;
+- frontend refresh-queue settlement and preservation of logical mutation identity;
+- observability, retention and operator recovery controls.
+
+The domain owner remains authoritative for business validation, entity state, permitted action, transaction boundary, and operation-specific retry semantics. Module 18 must not infer domain behavior from generic error or queue policy.
+
+### 12.2 Adopted owner constraints Module 18 must preserve
+
+| Owner | Existing adopted/defined rule | Module 18 must not do |
+|---|---|---|
+| M1 — Authentication | Five consecutive failed login attempts trigger 15-minute account lockout; ten attempts/IP/15 minutes; only ACTIVE users authenticate | Replace login abuse controls with a generic tenant API quota or allow disabled Redis to silently bypass a required auth control |
+| M2 — Organization | Parent/child integrity and controlled College/Department/Section lifecycle; scoped changes require valid relationships | Allow partial parentless records or rely on generic retry to bypass an owner guard |
+| M3 — Subscription & Seats | SUB-D30 signed webhook verification; configured secret required and invalid/missing secret fails closed. SUB-D31 failed/time-out payment attempts remain traceable and retriable idempotently. SUB-D34 payment/provider event idempotency. SUB-D40 transaction/concurrency prevents duplicate operations and oversell. | Trust browser redirect, retry a payment side effect without provider reconciliation, or use legacy Razorpay fail-open behavior |
+| M4 — Course & Enrollment | Eligible enrollment synchronization idempotent; Course completion HOD-verified; withdrawal rules owner-controlled | Duplicate enrollment/completion effects or synthesize course completion |
+| M5 — Problem Management | Published ProblemVersion/TestCase snapshots immutable; submissions pin the accepted version | Retry against changed content/version or expose hidden test data |
+| M6 — Code Submission | SUB-D10 key format/scope and 24-hour same-payload replay; changed payload conflicts. SUB-D11 up to three pre-handoff retries with exponential backoff+jitter; after Judge0 tokens persist, poll/reconcile only. SUB-D12 120-second default deadline and jittered 1/2/4/5-second poll. SUB-D22 default 10 accepted submissions/minute and two in-flight per Student, configurable tenant quotas and weighted fair scheduling. | Re-submit after external handoff, replace logical identity on retry, reuse legacy three-job fairness cap or overwrite runs |
+| M7 — Evaluation | EVAL-D14 infrastructure/unknown/incomplete is recoverable FAILED with null verdict/score; EVAL-D22 emits SubmissionGraded after aggregate commit and dedupes eventId/runId | Convert infrastructure failure into Wrong Answer or emit grade before durable aggregate commit |
+| M8 — Labs | LAB-D35 fail-closed only for required privileged Lab audit actions when audit cannot be durably recorded | Generalize the Lab-only fail-closed rule to all modules |
+| M9 — Assessments | ASMT-D17 unresolved evaluation remains FINALIZING/RECOVERY_REQUIRED, not zero; D18/D35 transactional attempt allocation, one active attempt and idempotent/optimistic concurrency | Finalize an incomplete attempt as zero or allocate duplicate attempts on retries |
+| M11 — Contests | Registration, payment, cancellation/refund, scheduler, ranking and scoring decisions remain open in CON-D01–D28 | Invent Contest retry, payment, registration or cancellation rules |
+| M12 — Certificates | Eligibility, duplicate issue/reissue, artifact failure and retention remain CERT-owned | Report successful issuance when PDF/QR generation or durable artifact storage failed |
+| M13 — Notifications | NOTIF-F009 proposes committed source events, stable recipient/channel dedupe and independent delivery; NOTIF-D13/D16/D24–D28 remain open | Treat email/push/realtime delivery as proof of source action or assume a final queue/channel schema |
+| M14 — Support Tickets | TICKET-D23 leaves idempotency, duplicates and concurrent updates open; ticket status transitions remain M14-owned | Infer status transitions from the enum or select a ticket-specific retry policy |
+| M15 — Audit | AUD-D06 strict per-event allowlist/default deny; AUD-F010 requires observable failures/no silent loss; AUD-D07/D08 durability and duplicate handling open | Persist raw request/ticket/payment payloads or decide a global audit fail-open/fail-closed policy |
+| M16 — Analytics | Read models consume canonical owner data; freshness and dedupe remain analytics decisions | Double-count duplicate/out-of-order events or infer academic completion |
+| M17 — State Machines | FSM-F012 requires at-least-once consumer idempotency; Module 18 owns retry/order/lease/DLQ/replay/retention/partial failure | Let recovery mechanics redefine the owning domain's business state |
+
+### 12.3 Feature-specific dependency outage matrix — policy required
+
+There is no safe universal “Redis down = fail open” or “all operations fail closed” rule. Each feature class needs a documented policy and observable response:
+
+| Feature class | Dependency example | Existing owner constraint | Decision still required |
+|---|---|---|---|
+| Authentication/security | Redis lockout/cache, session store | AUTH lockout and active-user policy | Whether login is blocked or alternative durable control is used if required limiter/session dependency is unavailable |
+| Mutation idempotency | Redis reservation/cache/database | M3/M6/M9 require idempotent or transactionally protected operations | Canonical store, atomic reservation, replay retention and uncertain-commit handling (ERR-D05–D09/D25) |
+| Rate limiting | Redis and Plan entitlement source | M1 login abuse and M6 submission quotas are distinct owner controls | Algorithm, burst, fail mode, canonical plan quota and retry metadata (ERR-D08/D10/D11/D26/D27) |
+| Worker fairness | Redis lease/queue | M6 requires weighted fair scheduling | Lease model, missing tenant, outage and rejected-job lifecycle (ERR-D12/D28) |
+| Outbox/consumer | Database, queue and consumers | M6/M7/M8/M9 require durable event behavior; shared physical contract unapproved | Atomic claim, delivery acknowledgement, per-consumer dedupe, DLQ and replay (ERR-D13/D14/D29/D30) |
+| Audit persistence | DB/outbox/queue | AUD-D07 open; LAB-D35 is a Lab-only exception | Operation-class failure policy and durability boundary |
+| Notifications | Email/realtime/provider | Delivery is separate from the business action | Channel-specific retry, dedupe, delivery records and opt-out (NOTIF decisions + ERR-D15) |
+| Database | Multiple schema clients/pools | Owner transactions must not partially commit business state | Total connection budget, startup failure and readiness (ERR-D16/D17/D31) |
+| External providers | Judge0, payment, email, PDF/QR renderer | M3 and M6/7 specify provider-specific rules | Unknown-outcome reconciliation and any circuit-breaker thresholds (ERR-D15 plus owner rules) |
+| Frontend auth/API | Refresh endpoint/network | M6 logical mutation keys must survive retry | Queue flush/reject, safe replay, stable Idempotency-Key and X-Request-Id (ERR-D18/D32) |
+
+### 12.4 Required shared decision outputs
+
+Before implementation, ERR-D01–D32 must yield:
+1. Versioned error code/envelope and safe client/diagnostic detail boundary.
+2. Per-route idempotency requirements, atomic reservation/store, fingerprint and uncertain-commit behavior.
+3. Feature-specific Redis dependency matrix, reconnect policy and degraded/readiness signaling.
+4. Rate/quota ownership with clear separation of login protection, submission limits and generic API quotas.
+5. Worker fairness lease and release/retry model.
+6. Approved outbox transaction, claim/lease, consumer acknowledgment, per-consumer dedupe, unknown-event handling, DLQ transfer and replay provenance.
+7. DB connection budget, required dependency list and startup/readiness contract.
+8. External provider timeout/retry/circuit-breaker and reconciliation rules.
+9. Frontend refresh failure settlement and logical mutation identity preservation.
+10. Operational observability, alerting, retention, legal hold and privileged recovery/audit policy.
+
+### 12.5 Readiness boundary
+
+Module 18 owner boundaries are now reconciled with Modules 1–17. ERR-D01–D32 remain open; this section does not implement remediation, choose infrastructure products/constants or execute QA. Module 18 remains **not implementation-ready** until its shared contracts and each linked owner-module failure rule are approved.
