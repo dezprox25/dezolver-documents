@@ -90,19 +90,20 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 5. [Implementation readiness and dependency report](./IMPLEMENTATION-READINESS.md)
 6. [Canonical target schema blueprint — design draft](./TARGET-SCHEMA-BLUEPRINT.md)
 7. [Schema migration and backfill register — planning only](./SCHEMA-MIGRATION-REGISTER.md)
-8. [Platform Integration Matrix — all 18 module ownership and flows](./PLATFORM-INTEGRATION-MATRIX.md)
+9. [Platform Integration Matrix — all 18 module ownership and flows](./PLATFORM-INTEGRATION-MATRIX.md)
 
-8. [Groups owner-contract reconciliation](../10.%20Groups/README.md#16-cross-module-reconciliation-after-modules-19-adoption)
-9. [Contests owner-contract reconciliation](../11.%20Contests/README.md#13-cross-module-reconciliation-after-modules-19-adoption)
+10. [Groups owner-contract reconciliation](../10.%20Groups/README.md#16-cross-module-reconciliation-after-modules-19-adoption)
+11. [Contests owner-contract reconciliation](../11.%20Contests/README.md#13-cross-module-reconciliation-after-modules-19-adoption)
 
-10. [Certificates owner-contract reconciliation](../12.%20Certificates/README.md#16-cross-module-reconciliation-after-modules-111-adoption)
-11. [Notifications owner-contract reconciliation](../13.%20Notifications/README.md#13-cross-module-reconciliation-after-modules-112-adoption)
+12. [Certificates owner-contract reconciliation](../12.%20Certificates/README.md#16-cross-module-reconciliation-after-modules-111-adoption)
+13. [Notifications owner-contract reconciliation](../13.%20Notifications/README.md#13-cross-module-reconciliation-after-modules-112-adoption)
 
-12. [Support Tickets platform/audit reconciliation](../14.%20Support%20Tickets/README.md#14-cross-module-reconciliation--identity-audit-notifications-and-lifecycle)
-13. [Ticket audit producer boundary](../15.%20Audit%20Logging/README.md#14-module-14-support-ticket-audit-boundary)
+14. [Support Tickets platform/audit reconciliation](../14.%20Support%20Tickets/README.md#14-cross-module-reconciliation--identity-audit-notifications-and-lifecycle)
+15. [Ticket audit producer boundary](../15.%20Audit%20Logging/README.md#14-module-14-support-ticket-audit-boundary)
 
-14. [Student Analytics owner-data reconciliation](../16.%20Student%20Analytics/README.md#15-cross-module-reconciliation--analytics-source-of-truth-privacy-and-ownership)
-15. [State Machines owner-transition reconciliation](../17.%20Functional%20State%20Machines/README.md#11-cross-module-reconciliation--state-ownership-target-baselines-and-open-transitions)
+16. [Student Analytics owner-data reconciliation](../16.%20Student%20Analytics/README.md#15-cross-module-reconciliation--analytics-source-of-truth-privacy-and-ownership)
+17. [State Machines owner-transition reconciliation](../17.%20Functional%20State%20Machines/README.md#11-cross-module-reconciliation--state-ownership-target-baselines-and-open-transitions)
+18. [Edge Cases shared resilience reconciliation](../18.%20Edge%20Cases%20&%20Failure%20Handling/README.md#12-cross-module-resilience-reconciliation--owner-rules-and-shared-recovery-boundary)
 
 ## 7. Review outcome
 
