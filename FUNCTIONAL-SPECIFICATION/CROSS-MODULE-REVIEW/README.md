@@ -100,6 +100,9 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 12. [Support Tickets platform/audit reconciliation](../14.%20Support%20Tickets/README.md#14-cross-module-reconciliation--identity-audit-notifications-and-lifecycle)
 13. [Ticket audit producer boundary](../15.%20Audit%20Logging/README.md#14-module-14-support-ticket-audit-boundary)
 
+14. [Student Analytics owner-data reconciliation](../16.%20Student%20Analytics/README.md#15-cross-module-reconciliation--analytics-source-of-truth-privacy-and-ownership)
+15. [State Machines owner-transition reconciliation](../17.%20Functional%20State%20Machines/README.md#11-cross-module-reconciliation--state-ownership-target-baselines-and-open-transitions)
+
 ## 7. Review outcome
 
 **Overall status: NOT IMPLEMENTATION-READY.**
