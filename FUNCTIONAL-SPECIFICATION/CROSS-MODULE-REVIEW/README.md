@@ -35,7 +35,7 @@ The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 and Modu
 | P0 | Target identity/membership contract is missing from supplied schema | Role and organizational scope cannot be resolved from the schema alone | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
 | P0 | Canonical RBAC conflicts with adopted owner-module rules | The same role/resource may yield different action permissions depending on the matrix or module consulted | [RBAC/page/DB alignment](./RBAC-PAGE-DB-ALIGNMENT.md) |
 | P0 | A shared durable event/outbox/audit contract is assumed but absent from target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
-| P1 | Adopted target behavior requires substantial schema deltas | Modules 3–9 cannot be implemented only from the current conceptual ERD | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
+| P1 | Adopted target behavior requires substantial schema deltas | Modules 3–9 cannot be implemented only from the current conceptual ERD | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md), [target schema blueprint](./TARGET-SCHEMA-BLUEPRINT.md), [migration/backfill register](./SCHEMA-MIGRATION-REGISTER.md) |
 | P1 | Modules 10–18 retain 218 open/deferred decisions | Several target workflows are deliberately not approved yet | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
 | P1 | Module 10 and Module 11 QA coverage figures in the index/README are stale | Published coverage summaries do not match their QA files | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 
@@ -88,6 +88,8 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 3. [Event, state and resilience ownership](./EVENT-STATE-RESILIENCE.md)
 4. [QA and identifier traceability](./QA-AND-ID-TRACEABILITY.md)
 5. [Implementation readiness and dependency report](./IMPLEMENTATION-READINESS.md)
+6. [Canonical target schema blueprint — design draft](./TARGET-SCHEMA-BLUEPRINT.md)
+7. [Schema migration and backfill register — planning only](./SCHEMA-MIGRATION-REGISTER.md)
 
 ## 7. Review outcome
 
