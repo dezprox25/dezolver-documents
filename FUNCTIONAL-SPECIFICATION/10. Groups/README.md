@@ -796,3 +796,51 @@ Function QA cases GRP-QA-001–140 cover:
 6. [Historical Module 10 Cohort specification](../../functional-spec-from-old%20code/module-10-groups/SPECIFICATION.md) — legacy Cohort functions and reported defects; not target Group implementation.
 
 ---
+
+
+## 16. Cross-module reconciliation after Modules 1–9 adoption
+
+**Purpose:** This section separates Group behavior already constrained by an adopted owner-module contract from genuine Group decisions that remain open. It does not approve the outstanding GRP-D01–D17 recommendations or authorize schema changes.
+
+### 16.1 Owner-authoritative contracts — do not reopen as independent Group choices
+
+| Group decision area | Existing owner contract | What Module 10 must follow | Remaining boundary |
+|---|---|---|---|
+| Group membership and user scope | AUTH-D11; ORG-D32/D34 | Global User identity and role/scope resolve through organizational membership. Manager may have multiple explicitly provisioned Section memberships. Group access must use the same server-side membership/scope authority; creator identity or membership in a Group is not by itself Manager authorization. | Whether Group Manager scope is represented in UserMembership or a separate authorization relation is physical design, not yet approved. |
+| GroupCourseProblem — GRP-D10 | COURSE-D39 | Module 10 owns GroupCourseProblem writes and Group permission; Module 4 reads after authorization. A GroupCourseProblem link does not enroll a Student, create a CourseEnrollment, override CourseProblem, or bypass Course/Problem scope. | No separate product choice is needed for enrollment or completion semantics. Exact association add/remove permission remains under Module 10. |
+| Assessment.groupId — GRP-D11 | ASMT-D06/D07/D08/D18/D32/D34 | Assessment may target one optional Group. A Student must be a member of the assigned active Group when groupId is set. Eligibility is rechecked at list/detail/start. Removal blocks new starts but does not invalidate an already-started attempt. AssessmentAttempt, submissions and scores remain Student-level; there is no Group-shared attempt/score in v1. | Module 10 owns the Group relationship and membership truth; Module 9 owns Assessment eligibility, attempt and result behavior. |
+| Group-Lab eligibility | LAB-D05/D14/D15/D16/D19/D23/D25 | GroupLab is an eligibility association. If GroupLab links exist, a Student must belong to an assigned active Group as well as satisfy CourseEnrollment, Course/Problem/Lab scope and other owner checks. Membership only gates eligibility; every Student submits and receives an individual result. Removal blocks new attempts while preserving the Student's own history. | Module 10 owns GroupLab writes; Module 8 owns Lab eligibility, submission and scoring. |
+| Group-Contest association | CON-D09/D21 remain open; Module 11 cross-module boundary | A GroupContest link is not automatically a ContestParticipant, team registration, shared submission, shared score or team rank. Module 11 must define whether participation is individual or team-based before any such behavior is added. | Contest registration, team model and member-change rules remain open under Module 11. |
+| Notifications and audit | NOTIF-D01–D28; AUD-D01–D06 | Module 13 owns recipient resolution, templates, channels and delivery. Module 15 owns audit schema, event governance and retention. Any Group event payload must follow AUD-D06 allowlist/default-deny and must not contain invite secrets or unnecessary Student data. | Exact Group event list, recipients and notification triggers remain deferred to their owners and relevant product decisions. |
+
+### 16.2 What the current Group schema and source actually settle
+
+- The conceptual schema has Group, GroupMember, GroupLab, GroupContest and GroupCourseProblem, plus optional Assessment.groupId. It does not show a GroupManager or explicit Group-to-Section assignment entity.
+- GroupMember is the target many-to-many relationship between User and Group. The relationship shape supports multiple memberships per User; it does not, by itself, settle whether cross-College/Department membership is allowed, whether an active-only uniqueness constraint exists, or how leave/removal history is retained.
+- Group.inviteCode is a varchar(20) field. This establishes a maximum storage width, not entropy, expiry, rotation, rate limits, revocation semantics or who may view/regenerate it.
+- Group.isActive exists in the conceptual schema. The source does not define its transition graph or all side effects. Do not infer that deactivation automatically terminates in-flight Contest or Assessment attempts.
+- Business Flow v2 describes Groups as mediators for Labs and Contests. It does not define collaborative submissions or shared scoring. The adopted Lab decision explicitly chooses individual submissions and individual scores.
+
+### 16.3 Genuine Module 10 decisions still requiring owner review
+
+| Decision | What can be reused now | What remains a real choice |
+|---|---|---|
+| GRP-D01 Manager permission | Source matrices conflict: Platform says Full CRUD*; Page/API say V/C/U*. Manager organizational data remains scope-limited. | Exact Manager actions over Group metadata, membership, links and invite codes. |
+| GRP-D02 Delete semantics | Preserve academic/activity history; Group has an isActive field. | Confirm whether Delete is a logical deactivation action; define restore and link/member behavior. |
+| GRP-D03 Manager-to-Group scope | AUTH-D11/ORG-D32/D34 require trusted membership scope; no GroupManager entity appears in source schema. | Decide whether assigned Group scope lives in UserMembership, a GroupManager relation, or another explicit policy representation; define Section-to-Group compatibility. |
+| GRP-D04 Student discovery | Student page is “My Groups”; RBAC says Join/View. | Confirm own-membership-only listing and whether there is any Group directory or discovery surface. |
+| GRP-D05 name uniqueness | Schema has Group.name; no unique constraint is shown. | Choose uniqueness scope and normalization behavior. |
+| GRP-D06 multi-Group eligibility | GroupMember relation supports multiple Group links. | Confirm cross-College/Department rules, active membership uniqueness and whether any maximum is required. |
+| GRP-D07 leave/removal | LAB-D15 and ASMT-D08 define Lab/Assessment effects; each owner retains Student history. | Define Group-level leave/removal authority and Contest effects with Module 11; do not invent one global in-flight policy. |
+| GRP-D08 invite-code lifecycle | inviteCode is at most 20 characters; Student Join is present in RBAC. | Code generation, visibility, rotation, expiry, rate limit, revocation and rejoin behavior. |
+| GRP-D09 Lab/Contest association lifecycle | Modules 8/11 own activity behavior; association alone is not participation. | Duplicate prevention, unassignment rules after publish/start/submission, and history behavior. |
+| GRP-D12 Finance visibility | Finance is College-scoped; Module 2 limits its academic hierarchy view. | Whether Finance gets any Group metadata-only view, and exact allowed fields. |
+| GRP-D13 capacity | No capacity field or limit is shown in the source schema. | Confirm no Group capacity for v1 or approve a concrete business limit/model. |
+| GRP-D16 Manager Group creation | Manager is section/group-scoped, but creation scope is not represented in schema. | Confirm deny-by-default or explicitly assigned-scope creation. |
+| GRP-D17 membership history | Owner modules require preservation of academic history; GroupMember currently has joinedAt only. | Choose active/left status and end timestamp/history, or approve a documented deletion-and-audit model. |
+
+GRP-D10 and GRP-D11 should be treated as **cross-module behavior already specified by Modules 4 and 9**, not as opportunities to invent a different Group-specific enrollment or Assessment scoring rule. GRP-D14 and GRP-D15 remain delegated to Modules 13 and 15, respectively.
+
+### 16.4 Readiness boundary
+
+The source-supported cross-module behavior is now reconciled. Module 10 remains **not implementation-ready** while permission, Group-to-Manager scope, invite-code security, membership lifecycle/history and activity-association policy are unresolved. The decision log remains open until the Product Owner explicitly adopts the applicable target choices.
