@@ -2,7 +2,7 @@
 
 **Document ID:** DEZ-ORG-FS-002  
 **Document type:** Functional Specification  
-**Version:** 0.3 — Source reconciliation and adopted decision baseline  
+**Version:** 0.4 — Audit metadata policy cross-reference aligned to AUD-D06  
 **Status:** Detailed draft — ORG-D01–ORG-D42 adopted; schema and cross-module implementation pending  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/2. College - Department - Section Management/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema  
@@ -834,7 +834,7 @@ User create/update, role assignment, credential and account lifecycle remain Mod
 ### 12.1 Audit
 RBAC source calls out College creation/update/deletion and Department/Section changes as sensitive actions to consider for AuditLog. Audit schema fields include actor, target, action, metadata, IP, user agent, and timestamp.
 
-**Derived requirement:** organization changes should be traceable through Module 15's approved audit events. Exact event names, metadata, retention, and visibility are Module 15 decisions.
+**Derived requirement:** organization changes should be traceable through Module 15's approved audit events. Exact event names, retention, and visibility remain Module 15 decisions. Any metadata emitted for an ORG event must follow AUD-D06's strict per-event allowlist/default-deny rule; Module 2 owns the exact safe keys/value shapes for its events. Do not persist raw College/Department/Section snapshots or unrelated contact details by default.
 
 ### 12.2 Notifications
 No organization-specific notification schedule/recipient is specified. Any onboarding review, College creation, HOD assignment, or organization change notification must be defined in Module 13 and approved before implementation.
