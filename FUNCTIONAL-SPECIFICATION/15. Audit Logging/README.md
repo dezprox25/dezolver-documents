@@ -145,7 +145,7 @@ This specification captures:
 ### 8.2 Archived legacy schema — source rechecked
 The archived backend prisma/audit/schema.prisma defines model AuditEntry in PostgreSQL schema audit, mapped to audit_entries. Fields are id (UUID), nullable tenantId, nullable actorUserId, action (varchar(128)), nullable resourceType (varchar(64)), nullable resourceId (UUID), nullable ipAddress (varchar(50)), nullable userAgent (varchar(500)), metadata (JSON, default {}), and occurredAt (timestamptz). Indexes are declared on (tenantId, action), actorUserId, and occurredAt.
 
-**Schema divergence:** the current target source describes AuditLog fields id, action (varchar(100)), actorId, targetId (varchar(255)), targetType (varchar(100)), metadata, ipAddress (varchar(255)), userAgent (varchar(1000)), and createdAt. The target schema does not list tenantId, result/status, or subjectId; the legacy schema does not use the target field names. These are not silently aliased. See AUD-D01, AUD-D04, AUD-D05, AUD-D15, and AUD-D17.
+**Schema divergence:** the current target source describes AuditLog fields id, action (varchar(100)), actorId, targetId (varchar(255)), targetType (varchar(100)), metadata, ipAddress (varchar(255)), userAgent (varchar(1000)), and createdAt. The target schema does not list tenantId, result/status, or subjectId; the legacy schema does not use the target field names.  **AUD-D01 is now adopted:** the conceptual target `AuditLog` field names and schema above are canonical. Legacy `AuditEntry` fields must be handled through an explicit migration/integration mapping; they must not be silently aliased or substituted for target fields. This decision does not add legacy `tenantId`, `subjectId`, or result/status fields to the target schema; actor/subject representation remains AUD-D04, scope semantics remain AUD-D05, and the other listed differences remain subject to their owner decisions. See AUD-D04, AUD-D05, AUD-D15, and AUD-D17.
 
 ### 8.3 State/lifecycle
 Audit events are modeled as historical records. The source schema contains no status/state field. **Derived:** events should not be treated as mutable workflow records. Whether update/delete are technically prevented is TBD.
@@ -201,7 +201,7 @@ Audit events are modeled as historical records. The source schema contains no st
 
 | ID | Decision required | Options / considerations | Status |
 |---|---|---|---|
-| AUD-D01 | Canonical audit field naming and schema | Keep legacy `actorUserId/resourceId/resourceType/occurredAt`; adopt conceptual `actorId/targetId/targetType/createdAt`; or map both with explicit DTO contract | Open |
+| AUD-D01 | Canonical audit field naming and schema | Adopt the conceptual target `AuditLog` schema as canonical; explicitly map legacy fields only where migration/integration requires it | **Adopted — Option A (2026-11-10)** |
 | AUD-D02 | Audit event coverage catalogue | All sensitive operations; role/action matrix; or event catalogue by module | Open |
 | AUD-D03 | Success and failure event coverage | Success only; all relevant 4xx/5xx; selected security failures; avoid noise/PII | Open |
 | AUD-D04 | Actor vs subject/target representation | Actor only; actor + subject + target; impersonation actor/subject separation | Open |
@@ -222,13 +222,17 @@ Audit events are modeled as historical records. The source schema contains no st
 | AUD-D19 | Audit event actor attribution during impersonation | Acting admin vs impersonated identity and session linkage | Open |
 | AUD-D20 | Audit data access auditing | Whether every audit query/export must itself be recorded | Open |
 
+
+
+**AUD-D01 decision record — 2026-11-10:** Option A was selected by the product owner. The conceptual target `AuditLog` fields listed in §8.1 are canonical: `id`, `action`, `actorId`, `targetId`, `targetType`, `metadata`, `ipAddress`, `userAgent`, and `createdAt`. Archived `AuditEntry` names such as `actorUserId`, `resourceId`, `resourceType`, and `occurredAt` are legacy-only and require an explicit mapping if encountered during migration or integration. This is a documentation/product decision only. It does not authorise schema migrations, database changes, code changes, or implementation. `tenantId`, `subjectId`, and result/status semantics are not added by this decision; related questions remain with AUD-D04, AUD-D05, and their respective owner decisions.
+
 ## 11. Document review status
 
 - **Draft completion:** Function inventory, evidence mapping, legacy discrepancies, and decision register prepared.
 - **Product approval:** Pending.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
-- **Implementation readiness:** Not ready until decisions AUD-D01–D20 are reviewed.
+- **Implementation readiness:** Not ready until the remaining decisions AUD-D02–D20 are reviewed and the required product, security/privacy, and architecture approvals are complete.
 - **Repository status:** Draft; commit does not imply approval.
 
 ## 12. Readiness checklist
@@ -247,7 +251,7 @@ Audit events are modeled as historical records. The source schema contains no st
 
 ## 13. Review and approval workflow
 
-1. Product reviews AUD-D01–D20 and records decisions.
+1. Product reviews the remaining decisions AUD-D02–D20 and records decisions.
 2. Security/privacy reviews event coverage, metadata, failure capture, actor attribution, and retention.
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.
