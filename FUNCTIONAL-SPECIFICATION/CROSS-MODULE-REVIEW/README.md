@@ -97,6 +97,9 @@ Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 ope
 10. [Certificates owner-contract reconciliation](../12.%20Certificates/README.md#16-cross-module-reconciliation-after-modules-111-adoption)
 11. [Notifications owner-contract reconciliation](../13.%20Notifications/README.md#13-cross-module-reconciliation-after-modules-112-adoption)
 
+12. [Support Tickets platform/audit reconciliation](../14.%20Support%20Tickets/README.md#14-cross-module-reconciliation--identity-audit-notifications-and-lifecycle)
+13. [Ticket audit producer boundary](../15.%20Audit%20Logging/README.md#14-module-14-support-ticket-audit-boundary)
+
 ## 7. Review outcome
 
 **Overall status: NOT IMPLEMENTATION-READY.**
