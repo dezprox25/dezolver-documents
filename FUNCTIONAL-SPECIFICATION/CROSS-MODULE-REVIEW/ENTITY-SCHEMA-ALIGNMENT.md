@@ -68,3 +68,54 @@ The supplied ERD depicts CodeSubmission to LabSubmission as one-to-many. LAB-D25
 ## 6. Schema governance rule
 
 For every adopted gap, the owner module must provide an approved field/entity definition, relationship cardinality, unique/index policy, retention behavior and migration/backfill strategy. Do not add fields by inference or duplicate another module's canonical record.
+
+
+## 7. Identity and membership target contract
+
+**Status:** Product direction adopted in Module 1 AUTH-D09–D13/AUTH-D17 and Module 2 ORG-D31–D39. Exact relational shape, constraints, and migration remain engineering design; this section does not approve a migration.
+
+### 7.1 Canonical identity rules
+
+1. **One global User per person.** A User has one globally unique, normalized email identity and one credential identity for the demo. Duplicate per-College User records are not the target model.
+2. **Global account status is separate from membership status.** User.status is the authoritative account lifecycle field: `INVITED`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ARCHIVED`. Only `ACTIVE` Users may authenticate. The redundant `User.isActive` field is not authoritative and is to be removed from the target model.
+3. **Membership owns tenant role and scope.** A conceptual `UserMembership` relation connects a global User to an organizational workspace and carries that membership's role, organizational scope, and membership status. A User may hold multiple memberships, including across Colleges, and activates one workspace context at a time. `SUPER_ADMIN` is platform-wide rather than tenant-scoped.
+4. **Membership status is independently enforced.** A globally ACTIVE User does not gain access through a suspended, removed, or otherwise inactive membership. The owner decisions require separate membership status, but do not define its complete enum or every transition; do not invent those values in the schema.
+5. **Organizational status is a third layer.** Effective access requires the relevant College, Department, and Section ancestors to be ACTIVE. Their statuses are independent; a parent status does not rewrite child status. A non-ACTIVE College blocks protected requests and new logins for memberships in that College, without disabling the global User or unrelated memberships.
+
+### 7.2 Scope and relationship rules
+
+- The membership model must represent the authorized College and, where applicable, Department, Section, and permitted Group context. The exact table/column layout and whether Group scope is represented directly or through a separate membership relation remain schema-design questions.
+- A Manager may have multiple Section memberships only when each is explicitly provisioned. Each active context remains bounded to that membership. A Student's Section membership is optional at initial identity provisioning, but required before Section-scoped courses, Groups, or activities.
+- A Department has one HOD reference. The HOD candidate must be an ACTIVE User with an HOD membership for the same College and target Department. The adopted decision retains the `Department.hodId` concept; this review does not silently change its foreign-key target.
+- `academicBatch` meaning and eligibility remain owned by Module 4. Module 2 and membership resolution must not infer it from Section.
+- Parent-child organization writes require foreign-key integrity and transaction boundaries. Department/Section parent changes are controlled migrations, not ordinary edits; see ORG-D22, ORG-D27, and ORG-D38.
+
+### 7.3 Session and membership lifecycle rules
+
+- A session/workspace context must be attributable to the membership it is authorizing so a membership-only change can revoke the affected sessions without revoking unrelated memberships.
+- Password change/reset, global account lifecycle changes, and email change revoke all sessions as specified by AUTH-D13. Role/Department/Section changes and membership suspension/removal revoke only affected membership sessions.
+- On an affected membership change, require authentication/workspace selection again. Do not preserve a stale role/scope claim as authorization.
+- The conceptual schema's `RefreshSession` currently has `userId` but no explicit membership/workspace reference. The target must support membership-scoped revocation; whether this is a foreign key or another server-validated session-context representation is not yet approved.
+
+### 7.4 Supplied-schema delta
+
+| Existing source shape | Adopted target direction | Engineering decision still required |
+|---|---|---|
+| `Role` enum omits `FINANCE_TEAM` | Add `FINANCE_TEAM` as a first-class role, with tenant role assignment held by membership | Exact enum migration and compatibility/backfill |
+| `EntityStatus` omits `INVITED` | Global `User.status` supports `INVITED` and is authoritative | Enum migration and existing-record backfill |
+| `User.role`, `collegeId`, `departmentId`, `sectionId` | Membership is the authorization source of truth; direct User fields must not authorize tenant access | Retain/remove/derive legacy fields and backfill strategy |
+| `User.isActive` duplicates `User.status` | Remove redundant `isActive` from the target model | Migration order and compatibility window |
+| No `UserMembership` entity | Introduce a membership relation sufficient for global identity, multiple workspaces, role and scope | Exact fields, cardinalities, membership status lifecycle, uniqueness, indexes and historical retention |
+| `RefreshSession` has no membership context | Support session revocation by affected membership | FK versus equivalent secure representation; token/cache invalidation behavior |
+
+### 7.5 Identity/membership exit checklist
+
+- [ ] Finalize the `UserMembership` entity and its cardinalities without duplicating the canonical User.
+- [ ] Approve membership status values/transitions and the handling of expired, suspended, removed, and reassigned memberships.
+- [ ] Define the migration/backfill for legacy User role and organization columns, including conflict detection where one legacy User row implies multiple memberships.
+- [ ] Define how the active membership is selected, switched, validated server-side, and bound to each session/request.
+- [ ] Define membership-scoped session revocation and prove unrelated memberships remain usable.
+- [ ] Add FK, unique, and lookup index definitions only after the above choices are approved.
+- [ ] Reconcile Department.hodId with the membership model while preserving the adopted one-HOD-per-Department rule.
+
+**Readiness:** Identity and membership product direction is adopted, but the target relational model and migration are still P0 engineering blockers. Do not mark this gate complete merely because the `UserMembership` concept appears in the specifications.
