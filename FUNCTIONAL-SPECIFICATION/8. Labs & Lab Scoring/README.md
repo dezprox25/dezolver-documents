@@ -1,7 +1,7 @@
 # 8. Labs & Lab Scoring
 
 **Document type:** Functional Specification  
-**Version:** 1.0 — Adopted target baseline  
+**Version:** 1.1 — Module 15 AUD-D06 audit metadata cross-reference aligned  
 **Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D38); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Labs  
 **Related modules:** Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Groups, Assessments, Notifications, Audit Logging
@@ -1675,7 +1675,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 | 7 — Test Case Evaluation | Owns testcase execution results, verdict, evaluation percentage and hidden-data masking |
 | 10 — Groups & Membership | Owns Group, GroupMember and GroupLab association writes; Module 8 consumes authorized links/membership |
 | 13 — Notifications | Owns delivery, recipients, channels and reminder configuration for safe committed Lab events |
-| 15 — Audit Logging | Owns canonical audit schema/retention for Lab lifecycle, feedback and score-history events |
+| 15 — Audit Logging | Owns canonical audit schema/retention for Lab lifecycle, feedback and score-history events; all Lab audit metadata follows AUD-D06 strict per-event allowlist/default deny, with Module 8 owning exact safe keys/value shapes |
 | 17 — Functional State Machines | Owns canonical lifecycle transitions; Module 8 supplies Lab state requirements |
 | 18 — Edge Cases & Failure Handling | Owns idempotent retry, partial failure, orphan reconciliation and outbox recovery |
 
@@ -1685,7 +1685,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 3. Module 8 creates one LabSubmission link for the CodeSubmission in the shared transaction where possible; otherwise a durable accepted-submission outbox consumer creates it idempotently and Module 18 reconciles missing links.
 4. Module 6/7 complete evaluation and commit SubmissionGraded only after final result commit.
 5. Module 8 consumes the event idempotently, calculates Lab score from the pinned revision, updates LabSubmission.score and appends LabScoreHistory when a score changes.
-6. Module 13 delivers only configured notifications; Module 15 audits required actions. Event payloads never include source, hidden testcase data or Judge0 tokens.
+6. Module 13 delivers only configured notifications; Module 15 audits required actions. Lab audit metadata must satisfy AUD-D06 and use only Module 8's event-specific allowlist; event payloads never include source, hidden testcase data, Judge0 tokens or unrelated private Student content. LAB-D35 fail-closed behavior remains limited to its approved privileged Lab action class.
 
 ## 42. Schema delta, business rules and readiness
 
