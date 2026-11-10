@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.6 — AUD-D01–D04 adopted; actor/subject/target attribution recorded  
+**Version:** 0.7 — AUD-D01–D05 adopted; target-resource visibility scope recorded  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -74,7 +74,7 @@ This specification captures:
 | Action | Event/action name, such as a sensitive administrative action. Exact canonical naming policy is TBD. |
 | Metadata | Contextual JSON associated with an audit event. Allowed keys and sensitive-data policy are TBD. |
 | Audit Logs page | Super Admin page mapped to AuditLog and User. |
-| Scope | College, department, section/group, or global boundary applied to access. |
+| Scope | For audit visibility, the organizational boundary resolved from the affected target resource; the viewer's active membership determines the maximum permitted boundary. Actor/subject organizational memberships do not independently determine event visibility under AUD-D05. |
 | Security event | Authentication/session/authorization or other security-relevant event; exact taxonomy is TBD. |
 | Immutable/append-only | Audit record integrity expectation; source documents do not explicitly define the enforcement mechanism. |
 
@@ -94,9 +94,12 @@ This specification captures:
 
 ### 5.2 Security requirements
 - **Source-confirmed:** Audit log viewing is role-gated; student access is not granted by the matrix.
-- **Source-confirmed:** Role permission alone does not grant unrestricted access; data scope must be applied.
-- **Derived:** A user must not query audit entries from a different College/Department/Section merely by supplying a filter or target ID.
-- **TBD:** Whether Finance/HOD/Manager can see all audit events in their scope, only events affecting resources in scope, or only events they personally initiated.
+- **Source-confirmed:** Role permission alone does not grant unrestricted access; backend data-scope validation is mandatory.
+- **Adopted — AUD-D05:** The affected target resource determines the event's organizational scope. A viewer may see an event only when the target's authoritative organizational relationship falls within that viewer's active membership scope and the viewer has Audit Logs View permission.
+- **Adopted — AUD-D05:** Actor and impersonated-subject organizational memberships do not independently grant or restrict visibility. An in-scope actor acting on an out-of-scope target does not make the event visible; an out-of-scope actor acting on an in-scope target does not make the event invisible.
+- **Adopted — AUD-D05:** Client-supplied College/Department/Section/Group filters can only narrow server-derived target scope; they cannot replace or widen it. Enforce the target-scope predicate in the database query before pagination and on detail/cursor paths. Any available dashboard/export surface must use the same predicate.
+- **Adopted safe fallback — AUD-D05:** Events with no authoritative organizational target, an unresolved target scope, or a cross-scope/multi-target mapping that cannot be safely represented are not visible to FINANCE_TEAM/HOD/MANAGER by default. The existing global SUPER_ADMIN permission remains the global audit view. Do not infer scope from actorId, an impersonated subject, a client-supplied ID, or an unverified login identifier.
+- **Not resolved by AUD-D05:** Event-time versus current target scope after a target is moved/archived, and representation of multi-target scope in the shared event contract remain technical dependencies under AUD-D17 and owner-module schema review. No scope column or migration is approved.
 - **TBD:** Whether impersonated users, support agents, auditors, or external compliance roles receive separate audit access.
 
 ## 6. Module overview and entry points
@@ -205,14 +208,14 @@ Audit events are modeled as historical records. The source schema contains no st
 | Actor/impersonation | Auth service directly writes user.login.success and user.impersonate.start; the impersonation controller is also decorated with the same user.impersonate.start action. | Actor/subject/target meaning is adopted under AUD-D04; duplicate ownership/deduplication remains AUD-D08 and session linkage remains AUD-D19. |
 | Query API | Backend exposes GET /audit/entries with action, actorUserId, from, to, limit (default 50), and cursor filters. Access requires legacy read:audit. | Target sources do not specify API routes, parameters, defaults, DTOs, or pagination. Do not treat this endpoint as approved. AUD-D12/D16. |
 | Query scope | Backend applies tenantId = principal.tenantId unless the principal has legacy role platform_admin; that role receives global querying. | Target RBAC roles are SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT, with College/Department/Section/Group scope. Target AuditLog schema does not list tenantId; current scope implementation needs an explicit model. AUD-D05. |
-| Legacy roles and route access | Backend grants read:audit to college_admin, platform_moderator, and platform_admin; frontend route allows only platform_admin and platform_moderator. | Neither the legacy roles nor their route gate override the current target RBAC matrix. Target page availability for scoped staff remains unclear in Page–DB Mapping. AUD-D05/D12/D16. |
+| Legacy roles and route access | Backend grants read:audit to college_admin, platform_moderator, and platform_admin; frontend route allows only platform_admin and platform_moderator. | Neither legacy roles nor their route gate override target RBAC. AUD-D05 adopts target-resource data scope for scoped staff; exact page availability and field/detail projections remain open under AUD-D12/D16. |
 | Read response contract | Controller returns { items, nextCursor }; EnvelopeInterceptor only treats data as paginated when items and pagination are both present. The frontend service expects an array at res.data.data and pagination at res.data.pagination. | No target wire response or API contract is source-defined. This legacy mismatch is not a target response requirement. AUD-D01/D12. |
 | Frontend field contract | Legacy frontend expects target-style actorId, targetId, targetType, and createdAt fields plus optional actorEmail/actorRole; backend model returns actorUserId, resourceId, resourceType, and occurredAt, and the list query does not join user/person fields. | Canonical AuditLog field names are adopted under AUD-D01; actor enrichment, response DTO shape, and role-based projection remain unspecified under AUD-D16. |
 | Pagination ordering | Controller orders by occurredAt DESC while using an ID cursor without an explicit ID tie-break sort. | Target ordering/cursor consistency is not specified; coordinate with Module 18. AUD-D12 and Module 18. |
 | Security event display | Legacy frontend filters auth. actions; backend emits auth/session actions under user.*, including user.login.success, user.logout, user.logout.all, and user.mfa.*. | Target security taxonomy is not defined. Do not import either prefix without an approved taxonomy. AUD-D13. |
 | Export/retention/SIEM | Earlier forensic report states the legacy system has no export endpoint, automated retention/archive/purge, or external SIEM integration. These absence claims are retained as report evidence. | Current target sources do not select whether these capabilities exist. AUD-D09/D10/D11/D18/D20. |
 
-**Target-source tension:** Page–DB Mapping gives the dedicated Audit Logs page to SUPER_ADMIN, while RBAC grants scoped View permission to FINANCE_TEAM, HOD, and MANAGER; Profile & Settings mappings also include AuditLog without describing the UI behavior. This is a target-source gap, not a reason to copy the legacy route gate. Keep availability, allowed data, and scope under AUD-D05/D12/D16.
+**Target-source tension:** Page–DB Mapping gives the dedicated Audit Logs page to SUPER_ADMIN, while RBAC grants scoped View permission to FINANCE_TEAM, HOD, and MANAGER; Profile & Settings mappings also include AuditLog without describing the UI behavior. AUD-D05 now resolves the data-scope rule as target-resource scope, but it does not determine whether scoped staff receive a dedicated page or a Profile & Settings surface, nor their field/detail projections. Keep those UI and visibility details under AUD-D12/D16. Page–DB Mapping does not grant Student access; RBAC grants Student no Audit Logs permission.
 
 **Evidence limitation:** the earlier report claims exactly 89 annotated controller endpoints; this pass verified the decorator/interceptor mechanism and relevant individual source files but did not independently recount all annotations. Do not use 89 as a target coverage requirement.
 
@@ -279,7 +282,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 | AUD-D02 | Audit event coverage catalogue | Central mandatory baseline anchors from adopted owner decisions plus detailed event catalogues owned by each relevant module; owners classify source RBAC candidates as required/not required with rationale | **Adopted — Option A (2026-11-10)** |
 | AUD-D03 | Success and failure event coverage | Audit every successful catalogue-required action; also audit only those failed conditions explicitly classified as required by the owning module, preserving adopted failed-login and failed/timed-out payment-attempt requirements; do not log every 4xx/5xx | **Adopted — Option A (2026-11-10)** |
 | AUD-D04 | Actor vs subject/target representation | Keep the actual authenticated initiating principal as actorId; represent an impersonated subject separately in approved event context; identify the affected resource independently as targetId/targetType; do not add a subjectId AuditLog column | **Adopted — Option A (2026-11-10)** |
-| AUD-D05 | Tenant/department/section scope semantics | Scope by target resource, actor, both, or a special global-audit permission | Open |
+| AUD-D05 | Tenant/department/section scope semantics | Derive event visibility from the affected target resource's authoritative organizational relationship, bounded by the viewer's active membership and Audit Logs View permission; actor/subject memberships do not independently govern visibility; unscoped/ambiguous events are not shown to scoped roles by default; SUPER_ADMIN retains global view | **Adopted — Option A (2026-11-10)** |
 | AUD-D06 | Metadata allowlist and PII redaction | Explicit per-event allowlist, structured schema, redaction policy, secret exclusion | Open |
 | AUD-D07 | Audit durability on DB/queue failure | Synchronous transaction, outbox, durable queue, fail-closed vs fail-open | Open |
 | AUD-D08 | Duplicate audit event policy | Idempotency key/event ID; accept duplicate attempts; dedupe rules | Open |
@@ -298,13 +301,15 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 
 
+**AUD-D05 decision record — 2026-11-10:** Option A was selected by the product owner. For FINANCE_TEAM, HOD and MANAGER, the organizational scope of the affected target resource determines whether an audit event is visible, and the viewer's own active membership scope is the maximum boundary. The viewer must also have the existing Audit Logs View permission. The actor's and any impersonated subject's organizational memberships do not independently grant or restrict event visibility. Server-side target-resource scope must be applied in the database query before pagination and consistently for list, detail, cursor, and any available dashboard/export surfaces. Client-provided filters may narrow but never widen the scope. Events without an authoritative organizational target, with unresolved scope, or with an unsafe multi-target/cross-scope mapping are not visible to scoped roles by default; SUPER_ADMIN retains the existing global view. Do not infer scope from actorId, subject context, client-supplied IDs, or an unverified login identifier. AUD-D05 does not add tenantId/collegeId/departmentId/sectionId/groupId columns to AuditLog and does not approve a migration. Event-time versus current scope after target movement/archive and multi-target scope representation remain technical/event-contract dependencies under AUD-D17 and owner-module review. Exact page availability and field/detail projection remain AUD-D12/D16. No implementation is authorized.
+
 **AUD-D04 decision record — 2026-11-10:** Option A was selected by the product owner. The authenticated initiating principal remains the actor and is recorded as `actorId`; during authorized impersonation, the impersonated person is represented separately as the subject in approved event context; the actual affected resource is independently represented by `targetId`/`targetType`. Actor, subject and target must not be conflated. The canonical AuditLog schema remains unchanged: no dedicated `subjectId` column is added. The exact subject-context key, metadata allowlist, serialization and cross-module envelope are governed by AUD-D06/AUD-D17. The exact impersonation-session linkage remains AUD-D19. Where no authenticated principal exists (for example, a failed login before principal establishment), an unverified client-claimed identity must not be written as `actorId`; anonymous/system actor representation remains a separate contract detail. This is a documentation/product decision only and does not authorize implementation or migration.
 
 **AUD-D03 decision record — 2026-11-10:** Option A was selected by the product owner. Every successful catalogue-required action must generate its defined audit event. A failed operation must generate an audit event only when the owning module explicitly classifies that failure condition as required. This preserves mandatory failed-login capture in AUTH-D15 and failed/timed-out payment-attempt traceability/audit in SUB-D31/SUB-D37. Other security/authorization failures may be captured when explicitly classified; ordinary 403s and generic 4xx/5xx are not automatically audited. Audit-writer/database/queue failures remain AUD-D07/D08/Module 18, and LAB-D35 remains a Lab-only fail-closed rule for required privileged Lab audit actions. AUD-D03 does not add a result/status column or determine the event outcome representation. No implementation is authorized.
 
 **AUD-D02 decision record — 2026-11-10:** Option A was selected by the product owner. Audit governance uses a central mandatory baseline plus module-owned event catalogues. The concrete baseline anchors are existing adopted event scopes from Module 1 AUTH-D15, Module 2 ORG-D04/ORG-D22/ORG-D27, and Module 3 SUB-D37. Additional candidate actions are drawn from the source RBAC audit list and must be classified by their owning module as required or not required, with rationale. Each owner defines the precise event names and triggers. This decision does not make every database write or routine read auditable; at the time of adoption, actor/subject representation was separately unresolved and has since been decided under AUD-D04. Scope, metadata, retention, event envelope, durability, and deduplication remain governed by their owner decisions. No implementation is authorized.
 
-**AUD-D01 decision record — 2026-11-10:** Option A was selected by the product owner. The conceptual target `AuditLog` fields listed in §8.1 are canonical: `id`, `action`, `actorId`, `targetId`, `targetType`, `metadata`, `ipAddress`, `userAgent`, and `createdAt`. Archived `AuditEntry` names such as `actorUserId`, `resourceId`, `resourceType`, and `occurredAt` are legacy-only and require an explicit mapping if encountered during migration or integration. No `tenantId`, `subjectId`, or result/status column is added to the target schema by this decision. AUD-D04 now defines subject as a separate logical identity in event context, with encoding/allowlisting governed by AUD-D06/AUD-D17; organizational scope remains AUD-D05. This is a documentation/product decision only and does not authorize schema migration, database or code changes.
+**AUD-D01 decision record — 2026-11-10:** Option A was selected by the product owner. The conceptual target `AuditLog` fields listed in §8.1 are canonical: `id`, `action`, `actorId`, `targetId`, `targetType`, `metadata`, `ipAddress`, `userAgent`, and `createdAt`. Archived `AuditEntry` names such as `actorUserId`, `resourceId`, `resourceType`, and `occurredAt` are legacy-only and require an explicit mapping if encountered during migration or integration. No `tenantId`, `subjectId`, or result/status column is added to the target schema by this decision. AUD-D04 defines subject as a separate logical identity in event context, and AUD-D05 defines target-resource-based visibility; neither decision adds a schema field. These are documentation/product decisions only and do not authorize schema migration, database or code changes.
 
 ## 11. Document review status
 
@@ -312,7 +317,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - **Product approval:** Pending.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
-- **Implementation readiness:** Not ready until the remaining decisions AUD-D05–D20, exact module-owned event catalogues, subject-context encoding, scope, outcome representation, durability/privacy contracts, and required product, security/privacy, and architecture approvals are complete.
+- **Implementation readiness:** Not ready until the remaining decisions AUD-D06–D20, exact module-owned event catalogues, subject-context/outcome encoding, scope persistence and historical-target behavior, durability/privacy contracts, and required product, security/privacy, and architecture approvals are complete.
 - **Repository status:** Draft; commit does not imply approval.
 
 ## 12. Readiness checklist
@@ -327,6 +332,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - [ ] Canonical schema/DTO approved.
 - [x] Event coverage governance model (central baseline + module-owned catalogues) adopted under AUD-D02.
 - [x] Actor/subject/target conceptual separation adopted under AUD-D04; no subjectId column added.
+- [x] Target-resource audit visibility policy adopted under AUD-D05; no scope columns added.
 - [ ] Exact module-owned event lists and cross-module producer contract completed.
 - [ ] Subject-context encoding, outcome representation, audit durability, privacy, and retention approved.
 - [ ] Retention/export/privacy/security policy approved.
@@ -334,7 +340,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 ## 13. Review and approval workflow
 
-1. Product reviews the remaining decisions AUD-D05–D20 and completes the exact event catalogues with each owning module.
+1. Product reviews the remaining decisions AUD-D06–D20 and completes the exact event catalogues with each owning module.
 2. Security/privacy reviews event coverage, metadata, failure capture, actor attribution, and retention.
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.

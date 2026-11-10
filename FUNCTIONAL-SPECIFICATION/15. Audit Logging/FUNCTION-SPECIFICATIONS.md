@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.6 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.7 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -17,8 +17,10 @@
 | STUDENT | None | No audit log view access |
 
 - Source-confirmed RBAC says backend authorization and scope validation are mandatory; UI visibility is not a security boundary.
-- **TBD:** How an audit record is scoped when actor scope and target-resource scope differ.
-- **TBD:** Whether query access is limited to events the viewer initiated or may include all events within the viewer’s authorized organizational scope.
+- **Adopted — AUD-D05:** Event visibility for scoped viewers is derived from the affected target resource's authoritative organizational relationship, bounded by the viewer's active membership scope. Actor/subject membership does not independently grant or restrict visibility.
+- **Adopted — AUD-D05:** Unscoped, unresolved, or unsafe cross-scope/multi-target events are not exposed to scoped roles by default; SUPER_ADMIN retains global view.
+- **Adopted — AUD-D05:** User-provided filters may only narrow scope. Apply target-scope predicates in the database before pagination and consistently to list/detail/cursor and any available dashboard/export surface.
+- **Technical dependency — AUD-D17:** event-time/current scope behavior after resource move/archive and safe representation of events affecting multiple organizational scopes remain unapproved. Do not add scope columns to AuditLog by inference.
 - Any event metadata containing secrets, tokens, passwords, code, payment payloads, or sensitive personal information must not be assumed safe to expose. The exact allowlist/redaction policy remains AUD-D06.
 - Audit writes, audit reads, exports, and failure events may have different policy. Do not collapse them into a single “audit permission” assumption.
 
@@ -47,7 +49,7 @@ The conceptual target AuditLog field names are adopted under AUD-D01: actorId, t
 
 The old backend returns { items, nextCursor }, but the legacy envelope interceptor requires { items, pagination } before producing a paginated envelope. The legacy frontend service expects an array at res.data.data and separate pagination at res.data.pagination. This is a historical contract defect, not a target API response shape.
 
-The old frontend platform/audit route only admits platform_admin and platform_moderator, although the legacy backend read:audit matrix also allows college_admin. The target Page–DB Mapping and target RBAC create a separate, unresolved page/scope question; AUD-D05/D12/D16 remain open.
+The old frontend platform/audit route only admits platform_admin and platform_moderator, although the legacy backend read:audit matrix also allows college_admin. The target Page–DB Mapping and target RBAC create a separate page-availability question. AUD-D05 adopts target-resource data scope; AUD-D12/D16 still govern whether scoped staff receive a dedicated page or Profile & Settings surface and their field/detail projections.
 
 **Coverage caveat:** prior forensic report states 89 AuditAction-annotated endpoints; this pass confirms the decorator/interceptor code and selected flows but does not independently re-count all endpoint annotations. No target coverage number is inferred.
 
@@ -181,17 +183,21 @@ Retrieve authorized audit events for investigation and compliance review.
 1. User opens Audit Logs.
 2. Frontend sends approved query parameters.
 3. Backend authenticates and checks audit-view permission.
-4. Backend derives scope from principal and approved policy.
-5. Query applies scope **in the database query**, before pagination.
-6. Results are sorted and paginated under a stable ordering contract.
-7. Response is serialized using the approved API envelope.
-8. UI renders the entries and pagination state.
+4. Backend resolves the viewer's active membership and maximum authorized scope from trusted server context.
+5. Query derives each event's organizational scope from the affected target resource's authoritative relationship; actor/subject memberships do not define event visibility.
+6. Query applies the viewer-scope/target-scope predicate **in the database query, before pagination**; unscoped or unsafe ambiguous events are excluded for scoped roles.
+7. User-supplied filters may further narrow the authorized target scope but cannot widen it.
+8. Results are sorted and paginated under a stable ordering contract.
+9. Response is serialized using the approved API envelope.
+10. UI renders the entries and pagination state.
 
 ### Rules
 - Students are denied.
 - SUPER_ADMIN global view is source-confirmed.
-- FINANCE/HOD/MANAGER scopes are source-confirmed in RBAC, but audit target-vs-actor scope details remain AUD-D05.
-- Client-supplied tenant/college IDs must not override server authorization scope.
+- AUD-D05 adopts affected-target scope: FINANCE_TEAM sees only targets within its assigned College; HOD only targets within its assigned College + Department; MANAGER only targets within its assigned College + Department + permitted Section/Group. Student has no audit permission.
+- Actor/subject scope is not a visibility shortcut. An in-scope actor does not make an out-of-scope target visible; an out-of-scope actor does not hide an in-scope target.
+- Events with no resolvable organizational target or unsafe multi-target/cross-scope relationship are excluded for scoped roles by default; SUPER_ADMIN retains global view.
+- Client-supplied tenant/College/Department/Section/Group filters must not override server-derived viewer or target scope; filters can only narrow results.
 
 ### Failure handling
 - 401 unauthenticated; 403 insufficient permission; invalid query/cursor validation response; safe not-found/empty behavior TBD.
@@ -204,7 +210,7 @@ Retrieve authorized audit events for investigation and compliance review.
 - Response schema matches frontend DTO and envelope.
 
 ### QA trace
-AUD-QA-016–024, AUD-QA-105, AUD-QA-115, AUD-QA-123. **Unresolved:** AUD-D05, D12, D16, D20.
+AUD-QA-016–024, AUD-QA-105, AUD-QA-115, AUD-QA-123. **AUD-D05 adopted:** target-resource scope bounded by viewer membership, with unscoped/ambiguous events excluded for scoped roles. **Unresolved:** AUD-D12, D16, D17 (scope persistence/multi-target contract), D20.
 
 ---
 
@@ -319,7 +325,7 @@ Inspect a single event with permitted actor, target, timestamp, and contextual d
 - Missing target/actor does not crash the page.
 
 ### QA trace
-AUD-QA-039–044, AUD-QA-102, AUD-QA-116, AUD-QA-120. **Unresolved:** AUD-D06, D05, D16.
+AUD-QA-039–044, AUD-QA-102, AUD-QA-116, AUD-QA-120. **AUD-D05 adopted:** detail must apply the same or stricter target-resource/viewer-scope predicate as list. **Unresolved:** AUD-D06, D16.
 
 ---
 
@@ -343,9 +349,9 @@ Show recent platform activity at a glance.
 5. User may navigate to Audit Logs.
 
 ### Rules/gaps
-- The mapping only establishes AuditLog entity association, not exact recent count, sort, refresh interval, fields, or role access.
-- Dashboard should not reveal events outside the viewer’s scope.
-- Whether the widget reuses audit list endpoint or a dedicated endpoint is TBD.
+- The mapping only establishes AuditLog entity association, not exact recent count, sort, refresh interval, fields, or page availability.
+- **AUD-D05 adopted:** if a dashboard activity widget is exposed to a scoped role, it must apply the same target-resource scope predicate bounded by the viewer's active membership as list/detail queries. Unscoped/ambiguous events are excluded for scoped roles by default.
+- Whether the widget reuses the audit list endpoint or a dedicated endpoint is TBD.
 
 ### Failure handling
 Loading, empty, forbidden, and service-error UI states are TBD; the UI must not crash or expose stale unauthorized results.
@@ -357,7 +363,7 @@ Loading, empty, forbidden, and service-error UI states are TBD; the UI must not 
 - Failure states are distinct from an empty audit stream.
 
 ### QA trace
-AUD-QA-045–049. **Unresolved:** AUD-D05, D14, D16.
+AUD-QA-045–049. **AUD-D05 adopted:** any dashboard activity is restricted by the same affected-target/viewer-membership predicate as list and detail. **Unresolved:** AUD-D14, D16.
 
 ---
 
@@ -415,9 +421,12 @@ Prevent disclosure of audit data to unauthorized users or across organizational 
 
 ### Rules
 - Frontend role guards are not sufficient.
-- User-supplied college/department/section filters may only further narrow permitted scope.
-- Super Admin global access is source-confirmed.
-- FINANCE_TEAM/HOD/MANAGER restrictions are source-confirmed but exact audit-event visibility boundary is open.
+- User-supplied College/Department/Section/Group filters may only further narrow permitted target-resource scope.
+- SUPER_ADMIN global access is source-confirmed.
+- FINANCE_TEAM/HOD/MANAGER visibility follows the affected target resource's authoritative organizational relationship, bounded by active membership scope (AUD-D05).
+- Actor/subject organization does not independently widen or narrow event visibility.
+- Events without an authoritative organizational target or with unresolved multi-scope representation are hidden from scoped roles by default; do not derive scope from actorId, subject context, or client input.
+- Scope is enforced in database queries for list, detail, cursor and any exposed dashboard/export path; pagination is applied after filtering.
 
 ### Acceptance
 - Student/unauthorized roles cannot read audit data.
@@ -426,7 +435,7 @@ Prevent disclosure of audit data to unauthorized users or across organizational 
 - Role changes are reflected according to token/session authorization policy (Module 1).
 
 ### QA trace
-AUD-QA-057–065, AUD-QA-100, AUD-QA-106, AUD-QA-107, AUD-QA-117, AUD-QA-121. **Unresolved:** AUD-D05, D16.
+AUD-QA-057–065, AUD-QA-100, AUD-QA-106, AUD-QA-107, AUD-QA-117, AUD-QA-121. **AUD-D05 adopted:** target-resource scope bounded by viewer membership, no actor-scope visibility shortcut, and safe fallback for unscoped events. **Unresolved:** AUD-D12, D16, D17 historical/multi-target scope mechanics.
 
 ---
 
@@ -586,5 +595,5 @@ AUD-QA-091–098, AUD-QA-119. **Unresolved:** AUD-D09, D10, D11, D20.
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01–D04 adopted; remaining open decisions AUD-D05–D20 |
+| Product/security decisions | AUD-D01–D05 adopted; remaining open decisions AUD-D06–D20 |
 | Implementation readiness | Blocked until applicable decisions are approved |

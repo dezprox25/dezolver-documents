@@ -20,7 +20,7 @@
 | Certificates | M12 owns eligibility, issue/reissue, templates, artifact and verification | M4/11/16 supply candidate achievement facts; M13 notices; M15 audit; M17/18 recovery | CERT-D01–D28 and target lifecycle schema |
 | Notifications | M13 owns recipient resolution, Notification inbox, channels, templates and delivery | Consumes owner-module committed events | NOTIF-D01–D28; no adopted envelope/delivery history model |
 | Tickets | M14 owns requester/staff workflow, comments, assignment, escalation and SLA | M13 candidate notices; M15 audit; M18 retry/concurrency | TICKET-D01–D23 and status/history schema |
-| Audit | M15 owns canonical audit record, event taxonomy, actor/subject/target/scope, access and retention | All modules produce governed events | AUD-D05–D20; exact owner event lists, context encoding, scope, durability/outbox, outcome representation, dedupe and retention remain open. AUD-D01–D04 adopted canonical fields, baseline governance, classified-failure coverage and actor/subject/target distinction; explicit legacy mapping is required. |
+| Audit | M15 owns canonical audit record, event taxonomy, actor/subject/target/scope, access and retention | All modules produce governed events | AUD-D06–D20; exact owner event lists, context encoding, scope persistence/history, durability/outbox, outcome representation, dedupe and retention remain open. AUD-D01–D05 adopted canonical fields, baseline governance, classified-failure coverage, actor/subject/target separation and target-resource visibility; explicit legacy mapping is required. |
 | Analytics | M16 owns metric definitions, progress/rating aggregation, privacy and projections | Reads Course/Lab/Assessment/Contest/Certificate and other owner records | ANA-D01–D23; Roadmap/Progress/Rating source model missing |
 | State machines | M17 documents lifecycle ownership and cross-cutting transition invariants; owner module remains domain authority | M18 provides retry/ordering/concurrency/partial-failure mechanics | FSM-D01–D25 and missing status fields |
 | Edge/failure handling | M18 owns shared error, idempotency, retries, outbox/DLQ, degraded dependency, health/readiness and recovery | Shared by Modules 1–17 | ERR-D01–D32 and missing target outbox/recovery model |
@@ -74,7 +74,7 @@ LAB-D35 adopts fail-closed behavior for required privileged Lab audit actions if
 | Certificate | M12 | Eligibility, issue/revoke/reissue and template lifecycle remain open |
 | Notification | M13 | Notification.isRead is inbox state, not delivery state |
 | Ticket | M14 | TicketStatus enum is not a transition graph |
-| Audit | M15 | Audit record is distinct from application log/metric; actor/target/scope/durability unresolved |
+| Audit | M15 | Audit record is distinct from application log/metric; actor/subject/target separation and target-resource visibility policy adopted; scope persistence/history and durability remain unresolved |
 | Analytics | M16 | Derived metrics do not replace owner state; skipped steps cannot imply academic completion |
 | Shared recovery | M18 | Retry/delivery state must not override owning domain status/verdict |
 

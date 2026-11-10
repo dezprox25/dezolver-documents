@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.6 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.7 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -26,7 +26,7 @@
 | AUD-QA-003 | F001 | Catalogue-required operation emits an action name outside the approved event contract | Reject/normalize according to approved action contract; AUD-D02 does not define the full event namespace | AUD-D02/D13/D17 |
 | AUD-QA-004 | F001 | Operation affects one resource | Event target is the correct resource | AUD-D01/D04 |
 | AUD-QA-005 | F001 | Operation affects multiple resources | Apply approved one-event vs multiple-event rule | AUD-D17 |
-| AUD-QA-006 | F001 | Sensitive action occurs under scoped tenant | Audit event is persisted with correct tenant association | AUD-D05 |
+| AUD-QA-006 | F001/F009 | Sensitive action affects a resource in an organizational scope | Event scope resolves from the affected target's authoritative College/Department/Section/Group relationship; no tenantId column or actor-membership shortcut is assumed | AUD-D05 |
 | AUD-QA-007 | F001 | Audit writer receives unapproved metadata field | Field omitted/rejected according to allowlist | AUD-D06 |
 | AUD-QA-008 | F001 | Audit persistence fails during business operation | Apply approved fail-open/fail-closed behavior; failure observable | AUD-D07 |
 | AUD-QA-009 | F002 | Normal user performs action | Actor is derived from authenticated principal | Security |
@@ -36,14 +36,14 @@
 | AUD-QA-013 | F002 | Target ID is unavailable | Apply approved null/unknown target policy | AUD-D04/D17 |
 | AUD-QA-014 | F002 | Request is behind trusted reverse proxy | IP is extracted using approved proxy trust policy | AUD-D15 |
 | AUD-QA-015 | F002 | User-agent is missing/oversized/malformed | Normalize/truncate/reject according to policy; request does not crash | AUD-D15 |
-| AUD-QA-016 | F003 | SUPER_ADMIN requests audit list | Global permitted entries returned | RBAC |
-| AUD-QA-017 | F003 | FINANCE_TEAM-A requests College A records | Only authorized College A entries returned | RBAC |
-| AUD-QA-018 | F003 | FINANCE_TEAM-A supplies College B filter | Deny or return no out-of-scope data; cannot widen scope | Scope |
-| AUD-QA-019 | F003 | HOD-A queries Department B events | Apply department scope; no unauthorized records | RBAC |
-| AUD-QA-020 | F003 | MANAGER-A queries Section B events | Apply manager’s permitted scope | RBAC |
+| AUD-QA-016 | F003 | SUPER_ADMIN requests audit list including unscoped/global events | Global authorized audit entries, including unscoped events, are returned under the existing Full View permission | RBAC/AUD-D05 |
+| AUD-QA-017 | F003 | FINANCE_TEAM-A requests audit entries for assigned College A while actor belongs elsewhere | Return events whose affected targets resolve to College A; actor's separate membership does not change target-based visibility | RBAC/AUD-D05 |
+| AUD-QA-018 | F003 | FINANCE_TEAM-A supplies a College B filter while assigned to College A | Filter cannot widen server-derived target scope; no College B target event is disclosed | AUD-D05 |
+| AUD-QA-019 | F003 | HOD-A queries events for Departments A and B | Return only events whose affected targets resolve within assigned College A + Department A, regardless of actor's membership | RBAC/AUD-D05 |
+| AUD-QA-020 | F003 | MANAGER-A queries events for assigned and unassigned Sections/Groups | Return only events whose targets resolve within assigned College/Department and permitted Section/Group scope | RBAC/AUD-D05 |
 | AUD-QA-021 | F003 | Student attempts audit endpoint | Deny access | RBAC |
 | AUD-QA-022 | F003 | Unauthenticated user requests audit list | Authentication failure; no audit data | Auth |
-| AUD-QA-023 | F003 | Scoped user changes actor/tenant query parameters | Query remains bounded by server-derived scope | Scope |
+| AUD-QA-023 | F003 | Scoped user changes actor and organizational query parameters | Actor filter and client College/Department/Section/Group values cannot widen or replace viewer scope or target-resource scope; they can only narrow results | AUD-D05/D12 |
 | AUD-QA-024 | F003 | Audit query fails at DB layer | Defined error/telemetry; no accidental data leakage | Module 18 |
 | AUD-QA-025 | F004 | Filter by approved action returns matching records | Correct authorized records only | AUD-D12 |
 | AUD-QA-026 | F004 | Filter by actor ID | Results match actor and remain scope-protected | AUD-D12 |
@@ -60,13 +60,13 @@
 | AUD-QA-037 | F005 | Page size exceeds maximum | Enforce approved maximum | AUD-D12 |
 | AUD-QA-038 | F005 | Concurrent new audit entries are inserted while paging | Behavior matches approved consistency strategy | Module 18 |
 | AUD-QA-039 | F006 | Authorized user opens entry detail | Correct permitted event fields are returned | AUD-D16 |
-| AUD-QA-040 | F006 | User guesses entry ID from another College | Deny/safe not-found; no data leak | Scope |
+| AUD-QA-040 | F006/F009 | User guesses an entry ID whose affected target is outside viewer's scope, even when actor belongs to viewer's scope | Deny/safe not-found; actor membership does not grant access to an out-of-scope target | AUD-D05 |
 | AUD-QA-041 | F006 | Entry metadata contains token-like value | Sensitive value is masked/omitted | AUD-D06 |
 | AUD-QA-042 | F006 | Entry target link is clicked | Target module rechecks its own permissions | Security |
 | AUD-QA-043 | F006 | Entry has null actor or target | UI renders safely; no undefined/null crash | Robustness |
 | AUD-QA-044 | F006 | Metadata is nested/large/unknown shape | Safe rendering and approved size policy | AUD-D06 |
 | AUD-QA-045 | F007 | Super Admin dashboard loads recent activity | Widget displays approved recent event set | AUD-D14 |
-| AUD-QA-046 | F007 | Scoped role opens dashboard widget | Widget returns only permitted scope | AUD-D05 |
+| AUD-QA-046 | F007/F009 | Scoped role opens dashboard activity widget, if exposed | Any returned event must satisfy the same target-resource scope predicate as the list/detail APIs; unscoped/ambiguous events remain hidden for scoped roles; widget existence remains AUD-D14 | AUD-D05/D14 |
 | AUD-QA-047 | F007 | Dashboard has no audit records | Approved empty state displayed | AUD-D14 |
 | AUD-QA-048 | F007 | Audit API fails on dashboard | Error/loading state; no crash or stale cross-scope data | AUD-D14 |
 | AUD-QA-049 | F007 | Dashboard activity click-through | Navigates to Audit Logs without bypassing access checks | Security |
@@ -78,14 +78,14 @@
 | AUD-QA-055 | F008 | Security tab is filtered by event namespace | No known prefix mismatch; mapping follows canonical taxonomy | AUD-D13 |
 | AUD-QA-056 | F008 | Non-security event is queried as security event | Event excluded unless taxonomy explicitly classifies it | AUD-D13 |
 | AUD-QA-057 | F009 | Student requests list, detail, dashboard, or export | Deny audit access | RBAC |
-| AUD-QA-058 | F009 | Finance College A tries to query College B | No cross-college records disclosed | RBAC |
-| AUD-QA-059 | F009 | HOD tries to query another department | No cross-department records disclosed | RBAC |
-| AUD-QA-060 | F009 | Manager tries to query another section/group | No cross-section/group records disclosed | RBAC |
+| AUD-QA-058 | F009 | Finance College A requests events targeting College B while actor belongs to College A | Deny/exclude College B target events; actor membership cannot grant visibility | RBAC/AUD-D05 |
+| AUD-QA-059 | F009 | HOD Department A requests events targeting Department B while actor belongs to Department A | Deny/exclude Department B target events; actor membership cannot grant visibility | RBAC/AUD-D05 |
+| AUD-QA-060 | F009 | Manager assigned to Section A requests events targeting unassigned Section B/Group B while actor belongs to Section A | Deny/exclude events outside permitted target scope | RBAC/AUD-D05 |
 | AUD-QA-061 | F009 | Frontend hides audit link but user calls API directly | Backend independently denies if unauthorized | RBAC |
 | AUD-QA-062 | F009 | Viewer accesses detail using a list cursor or guessed ID | Authorization and scope rechecked | Security |
 | AUD-QA-063 | F009 | Role/scope is revoked while token remains active | Apply Module 1 authorization refresh/revocation policy | Module 1 |
-| AUD-QA-064 | F009 | Query has no explicit scope filter | Backend applies scope from principal, not global default | Security |
-| AUD-QA-065 | F009 | Scope predicate and user filter conflict | Intersection/narrowing behavior; never widen access | Security |
+| AUD-QA-064 | F009 | Scoped viewer sends no scope filter | Backend derives active membership and target-resource scope server-side; query cannot fall back to global records and excludes unscoped/ambiguous events by default | AUD-D05 |
+| AUD-QA-065 | F009 | Actor and target belong to different organizational scopes | Visibility follows the affected target within viewer scope: actor-in-scope/target-out-of-scope is denied; actor-out-of-scope/target-in-scope is allowed if viewer has permission and target lies within scope | AUD-D05 |
 | AUD-QA-066 | F010 | Audit database is unavailable | Apply fail-open/fail-closed policy and report failure | AUD-D07 |
 | AUD-QA-067 | F010 | Audit insert times out after DB may have committed | Retry behavior avoids uncontrolled duplicate events | AUD-D08 |
 | AUD-QA-068 | F010 | Audit event insert fails and is retried | Retry count/backoff/terminal failure follows policy | AUD-D07 |
@@ -127,14 +127,14 @@
 | Test ID | Function | Scenario / steps | Expected result | Trace |
 |---|---|---|---|---|
 | AUD-QA-099 | F001/F002 crosswalk | Compare archived AuditEntry model with target conceptual AuditLog | Preserve the schema divergence; use canonical target field names and require explicit mapping; do not silently replace or alias the target model | AUD-D01 |
-| AUD-QA-100 | F002/F009 | Implementation persists legacy tenantId as though it were a target AuditLog field | Do not add tenantId to canonical AuditLog; define any required scope relationship separately under AUD-D05 | AUD-D01/D05 |
+| AUD-QA-100 | F002/F009 | Implementation persists legacy tenantId or new scope columns as though adopted AuditLog fields | Do not add tenantId/collegeId/departmentId/sectionId/groupId columns by inference; resolve target organizational scope through the approved relationship/event contract | AUD-D01/D05/D17 |
 | AUD-QA-101 | F002 | Implementation maps legacy actorUserId directly to target actorId without an explicit mapping contract | Require explicit mapping that preserves the actual initiating actor; do not map an impersonated subject into actorId or silently merge actor/subject identities | AUD-D01/D04/D17 |
 | AUD-QA-102 | F002/F006 | Implementation maps legacy resourceId/resourceType directly to target targetId/targetType | Require explicit target mapping and type validation; preserve target field limits | AUD-D01 |
 | AUD-QA-103 | F002 | Implementation maps legacy occurredAt directly to target createdAt without contract | Require an explicit canonical event timestamp and DTO mapping | AUD-D01/D17 |
 | AUD-QA-104 | F001 | Producer writes a result/status column based only on the legacy forensic description | Do not add a dedicated result/status column based on legacy evidence; event coverage and approved outcome representation remain AUD-D03/D17 | AUD-D01/D03/D17 |
 | AUD-QA-105 | F003 | Developer publishes legacy GET /audit/entries as an approved target API path | Treat route as historical only; target API route is not source-defined | AUD-D12/D16 |
 | AUD-QA-106 | F009 | Developer reuses legacy read:audit permission string or legacy role names | Do not replace current target role matrix with legacy roles or permission names | RBAC |
-| AUD-QA-107 | F009 | Backend scope query uses legacy principal.tenantId and platform_admin bypass as target policy | Do not adopt legacy tenant predicate; target roles and scope model must follow target sources | AUD-D05 |
+| AUD-QA-107 | F009 | Backend uses legacy principal.tenantId and platform_admin bypass as target visibility policy | Do not reuse legacy tenant predicate or role; derive viewer membership and affected target-resource scope under current RBAC/AUD-D05 | AUD-D05 |
 | AUD-QA-108 | F001 | Developer treats the prior report's “89 annotated endpoints” as the target coverage catalogue | Do not infer target event coverage or use 89 as a target acceptance number | AUD-D02/D17 |
 | AUD-QA-109 | F001/F012 | Legacy success-only interceptor is used for a failed login, failed/timed-out payment attempt, and an unrelated generic 4xx/5xx | Failed login and failed/timed-out payment attempt are captured under AUTH-D15 and SUB-D31/SUB-D37; unrelated failures are not blanket-logged unless their owner catalogue explicitly classifies them | AUD-D03/AUTH-D15/SUB-D31/SUB-D37 |
 | AUD-QA-110 | F010 | Audit DB insert is invoked fire-and-forget and errors are swallowed with no observable failure | Do not copy silent audit loss as an accepted target reliability contract | AUD-D07/D18 |
@@ -148,7 +148,7 @@
 | AUD-QA-118 | F005 | Two events share occurredAt and pagination sorts only by occurredAt while cursoring by id | Target pagination must define stable ordering; do not copy legacy tie instability | AUD-D12; Module 18 |
 | AUD-QA-119 | F013 | No export/retention/SIEM path exists in archived implementation | Treat this as historical absence only; target export, retention, archival, and forwarding remain undecided | AUD-D09/D10/D11/D18 |
 | AUD-QA-120 | F006 | UI expects actorEmail/actorRole but query returns raw audit rows without user/person join | Do not assume actor enrichment; define an approved target projection and privacy boundary | AUD-D16 |
-| AUD-QA-121 | F009 | Target audit query has no tenantId field available on AuditLog schema but tries to copy legacy tenantId filtering | Enforce a target scope predicate derived from the approved target relationship model, not a missing legacy field | AUD-D05 |
+| AUD-QA-121 | F009 | Audit query has no tenantId field but attempts legacy tenantId filtering | Enforce target-resource scope through authoritative target relationships, bounded by viewer active membership; no new AuditLog scope column is assumed | AUD-D01/D05/D17 |
 | AUD-QA-122 | F002/F011 | IP/user-agent values are accepted using legacy field limits (varchar(50) / varchar(500)) | Validate against target schema (varchar(255) / varchar(1000)) and approved trusted-proxy/privacy policy | AUD-D01/D06/D10/D15 |
 | AUD-QA-123 | F003/F004 | Query layer adopts legacy actorUserId, from, to, limit=50, and substring action filters as target API semantics | Keep filters, defaults, query semantics, and validation decision-dependent until approved | AUD-D12 |
 
@@ -161,6 +161,7 @@
 - **AUD-D02 is adopted:** use the central baseline anchors and the exact event catalogue owned by each relevant module. Module owners must classify applicable RBAC candidates as required or not required with rationale.
 - **AUD-D03 is adopted:** every successful catalogue-required action is audited; failures are audited only when the owner module classifies the failure as required. AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts are mandatory examples. Generic 4xx/5xx and ordinary 403 responses are not automatically audited.
 - **AUD-D04 is adopted:** keep actual actor, impersonated subject and affected target distinct; use event context for the subject and do not add a subjectId AuditLog column. Exact context encoding remains AUD-D06/D17; impersonation-session linkage remains AUD-D19.
-- **AUD-D05–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
+- **AUD-D05 is adopted:** scoped staff visibility follows affected target-resource scope bounded by viewer active membership; actor/subject membership does not govern visibility, and unscoped/ambiguous events are hidden from scoped roles by default. SUPER_ADMIN retains global view; no scope columns are added.
+- **AUD-D06–D20 remain open:** historical scope snapshots, multi-target mapping, and exact technical relationship/event contracts remain unapproved; update tests that depend on those details after owner/security/architecture review.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.

@@ -18,7 +18,7 @@ The 18 module specifications are present, but their target contracts do not yet 
 | Main module-level function IDs | 305 |
 | QA cases documented | 2,523 |
 | Adopted decision rows in Modules 1–9 | 301 |
-| Open/deferred decision rows in Modules 10–18 | 220 |
+| Open/deferred decision rows in Modules 10–18 | 219 |
 | Overlapping Module 3 / Module 6 decision IDs | SUB-D01–SUB-D28 |
 | Overlapping Module 3 / Module 6 QA IDs | SUB-QA-001–SUB-QA-132 |
 | Distinct QA ID strings after that collision | 2,391 |
@@ -36,7 +36,7 @@ The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 and Modu
 | P0 | Canonical RBAC conflicts with adopted owner-module rules | The same role/resource may yield different action permissions depending on the matrix or module consulted | [RBAC/page/DB alignment](./RBAC-PAGE-DB-ALIGNMENT.md) |
 | P0 | A shared durable event/outbox/audit contract is assumed but absent from target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
 | P1 | Adopted target behavior requires substantial schema deltas | Modules 3–9 cannot be implemented only from the current conceptual ERD | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
-| P1 | Modules 10–18 retain 220 open/deferred decisions | Several target workflows are deliberately not approved yet | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
+| P1 | Modules 10–18 retain 219 open/deferred decisions | Several target workflows are deliberately not approved yet | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
 | P1 | Module 10 and Module 11 QA coverage figures in the index/README are stale | Published coverage summaries do not match their QA files | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 
 ## 3. Review source set
@@ -74,12 +74,12 @@ The schema is a transcription of the conceptual ER diagram. Page–DB Mapping re
 | 12 — Certificates | 9 | 88 | 28 open | Eligibility, issue/reissue, template and verification unresolved |
 | 13 — Notifications | 9 | 90 | 28 open | Trigger, recipient, channel, delivery and event-envelope unresolved |
 | 14 — Support Tickets | 13 | 117 | 23 open | Lifecycle, assignment, comments, SLA and retention unresolved |
-| 15 — Audit Logging | 13 | 123 | 16 open | AUD-D01–D04 adopt canonical fields, coverage governance, classified-failure coverage, and separate actor/subject/target attribution; exact owner event lists, context encoding, legacy mapping, scope, durability and retention unresolved |
+| 15 — Audit Logging | 13 | 123 | 15 open | AUD-D01–D05 adopt canonical fields, coverage governance, classified-failure coverage, actor/subject/target attribution, and target-resource visibility scope; exact owner event lists, scope persistence/history, event-context encoding, legacy mapping, durability and retention unresolved |
 | 16 — Student Analytics | 14 | 129 | 23 open | Metrics, roadmap/progress model, rating and privacy unresolved |
 | 17 — State Machines | 15 | 130 | 25 open | Transition catalogues, history and owner contracts unresolved |
 | 18 — Edge Cases | 12 | 132 | 32 open | Error, retry, outbox, idempotency and recovery policies unresolved |
 
-Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 220 open or deferred decision rows. Module 15 AUD-D01–D04 are adopted, reducing its open decision count from 20 to 16. Adoption approves target direction in an owner module; it does not prove that schema, exact owner event lists, event-context encoding, or code have shipped.
+Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 219 open or deferred decision rows. Module 15 AUD-D01–D05 are adopted, reducing its open decision count from 20 to 15. Adoption approves target direction in an owner module; it does not prove that schema, exact owner event lists, scope persistence/history, event-context encoding, or code have shipped.
 
 ## 6. Detailed review registers
 
