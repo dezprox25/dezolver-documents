@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.4 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -31,7 +31,7 @@
 
 | Target function / concern | Legacy source evidence | Target boundary / decision gate |
 |---|---|---|
-| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads the action metadata and writes after successful handler emission. | Legacy instrumentation does not define the target audit coverage catalogue. AUD-D02/D17. |
+| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads action metadata and writes after successful handler emission. | Legacy instrumentation does not define target coverage. AUD-D02 adopts a central mandatory baseline grounded in AUTH-D15, ORG-D04/D22/D27 and SUB-D37, plus exact event catalogues owned by each relevant module. AUD-D03/D17 remain open for failure coverage and shared contract. |
 | AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | Canonical target field names are adopted under AUD-D01; actor/subject semantics, target resolution, and event context remain open. AUD-D04/D06. |
 | AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Failure coverage, durability, retries, and failure visibility remain open. AUD-D03/D07/D08/D18. |
 | AUD-F011 redaction | LogRedact and redactFields exist, but the audit interceptor does not inspect their metadata or invoke the redaction helper. | Do not treat legacy decorator presence as functioning redaction. AUD-D06. |
@@ -53,7 +53,7 @@ The old frontend platform/audit route only admits platform_admin and platform_mo
 
 ## AUD-F001 — Record a sensitive action
 
-**Evidence/status:** Source-confirmed audit intent; LEGACY-SOURCE-VERIFIED write instrumentation in archived backend; target coverage catalogue TBD.  
+**Evidence/status:** Source-confirmed audit intent; AUD-D02 central-baseline + module-owned-catalogue governance adopted; exact event names/triggers remain to be specified by each owning module; archived write instrumentation is historical evidence only.  
 **Actors:** Authenticated user, service/system actor, controller/service producing a sensitive action.  
 **Entry:** Successful or failed operation requiring an audit event.
 
@@ -61,7 +61,7 @@ The old frontend platform/audit route only admits platform_admin and platform_mo
 Record an event that can answer who performed what action, against which target, when, and with what permitted context.
 
 ### Preconditions
-- Event is classified as audit-required by a yet-to-be-approved coverage catalogue.
+- The owning module has classified the operation as audit-required in its event catalogue, following the AUD-D02 baseline anchors and documenting whether relevant RBAC candidates are required or not required.
 - Actor identity is available or event is explicitly classified as system/anonymous.
 - Action name and target semantics conform to the approved event contract.
 
@@ -80,7 +80,7 @@ Record an event that can answer who performed what action, against which target,
 
 ### Candidate main flow
 1. A sensitive operation begins.
-2. The operation’s audit classification determines whether an event is required.
+2. The owning module's catalogue determines whether this operation is audit-required, applying the adopted baseline anchors and its documented candidate classifications.
 3. Actor and target are resolved from trusted server context, not blindly from client payload.
 4. Metadata is constructed from approved fields only.
 5. The event is persisted through the approved durable mechanism.
@@ -103,7 +103,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **Unresolved:** AUD-D02, D03, D04, D06, D07, D08, D17.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02 adopted:** central baseline + module-owned catalogues (AUTH-D15, ORG-D04/D22/D27, SUB-D37 anchors). **Unresolved:** AUD-D03, D04, D06, D07, D08, D17, and exact owner-module event lists.
 
 ---
 
@@ -583,5 +583,5 @@ AUD-QA-091–098, AUD-QA-119. **Unresolved:** AUD-D09, D10, D11, D20.
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01 adopted; remaining open decisions AUD-D02–D20 |
+| Product/security decisions | AUD-D01 and AUD-D02 adopted; remaining open decisions AUD-D03–D20 |
 | Implementation readiness | Blocked until applicable decisions are approved |

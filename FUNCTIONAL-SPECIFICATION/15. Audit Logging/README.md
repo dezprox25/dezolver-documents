@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.3 — AUD-D01 adopted; module consistency pass  
+**Version:** 0.4 — AUD-D01/D02 adopted; coverage governance recorded  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -113,7 +113,7 @@ This specification captures:
 
 | ID | Function | Evidence / status |
 |---|---|---|
-| AUD-F001 | Record audit events for sensitive actions | Source-confirmed intent; event catalogue/coverage TBD; legacy interceptor coverage reported |
+| AUD-F001 | Record audit events for sensitive actions | Central baseline + module-owned catalogue governance adopted (AUD-D02); exact event names/triggers remain to be specified by each owning module |
 | AUD-F002 | Record actor/action/target/time/context fields | Source-confirmed schema fields; legacy resource/context capture defect reported |
 | AUD-F003 | Query and list audit logs | Page/entity mapping source-confirmed; legacy endpoint reported |
 | AUD-F004 | Filter/search audit logs | UI legacy filters reported; target filter vocabulary TBD |
@@ -124,7 +124,7 @@ This specification captures:
 | AUD-F009 | Enforce audit access permissions and data scope | Source-confirmed RBAC rules |
 | AUD-F010 | Handle audit write failures | Prior legacy failure mode reported; target durability policy TBD |
 | AUD-F011 | Redact/minimize sensitive metadata | Prior legacy dead redaction decorator reported; policy TBD |
-| AUD-F012 | Audit authentication and impersonation events | Prior forensic record reports explicit login/impersonation events; desired coverage TBD |
+| AUD-F012 | Audit authentication and impersonation events | Module 1 AUTH-D15 adopts authentication, session, user-lifecycle, role/scope, impersonation and profile event scope; event taxonomy and actor/outcome detail remain open |
 | AUD-F013 | Retain, export, or purge audit records | No source-defined export/retention/purge behavior; capability/policy TBD |
 
 ## 8. Data and state reference
@@ -215,12 +215,42 @@ Audit events are modeled as historical records. The source schema contains no st
 
 **Evidence limitation:** the earlier report claims exactly 89 annotated controller endpoints; this pass verified the decorator/interceptor mechanism and relevant individual source files but did not independently recount all annotations. Do not use 89 as a target coverage requirement.
 
+### 9.2 Adopted audit coverage governance — AUD-D02
+
+**Decision:** Option A — central mandatory baseline plus module-owned event catalogues. The governance model was adopted by the product owner on 2026-11-10.
+
+#### Mandatory baseline anchors and source candidates
+
+The central baseline must preserve these concrete owner-module requirements already present in adopted product decisions:
+
+1. **Security, identity, authentication and sessions — Module 1 AUTH-D15:** successful/failed login, logout/session revocation, password/MFA changes, user creation/update/suspension/deactivation, role/scope changes, impersonation, and profile changes. AUTH-D15 does not itself enable the MFA feature; MFA events apply only when that feature is available.
+2. **Organisational structure and review history — Module 2 ORG-D04, ORG-D22 and ORG-D27:** onboarding review actions must remain in audit history; controlled College/Department hierarchy migrations specifically identified by adopted decisions require audit.
+3. **Commercial and financial administration — Module 3 SUB-D37:** Plan, quote, subscription, invoice, payment, refund, seat purchase/allocation/override, and access-impact actions must be audited.
+
+The source RBAC document additionally identifies candidate areas for owner-module catalogues: College creation/update/deletion; Department/Section changes; subscription changes; invoice/payment administration; Course/Lab/academic-resource changes; Assessment/Contest administration; Group membership/access changes; important configuration changes; and other sensitive administrative operations. These are source candidates, not individually approved event definitions merely because they appear in the RBAC list. Each relevant module must confirm whether each candidate is required or not required and document the rationale.
+
+#### Module-owned catalogue responsibility
+
+- Each relevant module maintains the exact actions, trigger conditions, and event names for the operations it owns, following the central baseline anchors above.
+- The owning module must classify applicable source RBAC candidates as **required** or **not required**, with a rationale. Do not leave the RBAC candidate list as an unreviewed implicit requirement.
+- The module owning the business operation defines the functional event trigger and expected business context. Module 15 maintains the shared audit policy and consolidated coverage view.
+- A database write is not automatically an audit event merely because it is a write. Routine page views/reads are not automatically included; read/access auditing must be explicitly classified.
+- A prior legacy endpoint/decorator count is not a target coverage catalogue. Historical instrumentation is evidence only and cannot replace module-owned catalogues.
+- AUD-D03–D08, AUD-D13, and AUD-D15–D20 continue to govern success/failure capture, actor/subject attribution, scope, metadata/privacy, durability, duplicates, taxonomy, IP/user-agent, cross-module contract, audit integrity/access, and retention. AUD-D02 does not resolve those separate decisions.
+
+| Owner / evidence | Adopted or source-defined coverage to carry into the catalogue |
+|---|---|
+| Module 1 — AUTH-D15 | Successful/failed login; logout/session revocation; password/MFA changes; user create/update/suspend/deactivate; role/scope changes; impersonation; profile changes |
+| Module 2 — ORG-D04, ORG-D22, ORG-D27; RBAC source | Onboarding review actions; controlled College/Department hierarchy migrations explicitly requiring audit; other College/Department/Section mutations remain RBAC candidates pending owner classification |
+| Module 3 — SUB-D37 | Plan versions; quotes; subscription changes; invoices; payment attempts/confirmation/refunds; seat purchases/allocations/overrides; access impact |
+| Remaining owning modules — RBAC source | Course/Lab/academic-resource administration; Assessment/Contest administration; Group membership/access; important configuration and other sensitive administrative operations. Exact event inclusion must be decided and documented by the relevant owner module. |
+
 ## 10. Decision log
 
 | ID | Decision required | Options / considerations | Status |
 |---|---|---|---|
 | AUD-D01 | Canonical audit field naming and schema | Adopt the conceptual target `AuditLog` schema as canonical; explicitly map legacy fields only where migration/integration requires it | **Adopted — Option A (2026-11-10)** |
-| AUD-D02 | Audit event coverage catalogue | All sensitive operations; role/action matrix; or event catalogue by module | Open |
+| AUD-D02 | Audit event coverage catalogue | Central mandatory baseline anchors from adopted owner decisions plus detailed event catalogues owned by each relevant module; owners classify source RBAC candidates as required/not required with rationale | **Adopted — Option A (2026-11-10)** |
 | AUD-D03 | Success and failure event coverage | Success only; all relevant 4xx/5xx; selected security failures; avoid noise/PII | Open |
 | AUD-D04 | Actor vs subject/target representation | Actor only; actor + subject + target; impersonation actor/subject separation | Open |
 | AUD-D05 | Tenant/department/section scope semantics | Scope by target resource, actor, both, or a special global-audit permission | Open |
@@ -242,6 +272,8 @@ Audit events are modeled as historical records. The source schema contains no st
 
 
 
+**AUD-D02 decision record — 2026-11-10:** Option A was selected by the product owner. Audit governance uses a central mandatory baseline plus module-owned event catalogues. The concrete baseline anchors are existing adopted event scopes from Module 1 AUTH-D15, Module 2 ORG-D04/ORG-D22/ORG-D27, and Module 3 SUB-D37. Additional candidate actions are drawn from the source RBAC audit list and must be classified by their owning module as required or not required, with rationale. Each owner defines the precise event names and triggers. This decision does not make every database write or routine read auditable; it does not resolve success/failure coverage, actor/subject fields, scope, metadata, retention, event envelope, durability, or deduplication; and it does not authorize implementation.
+
 **AUD-D01 decision record — 2026-11-10:** Option A was selected by the product owner. The conceptual target `AuditLog` fields listed in §8.1 are canonical: `id`, `action`, `actorId`, `targetId`, `targetType`, `metadata`, `ipAddress`, `userAgent`, and `createdAt`. Archived `AuditEntry` names such as `actorUserId`, `resourceId`, `resourceType`, and `occurredAt` are legacy-only and require an explicit mapping if encountered during migration or integration. This is a documentation/product decision only. It does not authorise schema migrations, database changes, code changes, or implementation. `tenantId`, `subjectId`, and result/status semantics are not added by this decision; related questions remain with AUD-D04, AUD-D05, and their respective owner decisions.
 
 ## 11. Document review status
@@ -250,7 +282,7 @@ Audit events are modeled as historical records. The source schema contains no st
 - **Product approval:** Pending.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
-- **Implementation readiness:** Not ready until the remaining decisions AUD-D02–D20 are reviewed and the required product, security/privacy, and architecture approvals are complete.
+- **Implementation readiness:** Not ready until the remaining decisions AUD-D03–D20, exact module-owned event catalogues, and required product, security/privacy, and architecture approvals are complete.
 - **Repository status:** Draft; commit does not imply approval.
 
 ## 12. Readiness checklist
@@ -263,13 +295,14 @@ Audit events are modeled as historical records. The source schema contains no st
 - [x] Schema mismatch and prior implementation defects explicitly separated.
 - [x] Function-level specifications and QA companion created.
 - [ ] Canonical schema/DTO approved.
-- [ ] Event coverage and failure audit policy approved.
+- [x] Event coverage governance model (central baseline + module-owned catalogues) adopted under AUD-D02.
+- [ ] Exact event lists, success/failure capture, and cross-module producer contract completed.
 - [ ] Retention/export/privacy/security policy approved.
 - [ ] Target requirements approved.
 
 ## 13. Review and approval workflow
 
-1. Product reviews the remaining decisions AUD-D02–D20 and records decisions.
+1. Product reviews the remaining decisions AUD-D03–D20 and completes the exact event catalogues with each owning module.
 2. Security/privacy reviews event coverage, metadata, failure capture, actor attribution, and retention.
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.

@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.3 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.4 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -21,9 +21,9 @@
 
 | Test ID | Function | Scenario / steps | Expected result | Trace |
 |---|---|---|---|---|
-| AUD-QA-001 | F001 | Approved sensitive admin operation succeeds | Audit record created per coverage catalogue | AUD-D02 |
-| AUD-QA-002 | F001 | Non-audit-required read-only operation occurs | Apply approved event coverage; no assumed log | AUD-D02 |
-| AUD-QA-003 | F001 | Audit-required operation emits action name outside canonical naming convention | Reject/normalize according to approved action contract | AUD-D02/D17 |
+| AUD-QA-001 | F001 | Operation is an adopted baseline anchor or is classified as required by the owning module's catalogue, then succeeds | Audit record is created with the owner-defined event name, trigger and permitted context | AUD-D02/D17 |
+| AUD-QA-002 | F001 | Routine read-only operation is not listed in the owning module's catalogue | No audit event is assumed; read/access auditing occurs only when explicitly classified by the owner module | AUD-D02 |
+| AUD-QA-003 | F001 | Catalogue-required operation emits an action name outside the approved event contract | Reject/normalize according to approved action contract; AUD-D02 does not define the full event namespace | AUD-D02/D13/D17 |
 | AUD-QA-004 | F001 | Operation affects one resource | Event target is the correct resource | AUD-D01/D04 |
 | AUD-QA-005 | F001 | Operation affects multiple resources | Apply approved one-event vs multiple-event rule | AUD-D17 |
 | AUD-QA-006 | F001 | Sensitive action occurs under scoped tenant | Audit event is persisted with correct tenant association | AUD-D05 |
@@ -158,6 +158,7 @@
 
 ### Decision-dependent QA gates
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
-- **AUD-D02–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
+- **AUD-D02 is adopted:** use the central baseline anchors and the exact event catalogue owned by each relevant module. Module owners must classify applicable RBAC candidates as required or not required with rationale.
+- **AUD-D03–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.
