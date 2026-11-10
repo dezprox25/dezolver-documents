@@ -2,7 +2,7 @@
 
 **Document ID:** DEZ-AUTH-FS-001  
 **Document type:** Functional Specification  
-**Version:** 0.4 — Product decisions approved and identity model updated  
+**Version:** 0.5 — AUTH-D14/D15 cross-referenced to AUD-D03/D04  
 **Status:** Product decisions AUTH-D01–AUTH-D25 approved; implementation details and cross-module integration remain subject to technical review  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/1. Authentication & User Lifecycle/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema
@@ -75,7 +75,7 @@ The module outcome is a reliable authenticated identity and an authorization con
 - Profile & Settings page mapping.
 - Account status fields and lifecycle decisions.
 - Session records, expiry/revocation fields, and Security / Sessions page mapping.
-- MFA and impersonation fields present in the schema, without assuming their workflows are enabled.
+- MFA fields are present but MFA remains deferred from demo. AUTH-D14 approves the impersonation concept; its detailed technical controls remain pending and schema fields alone do not enable the workflow.
 - User/account/security audit context.
 - College onboarding context insofar as it affects Finance Team/user provisioning.
 
@@ -1356,7 +1356,7 @@ AUTH-D08, D13, D15; admin/end-user session permissions and display fields.
 - An authentication/account/security event occurs.
 - Module 15 defines whether the event is required to be recorded, its event taxonomy, and its criticality.
 
-**Requirement status:** AuditLog schema and RBAC audit guidance source-confirmed; exact event list TBD.  
+**Requirement status:** AUTH-D15 adopts the authentication/account/security event scope; AUD-D02/D03 adopt central coverage governance and classified-failure policy; AUD-D04 adopts actor/subject/target separation. Exact event taxonomy and metadata encoding remain Module 15 decisions.  
 **Specification status:** Detailed draft; Module 15 dependency.
 
 **Primary actor(s):** System event producer; authorized audit reader as defined by RBAC/Module 15.
@@ -1377,24 +1377,24 @@ System event trigger; audit readers per RBAC:
 Audit visibility and record-level filtering are Module 15.
 
 #### Inputs/event data
-Event name, actor, target, target type, metadata, IP/user agent, timestamp. Canonical event naming and metadata schema TBD.
+Event name, actual initiating actor, optional impersonated subject, affected target, metadata, IP/user-agent, and timestamp. actorId remains the authenticated administrator during impersonation; the subject is separate event context and the affected resource remains targetId/targetType. No subjectId column is added; exact context key/allowlist follows AUD-D06/AUD-D17.
 
 #### Validation and feedback
-- Validate required actor/target/event fields according to Module 15’s approved event schema.
+- Validate actor/target/event fields under Module 15. During impersonation, preserve the actual administrator as actorId, record the represented user separately in approved context, and identify the affected resource independently (AUD-D04).
 - Reject or safely handle malformed metadata; never allow secrets into event payloads.
 - Missing context, event write failure, and redaction failure follow Module 15 criticality/retry policy.
 
 #### Main flow
 1. Sensitive auth/account/security operation occurs.
-2. System determines whether the operation is in approved audit catalog.
+2. System applies the AUD-D02 central baseline and Module 1 owner catalogue; successful required actions are audited and failures follow AUD-D03/AUTH-D15.
 3. System writes the event with permitted context.
 4. Authorized audit reader can query the event through Module 15 controls.
 
 #### Business rules
 - User create/update/delete and role/access changes are audit candidates (RBAC).
-- Failed security-sensitive operations may be recorded where required.
+- Failed login is mandatory under AUTH-D15/AUD-D03; other failure conditions are audited only when explicitly classified by the owner module.
 - Audit records must not contain passwords, passwordHash, MFA secrets, tokenHash, refresh tokens, or recovery secrets.
-- Exact events, success/failure inclusion, retention, immutability, and access filters are TBD.
+- AUTH-D15 event scope and AUD-D03 success/classified-failure policy are adopted. Event taxonomy, subject-context encoding, retention, immutability, and access filters remain governed by Module 15 decisions.
 
 #### System/data
 AuditLog record creation per approved Module 15 policy. This module does not define audit UI, export, retention, or purge.
@@ -1403,7 +1403,7 @@ AuditLog record creation per approved Module 15 policy. This module does not def
 Audit write failure, duplicate event, missing actor (system action), privacy redaction, multi-step partial action. Shared audit failure policy is TBD.
 
 #### Acceptance criteria
-Approved sensitive events are traceable; actor/target are accurate; sensitive values are excluded; readers see only permitted audit scope.
+Approved sensitive events are traceable; actorId identifies the actual initiating principal; during impersonation the represented subject is separate from actorId and the affected resource is separately targeted; sensitive values are excluded; readers see only permitted audit scope.
 
 #### QA
 | Test ID | Scenario | Expected result | Trace |
@@ -1420,10 +1420,10 @@ AUTH-D15; Module 15 event catalog, retention, audit-failure policy.
 #### Standard-template clarifications
 - **Permissions/scope:** RBAC audit-reader matrix is scoped; exact visibility/query action belongs to Module 15.
 - **UI behavior:** Module 1 produces events; audit page, filters, exports, and detail UI are Module 15, not defined here.
-- **System/data:** Write approved audit events with actor/target/context and safe metadata; exact required fields and event taxonomy are Module 15.
+- **System/data:** Write approved events with actual actor and target; for impersonation, preserve the represented subject separately in event context per AUD-D04, without adding a subjectId column. Exact metadata key/allowlist and event taxonomy are Module 15 (AUD-D06/D13/D17).
 - **Success result:** Approved event is recorded and visible only to permitted readers.
 - **Alternate/failure:** Audit write failure, unavailable event context, system actor, or redaction failure follows Module 15 policy.
-- **Edge cases:** Failed auth attempts, actor/target same user, account deleted/archived, and events during impersonation.
+- **Edge cases:** Failed auth attempts before principal establishment; actor and subject are the same or different; account deleted/archived; impersonation events and actions; target resource distinct from impersonated subject.
 
 ---
 
@@ -1432,20 +1432,20 @@ AUTH-D15; Module 15 event catalog, retention, audit-failure policy.
 ### AUTH-F015 — Impersonation session handling
 
 #### Preconditions
-- AUTH-D14 explicitly approves impersonation as a feature. Until then, no impersonation precondition can be considered satisfied and no acting-as flow may be enabled.
+- AUTH-D14 approves the impersonation concept for SUPER_ADMIN with a reason, audit logging, and restricted actions. The detailed permission/action matrix, target scope, disclosure, session linkage, and termination mechanics remain pending; do not implement the workflow until those technical controls are approved.
 
-**Requirement status:** Schema fields source-confirmed; feature not confirmed.  
-**Specification status:** TBD / Decision Required; not implementation-ready.
+**Requirement status:** Impersonation concept approved under AUTH-D14; detailed workflow and technical controls remain pending.  
+**Specification status:** Decision-gated technical draft; not implementation-ready until AUTH-D14 controls are specified and security-reviewed.
 
-**Primary actor(s):** TBD; do not assume SUPER_ADMIN is authorized.
+**Primary actor(s):** SUPER_ADMIN (concept approved by AUTH-D14); exact permission boundaries and eligible target scope remain pending.
 **Supporting/system actor(s):** Session/authentication service; audit/security subsystem if feature approved.
-**Priority:** TBD; feature existence not confirmed.
+**Priority:** Concept approved; implementation priority/release remains subject to product/engineering planning.
 
 #### Evidence
 RefreshSession includes `isImpersonation` and `actorId`. These fields alone do not prove impersonation is supported or enabled.
 
 #### Purpose/outcome
-If product explicitly approves impersonation, establish a controlled session in which an authorized actor operates as a target user while preserving the original actor identity.
+Establish a controlled session in which the authorized SUPER_ADMIN operates in the context of a target user while preserving the original administrator as the actor. Per AUD-D04, the represented user is a separate subject in audit event context; the resource affected by actions remains the target.
 
 #### Actors/entry
 No source-defined actor roles, UI, or entry point. SUPER_ADMIN impersonation must not be assumed.
@@ -1454,38 +1454,37 @@ No source-defined actor roles, UI, or entry point. SUPER_ADMIN impersonation mus
 Actor identity, target user, reason, scope, and session metadata would be required if feature is approved; all are TBD.
 
 #### Main flow
-No main flow is approved or source-supported. If AUTH-D14 approves impersonation, a separate reviewed flow must define actor authentication, authorization, target/scope selection, reason/approval, session establishment, visible disclosure, audit, and termination. If excluded, no impersonation flow exists.
+AUTH-D14 approves the concept but does not provide a complete implementation flow. A reviewed technical flow must still define actor authorization, target/scope selection, reason capture, allowed-action enforcement, session establishment, visible disclosure, actor/subject/session linkage, audit, expiry, termination, and revocation. No implementation-ready flow is approved yet.
 
 #### Validation and feedback
-- If the feature is excluded or the actor is unauthorized, reject the request and do not create an impersonation session.
-- If the feature is approved, all actor/target/scope/session checks and failure feedback must be specified in AUTH-D14 before implementation.
+- If the actor is not an authorized SUPER_ADMIN, or required reason/scope/action checks fail, reject the request and do not create an impersonation session.
+- AUTH-D14 concept approval does not waive the remaining technical controls; all actor/target/scope/session checks, disclosure, termination and failure feedback must be specified and security-reviewed before implementation.
 
 #### Required decisions before specification
-- Whether feature exists in target product.
-- Allowed actor roles and target scope.
-- Reason/approval requirement.
-- Visible banner/notification to actor/target.
-- Audit details and retention.
-- Session separation and expiry.
-- Whether sensitive operations are prohibited.
-- Termination and revocation behavior.
+- Allowed action list and restricted operations.
+- Exact target scope and cross-membership behavior.
+- Reason capture/retention and any additional approval requirement.
+- Visible acting-as disclosure to the administrator and any target notice.
+- Audit event/context mapping under AUD-D04/D06/D17/D19.
+- Session separation, expiry, refresh and revocation behavior.
+- Termination, forced termination and recovery behavior.
 
 #### Data/privacy
-Schema fields are available, but semantics and constraints are unresolved. Do not use these fields as authorization by themselves.
+RefreshSession.isImpersonation/actorId fields do not grant permission by themselves. AUTH-D14 keeps the initiating SUPER_ADMIN as the actor; AUD-D04 requires the impersonated identity to be separate subject context in audit events and the affected resource to remain an independent target. No AuditLog subjectId column is added. Exact subject-context encoding follows AUD-D06/D17; session-to-audit linkage follows AUD-D19.
 
 #### Acceptance/QA
-No implementation acceptance criteria can be approved until AUTH-D14 is decided. If excluded, verify impersonation fields are unused/removed according to schema governance. See AUTH-QA-067 and AUTH-QA-068 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
+No implementation acceptance criteria can be approved until the remaining AUTH-D14 technical controls are specified and security-reviewed. The concept itself is approved; the decision-gated tests must verify the AUD-D04 actor/subject/target distinction. See AUTH-QA-067 and AUTH-QA-068 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
 
 #### Unresolved
-AUTH-D14 and Security review.
+AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06/D17 metadata/event representation; AUD-D19 session linkage.
 
 
 #### Standard-template clarifications
-- **Permissions/scope:** No impersonation permission is source-confirmed. Do not enable based on schema fields; AUTH-D14 is a security/product gate.
-- **Preconditions/flow:** If approved, actor authorization, target scope, reason/approval, separate session context, termination, and revocation must be specified before a detailed main flow can be approved.
+- **Permissions/scope:** AUTH-D14 approves SUPER_ADMIN impersonation as a concept. The exact allowed-action list, target scope, and enforcement checks remain security/technical gates; do not enable based on schema fields alone.
+- **Preconditions/flow:** Before implementation, specify SUPER_ADMIN authorization, target scope, reason, restricted actions, separate session context, disclosure, termination, expiry and revocation. During audit, actorId remains the authenticated admin, the represented user is separate subject context, and the affected resource is the independent target (AUD-D04).
 - **UI behavior:** No source page, banner, notice, or control is mapped. All are TBD.
-- **System/data:** `isImpersonation` and `actorId` are only schema fields; they do not authorize acting-as behavior.
-- **Success/failure:** No success behavior is approved; unauthorized or unapproved impersonation must not occur.
+- **System/data:** `isImpersonation` and `actorId` are schema fields, not authorization by themselves. The session actor must preserve the initiating administrator; audit event subject context follows AUD-D04/D06/D17 without adding a subjectId AuditLog column.
+- **Success/failure:** The impersonation concept is approved, but success/failure behavior remains implementation-gated until the technical control set is approved; unauthorized or out-of-scope requests must be denied.
 - **Edge cases:** actor loses permission, target changes role/scope/status, sensitive action during impersonation, and session termination.
 
 ---

@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.5 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.6 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -31,7 +31,7 @@
 | AUD-QA-008 | F001 | Audit persistence fails during business operation | Apply approved fail-open/fail-closed behavior; failure observable | AUD-D07 |
 | AUD-QA-009 | F002 | Normal user performs action | Actor is derived from authenticated principal | Security |
 | AUD-QA-010 | F002 | Client submits forged actorId in request body | Stored actor remains authenticated principal; client cannot impersonate | Security |
-| AUD-QA-011 | F002 | Admin impersonates user and performs action | Actor and subject are represented per approved policy | AUD-D04/D19 |
+| AUD-QA-011 | F002 | Admin impersonates user and performs an action on a separate resource | actorId remains the authenticated administrator; impersonated user is recorded separately as subject in approved event context; targetId/targetType identify the affected resource independently; no subjectId column is added | AUD-D04/D06/D17/D19 |
 | AUD-QA-012 | F002 | Route param contains a resource ID unrelated to affected entity | Target is not incorrectly inferred from unrelated param | AUD-D04/D17 |
 | AUD-QA-013 | F002 | Target ID is unavailable | Apply approved null/unknown target policy | AUD-D04/D17 |
 | AUD-QA-014 | F002 | Request is behind trusted reverse proxy | IP is extracted using approved proxy trust policy | AUD-D15 |
@@ -74,7 +74,7 @@
 | AUD-QA-051 | F008 | Login failure event occurs | Audit event is captured as required by AUTH-D15 and AUD-D03; credentials, passwords and authentication secrets are not recorded | AUTH-D15/AUD-D03/AUD-D06 |
 | AUD-QA-052 | F008 | MFA enrollment/failure event occurs | Category and event visibility follow policy | AUD-D13 |
 | AUD-QA-053 | F008 | Session revocation event occurs | Correct actor/target/session linkage follows policy | AUD-D13 |
-| AUD-QA-054 | F008 | Impersonation start/end events occur | Correct taxonomy and actor/subject attribution | AUD-D19 |
+| AUD-QA-054 | F008 | Impersonation start/end events occur | actorId remains the initiating administrator; impersonated identity is preserved separately as subject context; affected session/resource is independently targeted; exact session linkage remains AUD-D19 | AUD-D04/D06/D17/D19 |
 | AUD-QA-055 | F008 | Security tab is filtered by event namespace | No known prefix mismatch; mapping follows canonical taxonomy | AUD-D13 |
 | AUD-QA-056 | F008 | Non-security event is queried as security event | Event excluded unless taxonomy explicitly classifies it | AUD-D13 |
 | AUD-QA-057 | F009 | Student requests list, detail, dashboard, or export | Deny audit access | RBAC |
@@ -106,11 +106,11 @@
 | AUD-QA-083 | F012 | Login failure / invalid credential attempt occurs | Audit event is captured under AUTH-D15/AUD-D03; do not persist the submitted password, token, MFA secret or raw credential payload | AUTH-D15/AUD-D03/AUD-D06 |
 | AUD-QA-084 | F012 | Logout or logout-all occurs | Event names and actor are consistent | AUD-D13 |
 | AUD-QA-085 | F012 | MFA enrollment or challenge fails | Event captures approved result/context without secret | AUD-D13 |
-| AUD-QA-086 | F012 | Admin revokes another user’s session | Actor and target are distinguished | AUD-D04 |
-| AUD-QA-087 | F012 | Impersonation begins | Actor admin and subject are distinguishable | AUD-D19 |
+| AUD-QA-086 | F012 | Admin revokes another user’s session | actorId identifies the revoking administrator; target identifies the revoked session/resource; do not substitute the session owner or an impersonated subject as actorId | AUD-D04 |
+| AUD-QA-087 | F012 | Impersonation begins | actorId identifies the SUPER_ADMIN initiating the approved concept; impersonated person is separately recorded as subject context; affected session/resource is separate target; no subjectId column is added | AUD-D04/D06/D17/D19 |
 | AUD-QA-088 | F012 | Impersonation action triggers interceptor and manual log path | Duplicate behavior matches approved dedupe/ownership policy | AUD-D08 |
 | AUD-QA-089 | F012 | Unauthorized operation is rejected (403) | Audit only when the owning module has explicitly classified this authorization-failure condition as security-sensitive and required; a generic 403 is not automatically logged | AUD-D03 |
-| AUD-QA-090 | F012 | Authentication fails before principal is established | Anonymous/system actor policy is followed | AUD-D04 |
+| AUD-QA-090 | F012 | Authentication fails before principal is established | Do not populate actorId with an unverified client-claimed identity; represent the event as anonymous/system according to the approved shared contract; do not invent an impersonation subject | AUD-D04/D17 |
 | AUD-QA-091 | F013 | Authorized user requests export | Export only allowed fields and scoped records | AUD-D11 |
 | AUD-QA-092 | F013 | User attempts export without export permission | Deny; no file produced | AUD-D11 |
 | AUD-QA-093 | F013 | Export includes metadata with secrets | Sensitive fields masked/omitted | AUD-D06/D11 |
@@ -128,7 +128,7 @@
 |---|---|---|---|---|
 | AUD-QA-099 | F001/F002 crosswalk | Compare archived AuditEntry model with target conceptual AuditLog | Preserve the schema divergence; use canonical target field names and require explicit mapping; do not silently replace or alias the target model | AUD-D01 |
 | AUD-QA-100 | F002/F009 | Implementation persists legacy tenantId as though it were a target AuditLog field | Do not add tenantId to canonical AuditLog; define any required scope relationship separately under AUD-D05 | AUD-D01/D05 |
-| AUD-QA-101 | F002 | Implementation maps legacy actorUserId directly to target actorId without an explicit mapping contract | Require an explicit migration/integration mapping and actor-semantics check; do not silently treat field names as interchangeable | AUD-D01/D04 |
+| AUD-QA-101 | F002 | Implementation maps legacy actorUserId directly to target actorId without an explicit mapping contract | Require explicit mapping that preserves the actual initiating actor; do not map an impersonated subject into actorId or silently merge actor/subject identities | AUD-D01/D04/D17 |
 | AUD-QA-102 | F002/F006 | Implementation maps legacy resourceId/resourceType directly to target targetId/targetType | Require explicit target mapping and type validation; preserve target field limits | AUD-D01 |
 | AUD-QA-103 | F002 | Implementation maps legacy occurredAt directly to target createdAt without contract | Require an explicit canonical event timestamp and DTO mapping | AUD-D01/D17 |
 | AUD-QA-104 | F001 | Producer writes a result/status column based only on the legacy forensic description | Do not add a dedicated result/status column based on legacy evidence; event coverage and approved outcome representation remain AUD-D03/D17 | AUD-D01/D03/D17 |
@@ -138,7 +138,7 @@
 | AUD-QA-108 | F001 | Developer treats the prior report's “89 annotated endpoints” as the target coverage catalogue | Do not infer target event coverage or use 89 as a target acceptance number | AUD-D02/D17 |
 | AUD-QA-109 | F001/F012 | Legacy success-only interceptor is used for a failed login, failed/timed-out payment attempt, and an unrelated generic 4xx/5xx | Failed login and failed/timed-out payment attempt are captured under AUTH-D15 and SUB-D31/SUB-D37; unrelated failures are not blanket-logged unless their owner catalogue explicitly classifies them | AUD-D03/AUTH-D15/SUB-D31/SUB-D37 |
 | AUD-QA-110 | F010 | Audit DB insert is invoked fire-and-forget and errors are swallowed with no observable failure | Do not copy silent audit loss as an accepted target reliability contract | AUD-D07/D18 |
-| AUD-QA-111 | F002 | New target event is written with no targetId/targetType and empty metadata by copying legacy interceptor behavior | Apply approved target context contract; no target/metadata omission rule is approved | AUD-D04/D06 |
+| AUD-QA-111 | F002 | New target impersonation event copies the legacy interceptor and omits subject context or conflates subject with actor/target | Preserve actual actorId, separate subject in approved event context, and identify the affected resource as target; no subjectId AuditLog column; exact context encoding follows AUD-D06/D17 | AUD-D04/D06/D17 |
 | AUD-QA-112 | F011 | Team assumes presence of legacy LogRedact metadata means all audit writes are redacted | Verify the actual redaction pipeline; target secret/PII allowlist remains required | AUD-D06 |
 | AUD-QA-113 | F012 | Impersonation emits both a controller annotation event and a manual service event | Apply the approved single-event/deduplication/actor-subject policy; do not reproduce accidental duplicate writes | AUD-D08/D19 |
 | AUD-QA-114 | F008 | Security Events page filters auth. while producer emits user.* | Do not import legacy prefixes; event taxonomy must use one approved target mapping | AUD-D13 |
@@ -160,6 +160,7 @@
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
 - **AUD-D02 is adopted:** use the central baseline anchors and the exact event catalogue owned by each relevant module. Module owners must classify applicable RBAC candidates as required or not required with rationale.
 - **AUD-D03 is adopted:** every successful catalogue-required action is audited; failures are audited only when the owner module classifies the failure as required. AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts are mandatory examples. Generic 4xx/5xx and ordinary 403 responses are not automatically audited.
-- **AUD-D04–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
+- **AUD-D04 is adopted:** keep actual actor, impersonated subject and affected target distinct; use event context for the subject and do not add a subjectId AuditLog column. Exact context encoding remains AUD-D06/D17; impersonation-session linkage remains AUD-D19.
+- **AUD-D05–D20 remain open:** expected results that depend on those decisions must be updated after product/security/architecture review.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.

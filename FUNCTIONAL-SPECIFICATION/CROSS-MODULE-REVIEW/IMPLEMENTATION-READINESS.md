@@ -29,7 +29,7 @@
 | 12 — Certificates | CERT-D01–D28 open | Eligibility, issue/reissue, template lifecycle, PDF/QR, verification and retention | Decision-blocked |
 | 13 — Notifications | NOTIF-D01–D28 open | Event trigger/recipient/channel, delivery/retry, dedupe and event envelope | Decision-blocked |
 | 14 — Support Tickets | TICKET-D01–D23 open | Lifecycle, actor rights, assignment, internal comments, SLA and retention | Decision-blocked |
-| 15 — Audit Logging | AUD-D04–D20 open; AUD-D01/D02/D03 adopted | Canonical target fields, central-baseline/module-owned-catalogue governance, and success/classified-failure coverage adopted; exact event lists, outcome representation, legacy mapping, scope, durability, privacy and retention | Decision-blocked; platform-critical |
+| 15 — Audit Logging | AUD-D05–D20 open; AUD-D01–D04 adopted | Canonical target fields, central-baseline/module-owned-catalogue governance, success/classified-failure coverage, and separate actor/subject/target attribution adopted; exact event lists, subject-context encoding, outcome representation, legacy mapping, scope, durability, privacy and retention | Decision-blocked; platform-critical |
 | 16 — Student Analytics | ANA-D01–D23 open | Metrics, progress/roadmap model, rating, privacy and aggregation | Decision-blocked |
 | 17 — State Machines | FSM-D01–D25 open | Transition catalogues, target fields, history, reversal and owner side effects | Decision-blocked; cross-cutting |
 | 18 — Edge Cases | ERR-D01–D32 open | Error, idempotency, Redis, quotas, fairness, outbox/DLQ, provider and frontend retry contracts | Decision-blocked; cross-cutting |
@@ -102,7 +102,7 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 - CERT-D01–D28: Certificate lifecycle and eligibility.
 - NOTIF-D01–D28: Notification events and channel contract.
 - TICKET-D01–D23: Ticket workflow, assignment and escalation.
-- AUD-D04–D20: Actor/subject, scope, durability, privacy, access and retention. AUD-D01 adopted canonical target field names; AUD-D02 adopted central-baseline/module-owned-catalogue governance; AUD-D03 adopted successful catalogue-required actions plus owner-classified failures. Exact owner event lists, outcome representation, explicit legacy mapping and runtime schema work remain unapproved.
+- AUD-D05–D20: Scope, durability, privacy, access and retention. AUD-D01–D03 adopted canonical fields, coverage governance and successful/classified-failure coverage; AUD-D04 adopted actual actor vs impersonated subject vs affected target, without adding a subjectId column. Exact subject-context encoding, owner event lists, outcome representation, explicit legacy mapping and runtime schema work remain unapproved.
 - ANA-D01–D23: Analytics metrics, progress and rating.
 - FSM-D01–D25: State transition and history contracts.
 - ERR-D01–D32: Shared failure and recovery contract.
