@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -32,18 +32,18 @@
 | Target function / concern | Legacy source evidence | Target boundary / decision gate |
 |---|---|---|
 | AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads the action metadata and writes after successful handler emission. | Legacy instrumentation does not define the target audit coverage catalogue. AUD-D02/D17. |
-| AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | Canonical actor, subject, target, and event context are open. AUD-D01/D04/D06. |
+| AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | Canonical target field names are adopted under AUD-D01; actor/subject semantics, target resolution, and event context remain open. AUD-D04/D06. |
 | AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Failure coverage, durability, retries, and failure visibility remain open. AUD-D03/D07/D08/D18. |
 | AUD-F011 redaction | LogRedact and redactFields exist, but the audit interceptor does not inspect their metadata or invoke the redaction helper. | Do not treat legacy decorator presence as functioning redaction. AUD-D06. |
 | AUD-F012 identity events | Auth service writes user.login.success and user.impersonate.start; impersonation controller also carries AuditAction(user.impersonate.start). | Event taxonomy, actor/subject, and duplicate policy remain open. AUD-D04/D08/D13/D19. |
 | AUD-F003/F004/F005 query | Legacy GET /audit/entries filters by action, actorUserId, from, to, limit (default 50), and cursor; order is occurredAt DESC without explicit stable ID tie-break. | Endpoint, filters, pagination, ordering, and DTO are not target contracts. AUD-D01/D12/D16; Module 18. |
-| AUD-F006 read contract | Backend emits legacy AuditEntry field names; frontend expects conceptual AuditEntry names and optional actor email/role fields. Query does not join actor details. | Do not infer frontend enrichment or field aliases as target behavior. AUD-D01/D16. |
+| AUD-F006 read contract | Backend emits legacy AuditEntry field names; frontend expects target-style actorId/targetId/targetType/createdAt fields and optional actor email/role enrichment. Query does not join actor details. | Use canonical target field names from AUD-D01; define actor enrichment and response projection separately. Do not treat a UI DTO as a database-field alias. AUD-D16. |
 | AUD-F007 dashboard | Legacy platform dashboard consumes audit pages and renders recent activity using frontend DTO fields. | Target mapping confirms AuditLog on Super Admin Dashboard, but widget count/content/refresh is open. AUD-D14/D16. |
 | AUD-F008 security events | Legacy UI filters auth. while backend auth actions use user.*. | Target security taxonomy and category mapping remain open. AUD-D13. |
 | AUD-F009 authorization/scope | Legacy backend read:audit belongs to college_admin, platform_moderator, platform_admin; all except platform_admin are tenant-filtered. Legacy frontend route admits only platform_admin and platform_moderator. | Current target roles/scopes are different; target AuditLog schema has no tenantId field. Do not reuse old role gates or tenant predicate. AUD-D05. |
 | AUD-F013 export/retention | Earlier forensic report says no export, automatic retention/archive/purge, or external SIEM feature was found. | Reported absence does not choose a target feature or policy. AUD-D09/D10/D11/D18/D20. |
 
-The current target schema AuditLog and legacy backend AuditEntry are materially different. Target document has actorId, targetId, targetType, and createdAt; legacy DB has actorUserId, resourceId, resourceType, and occurredAt. Target has no tenantId or dedicated outcome/result field. See AUD-D01, AUD-D03–D05, AUD-D15, and AUD-D17.
+The conceptual target AuditLog field names are adopted under AUD-D01: actorId, targetId, targetType, and createdAt are canonical. The archived backend AuditEntry instead uses actorUserId, resourceId, resourceType, and occurredAt; any migration/integration translation must be explicit. The target schema does not define tenantId or a dedicated outcome/result field. Scope, actor/subject semantics, outcome representation, privacy, and event-contract details remain governed by AUD-D03–D05, AUD-D15, AUD-D17, and AUD-D19.
 
 The old backend returns { items, nextCursor }, but the legacy envelope interceptor requires { items, pagination } before producing a paginated envelope. The legacy frontend service expects an array at res.data.data and separate pagination at res.data.pagination. This is a historical contract defect, not a target API response shape.
 
@@ -68,11 +68,11 @@ Record an event that can answer who performed what action, against which target,
 ### Inputs
 | Field | Source / validation |
 |---|---|
-| action | Required conceptual field; canonical namespace/length TBD |
-| actorId / actorUserId | Actor identity; nullable behavior/anonymous handling TBD |
-| targetId / resourceId | Conceptual or legacy field; canonical schema TBD |
-| targetType / resourceType | Conceptual or legacy field; canonical schema TBD |
-| timestamp | Conceptual createdAt / legacy occurredAt; server time source TBD |
+| action | Required canonical target field; maximum length 100 per conceptual schema; event namespace remains TBD under AUD-D13/D17 |
+| actorId | Canonical target field. Legacy actorUserId is not an alias and may be translated only through an explicit mapping; nullable/anonymous handling remains TBD |
+| targetId | Canonical target field. Legacy resourceId is not an alias and may be translated only through an explicit mapping; nullability and target resolution remain TBD |
+| targetType | Canonical target field. Legacy resourceType is not an alias and may be translated only through an explicit mapping; nullability/validation remain TBD |
+| createdAt | Canonical target timestamp field. Legacy occurredAt requires explicit mapping; timezone conversion and server-time semantics remain TBD under AUD-D17 |
 | metadata | JSON context; allowlist, size and redaction TBD |
 | ipAddress | Schema field; trusted proxy extraction TBD |
 | userAgent | Schema field; truncation/retention TBD |
@@ -109,7 +109,7 @@ AUD-QA-001–008. **Unresolved:** AUD-D02, D03, D04, D06, D07, D08, D17.
 
 ## AUD-F002 — Resolve actor, subject, target, and request context
 
-**Evidence/status:** Conceptual target schema source-confirmed; archived legacy schema inspected; canonical mapping contract TBD.  
+**Evidence/status:** Conceptual target schema source-confirmed and canonical target field names adopted under AUD-D01; actor/subject, target-resolution, and migration/integration mapping details remain decision/technical-design dependent.  
 **Actors:** Audit producer/interceptor/service.
 
 ### Purpose and outcome
@@ -151,7 +151,7 @@ Attach correct identity and resource context to an audit event.
 - Unknown identity/target cases are represented according to policy.
 
 ### QA trace
-AUD-QA-009–015. **Unresolved:** AUD-D01, D04, D06, D15, D19.
+AUD-QA-009–015. **AUD-D01 adopted** for canonical target field names. **Unresolved:** AUD-D04, D06, D15, D19.
 
 ---
 
@@ -583,5 +583,5 @@ AUD-QA-091–098. **Unresolved:** AUD-D09, D10, D11, D20.
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | Open; see AUD-D01–D20 |
+| Product/security decisions | AUD-D01 adopted; remaining open decisions AUD-D02–D20 |
 | Implementation readiness | Blocked until applicable decisions are approved |

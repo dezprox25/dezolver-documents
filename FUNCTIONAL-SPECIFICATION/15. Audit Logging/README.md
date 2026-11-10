@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.2 — archived backend/frontend crosswalk and source revalidation  
+**Version:** 0.3 — AUD-D01 adopted; module consistency pass  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -145,7 +145,25 @@ This specification captures:
 ### 8.2 Archived legacy schema — source rechecked
 The archived backend prisma/audit/schema.prisma defines model AuditEntry in PostgreSQL schema audit, mapped to audit_entries. Fields are id (UUID), nullable tenantId, nullable actorUserId, action (varchar(128)), nullable resourceType (varchar(64)), nullable resourceId (UUID), nullable ipAddress (varchar(50)), nullable userAgent (varchar(500)), metadata (JSON, default {}), and occurredAt (timestamptz). Indexes are declared on (tenantId, action), actorUserId, and occurredAt.
 
-**Schema divergence:** the current target source describes AuditLog fields id, action (varchar(100)), actorId, targetId (varchar(255)), targetType (varchar(100)), metadata, ipAddress (varchar(255)), userAgent (varchar(1000)), and createdAt. The target schema does not list tenantId, result/status, or subjectId; the legacy schema does not use the target field names.  **AUD-D01 is now adopted:** the conceptual target `AuditLog` field names and schema above are canonical. Legacy `AuditEntry` fields must be handled through an explicit migration/integration mapping; they must not be silently aliased or substituted for target fields. This decision does not add legacy `tenantId`, `subjectId`, or result/status fields to the target schema; actor/subject representation remains AUD-D04, scope semantics remain AUD-D05, and the other listed differences remain subject to their owner decisions. See AUD-D04, AUD-D05, AUD-D15, and AUD-D17.
+**Schema divergence:** the supplied conceptual target source defines AuditLog fields `id`, `action` (varchar(100)), `actorId`, `targetId` (varchar(255)), `targetType` (varchar(100)), `metadata`, `ipAddress` (varchar(255)), `userAgent` (varchar(1000)), and `createdAt`. It does not define `tenantId`, `subjectId`, or a dedicated result/status field. The archived legacy schema contains nullable `tenantId`, but no `subjectId` or result/status column, and uses different names/types/lengths. **AUD-D01 is adopted:** the conceptual target field names are canonical. Any legacy-to-target translation during migration or integration must be explicit; this decision does not approve a database migration, runtime schema, or code implementation. Actor/subject semantics remain AUD-D04, scope semantics remain AUD-D05, and metadata, IP, event and cross-module contracts remain governed by their respective decisions.
+
+#### Archived-to-target field correspondence (reference only; not a migration specification)
+
+| Canonical target field | Archived legacy field | Boundary / validation note |
+|---|---|---|
+| `id` | `id` | Target source says varchar; legacy source uses UUID. Representation conversion requires technical validation. |
+| `action` | `action` | Target length is varchar(100); legacy length is varchar(128). No truncation/normalization behavior is approved here. |
+| `actorId` | `actorUserId` | Explicit mapping only; actor/subject semantics remain AUD-D04/AUD-D19. |
+| `targetId` | `resourceId` | Target source says varchar(255); legacy source uses UUID. Validate conversion and target semantics. |
+| `targetType` | `resourceType` | Explicit mapping only; target and legacy length limits differ. |
+| `metadata` | `metadata` | Transfer is subject to the target allowlist/redaction policy in AUD-D06. |
+| `ipAddress` | `ipAddress` | Target length is varchar(255); legacy length is varchar(50). Trusted-proxy/privacy handling remains AUD-D15. |
+| `userAgent` | `userAgent` | Target length is varchar(1000); legacy length is varchar(500). Privacy/normalization remains AUD-D15. |
+| `createdAt` | `occurredAt` | Target source says timestamp; legacy source uses timestamptz. Time-zone and conversion semantics require technical validation under AUD-D17. |
+| — | `tenantId` | No corresponding target AuditLog field is defined. Scope/relationship design remains AUD-D05; do not copy this column by default. |
+| — | No legacy field | Target source does not define `subjectId` or a dedicated result/status column. Related semantics remain AUD-D03/D04/D17/D19. |
+
+This correspondence documents field lineage only. It does not specify SQL transformations, nullability, constraints, indexes, tenant-scope joins, compatibility DTOs, backfill rules, or deployment steps.
 
 ### 8.3 State/lifecycle
 Audit events are modeled as historical records. The source schema contains no status/state field. **Derived:** events should not be treated as mutable workflow records. Whether update/delete are technically prevented is TBD.
@@ -178,7 +196,7 @@ Audit events are modeled as historical records. The source schema contains no st
 
 | Area | Legacy behavior directly observed | Current target-source boundary |
 |---|---|---|
-| Persistence model | Backend Prisma defines AuditEntry in audit.audit_entries; its fields and lengths differ from the conceptual target AuditLog. | Use the current conceptual schema as the target source. Canonical field/schema mapping remains AUD-D01. |
+| Persistence model | Backend Prisma defines AuditEntry in audit.audit_entries; its fields and lengths differ from the conceptual target AuditLog. | Canonical target field names are adopted under AUD-D01; explicit legacy translation is summarized in §8.2. No migration or runtime persistence design is approved. |
 | Write instrumentation | AuditAction metadata decorator exists; AuditInterceptor reads it and invokes an audit insert after a successful handler emission. | The target event catalogue and required coverage are not specified by the schema or RBAC. Do not infer target annotation coverage from legacy instrumentation. AUD-D02/D17. |
 | Event context | The interceptor writes actor/action/IP/user-agent but does not populate resourceType or resourceId and hardcodes metadata to {}. | Target event context, target attribution, and metadata allowlist remain policy decisions. Do not copy the legacy omissions as target rules. AUD-D04/D06. |
 | Failure capture and durability | The interceptor uses RxJS tap for successful emissions, creates a fire-and-forget Prisma write, and swallows rejected insert promises with an empty catch. Failed request paths do not run that success callback. | Fail-open/fail-closed behavior, durability, outbox/transaction strategy, retry, observability, and failure coverage remain open. AUD-D03/D07/D08/D17/D18. |
@@ -188,7 +206,7 @@ Audit events are modeled as historical records. The source schema contains no st
 | Query scope | Backend applies tenantId = principal.tenantId unless the principal has legacy role platform_admin; that role receives global querying. | Target RBAC roles are SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT, with College/Department/Section/Group scope. Target AuditLog schema does not list tenantId; current scope implementation needs an explicit model. AUD-D05. |
 | Legacy roles and route access | Backend grants read:audit to college_admin, platform_moderator, and platform_admin; frontend route allows only platform_admin and platform_moderator. | Neither the legacy roles nor their route gate override the current target RBAC matrix. Target page availability for scoped staff remains unclear in Page–DB Mapping. AUD-D05/D12/D16. |
 | Read response contract | Controller returns { items, nextCursor }; EnvelopeInterceptor only treats data as paginated when items and pagination are both present. The frontend service expects an array at res.data.data and pagination at res.data.pagination. | No target wire response or API contract is source-defined. This legacy mismatch is not a target response requirement. AUD-D01/D12. |
-| Frontend field contract | Legacy frontend expects actorId, targetId, targetType, and createdAt, plus optional actorEmail/actorRole; backend model returns actorUserId, resourceId, resourceType, and occurredAt, and the list query does not join user/person fields. | Target conceptual field names resemble the frontend DTO, but actor enrichment and target response projection remain unspecified. AUD-D01/D16. |
+| Frontend field contract | Legacy frontend expects target-style actorId, targetId, targetType, and createdAt fields plus optional actorEmail/actorRole; backend model returns actorUserId, resourceId, resourceType, and occurredAt, and the list query does not join user/person fields. | Canonical AuditLog field names are adopted under AUD-D01; actor enrichment, response DTO shape, and role-based projection remain unspecified under AUD-D16. |
 | Pagination ordering | Controller orders by occurredAt DESC while using an ID cursor without an explicit ID tie-break sort. | Target ordering/cursor consistency is not specified; coordinate with Module 18. AUD-D12 and Module 18. |
 | Security event display | Legacy frontend filters auth. actions; backend emits auth/session actions under user.*, including user.login.success, user.logout, user.logout.all, and user.mfa.*. | Target security taxonomy is not defined. Do not import either prefix without an approved taxonomy. AUD-D13. |
 | Export/retention/SIEM | Earlier forensic report states the legacy system has no export endpoint, automated retention/archive/purge, or external SIEM integration. These absence claims are retained as report evidence. | Current target sources do not select whether these capabilities exist. AUD-D09/D10/D11/D18/D20. |
