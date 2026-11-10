@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.8 — AUD-D01–D06 adopted; strict metadata allowlist policy recorded  
+**Version:** 0.9 — AUD-D01–D06 adopted; cross-module metadata ownership reconciled  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -69,10 +69,10 @@ This specification captures:
 |---|---|
 | Audit event / AuditLog | A record of an action performed in the platform. The conceptual schema calls it AuditLog. |
 | Actor | The actual authenticated user or system principal that initiated the operation; during impersonation, actorId remains the initiating administrator, not the impersonated person. |
-| Subject | The person whose identity/context the actor is operating under during authorized impersonation. Subject is recorded separately in approved event context; no dedicated subjectId column is added to AuditLog by AUD-D04. Exact metadata key/encoding remains AUD-D06/AUD-D17. |
+| Subject | The person whose identity/context the actor is operating under during authorized impersonation. Subject is recorded separately in approved event context; no dedicated subjectId column is added to AuditLog by AUD-D04. The subject attribute must be explicitly allowlisted under AUD-D06; its exact key/encoding and shared envelope remain AUD-D17. |
 | Target / resource | The actual entity/resource affected by the operation; conceptual schema uses targetId and targetType. It is distinct from both actor and subject. |
 | Action | Event/action name, such as a sensitive administrative action. Exact canonical naming policy is TBD. |
-| Metadata | Contextual JSON associated with an audit event. Allowed keys and sensitive-data policy are TBD. |
+| Metadata | Contextual JSON governed by AUD-D06: strict per-event allowlist with default deny, data minimization, and prohibited-secret exclusion. Exact event-specific keys/value shapes are owned by the producer module; numeric size/nesting limits and overflow behavior remain technical deliverables. |
 | Audit Logs page | Super Admin page mapped to AuditLog and User. |
 | Scope | For audit visibility, the organizational boundary resolved from the affected target resource; the viewer's active membership determines the maximum permitted boundary. Actor/subject organizational memberships do not independently determine event visibility under AUD-D05. |
 | Security event | Authentication/session/authorization or other security-relevant event; exact taxonomy is TBD. |
@@ -297,6 +297,12 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 | Unknown or unapproved metadata keys | Reject or omit; never persist | Every audit producer |
 | IP address and user-agent | Governed separately; do not treat metadata allowlist as permission to collect them | AUD-D15 |
 
+### 9.1 Shared metadata ownership — AUD-D06
+
+AUD-D06 is a platform-wide storage rule, while the module that owns an audited operation owns the exact allowlist for that event. Each producer module must document the permitted metadata keys and value shapes/types in its own event/function specification; fields must not be inferred from request bodies, database objects, or legacy payloads. The same rule applies to interceptor/decorator writers, manual service writers, workers, and provider callbacks. Module 15 owns the common policy and review boundary, not an unrestricted generic payload schema.
+
+Cross-module guardrails include: Module 1 must never emit credential material; Module 2 should use only approved organization-change facts rather than raw entity snapshots; Module 3 may use only explicitly approved safe financial references and must exclude payment credentials/provider payloads; Modules 5–7 must exclude source code and hidden/private test content; Module 8 must exclude Student source/Judge0/hidden-test data; and Module 14 must not copy internal ticket/comment bodies by default. These examples do not define the final per-event manifests. Each owner remains responsible for specifying its exact allowlist before implementation.
+
 ## 10. Decision log
 
 | ID | Decision required | Options / considerations | Status |
@@ -339,7 +345,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 ## 11. Document review status
 
 - **Draft completion:** Function inventory, evidence mapping, legacy discrepancies, and decision register prepared.
-- **Product approval:** Pending.
+- **Product approval:** Partial — AUD-D01–D06 adopted on 2026-11-10; AUD-D07–D20 remain open.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
 - **Implementation readiness:** Not ready until the remaining decisions AUD-D07–D20, exact module-owned event catalogues and per-event metadata allowlists, subject-context/outcome encoding, scope persistence and historical-target behavior, durability/privacy enforcement, and required product, security/privacy, and architecture approvals are complete.
