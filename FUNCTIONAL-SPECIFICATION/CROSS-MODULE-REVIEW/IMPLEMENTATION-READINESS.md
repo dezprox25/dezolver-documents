@@ -226,3 +226,15 @@ These are source-derived owner constraints, not newly adopted Module 10 or 11 de
 The source reconciliation is documented in the Module 12 and Module 13 README files and linked from the cross-module index. It does not adopt CERT-D01–D28 or NOTIF-D01–D28 and does not add schema fields, event triggers or delivery channels.
 
 **Batch 6 status:** Source-reuse pass complete; decision log and engineering readiness remain open.
+
+
+### 7.9 Batch 7 — Support Tickets and Audit boundary reconciliation completed
+
+| Module | Source-resolved owner boundary | Remaining unresolved work |
+|---|---|---|
+| 14 — Support Tickets | Ticket and comment entities/fields/enums; requester ownership; role-level scope; Module 13 notification ownership; Module 15 audit policy; Module 17 transition framework; Module 18 reliability ownership | Staff queue/assignment scope, internal-comment confidentiality, state transition graph, HOD verification, SLA/escalation, attachments, retention, ticket scope relation and ticket-specific audit/notification catalogue |
+| 15 — Audit Logging | AUD-D01–D06 adopted; canonical fields, owner event catalogues, classified failure coverage, actor/subject/target separation, target-resource visibility and strict per-event metadata allowlist/default deny. Module 14 ticket producer boundary documented. | AUD-D07–D20; exact owner event manifests, size/key limits, subject context and event envelope, scope history, durability, dedupe, retention, export, UI/taxonomy, masking, IP/UA and audit-access policy |
+
+Module 14 README now requires a trusted target-scope resolution because the current SupportTicket schema stores College/requester/assignee but no Department/Section/Group fields. Module 15 README records that any Ticket audit metadata must be allowlisted and that Ticket descriptions/internal comments/attachments are not copied by default. No ticket workflow or AUD-D07 decision has been approved by this reconciliation.
+
+**Batch 7 status:** Cross-module ownership and target schema boundaries documented. Product decisions and technical contracts remain open.
