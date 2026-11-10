@@ -152,15 +152,21 @@ These are documentation inventory measures only. They do not indicate implementa
 | CMR-P0-05 — M3/M6 ID collision | Collision and safe migration proposal documented in QA traceability review | Owner-approved full namespace mapping; update every reference atomically and verify no duplicate identifiers |
 | CMR-P0-06 — Academic schema | Missing adopted target entities/fields inventoried | Approved ERD, field/cardinality/constraint decisions, migrations/backfill and integration tests |
 
-### 7.3 Fast execution order — two deliverables per batch
+### 7.3 Completed documentation batches and next execution phase
 
-1. **Batch 1 — Complete:** identity/membership and RBAC consolidation.
-2. **Batch 2 — Documented proposal:** event/outbox/recovery and updated implementation-readiness gate.
-3. **Batch 3 — Complete:** target schema blueprint and migration/backfill register drafted and indexed. This is design/planning only; no DDL or migration was created.
-4. **Batch 4 — Identifier and QA traceability:** prepare the complete Module 3/6 namespace mapping and update plan; do not rename identifiers until the full cross-reference set is verified.
-5. **Batch 5 — Owner decisions:** close remaining Modules 10–18 decisions in two-module batches where dependencies permit. Module 15 AUD-D07 is next in its owner decision sequence; its recommended outbox option remains unapproved.
-6. **Batch 6 — Integration contracts:** produce API/event/state ownership matrices for the academic and platform modules after their owner decisions are stable.
-7. **Batch 7 — Engineering handoff:** convert only approved contracts into implementation epics, dependency order and acceptance criteria.
+The following nine two-deliverable batches are complete and recorded below:
+
+1. Identity/membership + RBAC contract.
+2. Event/outbox/recovery ownership proposal + readiness gates.
+3. Target schema blueprint + migration/backfill register.
+4. Module 3/6 decision and QA namespace collision map.
+5. Groups + Contests owner-contract reconciliation.
+6. Certificates + Notifications owner-contract reconciliation.
+7. Support Tickets + Audit producer-boundary reconciliation.
+8. Student Analytics + State Machines owner-contract reconciliation.
+9. Edge Cases + all-18-module integration matrix.
+
+**Next phase — product/architecture decision closure:** begin with the highest-impact P0 shared contracts, then process remaining owner decision registers in dependency-aware pairs. For every batch, prepare a recommendation and evidence map, distinguish facts from choices, obtain explicit owner approval, and update the owner decision log, function specification, QA expected outcomes and integration matrix together. Do not silently adopt recommendations or implement schema/code.
 
 ### 7.4 Definition of documentation-ready for engineering estimation
 
