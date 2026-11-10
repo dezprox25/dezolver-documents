@@ -1,7 +1,7 @@
 # DEZOLVER — Module 14: Support Tickets
 
 **Document ID:** TICKET-FS-001  
-**Version:** 0.2 — historical legacy crosswalk and repository-snapshot verification  
+**Version:** 0.3 — Module 15 AUD-D06 audit metadata policy cross-reference aligned  
 **Status:** Detailed draft — source-aligned; ticket workflow and lifecycle decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; not approval of target behavior.
@@ -261,7 +261,7 @@ Do not assume that the enum order is a transition sequence. Canonical lifecycle 
 ## 9. Notifications, audit, and integrations
 
 - **Module 13 — Notifications:** Ticket notifications may be relevant because NotificationType includes TICKET, but no ticket event trigger, recipient, channel, or message content is source-defined. Do not assume notifications are sent on create/comment/assign/status changes.
-- **Module 15 — Audit Logging:** AuditLog is a separate module/schema entity. Ticket audit requirements (create, assign, status changes, internal comments, escalation, resolution) are not enumerated in the supplied sources and require a shared policy.
+- **Module 15 — Audit Logging:** AuditLog is a separate module/schema entity. Ticket audit requirements (create, assign, status changes, internal comments, escalation, resolution) are not enumerated in the supplied sources and remain subject to the shared policy. If a Ticket event is classified as audit-required, its metadata must follow AUD-D06 strict per-event allowlist/default deny; Module 14 owns the exact safe keys/value shapes. Do not copy raw ticket descriptions, internal comment bodies, attachments or unnecessary personal information into audit metadata by default.
 - **Module 1 — Authentication & User Lifecycle:** identity, active account, and session behavior.
 - **Module 2 — Organization Management:** college/department/section scope and ticket ownership.
 - No external support platform, email gateway, or service desk integration is named in the supplied sources.
