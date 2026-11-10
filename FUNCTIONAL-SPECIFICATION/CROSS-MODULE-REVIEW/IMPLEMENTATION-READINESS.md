@@ -124,7 +124,7 @@ This review does not approve options in those registers.
 
 ## 7. Foundation consolidation progress and remaining gates
 
-**Latest documentation pass:** Two foundation batches have been consolidated in the cross-module review. This records documentation progress only; it does not represent schema implementation, application code, migration execution, or QA execution.
+**Latest documentation pass:** Three foundation/schema batches have been consolidated in the cross-module review. This records documentation progress only; it does not represent schema implementation, application code, migration execution, or QA execution.
 
 | Batch | Updated review artifact | Result | Remaining blocker |
 |---|---|---|---|
@@ -132,6 +132,8 @@ This review does not approve options in those registers.
 | 1B — RBAC | [RBAC/Page/DB Alignment](./RBAC-PAGE-DB-ALIGNMENT.md) §7 | Canonical request authorization sequence and adopted role/scope refinements are documented | Full resource/action/page/API matrix and route-level tests remain open |
 | 2A — Event architecture | [Event/State/Resilience](./EVENT-STATE-RESILIENCE.md) §6 | Owner boundaries and a transactional-outbox candidate are documented as a proposal | Envelope, transaction semantics, dedupe, acknowledgment, retry/DLQ/replay and owner approvals remain open |
 | 2B — Readiness | This section | Readiness gates and next execution order consolidated | P0 contracts, remaining owner decisions, migrations, implementation and QA evidence remain outstanding |
+| 3A — Target schema | [Target Schema Blueprint](./TARGET-SCHEMA-BLUEPRINT.md) | Adopted Modules 1–9 schema requirements and Module 15 AUD-D01–D06 consolidated into one logical design draft | Physical fields/types/cardinality, unresolved Module 10–18 decisions and final ERD approval remain open |
+| 3B — Migration planning | [Schema Migration Register](./SCHEMA-MIGRATION-REGISTER.md) | Twenty migration/backfill work packages, sequencing, validation and approval controls documented | Profiling, owner approval, DDL and all migration execution remain outstanding |
 
 ### 7.1 Correct current baseline
 
@@ -154,7 +156,7 @@ These are documentation inventory measures only. They do not indicate implementa
 
 1. **Batch 1 — Complete:** identity/membership and RBAC consolidation.
 2. **Batch 2 — Documented proposal:** event/outbox/recovery and updated implementation-readiness gate.
-3. **Batch 3 — Master schema:** consolidate the adopted schema deltas into one canonical ERD/schema specification and a separate migration/backfill register. Do not write migrations.
+3. **Batch 3 — Complete:** target schema blueprint and migration/backfill register drafted and indexed. This is design/planning only; no DDL or migration was created.
 4. **Batch 4 — Identifier and QA traceability:** prepare the complete Module 3/6 namespace mapping and update plan; do not rename identifiers until the full cross-reference set is verified.
 5. **Batch 5 — Owner decisions:** close remaining Modules 10–18 decisions in two-module batches where dependencies permit. Module 15 AUD-D07 is next in its owner decision sequence; its recommended outbox option remains unapproved.
 6. **Batch 6 — Integration contracts:** produce API/event/state ownership matrices for the academic and platform modules after their owner decisions are stable.
@@ -180,4 +182,4 @@ This gate permits estimation and detailed design; it does **not** mean productio
 - No current QA case is marked passed; test execution evidence must come from the engineering/QA environment.
 - The source schema remains an unchanged conceptual baseline until approved target schema work is separately authorized.
 
-**Current verdict:** The foundation is clearer and two cross-module design contracts plus one event architecture proposal are documented. Platform remains **NOT IMPLEMENTATION-READY**.
+**Current verdict:** Identity, RBAC, event ownership, target schema and migration planning are now consolidated as documentation artifacts. Physical schema approval, unresolved product decisions, migrations, implementation and QA evidence remain outstanding. Platform remains **NOT IMPLEMENTATION-READY**.
