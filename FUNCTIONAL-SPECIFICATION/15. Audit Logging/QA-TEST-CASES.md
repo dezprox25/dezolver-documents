@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging QA Test Cases
 
-**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.7 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** AUDIT-FS-QA-001 | **Version:** 0.8 | **Status:** QA draft; decision-dependent tests blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Expected behavior that depends on open decisions is written as “apply approved decision.” QA must not treat a recommendation or legacy defect as a desired target result. Security-negative cases should be retained even while product behavior is undecided.
@@ -27,7 +27,7 @@
 | AUD-QA-004 | F001 | Operation affects one resource | Event target is the correct resource | AUD-D01/D04 |
 | AUD-QA-005 | F001 | Operation affects multiple resources | Apply approved one-event vs multiple-event rule | AUD-D17 |
 | AUD-QA-006 | F001/F009 | Sensitive action affects a resource in an organizational scope | Event scope resolves from the affected target's authoritative College/Department/Section/Group relationship; no tenantId column or actor-membership shortcut is assumed | AUD-D05 |
-| AUD-QA-007 | F001 | Audit writer receives unapproved metadata field | Field omitted/rejected according to allowlist | AUD-D06 |
+| AUD-QA-007 | F001/F011 | Audit writer receives an unknown key or unapproved value shape for this event | Default-deny per-event allowlist prevents the unapproved field/value from being persisted; producer may reject or omit it, never silently store it | AUD-D06/D17 |
 | AUD-QA-008 | F001 | Audit persistence fails during business operation | Apply approved fail-open/fail-closed behavior; failure observable | AUD-D07 |
 | AUD-QA-009 | F002 | Normal user performs action | Actor is derived from authenticated principal | Security |
 | AUD-QA-010 | F002 | Client submits forged actorId in request body | Stored actor remains authenticated principal; client cannot impersonate | Security |
@@ -61,10 +61,10 @@
 | AUD-QA-038 | F005 | Concurrent new audit entries are inserted while paging | Behavior matches approved consistency strategy | Module 18 |
 | AUD-QA-039 | F006 | Authorized user opens entry detail | Correct permitted event fields are returned | AUD-D16 |
 | AUD-QA-040 | F006/F009 | User guesses an entry ID whose affected target is outside viewer's scope, even when actor belongs to viewer's scope | Deny/safe not-found; actor membership does not grant access to an out-of-scope target | AUD-D05 |
-| AUD-QA-041 | F006 | Entry metadata contains token-like value | Sensitive value is masked/omitted | AUD-D06 |
+| AUD-QA-041 | F006/F011 | New event producer attempts to persist a token-like value; separately, a legacy/pre-existing record contains one | New token-like metadata is never persisted under AUD-D06; any pre-existing/legacy value is masked/omitted on display under AUD-D16 | AUD-D06/D16 |
 | AUD-QA-042 | F006 | Entry target link is clicked | Target module rechecks its own permissions | Security |
 | AUD-QA-043 | F006 | Entry has null actor or target | UI renders safely; no undefined/null crash | Robustness |
-| AUD-QA-044 | F006 | Metadata is nested/large/unknown shape | Safe rendering and approved size policy | AUD-D06 |
+| AUD-QA-044 | F006/F011 | Metadata contains an unknown nested key, malformed shape, or oversized value | Unallowlisted/malformed content is not persisted under AUD-D06; rendering remains safe, and viewer masking/size display follows AUD-D16; numeric limits remain to be specified | AUD-D06/D16/D17 |
 | AUD-QA-045 | F007 | Super Admin dashboard loads recent activity | Widget displays approved recent event set | AUD-D14 |
 | AUD-QA-046 | F007/F009 | Scoped role opens dashboard activity widget, if exposed | Any returned event must satisfy the same target-resource scope predicate as the list/detail APIs; unscoped/ambiguous events remain hidden for scoped roles; widget existence remains AUD-D14 | AUD-D05/D14 |
 | AUD-QA-047 | F007 | Dashboard has no audit records | Approved empty state displayed | AUD-D14 |
@@ -94,26 +94,26 @@
 | AUD-QA-071 | F010 | Failure is caught by audit writer | Failure is observable through log/metric/alert policy | AUD-D07 |
 | AUD-QA-072 | F010 | Audit writer/outbox/queue is unavailable | Defined durability behavior; no silent loss | AUD-D07 |
 | AUD-QA-073 | F010 | Audit event is written in same transaction as business update | Atomicity follows approved transaction policy | AUD-D07 |
-| AUD-QA-074 | F011 | Request body contains password | Password is never persisted in metadata | Privacy |
-| AUD-QA-075 | F011 | Request body contains access/refresh token | Tokens are omitted/redacted | Privacy |
-| AUD-QA-076 | F011 | Request body contains MFA secret/recovery code | Secret is omitted/redacted | Privacy |
-| AUD-QA-077 | F011 | Request contains payment gateway secret/payload | Sensitive payment fields excluded | Privacy |
-| AUD-QA-078 | F011 | Event metadata contains code/source content | Source code excluded unless specifically approved | Privacy |
-| AUD-QA-079 | F011 | Manual writer bypasses HTTP interceptor | Redaction policy applies consistently to manual writer | AUD-D06 |
-| AUD-QA-080 | F011 | Metadata exceeds approved size limit | Reject/truncate/summarize according to policy | AUD-D06 |
-| AUD-QA-081 | F011 | Viewer is less privileged than event metadata classification | Masked/omitted data returned | AUD-D16 |
+| AUD-QA-074 | F011 | Request body contains password/passwordHash and producer attempts to copy the body | Raw body and credential fields are not persisted; only explicitly allowlisted metadata may remain | AUD-D06 |
+| AUD-QA-075 | F011 | Request body contains access/refresh token or tokenHash | Token material is never persisted in audit metadata, even if supplied by a manual writer | AUD-D06 |
+| AUD-QA-076 | F011 | Request body contains MFA secret, recovery code or recovery secret | Secret material is never persisted in audit metadata | AUD-D06 |
+| AUD-QA-077 | F011 | Payment event context contains card data, payment credentials, provider secret or raw provider payload | Prohibited payment data is never persisted; only explicitly allowlisted safe reference/context fields may remain | AUD-D06/SUB-D37 |
+| AUD-QA-078 | F011 | Event metadata contains private source code or hidden/private test-case contents | Private source/test content is never persisted as audit metadata | AUD-D06 |
+| AUD-QA-079 | F011 | Manual service writer, worker or provider callback bypasses HTTP interceptor | The same strict per-event allowlist/default-deny policy is enforced on every writer path | AUD-D06 |
+| AUD-QA-080 | F011 | Metadata exceeds the event's approved maximum size/nesting constraint | Oversized metadata is not persisted outside the approved contract; exact numeric cap and reject-versus-omit/failure behavior must be defined before implementation | AUD-D06/D07/D17 |
+| AUD-QA-081 | F006/F011 | Viewer is less privileged than an allowlisted metadata field's visibility classification | Viewer-specific masking/omission is applied even though the stored field passed AUD-D06; storage allowlisting does not grant display permission | AUD-D06/D16 |
 | AUD-QA-082 | F012 | Login success event is produced | Event persisted with approved identity attribution | AUD-D13 |
 | AUD-QA-083 | F012 | Login failure / invalid credential attempt occurs | Audit event is captured under AUTH-D15/AUD-D03; do not persist the submitted password, token, MFA secret or raw credential payload | AUTH-D15/AUD-D03/AUD-D06 |
 | AUD-QA-084 | F012 | Logout or logout-all occurs | Event names and actor are consistent | AUD-D13 |
 | AUD-QA-085 | F012 | MFA enrollment or challenge fails | Event captures approved result/context without secret | AUD-D13 |
 | AUD-QA-086 | F012 | Admin revokes another user’s session | actorId identifies the revoking administrator; target identifies the revoked session/resource; do not substitute the session owner or an impersonated subject as actorId | AUD-D04 |
-| AUD-QA-087 | F012 | Impersonation begins | actorId identifies the SUPER_ADMIN initiating the approved concept; impersonated person is separately recorded as subject context; affected session/resource is separate target; no subjectId column is added | AUD-D04/D06/D17/D19 |
+| AUD-QA-087 | F012 | Impersonation begins | actorId identifies the initiating SUPER_ADMIN; subject is recorded separately only when explicitly allowlisted for this event; affected session/resource is separate target; exact subject key/encoding remains AUD-D17; no subjectId column is added | AUD-D04/D06/D17/D19 |
 | AUD-QA-088 | F012 | Impersonation action triggers interceptor and manual log path | Duplicate behavior matches approved dedupe/ownership policy | AUD-D08 |
 | AUD-QA-089 | F012 | Unauthorized operation is rejected (403) | Audit only when the owning module has explicitly classified this authorization-failure condition as security-sensitive and required; a generic 403 is not automatically logged | AUD-D03 |
 | AUD-QA-090 | F012 | Authentication fails before principal is established | Do not populate actorId with an unverified client-claimed identity; represent the event as anonymous/system according to the approved shared contract; do not invent an impersonation subject | AUD-D04/D17 |
 | AUD-QA-091 | F013 | Authorized user requests export | Export only allowed fields and scoped records | AUD-D11 |
 | AUD-QA-092 | F013 | User attempts export without export permission | Deny; no file produced | AUD-D11 |
-| AUD-QA-093 | F013 | Export includes metadata with secrets | Sensitive fields masked/omitted | AUD-D06/D11 |
+| AUD-QA-093 | F013 | Export includes metadata | Only metadata that passed AUD-D06 storage allowlisting is eligible; export still applies AUD-D11 scope/field policy and AUD-D16 viewer masking; prohibited secrets must never exist in the stored event | AUD-D06/D11/D16 |
 | AUD-QA-094 | F013 | Export dataset exceeds limit | Apply approved limit/async job policy | AUD-D11 |
 | AUD-QA-095 | F013 | Retention period expires for an entry | Archive/purge/retain according to approved policy | AUD-D10 |
 | AUD-QA-096 | F013 | Legal hold is active on audit records | Held records are not purged | AUD-D10 |
@@ -138,8 +138,8 @@
 | AUD-QA-108 | F001 | Developer treats the prior report's “89 annotated endpoints” as the target coverage catalogue | Do not infer target event coverage or use 89 as a target acceptance number | AUD-D02/D17 |
 | AUD-QA-109 | F001/F012 | Legacy success-only interceptor is used for a failed login, failed/timed-out payment attempt, and an unrelated generic 4xx/5xx | Failed login and failed/timed-out payment attempt are captured under AUTH-D15 and SUB-D31/SUB-D37; unrelated failures are not blanket-logged unless their owner catalogue explicitly classifies them | AUD-D03/AUTH-D15/SUB-D31/SUB-D37 |
 | AUD-QA-110 | F010 | Audit DB insert is invoked fire-and-forget and errors are swallowed with no observable failure | Do not copy silent audit loss as an accepted target reliability contract | AUD-D07/D18 |
-| AUD-QA-111 | F002 | New target impersonation event copies the legacy interceptor and omits subject context or conflates subject with actor/target | Preserve actual actorId, separate subject in approved event context, and identify the affected resource as target; no subjectId AuditLog column; exact context encoding follows AUD-D06/D17 | AUD-D04/D06/D17 |
-| AUD-QA-112 | F011 | Team assumes presence of legacy LogRedact metadata means all audit writes are redacted | Verify the actual redaction pipeline; target secret/PII allowlist remains required | AUD-D06 |
+| AUD-QA-111 | F002/F011 | New target impersonation event copies the legacy interceptor and omits subject context or conflates subject with actor/target | Preserve actual actorId and independent target; a subject attribute may persist only if explicitly allowlisted for the event under AUD-D06; exact subject key/encoding follows AUD-D17; no subjectId column | AUD-D04/D06/D17 |
+| AUD-QA-112 | F011 | Team assumes presence of legacy LogRedact metadata means all audit writes are redacted | Legacy helper presence is not proof; every target writer must enforce the strict per-event AUD-D06 allowlist/default-deny policy | AUD-D06 |
 | AUD-QA-113 | F012 | Impersonation emits both a controller annotation event and a manual service event | Apply the approved single-event/deduplication/actor-subject policy; do not reproduce accidental duplicate writes | AUD-D08/D19 |
 | AUD-QA-114 | F008 | Security Events page filters auth. while producer emits user.* | Do not import legacy prefixes; event taxonomy must use one approved target mapping | AUD-D13 |
 | AUD-QA-115 | F003/F005 | Backend response is { items, nextCursor } while envelope layer requires { items, pagination } | Do not adopt legacy response shape or assume it is a target pagination contract | AUD-D12 |
@@ -162,6 +162,7 @@
 - **AUD-D03 is adopted:** every successful catalogue-required action is audited; failures are audited only when the owner module classifies the failure as required. AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts are mandatory examples. Generic 4xx/5xx and ordinary 403 responses are not automatically audited.
 - **AUD-D04 is adopted:** keep actual actor, impersonated subject and affected target distinct; use event context for the subject and do not add a subjectId AuditLog column. Exact context encoding remains AUD-D06/D17; impersonation-session linkage remains AUD-D19.
 - **AUD-D05 is adopted:** scoped staff visibility follows affected target-resource scope bounded by viewer active membership; actor/subject membership does not govern visibility, and unscoped/ambiguous events are hidden from scoped roles by default. SUPER_ADMIN retains global view; no scope columns are added.
-- **AUD-D06–D20 remain open:** historical scope snapshots, multi-target mapping, and exact technical relationship/event contracts remain unapproved; update tests that depend on those details after owner/security/architecture review.
+- **AUD-D06 is adopted:** strict per-event metadata allowlist with default deny; unknown/unapproved fields, raw request bodies and prohibited secret/payment/source/test content are never persisted. Personal data is minimized and the same rule applies to interceptor/manual/worker/provider writers. Viewer masking remains AUD-D16; IP/user-agent AUD-D15; exact event key/envelope AUD-D17.
+- **AUD-D07–D20 remain open:** numerical size/nesting limits, overflow behavior, exact per-event allowlist manifests, and other technical contracts remain to be completed by owner modules and security/architecture review.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.

@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.7 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.8 | **Status:** Detailed draft; decision-dependent behavior open  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -21,7 +21,8 @@
 - **Adopted — AUD-D05:** Unscoped, unresolved, or unsafe cross-scope/multi-target events are not exposed to scoped roles by default; SUPER_ADMIN retains global view.
 - **Adopted — AUD-D05:** User-provided filters may only narrow scope. Apply target-scope predicates in the database before pagination and consistently to list/detail/cursor and any available dashboard/export surface.
 - **Technical dependency — AUD-D17:** event-time/current scope behavior after resource move/archive and safe representation of events affecting multiple organizational scopes remain unapproved. Do not add scope columns to AuditLog by inference.
-- Any event metadata containing secrets, tokens, passwords, code, payment payloads, or sensitive personal information must not be assumed safe to expose. The exact allowlist/redaction policy remains AUD-D06.
+- **AUD-D06 adopted:** metadata storage is default-deny and uses a strict allowlist for each event. Only explicitly approved keys and value shapes/types may persist; unknown or unapproved fields are rejected or omitted. Secrets, raw request bodies, payment credentials/payloads, private source code and hidden/private test contents are never stored. Personal data is minimized. Exact per-event manifests and size/nesting limits remain owner/technical deliverables.
+- Viewer-specific masking remains AUD-D16; exact subject-context key/encoding and shared event envelope remain AUD-D17.
 - Audit writes, audit reads, exports, and failure events may have different policy. Do not collapse them into a single “audit permission” assumption.
 
 ---
@@ -96,7 +97,7 @@ Record an event that can answer who performed what action, against which target,
 ### Success / failure
 - Each successful operation classified as audit-required must produce its defined audit event.
 - A failed operation produces an audit event only when its failure condition is explicitly classified as required by the owning module. Failed login (AUTH-D15) and failed/timed-out payment attempts (SUB-D31/SUB-D37) are adopted examples; generic 4xx/5xx are not automatically logged.
-- Outcome representation and acknowledgement contract remain open under AUD-D06/D17; no result/status column is added by AUD-D03.
+- Outcome representation and acknowledgement contract remain open under AUD-D17; a metadata outcome value may be persisted only where that event's AUD-D06 allowlist explicitly permits it. No result/status column is added by AUD-D03.
 - Audit persistence failure follows AUD-D07/D08 and Module 18.
 
 ### Acceptance criteria
@@ -112,7 +113,7 @@ AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 
 
 ## AUD-F002 — Resolve actor, subject, target, and request context
 
-**Evidence/status:** Canonical target fields adopted under AUD-D01 and actor/subject/target semantics adopted under AUD-D04. Exact subject-context key/allowlist remains AUD-D06/D17; session linkage remains AUD-D19; legacy conversion details remain technical-design dependent.  
+**Evidence/status:** Canonical target fields adopted under AUD-D01; actor/subject/target semantics adopted under AUD-D04; AUD-D06 adopts strict per-event default-deny metadata allowlists. The subject attribute must be allowlisted for that event; exact key/encoding and envelope remain AUD-D17; session linkage remains AUD-D19.  
 **Actors:** Audit producer/interceptor/service.
 
 ### Purpose and outcome
@@ -130,9 +131,9 @@ Attach correct identity and resource context to an audit event.
 1. Resolve the actual authenticated initiating principal from trusted server/session context and preserve that identity as actorId.
 2. If authorized impersonation is active, resolve the impersonated person separately as the subject; never overwrite actorId with the subject.
 3. Resolve the actual affected resource independently as targetId/targetType; the subject is not automatically the target.
-4. Preserve an explicit subject attribute in approved event context; do not add a subjectId column to AuditLog. Exact metadata key and serialization follow AUD-D06/D17.
+4. Preserve a subject attribute in event context only when that event's strict AUD-D06 allowlist explicitly includes it; do not add a subjectId column to AuditLog. Exact key and serialization follow AUD-D17.
 5. Extract IP/user-agent only through approved trusted-proxy rules.
-6. Apply field allowlist/redaction.
+6. Apply the event-specific AUD-D06 allowlist before persistence; reject or omit unknown/unapproved fields. Apply viewer-side masking separately under AUD-D16.
 7. Persist the normalized event through the approved durability contract.
 
 ### Rules and gaps
@@ -140,7 +141,7 @@ Attach correct identity and resource context to an audit event.
 - Do not assume both field sets coexist in the final model.
 - Route parameters are not guaranteed to identify the actual modified resource.
 - **Adopted under AUD-D04:** actor is the actual authenticated initiating principal; subject is the person being represented during authorized impersonation; target is the resource affected. Keep all three distinct.
-- The canonical AuditLog schema has no subjectId column. Subject identity is a separate logical attribute in approved event context; exact key/encoding is AUD-D06/D17.
+- The canonical AuditLog schema has no subjectId column. Subject identity is a separate logical attribute in event context only when the event's AUD-D06 allowlist permits it; exact key/encoding is AUD-D17.
 - When no authenticated principal exists, do not use an unverified client-claimed identity as actorId; anonymous/system representation remains a separate contract detail.
 
 ### Failure/edge cases
@@ -148,7 +149,7 @@ Attach correct identity and resource context to an audit event.
 - Impersonation subject missing or inconsistent with session context: do not silently substitute it into actorId; reject/quarantine or handle according to the approved session/event contract.
 - Target ID unavailable: nullable/unknown handling TBD.
 - Multiple affected resources: one event vs multiple events TBD.
-- IP behind proxy, malformed user-agent, and large metadata: normalization/limit TBD.
+- IP behind proxy and malformed user-agent follow AUD-D15. Metadata structure/size must be validated under AUD-D06; exact per-event manifests and numeric size/nesting limits remain technical detail.
 
 ### Acceptance criteria
 - The record does not attribute an event to a client-forged actor.
@@ -482,7 +483,7 @@ AUD-QA-066–073, AUD-QA-110. **Unresolved:** AUD-D07, D08, D17.
 
 ## AUD-F011 — Redact and minimize sensitive audit metadata
 
-**Evidence/status:** Target schema has metadata/IP/user-agent; archived LogRedact helper exists but is not called by AuditInterceptor. Target privacy policy TBD.  
+**Evidence/status:** Target schema provides a JSON metadata field; archived LogRedact helper exists but is not called by AuditInterceptor. AUD-D06 adopts strict per-event allowlist/default-deny storage policy; exact event-specific key/type manifests and numeric size limits remain to be completed.  
 **Actors:** Audit producer, redaction/normalization layer, authorized viewer.
 
 ### Purpose
@@ -490,32 +491,36 @@ Preserve useful forensic context while avoiding unnecessary sensitive-data captu
 
 ### Candidate flow
 1. Producer supplies event context.
-2. Event-specific allowlist is applied.
-3. Sensitive values are removed, masked, hashed, or excluded according to policy.
-4. Metadata size and field types are validated.
-5. Event is persisted.
-6. Viewer-side masking is applied when displaying sensitive fields.
+2. Resolve the allowlist owned by that event's module specification.
+3. Retain only explicitly approved keys and value shapes/types; reject or omit unknown, unapproved, malformed, or out-of-contract fields.
+4. Exclude prohibited secrets/raw payloads and minimize personal information; never copy a raw request body or unrestricted object.
+5. Validate field constraints, nested shape, and approved metadata size limits before persistence.
+6. Persist only the allowlisted metadata using the approved durability contract.
+7. Apply viewer-specific field masking/projection separately under AUD-D16.
 
 ### Rules/gaps
-- Request bodies must not be logged wholesale.
-- Passwords, access/refresh tokens, MFA secrets, payment secrets, and private source code must not be included.
-- IP/user-agent collection and retention are AUD-D15/D10.
-- Exact redaction rules and metadata schema are AUD-D06.
+- **AUD-D06 adopted:** default-deny per-event metadata allowlist; every permitted key and value shape/type must be explicit in the event owner's specification. Unknown, unapproved, malformed, or out-of-contract fields must not persist.
+- Raw request bodies and unrestricted object dumps are prohibited. Password/passwordHash, access/refresh tokens/tokenHash, MFA secrets, recovery material, payment credentials/card data/provider secrets/raw payment payloads, private source code and hidden/private test contents must never persist.
+- Minimize personal information; only attributes necessary for the event's audit purpose and explicitly allowlisted may be stored.
+- Apply the same policy to interceptor, manual service, worker and provider-callback writers; bypassing the HTTP interceptor does not bypass the rule.
+- Validate structure, types, field constraints, nested shape and approved total size. Exact per-event manifests and numeric limits/overflow behavior remain technical deliverables (AUD-QA-080).
+- IP/user-agent collection and retention are AUD-D15/D10; viewer-side masking is AUD-D16; exact context key and event envelope are AUD-D17. UI masking does not replace storage-time exclusion.
 
 ### Acceptance
-- Known secret fields never persist in clear text.
-- Redaction works across interceptor and manual service writers.
-- Metadata limits prevent oversized payloads.
-- Authorized display still masks fields not approved for that viewer.
+- Only explicitly allowlisted metadata keys/value shapes persist; unknown/unapproved fields never persist.
+- Prohibited secrets, raw request bodies, payment credentials/payloads and private source/test content never persist.
+- The same allowlist is enforced for interceptor, manual service, worker and provider-callback writers.
+- Metadata structure and size are validated; exact maximums/overflow behavior must be specified before implementation.
+- Viewer-specific masking/projection is separately enforced under AUD-D16.
 
 ### QA trace
-AUD-QA-074–081, AUD-QA-112, AUD-QA-122. **Unresolved:** AUD-D06, D15, D16.
+AUD-QA-074–081, AUD-QA-112, AUD-QA-122. **AUD-D06 adopted:** strict per-event default-deny allowlist and prohibited-secret classes. **Unresolved:** AUD-D15/D16; exact owner event manifests and numeric size/overflow details remain to be completed.
 
 ---
 
 ## AUD-F012 — Record authentication, session, and impersonation events
 
-**Evidence/status:** AUTH-D14 approves the impersonation concept (technical controls pending); AUTH-D15 adopts identity/session event scope; AUD-D03 adopts classified failure coverage; AUD-D04 adopts separate actor/subject/target attribution. Event taxonomy, outcome representation, metadata encoding and session linkage remain decision-dependent.  
+**Evidence/status:** AUTH-D14 approves the impersonation concept (technical controls pending); AUTH-D15 adopts identity/session event scope; AUD-D03 adopts classified failure coverage; AUD-D04 adopts separate actor/subject/target attribution; AUD-D06 adopts strict per-event metadata allowlists. Exact subject-context key/encoding and shared event envelope remain AUD-D17; event taxonomy and session linkage remain AUD-D13/AUD-D19.  
 **Actors:** Auth service, session service, security controller, admin initiating impersonation.
 
 ### Purpose
@@ -525,7 +530,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 - AUTH-D15 requires successful/failed login, logout/session revocation, password/MFA changes, user create/update/suspend/deactivate, role/scope changes, impersonation, and profile changes.
 - AUTH-D15 does not itself enable MFA; MFA events apply when the feature is available.
 - Specific authorization-denial events are included only when the relevant owner module classifies the failure as required; not every 403 is audited.
-- AUD-D04 adopts the identity model: actorId is the actual initiating authenticated principal; impersonated subject is separate context; target remains the affected resource. Exact event names remain AUD-D13; subject-context key/allowlist and outcome mapping remain AUD-D06/D17. Anonymous/system actor handling remains to be detailed.
+- AUD-D04 adopts the identity model: actorId is the actual initiating authenticated principal; impersonated subject is separate context; target remains the affected resource. The subject attribute may persist only when explicitly included in the event's AUD-D06 allowlist; exact key/encoding and outcome representation remain AUD-D17. Exact event names remain AUD-D13. Anonymous/system actor handling remains to be detailed.
 
 ### Candidate flow
 1. Identity/security operation occurs.
@@ -595,5 +600,5 @@ AUD-QA-091–098, AUD-QA-119. **Unresolved:** AUD-D09, D10, D11, D20.
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01–D05 adopted; remaining open decisions AUD-D06–D20 |
+| Product/security decisions | AUD-D01–D06 adopted; remaining open decisions AUD-D07–D20 |
 | Implementation readiness | Blocked until applicable decisions are approved |

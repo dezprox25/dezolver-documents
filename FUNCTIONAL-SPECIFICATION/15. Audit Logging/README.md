@@ -1,7 +1,7 @@
 # DEZOLVER — Module 15: Audit Logging
 
 **Document ID:** AUDIT-FS-001  
-**Version:** 0.7 — AUD-D01–D05 adopted; target-resource visibility scope recorded  
+**Version:** 0.8 — AUD-D01–D06 adopted; strict metadata allowlist policy recorded  
 **Status:** Detailed draft — source-aligned; target audit policy and retention decisions remain open  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
@@ -32,7 +32,7 @@ This specification captures:
 - Dashboard recent audit activity.
 - Security/session action logging and audit category filtering.
 - Tenant/college, department, section/group, and ownership scope boundaries.
-- Failure auditing, redaction, retention, export, and audit integrity as open policy areas and legacy findings.
+- Failure coverage, metadata allowlist governance, retention, export, and audit integrity as policy areas with remaining owner/technical detail.
 
 ### Out of scope
 - Authentication and session management mechanics themselves (Module 1); only their audit events are in scope.
@@ -127,7 +127,7 @@ This specification captures:
 | AUD-F008 | View security/session events | Security/session page source-confirmed; event taxonomy and filter mapping TBD |
 | AUD-F009 | Enforce audit access permissions and data scope | Source-confirmed RBAC rules |
 | AUD-F010 | Handle audit write failures | Prior legacy failure mode reported; target durability policy TBD |
-| AUD-F011 | Redact/minimize sensitive metadata | Prior legacy dead redaction decorator reported; policy TBD |
+| AUD-F011 | Redact/minimize sensitive metadata | AUD-D06 adopts strict per-event allowlist/default-deny storage policy; exact allowed keys/shapes and size limits remain owner/technical deliverables |
 | AUD-F012 | Audit authentication and impersonation events | Module 1 AUTH-D15 explicitly includes successful and failed login plus identity/session events; failed-login audit coverage is adopted under AUD-D03, while taxonomy and actor/outcome representation remain open |
 | AUD-F013 | Retain, export, or purge audit records | No source-defined export/retention/purge behavior; capability/policy TBD |
 
@@ -149,7 +149,7 @@ This specification captures:
 ### 8.2 Archived legacy schema — source rechecked
 The archived backend prisma/audit/schema.prisma defines model AuditEntry in PostgreSQL schema audit, mapped to audit_entries. Fields are id (UUID), nullable tenantId, nullable actorUserId, action (varchar(128)), nullable resourceType (varchar(64)), nullable resourceId (UUID), nullable ipAddress (varchar(50)), nullable userAgent (varchar(500)), metadata (JSON, default {}), and occurredAt (timestamptz). Indexes are declared on (tenantId, action), actorUserId, and occurredAt.
 
-**Schema divergence:** the supplied conceptual target source defines AuditLog fields `id`, `action` (varchar(100)), `actorId`, `targetId` (varchar(255)), `targetType` (varchar(100)), `metadata`, `ipAddress` (varchar(255)), `userAgent` (varchar(1000)), and `createdAt`. It does not define `tenantId`, `subjectId`, or a dedicated result/status field. The archived legacy schema contains nullable `tenantId`, but no `subjectId` or result/status column, and uses different names/types/lengths. **AUD-D01 is adopted:** the conceptual target field names are canonical. Any legacy-to-target translation during migration or integration must be explicit; this decision does not approve a database migration, runtime schema, or code implementation. **AUD-D04 now adopts the conceptual actor/subject/target distinction without adding a `subjectId` column:** the impersonated subject is separately represented in event context; exact key, allowlist and envelope representation remain AUD-D06/AUD-D17. Scope semantics remain AUD-D05, and metadata/IP/other event contracts remain governed by their respective decisions.
+**Schema divergence:** the supplied conceptual target source defines AuditLog fields `id`, `action` (varchar(100)), `actorId`, `targetId` (varchar(255)), `targetType` (varchar(100)), `metadata`, `ipAddress` (varchar(255)), `userAgent` (varchar(1000)), and `createdAt`. It does not define `tenantId`, `subjectId`, or a dedicated result/status field. The archived legacy schema contains nullable `tenantId`, but no `subjectId` or result/status column, and uses different names/types/lengths. **AUD-D01 is adopted:** the conceptual target field names are canonical. Any legacy-to-target translation during migration or integration must be explicit; this decision does not approve a database migration, runtime schema, or code implementation. **AUD-D04 adopts the conceptual actor/subject/target distinction without adding a `subjectId` column:** an impersonated subject is separately represented in event context. **AUD-D06 adopts strict per-event metadata allowlists with default deny:** only explicitly approved keys/values may be persisted; exact subject-context key/encoding and shared envelope remain AUD-D17. Scope semantics remain AUD-D05. No AuditLog field or migration is introduced by AUD-D06.
 
 #### Archived-to-target field correspondence (reference only; not a migration specification)
 
@@ -160,12 +160,12 @@ The archived backend prisma/audit/schema.prisma defines model AuditEntry in Post
 | `actorId` | `actorUserId` | Explicit mapping only; AUD-D04 requires this to preserve the actual initiating actor, not overwrite it with an impersonated subject. Session linkage remains AUD-D19. |
 | `targetId` | `resourceId` | Target source says varchar(255); legacy source uses UUID. Validate conversion and target semantics. |
 | `targetType` | `resourceType` | Explicit mapping only; target and legacy length limits differ. |
-| `metadata` | `metadata` | Transfer is subject to the target allowlist/redaction policy in AUD-D06. |
+| `metadata` | `metadata` | Transfer is subject to the adopted AUD-D06 strict per-event allowlist/default-deny policy; only fields approved for that event may be persisted. Exact event key/type/size manifest remains to be specified. |
 | `ipAddress` | `ipAddress` | Target length is varchar(255); legacy length is varchar(50). Trusted-proxy/privacy handling remains AUD-D15. |
 | `userAgent` | `userAgent` | Target length is varchar(1000); legacy length is varchar(500). Privacy/normalization remains AUD-D15. |
 | `createdAt` | `occurredAt` | Target source says timestamp; legacy source uses timestamptz. Time-zone and conversion semantics require technical validation under AUD-D17. |
 | — | `tenantId` | No corresponding target AuditLog field is defined. Scope/relationship design remains AUD-D05; do not copy this column by default. |
-| — | No legacy field | Target source does not define `subjectId` or a dedicated result/status column. AUD-D04 adopts a separate logical subject in event context, not a new column; exact encoding remains AUD-D06/D17. |
+| — | No legacy field | Target source does not define `subjectId` or a dedicated result/status column. AUD-D04 adopts a separate logical subject in event context, not a new column; AUD-D06 requires any subject attribute to be explicitly allowlisted for that event; exact key/encoding remains AUD-D17. |
 
 This correspondence documents field lineage only. It does not specify SQL transformations, nullability, constraints, indexes, tenant-scope joins, compatibility DTOs, backfill rules, or deployment steps.
 
@@ -202,9 +202,9 @@ Audit events are modeled as historical records. The source schema contains no st
 |---|---|---|
 | Persistence model | Backend Prisma defines AuditEntry in audit.audit_entries; its fields and lengths differ from the conceptual target AuditLog. | Canonical target field names are adopted under AUD-D01; explicit legacy translation is summarized in §8.2. No migration or runtime persistence design is approved. |
 | Write instrumentation | AuditAction metadata decorator exists; AuditInterceptor reads it and invokes an audit insert after a successful handler emission. | The target event catalogue and required coverage are not specified by the schema or RBAC. Do not infer target annotation coverage from legacy instrumentation. AUD-D02/D17. |
-| Event context | The interceptor writes actor/action/IP/user-agent but does not populate resourceType/resourceId and hardcodes metadata to {}. | AUD-D04 adopts separate actual actor, impersonated subject, and affected target concepts. The target metadata allowlist and subject-context encoding remain AUD-D06/D17; do not copy legacy omissions as target rules. |
+| Event context | The interceptor writes actor/action/IP/user-agent but does not populate resourceType/resourceId and hardcodes metadata to {}. | AUD-D04 adopts separate actor/subject/target concepts. AUD-D06 adopts default-deny per-event metadata allowlists; any subject attribute must be approved in that event's allowlist. Exact key/encoding and envelope remain AUD-D17; do not copy legacy omissions as target rules. |
 | Failure capture and durability | The interceptor uses RxJS tap for successful emissions, creates a fire-and-forget Prisma write, and swallows rejected insert promises with an empty catch. Failed request paths do not run that success callback. | AUD-D03 now requires module-classified failures as well as successful catalogue-required actions; legacy success-only instrumentation is not the target rule. Audit-store durability, fail-open/fail-closed behavior, retry, and observability remain AUD-D07/D08/D17/D18. |
-| Redaction | LogRedact metadata and redactFields helper exist, but AuditInterceptor does not read the redaction metadata key or call the helper. | No legacy redaction guarantee is adopted. Target metadata allowlist and secret/PII policy remain AUD-D06. |
+| Redaction | LogRedact metadata and redactFields helper exist, but AuditInterceptor does not read the redaction metadata key or call the helper. | No legacy redaction guarantee is adopted. AUD-D06 now adopts strict per-event allowlist/default-deny storage policy for every writer; the presence of legacy helpers is not evidence that it is enforced. |
 | Actor/impersonation | Auth service directly writes user.login.success and user.impersonate.start; the impersonation controller is also decorated with the same user.impersonate.start action. | Actor/subject/target meaning is adopted under AUD-D04; duplicate ownership/deduplication remains AUD-D08 and session linkage remains AUD-D19. |
 | Query API | Backend exposes GET /audit/entries with action, actorUserId, from, to, limit (default 50), and cursor filters. Access requires legacy read:audit. | Target sources do not specify API routes, parameters, defaults, DTOs, or pagination. Do not treat this endpoint as approved. AUD-D12/D16. |
 | Query scope | Backend applies tenantId = principal.tenantId unless the principal has legacy role platform_admin; that role receives global querying. | Target RBAC roles are SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT, with College/Department/Section/Group scope. Target AuditLog schema does not list tenantId; current scope implementation needs an explicit model. AUD-D05. |
@@ -240,7 +240,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - The module owning the business operation defines the functional event trigger and expected business context. Module 15 maintains the shared audit policy and consolidated coverage view.
 - A database write is not automatically an audit event merely because it is a write. Routine page views/reads are not automatically included; read/access auditing must be explicitly classified.
 - A prior legacy endpoint/decorator count is not a target coverage catalogue. Historical instrumentation is evidence only and cannot replace module-owned catalogues.
-- AUD-D05–D08, AUD-D13, and AUD-D15–D20 continue to govern scope, metadata/privacy, durability, duplicates, taxonomy, IP/user-agent, cross-module contract, audit integrity/access, and retention. AUD-D04 adopts actor/subject/target conceptual separation; exact subject-context encoding remains AUD-D06/D17 and impersonation-session linkage remains AUD-D19. AUD-D03 separately defines classified failure coverage.
+- AUD-D07/D08, AUD-D13, and AUD-D15–D20 continue to govern durability, duplicate handling, taxonomy, IP/user-agent, cross-module contract, audit integrity/access, and retention. AUD-D04 adopts actor/subject/target separation; AUD-D06 now governs strict per-event metadata allowlists/default deny, while exact subject-context key/encoding and the shared envelope remain AUD-D17. AUD-D03 separately defines classified failure coverage.
 
 | Owner / evidence | Adopted or source-defined coverage to carry into the catalogue |
 |---|---|
@@ -274,6 +274,29 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 | Audit writer/database/queue unavailable | Apply AUD-D07/D08 and Module 18; do not confuse persistence failure with business-operation failure | AUD-D07; Module 18 |
 | Required privileged Lab audit action cannot be durably recorded | Fail closed for the Lab-owned action class | LAB-D35; do not generalize globally |
 
+### 9.4 Adopted metadata and privacy policy — AUD-D06
+
+**Decision:** Option A — strict per-event allowlist with default deny. Adopted by the product owner on 2026-11-10.
+
+- Every audit event must have an explicitly defined metadata allowlist owned through the relevant event/module specification. The allowlist identifies permitted keys and expected value shapes/types. A field is not permitted merely because it exists in a request, domain object, database row, or legacy metadata payload.
+- **Default deny:** only explicitly approved keys and values may be persisted. Unknown, unapproved, malformed, or out-of-contract fields must not be persisted. The producer may reject invalid metadata or omit the unapproved field; the exact reject-versus-omit behavior and error/telemetry contract remain technical details under AUD-D17/AUD-D07.
+- Raw request bodies and unrestricted object dumps must never be copied into audit metadata.
+- The following must never be persisted in audit metadata: passwords/password hashes, access/refresh tokens and token hashes, MFA secrets, recovery codes/secrets, payment credentials/card data/provider secrets/raw payment payloads, and private source code or hidden/private test-case contents.
+- Personal information must be minimized. Include only attributes necessary for the approved audit purpose and explicitly allowlisted for that event; the allowlist is not blanket approval to collect available user data.
+- The same policy applies to every write path, including HTTP interceptor/decorator writers, manual service writers, workers, provider callbacks, and future producers. A path that bypasses the HTTP interceptor does not bypass AUD-D06.
+- Validate permitted metadata against its event-specific structure, value types, field constraints, and approved total-size/nesting limit before persistence. Numerical limits and exact overflow behavior remain to be specified; see AUD-QA-080.
+- This is a storage-time rule. Viewer-specific masking/projection remains AUD-D16; IP/user-agent collection and retention remain AUD-D15/D10; exact event-context key/serialization and shared envelope remain AUD-D17. A masked UI is not a substitute for excluding secrets from storage.
+- AUD-D06 does not change the conceptual AuditLog schema, add columns, prescribe automatic hashing, or authorize implementation/migration. Exact per-event allowlist manifests remain part of owner-module event-catalogue work.
+
+| Data category | AUD-D06 storage rule | Related owner |
+|---|---|---|
+| Passwords, password hashes, tokens/token hashes, MFA secrets, recovery material | Never persist | Module 1 / all producers |
+| Payment credentials, card data, provider secrets, raw payment payloads | Never persist | Module 3 / all payment producers |
+| Private source code, hidden/private test-case contents | Never persist as audit metadata | Modules 5–7 / all producers |
+| Personal/user context | Minimize; persist only event-specific allowlisted attributes necessary for the audit purpose | Owning module / AUD-D17 |
+| Unknown or unapproved metadata keys | Reject or omit; never persist | Every audit producer |
+| IP address and user-agent | Governed separately; do not treat metadata allowlist as permission to collect them | AUD-D15 |
+
 ## 10. Decision log
 
 | ID | Decision required | Options / considerations | Status |
@@ -283,7 +306,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 | AUD-D03 | Success and failure event coverage | Audit every successful catalogue-required action; also audit only those failed conditions explicitly classified as required by the owning module, preserving adopted failed-login and failed/timed-out payment-attempt requirements; do not log every 4xx/5xx | **Adopted — Option A (2026-11-10)** |
 | AUD-D04 | Actor vs subject/target representation | Keep the actual authenticated initiating principal as actorId; represent an impersonated subject separately in approved event context; identify the affected resource independently as targetId/targetType; do not add a subjectId AuditLog column | **Adopted — Option A (2026-11-10)** |
 | AUD-D05 | Tenant/department/section scope semantics | Derive event visibility from the affected target resource's authoritative organizational relationship, bounded by the viewer's active membership and Audit Logs View permission; actor/subject memberships do not independently govern visibility; unscoped/ambiguous events are not shown to scoped roles by default; SUPER_ADMIN retains global view | **Adopted — Option A (2026-11-10)** |
-| AUD-D06 | Metadata allowlist and PII redaction | Explicit per-event allowlist, structured schema, redaction policy, secret exclusion | Open |
+| AUD-D06 | Metadata allowlist and PII redaction | Strict per-event allowlist with default deny; only approved keys/values persist; unknown fields are rejected or omitted; exclude secrets/raw request bodies/private source code; minimize necessary personal data; apply consistently to interceptor and manual writers | **Adopted — Option A (2026-11-10)** |
 | AUD-D07 | Audit durability on DB/queue failure | Synchronous transaction, outbox, durable queue, fail-closed vs fail-open | Open |
 | AUD-D08 | Duplicate audit event policy | Idempotency key/event ID; accept duplicate attempts; dedupe rules | Open |
 | AUD-D09 | Record immutability and tamper evidence | DB constraints/permissions, append-only storage, hash chain/WORM/other | Open |
@@ -301,9 +324,11 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 
 
+**AUD-D06 decision record — 2026-11-10:** Option A was selected by the product owner. Audit metadata follows a strict per-event allowlist with default deny. Each owning event/module specification must enumerate permitted metadata keys and value shapes/types. Unknown, unapproved, malformed, or out-of-contract fields are not persisted; the producer may reject invalid metadata or omit unapproved fields, with exact reject-versus-omit and error behavior remaining a technical contract detail. Raw request bodies and unrestricted object dumps are prohibited. Passwords/password hashes, access/refresh tokens/token hashes, MFA secrets, recovery codes/secrets, payment credentials/card data/provider secrets/raw payment payloads, and private source code or hidden/private test-case contents must never be persisted. Personal data is minimized and only specifically necessary allowlisted attributes may be stored. The rule applies uniformly to interceptor, manual service, worker, and provider-callback writers. Permitted metadata must be validated for structure, types and approved size/nesting limits; exact numerical limits and overflow behavior remain open technical details. Viewer masking remains AUD-D16, IP/user-agent handling AUD-D15, and exact event-context key/serialization/shared envelope AUD-D17. AUD-D06 does not alter the AuditLog schema, prescribe automatic hashing, or authorize implementation/migration. No runtime enforcement is claimed.
+
 **AUD-D05 decision record — 2026-11-10:** Option A was selected by the product owner. For FINANCE_TEAM, HOD and MANAGER, the organizational scope of the affected target resource determines whether an audit event is visible, and the viewer's own active membership scope is the maximum boundary. The viewer must also have the existing Audit Logs View permission. The actor's and any impersonated subject's organizational memberships do not independently grant or restrict event visibility. Server-side target-resource scope must be applied in the database query before pagination and consistently for list, detail, cursor, and any available dashboard/export surfaces. Client-provided filters may narrow but never widen the scope. Events without an authoritative organizational target, with unresolved scope, or with an unsafe multi-target/cross-scope mapping are not visible to scoped roles by default; SUPER_ADMIN retains the existing global view. Do not infer scope from actorId, subject context, client-supplied IDs, or an unverified login identifier. AUD-D05 does not add tenantId/collegeId/departmentId/sectionId/groupId columns to AuditLog and does not approve a migration. Event-time versus current scope after target movement/archive and multi-target scope representation remain technical/event-contract dependencies under AUD-D17 and owner-module review. Exact page availability and field/detail projection remain AUD-D12/D16. No implementation is authorized.
 
-**AUD-D04 decision record — 2026-11-10:** Option A was selected by the product owner. The authenticated initiating principal remains the actor and is recorded as `actorId`; during authorized impersonation, the impersonated person is represented separately as the subject in approved event context; the actual affected resource is independently represented by `targetId`/`targetType`. Actor, subject and target must not be conflated. The canonical AuditLog schema remains unchanged: no dedicated `subjectId` column is added. The exact subject-context key, metadata allowlist, serialization and cross-module envelope are governed by AUD-D06/AUD-D17. The exact impersonation-session linkage remains AUD-D19. Where no authenticated principal exists (for example, a failed login before principal establishment), an unverified client-claimed identity must not be written as `actorId`; anonymous/system actor representation remains a separate contract detail. This is a documentation/product decision only and does not authorize implementation or migration.
+**AUD-D04 decision record — 2026-11-10:** Option A was selected by the product owner. The authenticated initiating principal remains the actor and is recorded as `actorId`; during authorized impersonation, the impersonated person is represented separately as the subject in approved event context; the actual affected resource is independently represented by `targetId`/`targetType`. Actor, subject and target must not be conflated. The canonical AuditLog schema remains unchanged: no dedicated `subjectId` column is added. AUD-D06 adopts strict per-event default-deny metadata allowlists, so a subject attribute may be stored only when explicitly approved for that event; exact key, encoding and shared envelope remain AUD-D17. The exact impersonation-session linkage remains AUD-D19. Where no authenticated principal exists (for example, a failed login before principal establishment), an unverified client-claimed identity must not be written as `actorId`; anonymous/system actor representation remains a separate contract detail. This is a documentation/product decision only and does not authorize implementation or migration.
 
 **AUD-D03 decision record — 2026-11-10:** Option A was selected by the product owner. Every successful catalogue-required action must generate its defined audit event. A failed operation must generate an audit event only when the owning module explicitly classifies that failure condition as required. This preserves mandatory failed-login capture in AUTH-D15 and failed/timed-out payment-attempt traceability/audit in SUB-D31/SUB-D37. Other security/authorization failures may be captured when explicitly classified; ordinary 403s and generic 4xx/5xx are not automatically audited. Audit-writer/database/queue failures remain AUD-D07/D08/Module 18, and LAB-D35 remains a Lab-only fail-closed rule for required privileged Lab audit actions. AUD-D03 does not add a result/status column or determine the event outcome representation. No implementation is authorized.
 
@@ -317,7 +342,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - **Product approval:** Pending.
 - **Security/privacy approval:** Pending.
 - **Target behavior approval:** Pending.
-- **Implementation readiness:** Not ready until the remaining decisions AUD-D06–D20, exact module-owned event catalogues, subject-context/outcome encoding, scope persistence and historical-target behavior, durability/privacy contracts, and required product, security/privacy, and architecture approvals are complete.
+- **Implementation readiness:** Not ready until the remaining decisions AUD-D07–D20, exact module-owned event catalogues and per-event metadata allowlists, subject-context/outcome encoding, scope persistence and historical-target behavior, durability/privacy enforcement, and required product, security/privacy, and architecture approvals are complete.
 - **Repository status:** Draft; commit does not imply approval.
 
 ## 12. Readiness checklist
@@ -333,6 +358,7 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 - [x] Event coverage governance model (central baseline + module-owned catalogues) adopted under AUD-D02.
 - [x] Actor/subject/target conceptual separation adopted under AUD-D04; no subjectId column added.
 - [x] Target-resource audit visibility policy adopted under AUD-D05; no scope columns added.
+- [x] Strict per-event metadata allowlist/default-deny policy adopted under AUD-D06; exact owner event allowlists remain to be specified.
 - [ ] Exact module-owned event lists and cross-module producer contract completed.
 - [ ] Subject-context encoding, outcome representation, audit durability, privacy, and retention approved.
 - [ ] Retention/export/privacy/security policy approved.
@@ -340,8 +366,8 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 ## 13. Review and approval workflow
 
-1. Product reviews the remaining decisions AUD-D06–D20 and completes the exact event catalogues with each owning module.
-2. Security/privacy reviews event coverage, metadata, failure capture, actor attribution, and retention.
+1. Product reviews the remaining decisions AUD-D07–D20 and completes the exact event catalogues and metadata allowlists with each owning module.
+2. Security/privacy reviews event coverage, per-event metadata allowlists, failure capture, actor attribution, viewer masking, and retention.
 3. Architecture reviews durability, event schema, and cross-module producer contract.
 4. QA updates blocked tests with approved expected results.
 5. Only approved decisions may be converted into target requirements.

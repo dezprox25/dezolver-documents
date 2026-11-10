@@ -2,7 +2,7 @@
 
 **Document ID:** DEZ-AUTH-FS-001  
 **Document type:** Functional Specification  
-**Version:** 0.5 — AUTH-D14/D15 cross-referenced to AUD-D03/D04  
+**Version:** 0.6 — Module 1 audit metadata aligned to adopted AUD-D06  
 **Status:** Product decisions AUTH-D01–AUTH-D25 approved; implementation details and cross-module integration remain subject to technical review  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/1. Authentication & User Lifecycle/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema
@@ -1356,7 +1356,7 @@ AUTH-D08, D13, D15; admin/end-user session permissions and display fields.
 - An authentication/account/security event occurs.
 - Module 15 defines whether the event is required to be recorded, its event taxonomy, and its criticality.
 
-**Requirement status:** AUTH-D15 adopts the authentication/account/security event scope; AUD-D02/D03 adopt central coverage governance and classified-failure policy; AUD-D04 adopts actor/subject/target separation. Exact event taxonomy and metadata encoding remain Module 15 decisions.  
+**Requirement status:** AUTH-D15 adopts authentication/account/security event scope; AUD-D02/D03 adopt coverage and classified-failure policy; AUD-D04 adopts actor/subject/target separation; AUD-D06 adopts strict per-event metadata allowlist/default deny. Exact event taxonomy belongs to AUD-D13; subject-context key/encoding and shared envelope remain AUD-D17.  
 **Specification status:** Detailed draft; Module 15 dependency.
 
 **Primary actor(s):** System event producer; authorized audit reader as defined by RBAC/Module 15.
@@ -1377,11 +1377,11 @@ System event trigger; audit readers per RBAC:
 Audit visibility and record-level filtering are Module 15.
 
 #### Inputs/event data
-Event name, actual initiating actor, optional impersonated subject, affected target, metadata, IP/user-agent, and timestamp. actorId remains the authenticated administrator during impersonation; the subject is separate event context and the affected resource remains targetId/targetType. No subjectId column is added; exact context key/allowlist follows AUD-D06/AUD-D17.
+Event name, actual initiating actor, optional impersonated subject, affected target, allowlisted metadata, IP/user-agent, and timestamp. actorId remains the authenticated administrator during impersonation; the subject is separate event context and the affected resource remains targetId/targetType. No subjectId column is added; any subject attribute must be explicitly allowed for that event under AUD-D06, while its exact key/encoding follows AUD-D17.
 
 #### Validation and feedback
 - Validate actor/target/event fields under Module 15. During impersonation, preserve the actual administrator as actorId, record the represented user separately in approved context, and identify the affected resource independently (AUD-D04).
-- Reject or safely handle malformed metadata; never allow secrets into event payloads.
+- Apply the strict AUD-D06 per-event allowlist/default-deny rule; unknown, malformed or unapproved fields must not persist. Never include raw request bodies or prohibited credentials/secrets in event metadata; exact reject-versus-omit behavior follows AUD-D17.
 - Missing context, event write failure, and redaction failure follow Module 15 criticality/retry policy.
 
 #### Main flow
@@ -1393,8 +1393,8 @@ Event name, actual initiating actor, optional impersonated subject, affected tar
 #### Business rules
 - User create/update/delete and role/access changes are audit candidates (RBAC).
 - Failed login is mandatory under AUTH-D15/AUD-D03; other failure conditions are audited only when explicitly classified by the owner module.
-- Audit records must not contain passwords, passwordHash, MFA secrets, tokenHash, refresh tokens, or recovery secrets.
-- AUTH-D15 event scope and AUD-D03 success/classified-failure policy are adopted. Event taxonomy, subject-context encoding, retention, immutability, and access filters remain governed by Module 15 decisions.
+- Audit metadata must not contain passwords/passwordHash, access/refresh tokens/tokenHash, MFA secrets, recovery codes/secrets, raw credential payloads, or other prohibited secret material. Only event-specific allowlisted attributes may persist; personal data is minimized under AUD-D06.
+- AUTH-D15 event scope, AUD-D03 classified-failure coverage, and AUD-D06 strict per-event allowlist/default-deny storage policy are adopted. Event taxonomy (AUD-D13), subject key/envelope encoding (AUD-D17), viewer masking (AUD-D16), retention and immutability remain governed by their Module 15 decisions.
 
 #### System/data
 AuditLog record creation per approved Module 15 policy. This module does not define audit UI, export, retention, or purge.
@@ -1420,7 +1420,7 @@ AUTH-D15; Module 15 event catalog, retention, audit-failure policy.
 #### Standard-template clarifications
 - **Permissions/scope:** RBAC audit-reader matrix is scoped; exact visibility/query action belongs to Module 15.
 - **UI behavior:** Module 1 produces events; audit page, filters, exports, and detail UI are Module 15, not defined here.
-- **System/data:** Write approved events with actual actor and target; for impersonation, preserve the represented subject separately in event context per AUD-D04, without adding a subjectId column. Exact metadata key/allowlist and event taxonomy are Module 15 (AUD-D06/D13/D17).
+- **System/data:** Write approved events with actual actor and target; for impersonation, preserve the represented subject separately only when the event-specific AUD-D06 allowlist permits it, without adding a subjectId column. Exact subject key/envelope encoding is AUD-D17; taxonomy is AUD-D13.
 - **Success result:** Approved event is recorded and visible only to permitted readers.
 - **Alternate/failure:** Audit write failure, unavailable event context, system actor, or redaction failure follows Module 15 policy.
 - **Edge cases:** Failed auth attempts before principal establishment; actor and subject are the same or different; account deleted/archived; impersonation events and actions; target resource distinct from impersonated subject.
@@ -1470,13 +1470,13 @@ AUTH-D14 approves the concept but does not provide a complete implementation flo
 - Termination, forced termination and recovery behavior.
 
 #### Data/privacy
-RefreshSession.isImpersonation/actorId fields do not grant permission by themselves. AUTH-D14 keeps the initiating SUPER_ADMIN as the actor; AUD-D04 requires the impersonated identity to be separate subject context in audit events and the affected resource to remain an independent target. No AuditLog subjectId column is added. Exact subject-context encoding follows AUD-D06/D17; session-to-audit linkage follows AUD-D19.
+RefreshSession.isImpersonation/actorId fields do not grant permission by themselves. AUTH-D14 keeps the initiating SUPER_ADMIN as the actor; AUD-D04 requires the impersonated identity to be separate subject context in audit events and the affected resource to remain an independent target. No AuditLog subjectId column is added. Any subject field must be explicitly allowlisted for that event under AUD-D06; exact key/envelope encoding follows AUD-D17; session-to-audit linkage follows AUD-D19.
 
 #### Acceptance/QA
 No implementation acceptance criteria can be approved until the remaining AUTH-D14 technical controls are specified and security-reviewed. The concept itself is approved; the decision-gated tests must verify the AUD-D04 actor/subject/target distinction. See AUTH-QA-067 and AUTH-QA-068 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
 
 #### Unresolved
-AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06/D17 metadata/event representation; AUD-D19 session linkage.
+AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06 strict per-event metadata allowlist; AUD-D17 key/envelope encoding; AUD-D19 session linkage.
 
 
 #### Standard-template clarifications
