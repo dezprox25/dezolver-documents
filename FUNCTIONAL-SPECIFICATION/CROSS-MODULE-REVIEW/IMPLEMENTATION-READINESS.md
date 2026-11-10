@@ -29,7 +29,7 @@
 | 12 — Certificates | CERT-D01–D28 open | Eligibility, issue/reissue, template lifecycle, PDF/QR, verification and retention | Decision-blocked |
 | 13 — Notifications | NOTIF-D01–D28 open | Event trigger/recipient/channel, delivery/retry, dedupe and event envelope | Decision-blocked |
 | 14 — Support Tickets | TICKET-D01–D23 open | Lifecycle, actor rights, assignment, internal comments, SLA and retention | Decision-blocked |
-| 15 — Audit Logging | AUD-D07–D20 open; AUD-D01–D06 adopted | Canonical fields, coverage governance, classified failures, actor/subject/target attribution, target-resource visibility and strict per-event metadata allowlist/default-deny policy adopted; exact event metadata manifests, numeric size limits, key/envelope encoding, scope persistence/history, outcome representation, durability, viewer masking and retention remain | Decision-blocked; platform-critical |
+| 15 — Audit Logging | AUD-D07–D22 open; AUD-D01–D06 adopted | 22 decisions total: 6 adopted, 16 open. AUD-D21 outcome representation (RBAC Result/Status gap); AUD-D22 targetType-to-organization scope mapping and unavailable-target behavior; owner manifests, numeric size limits, key/envelope encoding, durability, dedupe, viewer masking and retention remain | Decision-blocked; platform-critical |
 | 16 — Student Analytics | ANA-D01–D23 open | Metrics, progress/roadmap model, rating, privacy and aggregation | Decision-blocked |
 | 17 — State Machines | FSM-D01–D25 open | Transition catalogues, target fields, history, reversal and owner side effects | Decision-blocked; cross-cutting |
 | 18 — Edge Cases | ERR-D01–D32 open | Error, idempotency, Redis, quotas, fairness, outbox/DLQ, provider and frontend retry contracts | Decision-blocked; cross-cutting |
@@ -91,7 +91,7 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 | CMR-P0-01 | UserMembership, FINANCE_TEAM and User INVITED status contract | M1/M2 | Approved schema/migration, membership auth integration tests and canonical RBAC |
 | CMR-P0-02 | Canonical RBAC and missing Section/Manager scopes | M1/M2/M4/M10/M11/M14/M15 | One consistent role-action-scope matrix reflected in backend policies and tests |
 | CMR-P0-03 | Shared durable event/outbox/consumer contract absent from target schema | M3/M6–M9/M13/M15/M17/M18 | Approved event envelope, transactional producer, consumer dedupe, acknowledgment and DLQ/replay design |
-| CMR-P0-04 | Audit schema/durability/scope open while modules depend on audit | M8/M15/M18 and all owners | Canonical DTO/schema, event catalogue and operation-class failure policy |
+| CMR-P0-04 | Audit outcome/scope representation and durability remain open while modules depend on audit | M8/M15/M18 and all owners | AUD-D21 outcome representation; AUD-D22 targetType scope resolver; canonical DTO/schema boundary, event catalogue, durability/dedupe and operation-class failure policy |
 | CMR-P0-05 | Module 3/6 decision and QA namespace collision | M3/M6 and cross-referencing modules | Approved full-reference migration with uniqueness verified |
 | CMR-P0-06 | Adopted academic version/attempt/Option B schema absent from conceptual schema | M5–M9 | Approved ERD/migrations and cross-module FK/index constraints |
 
@@ -102,7 +102,7 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 - CERT-D01–D28: Certificate lifecycle and eligibility.
 - NOTIF-D01–D28: Notification events and channel contract.
 - TICKET-D01–D23: Ticket workflow, assignment and escalation.
-- AUD-D07–D20 remain open. AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
+- AUD-D07–D22 remain open. AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
 - ANA-D01–D23: Analytics metrics, progress and rating.
 - FSM-D01–D25: State transition and history contracts.
 - ERR-D01–D32: Shared failure and recovery contract.
@@ -137,7 +137,7 @@ This review does not approve options in those registers.
 
 ### 7.1 Correct current baseline
 
-The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases now have 2,523 distinct bare QA row IDs after the repository Module 3/6 namespace repair. The QA inventory count is unchanged.
+The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **220 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases now have 2,523 distinct bare QA row IDs after the repository Module 3/6 namespace repair. The QA inventory count is unchanged.
 
 These are documentation inventory measures only. They do not indicate implementation or test completion.
 
@@ -148,8 +148,8 @@ These are documentation inventory measures only. They do not indicate implementa
 | CMR-P0-01 — Identity/membership | Target rules consolidated in Entity Schema Alignment §7 | Owner-approved relational model, membership status lifecycle, legacy data migration/backfill, active-context/session model, indexes/FKs and implementation tests |
 | CMR-P0-02 — Canonical RBAC | Authorization rules consolidated in RBAC/Page/DB Alignment §7 | Complete resource/action/scope/field-projection matrix, owner reconciliation for open modules, API policy implementation and security tests |
 | CMR-P0-03 — Shared events/outbox | Proposed architecture documented in Event/State/Resilience §6 | Product/architecture approval, final envelope/schema, producer atomicity, consumer dedupe/ack, M18 recovery policy, migrations and cross-module tests |
-| CMR-P0-04 — Audit contract | AUD-D01–D06 adopted; event durability/context gaps documented | AUD-D07–D20 decisions, producer catalogues/allowlists, audit-specific failure policy, scope history/context encoding and implementation |
-| CMR-P0-05 — M3/M6 ID collision | Collision and safe migration proposal documented in QA traceability review | Owner-approved full namespace mapping; update every reference atomically and verify no duplicate identifiers |
+| CMR-P0-04 — Audit contract | AUD-D01–D06 adopted; AUD-D21 outcome and AUD-D22 targetType scope gaps recorded as open | AUD-D07–D22 decisions (16 open), producer catalogues/allowlists, AUD-D21 outcome representation, AUD-D22 targetType-to-organization/unavailable-target mapping, audit-specific failure policy, scope history/context encoding and implementation |
+| CMR-P0-05 — M3/M6 ID collision | Repository namespace repair is complete; all 2,523 QA row IDs are distinct; external test-management exports/runs were unavailable | Reconcile external test-management IDs, defect links and historical runs before external cutover; repository references are already repaired |
 | CMR-P0-06 — Academic schema | Missing adopted target entities/fields inventoried | Approved ERD, field/cardinality/constraint decisions, migrations/backfill and integration tests |
 
 ### 7.3 Completed documentation batches and next execution phase
@@ -239,7 +239,7 @@ The source reconciliation is documented in the Module 12 and Module 13 README fi
 | Module | Source-resolved owner boundary | Remaining unresolved work |
 |---|---|---|
 | 14 — Support Tickets | Ticket and comment entities/fields/enums; requester ownership; role-level scope; Module 13 notification ownership; Module 15 audit policy; Module 17 transition framework; Module 18 reliability ownership | Staff queue/assignment scope, internal-comment confidentiality, state transition graph, HOD verification, SLA/escalation, attachments, retention, ticket scope relation and ticket-specific audit/notification catalogue |
-| 15 — Audit Logging | AUD-D01–D06 adopted; canonical fields, owner event catalogues, classified failure coverage, actor/subject/target separation, target-resource visibility and strict per-event metadata allowlist/default deny. Module 14 ticket producer boundary documented. | AUD-D07–D20; exact owner event manifests, size/key limits, subject context and event envelope, scope history, durability, dedupe, retention, export, UI/taxonomy, masking, IP/UA and audit-access policy |
+| 15 — Audit Logging | AUD-D01–D06 adopted; canonical fields, owner event catalogues, classified failure coverage, actor/subject/target separation, target-resource visibility and strict per-event metadata allowlist/default deny. Module 14 ticket producer boundary documented. | AUD-D07–D22 (16 open); exact owner event manifests, size/key limits, AUD-D21 outcome representation, AUD-D22 targetType scope mapping, subject context/event envelope, scope history, durability, dedupe, retention, export, UI/taxonomy, masking, IP/UA and audit-access policy |
 
 Module 14 README now requires a trusted target-scope resolution because the current SupportTicket schema stores College/requester/assignee but no Department/Section/Group fields. Module 15 README records that any Ticket audit metadata must be allowlisted and that Ticket descriptions/internal comments/attachments are not copied by default. No ticket workflow or AUD-D07 decision has been approved by this reconciliation.
 
