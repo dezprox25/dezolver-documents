@@ -218,7 +218,7 @@ No sent, delivered, failed, archived, dismissed, scheduled, or expired state is 
 - **Module 12 — Certificates:** current target sources do not define certificate-issued/revoked notification triggers; CERT-D21 remains open.
 - **Module 14 — Support Tickets:** NotificationType includes TICKET, but ticket events/recipients/channels are not source-defined; do not send on create/comment/assign/status change without approval.
 - **Module 14 — Support Tickets:** potential TICKET notifications; event/recipient mapping TBD.
-- **Module 15 — Audit Logging:** owns canonical audit event names, fields, metadata allowlists, PII redaction and retention. Notification delivery logs are not a substitute for audit events; AUD-D02/D06/D07/D17/D18/D21 coordination remains open.
+- **Module 15 — Audit Logging:** owns canonical audit event names, fields, metadata allowlists, PII redaction and retention. Notification delivery logs are not a substitute for audit events. AUD-D06's strict per-event allowlist/default-deny policy is adopted and applies to every producer; the emitting module owns its exact metadata manifest. Remaining coordination concerns AUD-D07 durability, AUD-D17 event contract, AUD-D18 logging separation and notification-specific event dependencies.
 - **Module 17 — Functional State Machines:** owns state transitions for identity, course, submission, contest, certificate, ticket and outbox; Module 13 consumes only committed events and does not redefine source state.
 - **Module 18 — Edge Cases & Failure Handling:** owns outbox durability/replay, retries, idempotency, duplicate delivery, provider outage, dead-letter/recovery and partial failure. A Notification row and an email/WebSocket delivery attempt are separate outcomes.
 
