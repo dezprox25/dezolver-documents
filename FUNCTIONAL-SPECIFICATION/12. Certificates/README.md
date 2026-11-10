@@ -166,3 +166,43 @@ See [CERT decision log](./FUNCTION-SPECIFICATIONS.md#decision-log).
 
 ## QA and review
 See [QA test cases](./QA-TEST-CASES.md). The module remains a **Detailed draft**, not product-approved. Completion of all modules precedes cross-module review and resolution of these decisions. CERT-D01–D28 remain open in this source-first pass; no ADOPTED-DECISIONS file is created.
+
+
+## 16. Cross-module reconciliation after Modules 1–11 adoption
+
+**Purpose:** Reuse established identity, academic, Contest, notification, audit and recovery ownership. This section narrows CERT-D01–D28 but does not approve certificate eligibility, issuance, verification, lifecycle, or schema additions.
+
+### 16.1 Source- and owner-authoritative constraints
+
+| Area | Existing source/owner contract | Certificate requirement | Still unresolved |
+|---|---|---|---|
+| Recipient identity and College scope | AUTH-D01–D25; ORG-D31–D39; canonical membership/RBAC review | Derive Student and College identity from trusted authenticated membership and source relationships. Never trust client-supplied studentId, collegeId or issuer identity. | Whether inactive/deactivated recipients can use a special verification path; historical access policy. |
+| Course achievement — CERT-D01/D20 | COURSE-D38 | Course completion is HOD-verified; no automatic activity/progress formula is approved. A finished Problem/Lab/Assessment/Contest does not itself prove Course completion. | Whether HOD-verified Course completion is sufficient certificate eligibility, plus grade/attendance/other criteria and whether issue is manual or automatic. |
+| Contest achievement — CERT-D01/D20 | CON-D25 is open; Module 11 owns Contest finalization/standings | Do not import the legacy top-three award rule. A Contest score/rank is not automatically a certificate entitlement. | Whether Contest participation, completion, rank or threshold qualifies; the eligible result version and release boundary. |
+| Target source model — CERT-D28 | Supplied schema | Certificate has College, Template, Student, Course and Contest references, plus verificationCode, qrCodeUrl, pdfUrl and issuedAt. Legacy Path/Room/Event contextType values are not target source evidence. | Whether courseId and contestId are mutually exclusive, whether future contexts are supported, and any explicit source-context schema delta. |
+| Template and certificate history — CERT-D14/D18/D19/D27 | Current target schema has CertificateTemplate fields title/htmlTemplate/stylesConfig and Certificate fields listed above; no status, version, snapshot, issuedBy, revoke/expiry or deletedAt fields | Do not copy legacy template publication, active flag, credential status, revoke, reissue or privacy fields into the target as if they exist. Preserve certificate references and issued history. | Template lifecycle, immutable template snapshot/version, certificate status/revocation/expiry, and deletion behavior require explicit product/schema decisions. |
+| Certificate access — CERT-D03–D06/D22/D24/D25 | RBAC: Super Admin global template/resource administration; HOD scoped template V/C/U; Manager V*; Student V OWN; Finance no Certificate access. Page mapping identifies HOD Certificate Templates and Student My Certificates. | Student own-record check is mandatory; HOD and Manager access remains scoped. Do not infer a public page or all-certificates staff console from legacy routes. | Fine-grained issue/reissue/revoke rights, Manager's exact view surface, HOD template ownership, Super Admin page/endpoint, staff certificate list and access after deactivation. |
+| Verification and QR — CERT-D15–D18 | Schema contains verificationCode and qrCodeUrl only | A field called verificationCode or qrCodeUrl does not make verification public, anonymous, unique, searchable or safe to enumerate. | Code generation/uniqueness, QR destination, public vs authenticated verification, anti-enumeration/rate limits and permitted response fields. |
+| Rendering and artifacts — CERT-D08–D11/D15/D26 | Target has htmlTemplate, stylesConfig, pdfUrl and qrCodeUrl; no renderer, queue, storage provider or binary format is specified | Treat HTML as untrusted template content. Do not assume legacy HTML-in-S3 behavior produced a valid PDF. | HTML allowlist/sanitization, template placeholders, CSS schema, preview data, PDF/QR generation/storage/access, retention and retry. |
+| Notifications — CERT-D21 | Module 13 owns recipients, channels, templates and delivery; no target certificate-issued trigger is approved | Module 12 must own approved issuance/revocation events; Module 13 decides whether those events create in-app, email or realtime notices. | Whether/when a certificate trigger exists and its recipients/channels; no legacy CertificateIssued event is adopted. |
+| Audit — CERT-D21 | Module 15 owns canonical audit governance; AUD-D01–D06 adopted | Certificate/template issue, revoke, reissue and sensitive verification actions must be mapped to the M15 owner catalogue and AUD-D06 allowlist/default-deny policy. | Exact certificate event names, required failure coverage, metadata key manifest and retention coordination. |
+| Lifecycle/recovery | Module 17 owns lifecycle transition framework; Module 18 owns idempotency, retry, DLQ and recovery | Certificate artifact generation or delivery failure must not be confused with eligibility or successful issuance. Duplicate event handling must not issue duplicates. | State graph, idempotency key, transaction boundary, orphan-artifact repair and replay authorization. |
+
+### 16.2 Questions the existing sources already answer
+
+- **Role baseline:** Finance has no Certificate access in the source RBAC. Student reads own records only. HOD has scoped template permissions; Manager has a restricted view grant. This does not grant Manager issue or template mutation rights.
+- **Target achievement sources:** Course and Contest relationships exist. Path, Room and generic Event sources appear only in the historical Credentials system and are not target relations.
+- **Course completion authority:** HOD confirmation under COURSE-D38 is the existing owner rule. There is no automatic completion formula to reuse for issuance.
+- **Contest award rule:** none approved; CON-D25 remains open and legacy top-three issuance is excluded.
+- **Audit/notification ownership:** Module 15 owns audit and Module 13 owns delivery. Module 12 remains the source owner for deciding its event triggers.
+- **Data model:** the target conceptual schema does not contain a Certificate or CertificateTemplate state machine, version/snapshot, revocation or delivery state. Those are genuine schema/product decisions, not facts that can be supplied by the old implementation.
+
+### 16.3 CERT decisions that still require product/security/architecture review
+
+The following remain real decisions: eligibility and manual/automatic trigger (CERT-D01/D02); issue/reissue/revoke authority and staff scope (D03–D06/D23–D25); template validation, HTML security, styles, placeholders and preview (D07–D11); source cardinality and duplicate policy (D12/D13); template snapshot/version (D14); artifact/QR generation and access (D15/D16); public verification/privacy (D17); certificate revocation/expiry state (D18); deletion of referenced templates (D19); notification/audit triggers (D21); deactivated User/College access (D22); rendering retry/recovery (D26); template lifecycle (D27); and any non-Course/Contest context or legacy-data migration (D28).
+
+Do not convert legacy workflow fields, public verification pages, automatic event triggers, PDF storage or QR behavior into target requirements without approval.
+
+### 16.4 Readiness boundary
+
+Module 12 can reuse the source-backed identity, Course completion, Contest result, audit and notification owner boundaries. It remains **not implementation-ready** until certificate eligibility/issuance, staff actions, template security/versioning, artifact and verification contract, lifecycle/retention, and event/recovery policies are approved.
