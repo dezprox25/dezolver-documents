@@ -202,3 +202,15 @@ The Module 3/6 collision scan is complete across the repository documentation se
 The module QA inventory remains 2,523 cases. An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
 
 **Batch 4 status:** Mapping and internal repository reference scan complete. ID migration itself is not approved or executed; external test-management links remain to be reconciled.
+
+
+### 7.7 Batch 5 — Groups and Contests source reconciliation completed
+
+| Module | Source-resolved owner boundary | Still open |
+|---|---|---|
+| 10 — Groups | COURSE-D39 governs GroupCourseProblem; ASMT-D06/D07/D08/D18/D32/D34 govern Assessment.groupId and individual attempts; LAB-D05/D14/D15/D16/D19/D23/D25 govern Group-Lab eligibility and individual submissions; Modules 13/15 retain notification/audit ownership | Manager-to-Group scope, Group create/manage permissions, invite-code lifecycle, name uniqueness, membership exit/history, Finance visibility, capacity and Contest team/member-change policies |
+| 11 — Contests | Module 6 governs `context=CONTEST` / `contextId=Contest.id`; Module 5 governs immutable ProblemVersion; Module 7 governs grading and hidden-test privacy; Modules 12/13/16/17/18 retain certificate, delivery, rating, state and recovery ownership | Contest scope/roles, registration model, Group/team participation, lifecycle/windows, score/penalty, ranking/ties, release, paid entry, event triggers and live leaderboard channel |
+
+These are source-derived owner constraints, not newly adopted Module 10 or 11 decisions. The owner decision logs remain unapproved where product choices are still required.
+
+**Batch 5 status:** Reconciliation documented in Module 10 and Module 11 README files, linked from the cross-module review index. No schema or QA changes and no product decisions were silently approved.
