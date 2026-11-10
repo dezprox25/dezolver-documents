@@ -250,3 +250,40 @@ Module 14 README now requires a trusted target-scope resolution because the curr
 Module 16 and Module 17 README files now contain cross-module reconciliations. These narrow the decision space but do not close ANA-D01–D23 or FSM-D01–D25. Historical analytics calculations and legacy state transitions are not adopted as target behavior.
 
 **Batch 8 status:** Owner-contract reconciliation documented and indexed. Analytics and state-machine product/architecture decisions remain open.
+
+
+### 7.11 Batch 9 — Edge Cases and full integration matrix completed
+
+| Deliverable | Result | Remaining gate |
+|---|---|---|
+| Module 18 — Edge Cases | Module 18 README §12 now reconciles ERR owner boundaries with M1–M17 adopted rules, separates login/submission/generic quotas, preserves provider-specific fail-closed and audit Lab exception, and maps feature-specific outage decisions | ERR-D01–D32 remain open; no generic fail-open/fail-closed, retry constants, circuit breaker, outbox or DLQ behavior was approved |
+| Platform Integration Matrix | [PLATFORM-INTEGRATION-MATRIX.md](./PLATFORM-INTEGRATION-MATRIX.md) covers all 18 module owners, upstream/downstream boundaries, critical end-to-end paths, shared contract register and dependency gates | Owner-specific APIs/events/schema/permissions still need formal approval; matrix is not an API/event catalogue or implementation |
+
+### 7.12 Foundation documentation pass — consolidated result
+
+Completed documentation batches:
+1. Identity/membership + RBAC contract.
+2. Event/outbox/recovery ownership proposal + readiness gates.
+3. Target schema blueprint + migration/backfill register.
+4. Module 3/6 decision and QA namespace collision map.
+5. Groups + Contests owner-contract reconciliation.
+6. Certificates + Notifications owner-contract reconciliation.
+7. Support Tickets + Audit producer-boundary reconciliation.
+8. Student Analytics + State Machines owner-contract reconciliation.
+9. Edge Cases + all-18-module integration matrix.
+
+The cross-module review index now links the source alignment registers, target schema blueprint, migration register, owner reconciliations and master integration matrix.
+
+**What this completion means:** the cross-module documentation baseline has been consolidated and the principal ownership/dependency boundaries are visible in one place.
+
+**What it does not mean:** product decisions are not all adopted; schema/DDL and migration are not approved or executed; APIs/events are not fully specified; no application code, UI, worker, database or runtime behavior was changed; no QA case was executed or marked passed.
+
+### 7.13 Immediate next execution phase
+
+Move from document reconciliation to **decision closure**, still in two-module batches where dependency and decision ownership permit:
+
+1. Resolve shared P0 product/architecture decisions first: canonical RBAC completion, event envelope/outbox ownership, audit durability/dedupe, and Module 3/6 identifier migration approval.
+2. Close remaining owner decisions for Modules 10–18 in dependency-aware pairs. Recommendations may be prepared from existing sources, but only the Product Owner can adopt target behavior.
+3. Update the owning decision register, function specifications, QA expected outcomes and integration matrix together for every adopted decision.
+4. After decisions stabilize, complete physical ERD/field definitions and migration plan; keep DDL separate until authorized.
+5. Produce implementation epics and acceptance criteria only from approved contracts.
