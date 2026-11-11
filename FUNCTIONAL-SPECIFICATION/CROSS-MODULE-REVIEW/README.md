@@ -19,24 +19,24 @@ The 18 module specifications are present, but their target contracts do not yet 
 | QA cases documented | 2,523 |
 | Adopted decision rows in Modules 1–9 | 301 |
 | Open/deferred decision rows in Modules 10–18 | 218 |
-| Overlapping Module 3 / Module 6 decision IDs | SUB-D01–SUB-D28 |
-| Overlapping Module 3 / Module 6 QA IDs | SUB-QA-001–SUB-QA-132 |
+| Original Module 3 / Module 6 decision ID collision | SUB-D01–SUB-D28 | Resolved: Module 6 now uses SUBMIT-D |
+| Original Module 3 / Module 6 QA ID collision | SUB-QA-001–SUB-QA-132 | Resolved: Module 6 now uses SUBMIT-QA |
 | Distinct QA ID strings after that collision | 2,391 |
 | Application code changed | 0 |
 | QA execution performed | No |
 
-The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 and Module 6 each use SUB-QA identifiers, so the same 132 strings occur in both modules until an approved namespace migration is completed.
+The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,523 distinct QA identifiers. External test-management references remain to be reconciled.
 
 ## 2. Highest-priority findings
 
 | Priority | Finding | Why it blocks implementation | Detail |
 |---|---|---|---|
-| P0 | Module 3 and Module 6 share SUB-D and SUB-QA identifiers | A decision or test result cannot be identified from its ID alone | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
+| P0 | Module 3/6 identifier collision | Resolved in repository documentation; external test-management mapping remains | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 | P0 | Target identity/membership contract is missing from supplied schema | Role and organizational scope cannot be resolved from the schema alone | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
 | P0 | Canonical RBAC conflicts with adopted owner-module rules | The same role/resource may yield different action permissions depending on the matrix or module consulted | [RBAC/page/DB alignment](./RBAC-PAGE-DB-ALIGNMENT.md) |
 | P0 | A shared durable event/outbox/audit contract is assumed but absent from target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
 | P1 | Adopted target behavior requires substantial schema deltas | Modules 3–9 cannot be implemented only from the current conceptual ERD | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md), [target schema blueprint](./TARGET-SCHEMA-BLUEPRINT.md), [migration/backfill register](./SCHEMA-MIGRATION-REGISTER.md) |
-| P1 | Modules 10–18 retain 218 open/deferred decisions | Several target workflows are deliberately not approved yet | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
+| P1 | Modules 10–18 decision baseline adopted | Owner specs, field/API synchronization and implementation remain | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
 | P1 | Module 10 and Module 11 QA coverage figures in the index/README are stale | Published coverage summaries do not match their QA files | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 
 ## 3. Review source set
@@ -79,7 +79,7 @@ The schema is a transcription of the conceptual ER diagram. Page–DB Mapping re
 | 17 — State Machines | 15 | 130 | 25 open | Transition catalogues, history and owner contracts unresolved |
 | 18 — Edge Cases | 12 | 132 | 32 open | Error, retry, outbox, idempotency and recovery policies unresolved |
 
-Modules 1–9 contain 301 adopted decision rows. Modules 10–18 contain 218 open or deferred decision rows. Module 15 AUD-D01–D06 are adopted, reducing its open decision count from 20 to 14. Adoption approves target direction in an owner module; it does not prove that schema, exact owner event catalogues/metadata manifests, scope persistence/history, event-context encoding, or code have shipped.
+Modules 1–9 retain 301 adopted decision rows. The 218 decision items previously open/deferred across Modules 10–18 are selected in the Product Decision Baseline dated 11 November 2026, which also adds AUD-D21. This is product direction, not proof that owner specs, schema migrations, APIs, code, security controls or QA have shipped. The baseline is canonical until each owner document is synchronized.
 
 ## 6. Detailed review registers
 

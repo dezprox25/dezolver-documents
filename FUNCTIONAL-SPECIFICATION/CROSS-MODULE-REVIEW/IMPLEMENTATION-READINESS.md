@@ -20,7 +20,7 @@
 | 3 — Subscription & Seats | SUB-D01–D40 adopted | Plan/version, Subscription.PENDING/snapshot, quote/invoice terms, WebhookEvent, PaymentRefund and seat ledger | Adopted baseline / schema-blocked |
 | 4 — Course & Enrollment | COURSE-D01–D40 adopted | Enrollment state/history, audience, idempotent automatic enrollment events | Adopted baseline / integration-blocked |
 | 5 — Problem Management | PROB-D01–D25 adopted | Problem status, ProblemSection, immutable ProblemVersion and TestCase snapshots | Adopted baseline / schema-blocked |
-| 6 — Code Submission | SUB-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts, outbox and SUB namespace migration | Adopted baseline / schema + traceability blocked |
+| 6 — Code Submission | SUB-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts and outbox; SUBMIT identifier namespace migrated in repository docs | Adopted baseline / schema + runtime blocked |
 | 7 — Evaluation | EVAL-D01–D27 adopted | Result/run persistence, hidden-data projections, Module 5/6 integration | Adopted baseline / integration-blocked |
 | 8 — Labs | LAB-D01–D38 adopted | LabAssignmentRevision, LabSection, attempt/version linkage and score history | Adopted baseline / schema-blocked |
 | 9 — Assessments | ASMT-D01–D36 adopted | AssessmentRevision/Attempt, section, score/history/integrity and Module 6/7 integration | Adopted baseline / schema-blocked |
@@ -52,7 +52,7 @@ Reason: all modules depend on trusted identity, role and organizational scope.
 2. Approve the shared transactional outbox and consumer idempotency architecture.
 3. Define a common event envelope, correlation, producer transaction, consumer dedupe and acknowledgment.
 4. Close audit durability/identity/scope for privileged operations.
-5. Approve the Module 3/6 SUB namespace migration.
+5. Reconcile the committed Module 3/6 identifier mapping with any external test-management systems.
 
 Reason: billing/seat enforcement and durable events are prerequisites to enrollment, submission, notification and audit workflows.
 
@@ -92,7 +92,7 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 | CMR-P0-02 | Canonical RBAC and missing Section/Manager scopes | M1/M2/M4/M10/M11/M14/M15 | One consistent role-action-scope matrix reflected in backend policies and tests |
 | CMR-P0-03 | Shared durable event/outbox/consumer contract absent from target schema | M3/M6–M9/M13/M15/M17/M18 | Approved event envelope, transactional producer, consumer dedupe, acknowledgment and DLQ/replay design |
 | CMR-P0-04 | Audit schema/durability/scope open while modules depend on audit | M8/M15/M18 and all owners | Canonical DTO/schema, event catalogue and operation-class failure policy |
-| CMR-P0-05 | Module 3/6 decision and QA namespace collision | M3/M6 and cross-referencing modules | Approved full-reference migration with uniqueness verified |
+| CMR-P0-05 | Module 3/6 decision and QA namespace collision | M3/M6 and cross-referencing modules | Repository documentation migration committed; external test-management reconciliation remains |
 | CMR-P0-06 | Adopted academic version/attempt/Option B schema absent from conceptual schema | M5–M9 | Approved ERD/migrations and cross-module FK/index constraints |
 
 ## 5. Decision blockers
@@ -102,7 +102,7 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 - CERT-D01–D28: Certificate lifecycle and eligibility.
 - NOTIF-D01–D28: Notification events and channel contract.
 - TICKET-D01–D23: Ticket workflow, assignment and escalation.
-- AUD-D07–D20 remain open. AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
+- AUD-D01–D21 are adopted; physical schema, event manifests, security implementation and QA evidence remain open. AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
 - ANA-D01–D23: Analytics metrics, progress and rating.
 - FSM-D01–D25: State transition and history contracts.
 - ERR-D01–D32: Shared failure and recovery contract.
@@ -137,7 +137,7 @@ This review does not approve options in those registers.
 
 ### 7.1 Correct current baseline
 
-The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The 2,523 QA cases contain 132 overlapping identifier strings across Modules 3 and 6, leaving 2,391 distinct bare QA ID strings until the proposed namespace migration is approved and completed.
+The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The original 132 overlapping QA identifier strings have been removed in repository documentation by retaining Module 3 SUB-QA and migrating Module 6 to SUBMIT-QA. The repository now has 2,523 distinct QA IDs; no QA case was executed.
 
 These are documentation inventory measures only. They do not indicate implementation or test completion.
 
@@ -288,7 +288,7 @@ The cross-module review index now links the source alignment registers, target s
 
 Move from document reconciliation to **decision closure**, still in two-module batches where dependency and decision ownership permit:
 
-1. Resolve shared P0 product/architecture decisions first: canonical RBAC completion, event envelope/outbox ownership, audit durability/dedupe, and Module 3/6 identifier migration approval.
+1. Reconcile the committed product baseline with owner function/API/QA specifications; complete canonical RBAC, outbox/audit implementation design and external test-management ID mapping.
 2. Close remaining owner decisions for Modules 10–18 in dependency-aware pairs. Recommendations may be prepared from existing sources, but only the Product Owner can adopt target behavior.
 3. Update the owning decision register, function specifications, QA expected outcomes and integration matrix together for every adopted decision.
 4. After decisions stabilize, complete physical ERD/field definitions and migration plan; keep DDL separate until authorized.
