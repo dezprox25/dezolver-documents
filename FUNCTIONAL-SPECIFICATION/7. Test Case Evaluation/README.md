@@ -671,7 +671,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 ## 25. Detailed function specifications
 
 ### TEST-F001 — Resolve evaluation testcase set
-**Requirement status:** audit-reported + schema conflict. **Specification status:** Decision required. **Actors:** worker/Problem repository.
+**Requirement status:** audit-reported + schema conflict. **Specification status:** Target baseline approved (EVAL-D09/D10/D20/D21).
 
 **Purpose:** identify the official testcases for a submission. **Permissions/scope:** only for an authorized persisted submission and its Problem/context. **Preconditions:** submission, Problem and execution config exist. **Entry:** evaluation job.
 

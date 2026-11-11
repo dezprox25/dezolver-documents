@@ -130,7 +130,7 @@
 
 ### ASMT-F005 — Configure assignment and eligibility
 **Requirement status:** [SOURCE—SCHEMA] collegeId/departmentId/groupId; [SOURCE—RBAC]; assignment behavior TBD  
-**Specification status:** Decision required | **Actors:** authorized staff
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** authorized staff
 
 - **Purpose:** Define who can view/start Assessment.
 - **Permissions/preconditions:** assignment permission approved; Assessment and target entities exist and are in staff scope.
@@ -143,7 +143,7 @@
 
 ### ASMT-F006 — Publish Assessment
 **Requirement status:** [SOURCE—SCHEMA] PUBLISHED enum; publish action detail TBD  
-**Specification status:** Decision required | **Actors:** staff with publish permission
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** staff with publish permission
 
 - **Purpose:** Make Assessment available under approved schedule/assignment.
 - **Preconditions:** record exists; publish permission explicitly granted; configuration/Problems/assignment/timing satisfy approved readiness checklist.
@@ -156,7 +156,7 @@
 
 ### ASMT-F007 — Archive, cancel, or reschedule Assessment
 **Requirement status:** [SOURCE—SCHEMA] ARCHIVED enum; cancellation/reschedule TBD  
-**Specification status:** Decision required | **Actors:** authorized staff
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** authorized staff
 
 - **Purpose:** Stop or change availability while preserving history per policy.
 - **Preconditions:** Assessment in scope; action permission approved; active attempt effects resolved.
@@ -182,7 +182,7 @@
 
 ### ASMT-F009 — Start Assessment attempt
 **Requirement status:** [SOURCE—RBAC] Student ATTEMPT; start mechanics TBD  
-**Specification status:** Decision required | **Actor:** STUDENT
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actor:** STUDENT
 
 - **Purpose:** Establish an authorized Assessment session.
 - **Preconditions:** Student active/eligible; Assessment published; time window and attempt policy permit start; Problems configured.
@@ -195,7 +195,7 @@
 
 ### ASMT-F010 — Resume active workspace
 **Requirement status:** [LEGACY-VERIFIED] old client timer/localStorage; target resume TBD  
-**Specification status:** Decision required | **Actor:** STUDENT
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actor:** STUDENT
 
 - **Purpose:** Return to an active attempt after refresh/navigation/reconnect if approved.
 - **Preconditions:** active attempt exists and belongs to authenticated Student; Assessment still accessible.
@@ -221,7 +221,7 @@
 
 ### ASMT-F012 — Enforce deadline and expiry
 **Requirement status:** [SOURCE—SCHEMA] startsAt/endsAt/durationMinutes; semantics TBD  
-**Specification status:** Decision required | **Actor:** system
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actor:** system
 
 - **Purpose:** Enforce Assessment availability and submission deadline.
 - **Preconditions:** timing policy approved; source timestamps available; server clock available.
@@ -247,7 +247,7 @@
 
 ### ASMT-F014 — Aggregate Assessment score and pass status
 **Requirement status:** [SOURCE—SCHEMA] passingPercentage; formula TBD  
-**Specification status:** Decision required | **Actor:** system
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actor:** system
 
 - **Purpose:** Calculate Assessment score/pass from approved Problem results.
 - **Preconditions:** aggregation and attempt-selection policy approved; required evaluations available; passingPercentage valid.
@@ -260,7 +260,7 @@
 
 ### ASMT-F015 — Release and view Student results
 **Requirement status:** [LEGACY-VERIFIED] immediate result delivery; target release TBD  
-**Specification status:** Decision required | **Actors:** staff releaser/STUDENT
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** staff releaser/STUDENT
 
 - **Purpose:** Control visibility of scores, verdicts, pass status, feedback, and permitted testcase details.
 - **Preconditions:** result associated to Student; release policy approved; staff release permission approved if manual release.
@@ -286,7 +286,7 @@
 
 ### ASMT-F017 — Re-evaluate submission
 **Requirement status:** [LEGACY-VERIFIED] retry behavior; target re-evaluation action TBD  
-**Specification status:** Decision required | **Actors:** authorized staff/system
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** authorized staff/system
 
 - **Purpose:** Re-run evaluation under an approved reason/permission.
 - **Preconditions:** feature approved; actor/system authorized; submission in scope; state allows re-evaluation.
@@ -299,7 +299,7 @@
 
 ### ASMT-F018 — Adjust Assessment score
 **Requirement status:** [LEGACY-VERIFIED] legacy override absent; target feature TBD  
-**Specification status:** Decision required | **Actor:** staff with explicit score-adjust permission
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actor:** staff with explicit score-adjust permission
 
 - **Purpose:** Apply manual score correction only if approved.
 - **Preconditions:** feature enabled/approved; actor authorized/in-scope; result exists; reason/history policy approved.
@@ -312,7 +312,7 @@
 
 ### ASMT-F019 — Collect/review integrity signals
 **Requirement status:** [LEGACY-VERIFIED] blur/paste telemetry and broken flagging; target policy TBD  
-**Specification status:** Decision required | **Actors:** system/reviewer
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** system/reviewer
 
 - **Purpose:** If approved, collect disclosed signals for review without treating them as automatic proof.
 - **Preconditions:** telemetry policy, Student notice, privacy/retention/appeal rules approved; reviewer permission exists.
@@ -325,7 +325,7 @@
 
 ### ASMT-F020 — Generate Assessment reports/export
 **Requirement status:** [SOURCE—PAGE] Assessment/Student Performance mappings; report details TBD  
-**Specification status:** Decision required | **Actors:** HOD/MANAGER/SUPER_ADMIN
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** HOD/MANAGER/SUPER_ADMIN
 
 - **Purpose:** Provide scoped Assessment participation/performance information and export only if approved.
 - **Preconditions:** report View permission; export separately permissioned; Assessment/records in scope.
@@ -351,7 +351,7 @@
 
 ### ASMT-F022 — Enforce attempt count and extra-attempt exceptions
 **Requirement status:** [LEGACY-VERIFIED] legacy maxAttempts; target field/policy TBD  
-**Specification status:** Decision required | **Actors:** system/staff if exception feature approved
+**Specification status:** Target baseline approved (see ADOPTED-DECISIONS.md, ASMT-D01–D36). | **Actors:** system/staff if exception feature approved
 
 - **Purpose:** Enforce approved attempt limit and grant exceptions only with explicit permission.
 - **Preconditions:** attempt policy/storage approved; Student eligible; exception permission approved.

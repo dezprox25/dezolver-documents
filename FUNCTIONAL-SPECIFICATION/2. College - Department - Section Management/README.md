@@ -187,7 +187,7 @@ Function IDs are stable and module-specific. “Decision required” means the b
 ### ORG-F001 — Create / capture College onboarding record
 
 **Requirement status:** Source-confirmed business-flow concept; intake workflow TBD  
-**Specification status:** Decision required  
+**Specification status:** Target baseline approved (ORG-D01–D05).
 **Priority:** TBD  
 **Primary actor:** SUPER_ADMIN is shown initiating onboarding; whether an external College contact can submit is TBD.  
 **Supporting actor:** System; reviewer identity is represented by schema field `reviewedById`.
@@ -270,7 +270,7 @@ ORG-D01, ORG-D02, ORG-D03, ORG-D04, ORG-D05.
 ### ORG-F002 — View onboarding records and details
 
 **Requirement status:** Derived from onboarding/review business flow and schema  
-**Specification status:** Decision required  
+**Specification status:** Target baseline approved (ORG-D03–D06).
 **Primary actor:** SUPER_ADMIN/reviewer (reviewer identity field exists; list page is not mapped explicitly).
 
 - Permission: SUPER_ADMIN-only is a recommendation; confirm reviewer roles and whether Finance Team can view.

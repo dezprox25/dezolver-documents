@@ -803,7 +803,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F002 — Create LabAssignment
 
-**Requirement status:** SOURCE—SCHEMA + SOURCE—RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + SOURCE—RBAC. **Specification status:** Target baseline approved (LAB-D02).
 
 **Purpose/outcome:** Create LabAssignment linked to a Course and Problem.
 
@@ -843,7 +843,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F003 — Edit LabAssignment
 
-**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Target baseline approved (LAB-D06).
 
 **Purpose:** Update permitted Lab fields without corrupting prior submissions/results.
 
@@ -895,7 +895,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F005 — Configure Lab scope and GroupLab assignment
 
-**Requirement status:** SOURCE—SCHEMA + BUSINESS FLOW. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + BUSINESS FLOW. **Specification status:** Target baseline approved (LAB-D05).
 
 **Purpose:** Associate a Lab with a Group through GroupLab and enforce ContentScope.
 
@@ -1001,7 +1001,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F009 — Create/link LabSubmission
 
-**Requirement status:** SOURCE—SCHEMA. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA. **Specification status:** Target baseline approved (LAB-D19).
 
 **Purpose:** Persist Lab-specific submission linkage.
 
@@ -1055,7 +1055,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F011 — Convert evaluation to Lab score
 
-**Requirement status:** SOURCE—SCHEMA confirms score field; Business Flow confirms Evaluation → Lab Score. Formula is not source-confirmed. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms score field; Business Flow confirms Evaluation → Lab Score. Formula is not source-confirmed. **Specification status:** Target baseline approved (LAB-D07).
 
 **Purpose:** Calculate/persist Lab score from evaluation and maximum score.
 
@@ -1133,7 +1133,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F014 — Record/display feedback
 
-**Requirement status:** SOURCE—SCHEMA confirms LabSubmission.feedback text; workflow not specified. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms LabSubmission.feedback text; workflow not specified. **Specification status:** Target baseline approved (LAB-D24).
 
 **Purpose:** Store staff feedback associated with a LabSubmission and display it to authorized Student.
 
@@ -1161,7 +1161,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F015 — Manual score adjustment
 
-**Requirement status:** RECOMMENDATION only; no explicit source requirement. **Specification status:** Decision required; not assumed enabled.
+**Requirement status:** RECOMMENDATION only; no explicit source requirement. **Specification status:** Target baseline approved (LAB-D22); not assumed enabled.
 
 **Purpose:** Permit staff score override only if Product approves.
 
@@ -1187,7 +1187,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F016 — Enforce dueDate and late policy
 
-**Requirement status:** SOURCE—SCHEMA confirms dueDate timestamp; late policy absent. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms dueDate timestamp; late policy absent. **Specification status:** Target baseline approved (LAB-D09).
 
 **Purpose:** Use dueDate for submission eligibility/late classification once policy is approved.
 
@@ -1211,7 +1211,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F017 — Resolve Course/Section/Group eligibility
 
-**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Target baseline approved (LAB-D14).
 
 **Purpose:** Determine Student access using CourseEnrollment, CourseSection, GroupMember, GroupLab and Lab scope.
 
@@ -1235,7 +1235,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F018 — Track Lab progress/completion
 
-**Requirement status:** SOURCE—PAGE MAPPING indicates Student Dashboard/LabSubmission; completion semantics absent. **Specification status:** Decision required.
+**Requirement status:** SOURCE—PAGE MAPPING indicates Student Dashboard/LabSubmission; completion semantics absent. **Specification status:** Target baseline approved (LAB-D17).
 
 **Purpose:** Display progress while distinguishing submission, evaluation and completion.
 
@@ -1259,7 +1259,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 ### LAB-F019 — Rejudge/re-evaluate and refresh Lab score
 
-**Requirement status:** Cross-module Modules 6/7; Lab-specific policy not specified. **Specification status:** Decision required.
+**Requirement status:** Cross-module Modules 6/7; Lab-specific policy not specified. **Specification status:** Target baseline approved (LAB-D20).
 
 **Purpose:** Re-evaluate a Lab CodeSubmission and reconcile score.
 

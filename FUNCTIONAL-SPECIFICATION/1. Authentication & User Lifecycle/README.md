@@ -274,7 +274,7 @@ Do not specify visual styling or exact UI copy unless approved.
 | AUTH-F012 | MFA enrollment/challenge/recovery | User/admin TBD | Entry points not mapped | Security workflow | mfaEnabled/mfaSecret schema only | Not source-specified; decision required |
 | AUTH-F013 | View/manage sessions | SUPER_ADMIN; other actors TBD | Security / Sessions; Profile & Settings entity mapping | Read/revoke | Page mapping + RefreshSession | Session UI/action policy TBD |
 | AUTH-F014 | Audit authentication/account/security actions | System; audit readers per RBAC | System events; Audit Logs page | System/audit | AuditLog schema + RBAC audit guidance | Event catalog/retention TBD |
-| AUTH-F015 | Impersonation session handling | Actor/target roles TBD | No source page specified | Security workflow | RefreshSession fields only | Feature existence/behavior TBD |
+| AUTH-F015 | Impersonation session handling | SUPER_ADMIN (initiating actor; AUTH-D14 concept approved) | Controlled administrative entry point; exact page/route TBD | Security workflow | AUTH-D14; RefreshSession.isImpersonation/actorId; AUD-D04/D06/D17/D19 | Concept approved; technical controls and Security review pending |
 | AUTH-F016 | Delete user record | SUPER_ADMIN per CRUD matrix; other roles not granted delete in source matrix | User Management; exact action/control TBD | Delete/lifecycle | RBAC CRUD matrix; User schema | Delete permission is source-confirmed for SUPER_ADMIN; deletion semantics and retention are TBD (AUTH-D24) |
 
 ## 9. Detailed function specifications
@@ -507,7 +507,7 @@ AUTH-D01, D12; role/permission conflict for Manager User Management; shared deni
 ### AUTH-F003 — Sign out / end current session
 
 **Requirement status:** Derived from session lifecycle need and RefreshSession schema; UI not source-mapped.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D08/D15).
 **Primary actor:** Authenticated user.
 
 **Supporting/system actor(s):** Authentication/session subsystem.
@@ -576,7 +576,7 @@ AUTH-D08, AUTH-D15; UI placement and current-session representation.
 ### AUTH-F004 — Refresh/renew session
 
 **Requirement status:** RefreshSession schema source-confirmed; renewal workflow not specified.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D08/D13).
 **Primary actor:** System/user.
 
 **Supporting/system actor(s):** Authentication/session service.
@@ -719,7 +719,7 @@ AUTH-D01, D11, D12, D16; field visibility and list behavior.
 ### AUTH-F006 — Create/provision user
 
 **Requirement status:** RBAC/page mapping supports user-management create permissions for selected roles; actual provisioning flow is not specified.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D01/D07/D12/D17).
 **Primary actors:** SUPER_ADMIN; Finance/HOD conditional by matrix.  
 **Supporting actors:** College onboarding/Module 2/3, Notifications Module 13.
 
@@ -824,7 +824,7 @@ AUTH-D01, D04, D05, D11, D12, D17; invitation and account activation.
 - User Update permission and field-level allow-list are approved; Manager rights remain blocked by AUTH-D12 until resolved.
 
 **Requirement status:** RBAC permission matrix and user page mapping source-confirmed; editable fields not defined.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D12/D17/D23).
 **Primary actors:** SUPER_ADMIN, HOD; Finance/Manager conditional; Student own profile is AUTH-F010.
 
 **Supporting/system actor(s):** User Management service; organization/scope provider; Module 15 audit subsystem.
@@ -895,7 +895,7 @@ AUTH-D12, D16, D17; field-level edit matrix, concurrency.
 ### AUTH-F008 — Assign/change role and organization scope
 
 **Requirement status:** User schema/RBAC scope source-confirmed; workflow and authority TBD.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D01/D13).
 **Primary actor:** Authorized administrator TBD.
 
 **Supporting/system actor(s):** User Management service; Module 2 organization hierarchy; Module 15 audit subsystem.
@@ -979,7 +979,7 @@ AUTH-D01, D11, D12, D13, D18; authority matrix and assignment audit.
 - The requested transition is approved in AUTH-D09/D10 and the canonical Module 17 state machine.
 
 **Requirement status:** Status enum and `isActive` field source-confirmed; lifecycle behavior TBD.  
-**Specification status:** Decision required.  
+**Specification status:** Target baseline approved (AUTH-D09/D10/D18/D23).
 **Primary actor:** Authorized administrator TBD.
 
 **Supporting/system actor(s):** User Management service; session service; Module 17 state machine; Module 15 audit subsystem.
@@ -1125,7 +1125,7 @@ AUTH-D16, D17; role-specific profile fields and Super Admin profile access.
 - The actor has valid identity/recovery proof for the selected operation, subject to the approved workflow.
 
 **Requirement status:** User.email/passwordHash schema fields source-confirmed; workflow not source-specified.  
-**Specification status:** Decision required; no workflow is approved.  
+**Specification status:** Target baseline approved (AUTH-D03/D04/D05/D13).
 **Primary actor:** User; admin involvement TBD.
 
 **Supporting/system actor(s):** Credential/authentication service; Module 13 notification delivery if approved.
@@ -1198,7 +1198,7 @@ AUTH-D03–D06, D08, D13, D17.
 - Supported method, actor authority, and recovery policy are approved.
 
 **Requirement status:** MFA fields source-confirmed; workflow not source-specified.  
-**Specification status:** Decision required.
+**Specification status:** Target baseline approved (AUTH-D07).
 
 **Primary actor(s):** User/account holder; authorized administrator only if approved.
 **Supporting/system actor(s):** Authentication/MFA service; security/audit subsystem.
@@ -1432,13 +1432,13 @@ AUTH-D15; Module 15 event catalog, retention, audit-failure policy.
 ### AUTH-F015 — Impersonation session handling
 
 #### Preconditions
-- AUTH-D14 approves the impersonation concept for SUPER_ADMIN with a reason, audit logging, and restricted actions. The detailed permission/action matrix, target scope, disclosure, session linkage, and termination mechanics remain pending; do not implement the workflow until those technical controls are approved.
+- AUTH-D14 approves SUPER_ADMIN impersonation as a concept with a reason, audit logging, and restricted actions. The detailed permission/action matrix, eligible target scope, disclosure, session linkage, and termination/revocation mechanics remain technical controls pending specification and Security review.
 
-**Requirement status:** Impersonation concept approved under AUTH-D14; detailed workflow and technical controls remain pending.  
-**Specification status:** Decision-gated technical draft; not implementation-ready until AUTH-D14 controls are specified and security-reviewed.
+**Requirement status:** Target baseline partially approved (AUTH-D14 concept); SUPER_ADMIN impersonation is approved with reason, audit logging, and restricted actions; technical controls remain pending.  
+**Specification status:** Concept approved; technical-control specification and Security review pending (AUTH-D14). Not implementation-ready.
 
-**Primary actor(s):** SUPER_ADMIN (concept approved by AUTH-D14); exact permission boundaries and eligible target scope remain pending.
-**Supporting/system actor(s):** Session/authentication service; audit/security subsystem if feature approved.
+**Primary actor:** SUPER_ADMIN (initiating actor under AUTH-D14); the target user is a separate represented subject. Exact permission boundaries and eligible target scope remain pending.
+**Supporting/system actor(s):** Session/authentication service; audit/security subsystem (required by AUTH-D14).
 **Priority:** Concept approved; implementation priority/release remains subject to product/engineering planning.
 
 #### Evidence
@@ -1448,19 +1448,19 @@ RefreshSession includes `isImpersonation` and `actorId`. These fields alone do n
 Establish a controlled session in which the authorized SUPER_ADMIN operates in the context of a target user while preserving the original administrator as the actor. Per AUD-D04, the represented user is a separate subject in audit event context; the resource affected by actions remains the target.
 
 #### Actors/entry
-No source-defined actor roles, UI, or entry point. SUPER_ADMIN impersonation must not be assumed.
+SUPER_ADMIN initiates impersonation through a controlled administrative entry point. The exact page, route, control, and target-selection UI are not source-mapped and remain UX/security design work.
 
 #### Inputs
-Actor identity, target user, reason, scope, and session metadata would be required if feature is approved; all are TBD.
+Inputs include the trusted initiating SUPER_ADMIN identity, target user ID, reason, and session context. Exact reason validation, target eligibility, permitted scope, and persisted context fields remain technical controls pending specification.
 
-#### Main flow
-AUTH-D14 approves the concept but does not provide a complete implementation flow. A reviewed technical flow must still define actor authorization, target/scope selection, reason capture, allowed-action enforcement, session establishment, visible disclosure, actor/subject/session linkage, audit, expiry, termination, and revocation. No implementation-ready flow is approved yet.
+#### Main flow — technical controls pending
+The approved concept establishes SUPER_ADMIN as the initiating actor. The implementation flow must define actor authorization, target/scope selection, reason capture, restricted-action enforcement, session establishment, visible acting-as disclosure, actor/subject/session linkage, audit, expiry, termination, and revocation. These technical controls are not yet approved; do not treat this draft as implementation-ready.
 
 #### Validation and feedback
 - If the actor is not an authorized SUPER_ADMIN, or required reason/scope/action checks fail, reject the request and do not create an impersonation session.
 - AUTH-D14 concept approval does not waive the remaining technical controls; all actor/target/scope/session checks, disclosure, termination and failure feedback must be specified and security-reviewed before implementation.
 
-#### Required decisions before specification
+#### Remaining technical controls before implementation
 - Allowed action list and restricted operations.
 - Exact target scope and cross-membership behavior.
 - Reason capture/retention and any additional approval requirement.
@@ -1473,10 +1473,10 @@ AUTH-D14 approves the concept but does not provide a complete implementation flo
 RefreshSession.isImpersonation/actorId fields do not grant permission by themselves. AUTH-D14 keeps the initiating SUPER_ADMIN as the actor; AUD-D04 requires the impersonated identity to be separate subject context in audit events and the affected resource to remain an independent target. No AuditLog subjectId column is added. Any subject field must be explicitly allowlisted for that event under AUD-D06; exact key/envelope encoding follows AUD-D17; session-to-audit linkage follows AUD-D19.
 
 #### Acceptance/QA
-No implementation acceptance criteria can be approved until the remaining AUTH-D14 technical controls are specified and security-reviewed. The concept itself is approved; the decision-gated tests must verify the AUD-D04 actor/subject/target distinction. See AUTH-QA-067 and AUTH-QA-068 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
+Concept acceptance: SUPER_ADMIN impersonation is an approved capability only with a reason, audit logging, and restricted actions. Implementation acceptance remains blocked until the allowed-action matrix, target scope, disclosure, session linkage, expiry, termination, and revocation controls are specified and security-reviewed. AUTH-QA-067 and AUTH-QA-068 already exercise the approved concept and must continue to verify the AUD-D04 actor/subject/target distinction. See [QA-TEST-CASES.md](./QA-TEST-CASES.md).
 
 #### Unresolved
-AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06 strict per-event metadata allowlist; AUD-D17 key/envelope encoding; AUD-D19 session linkage.
+AUTH-D14 technical controls and Security review remain pending; AUD-D04 actor/subject/target event attribution; AUD-D06 strict per-event metadata allowlist; AUD-D17 key/envelope encoding; AUD-D19 session linkage.
 
 
 #### Standard-template clarifications
