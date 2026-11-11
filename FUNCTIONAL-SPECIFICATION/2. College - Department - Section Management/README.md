@@ -79,7 +79,7 @@ The module does **not** define user credential/invitation behavior, subscription
 
 ### 3.4 Legacy-code forensic comparison (historical evidence only)
 
-**Historical sources:** [legacy Module 02 README](../../../functional-spec-from-old%20code/module-02-org/README.md) and [legacy Module 02 specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md).
+**Historical sources:** [legacy Module 02 README](../../functional-spec-from-old%20code/module-02-org/README.md) and [legacy Module 02 specification](../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md).
 
 **Evidence qualification:** These files are forensic reports about an older Dezolver v2.0.0 implementation. This review examined the reports as documents; it did not independently re-open or re-test the legacy application source. Findings below are legacy-document-reported, not verified facts about the current target implementation, and are not target requirements.
 
@@ -950,7 +950,7 @@ QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. C
 - [Schema](../../docs/source-text/scheema.md)
 - [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)
 - [Adopted Module 2 decisions](./ADOPTED-DECISIONS.md)
-- [Legacy Module 02 forensic README](../../../functional-spec-from-old%20code/module-02-org/README.md)
-- [Legacy Module 02 forensic specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md)
+- [Legacy Module 02 forensic README](../../functional-spec-from-old%20code/module-02-org/README.md)
+- [Legacy Module 02 forensic specification](../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md)
 
 **Review gate:** Module 2 product baseline ORG-D01–ORG-D42 is adopted. This document commit does not mean schema migrations, RBAC updates, APIs, UI, or dependent-module contracts have been implemented or tested.
