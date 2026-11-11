@@ -114,6 +114,10 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 | ANA-F013 | Calculate/update platform rating | Archived ELO consumer verified; target schema has no platformRating field and no target rating rule |
 | ANA-F014 | Analytics export, privacy, and retention | Not source-defined; decision required |
 
+## Module overview and navigation / entry points
+
+Page–DB Mapping v2 identifies Student Dashboard and Student Performance/analytics surfaces. Supported target entry points and source entities are summarized in §9.4. Exact KPI names, periods, freshness, ranking semantics and routes are not source-defined unless an adopted ANA decision states otherwise.
+
 ## 7. Legacy architecture summary
 
 The prior forensic report describes the following split:
@@ -257,6 +261,31 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 **Target source gaps to resolve:** Roadmap is named by Page–DB Mapping but absent from the supplied schema document; path progress/room progress has no target model definition; rating has no target field/model; assessment attempt/result semantics are not represented by a dedicated entity in the supplied schema; contest participation statuses and leaderboard visibility require policy. Keep ANA-D01–D23 open.
 
 
+## Business rules and validations
+
+- Analytics is a read/aggregation consumer, not the owner of source business state. Canonical enrollment, Lab/Assessment/Contest results, certificates, notifications and identity remain owned by their source modules.
+- Archived PathProgress/Room progress formulas and legacy ELO values are not target rules. Section 10 and §15 decision-boundary tables remain authoritative for defined versus open metrics.
+- Enforce viewer role, membership, resource scope and Student ownership on every query/export. Dashboard availability does not grant permission to the source record.
+- Duplicate/out-of-order owner events must not double-count or fabricate completion; freshness, correction and recomputation contracts remain ANA decisions.
+
+## Notifications, audit, and integrations
+
+- **Modules 4–11:** provide canonical academic, Lab, Assessment and Contest facts/results; Module 16 consumes them and does not recalculate owner outcomes.
+- **Module 12:** owns certificate eligibility/issuance; analytics may display approved certificate facts but must not infer eligibility from activity/progress.
+- **Module 13:** owns notification delivery; any threshold/analytics notification requires an explicit ANA/NOTIF decision.
+- **Module 15:** owns audit governance for analytics reads/exports; ANA-D17 and AUD-D11/D20 remain relevant decision dependencies.
+- **Modules 17–18:** provide state ownership and recovery boundaries; analytics must tolerate duplicate/out-of-order delivery without becoming a second state authority.
+
+## Edge cases and failure handling
+
+- Missing, stale, delayed, duplicate or out-of-order source events; conflicting source corrections; owner reprocessing/rejudge.
+- Student/staff role, membership or scope changes during a dashboard query, export or pagination.
+- Deleted/archived source entities, changed Group/Section membership, or source records outside viewer scope.
+- Analytics aggregation/read-model refresh fails after the source owner commits; do not convert missing data into zero or a false completed state.
+- Export/leaderboard requests exceed scope or include private/hidden source fields.
+
+The source-owner truth remains authoritative. Exact freshness, backfill, correction, failure and export behavior stays Open where ANA decisions are open.
+
 ## 12. Decision log
 
 | ID | Decision | Considerations | Status |
@@ -379,3 +408,7 @@ Do not convert a page label or database field into a KPI without a formula and a
 Owner contracts narrow ANA-D03 (no Faculty role in current RBAC), ANA-D05 (M12 owns certificate eligibility), ANA-D09/10 (consume M7/M11 results), ANA-D12 (ContestScoreRank standings, not automatic ELO), ANA-D13/14 (separate rating still a product choice), ANA-D22 (shared event contract still open) and ANA-D23 (roadmap/source schema gap). ANA-D01/02/04/06/08/11/15–21 also require product, privacy or architecture decisions.
 
 **Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until metrics, source-model gaps, permissions, privacy, rating, event and aggregation decisions are approved.
+
+## Acceptance criteria and QA coverage
+
+The module has **14 functions (ANA-F001–ANA-F014)** in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md) and **129 QA cases (ANA-QA-001–ANA-QA-129)** in [QA-TEST-CASES.md](./QA-TEST-CASES.md). Acceptance is decision-gated where ANA-D01–D23 remain open. At minimum, each query/export enforces approved viewer scope, preserves owner-module score/completion authority, masks protected data and avoids duplicate aggregation. This does not approve open KPI formulas or rating policy.

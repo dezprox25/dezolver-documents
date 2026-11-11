@@ -5,6 +5,13 @@
 
 > Source facts, derived requirements, recommendations, and unresolved decisions remain separate. Committing this draft does not approve target behavior.
 
+## Document metadata and review status
+
+- **Document ID:** CERT-FS-001
+- **Version:** 0.2
+- **Status:** Detailed draft — CERT-D01–D28 remain open.
+- **Approval boundary:** this draft does not approve certificate eligibility, issuance triggers, public verification, revocation, retention, or schema changes.
+
 ## Sources
 - [Business Flow v2](../../docs/source-text/Business%20Flow%20v2.md)
 - [Business Flow original](../../docs/source-text/Business%20Flow.md)
@@ -28,6 +35,14 @@ Business Flow v2 and the original Business Flow do not describe certificate-spec
 - QA, source traceability, dependencies, and open decisions.
 
 Out of scope: deciding certificate award criteria, completion rules, HTML rendering architecture, public verification policy, revocation/expiry, or changing the schema.
+
+## Terminology and definitions
+
+- **CertificateTemplate:** the source-schema template record with title, htmlTemplate and stylesConfig.
+- **Certificate:** the source-schema recipient/achievement record with Course/Contest references, verificationCode, qrCodeUrl, pdfUrl and issuedAt.
+- **Issued certificate:** descriptive reference to a Certificate record; no target lifecycle/status enum is established.
+- **Verification code / QR URL / PDF URL:** source field names only. Uniqueness, encoding, public accessibility, binary format and security behavior remain CERT decisions.
+- **LEGACY-SPEC-REPORTED:** behavior described in the historical forensic report but not independently verified against raw legacy source during this review.
 
 ## Evidence summary
 | Source | Evidence | Limitation |
@@ -91,6 +106,17 @@ The historical implementation is described as a **Credentials** subsystem. Its s
 
 RBAC uses `*` to indicate scope restriction. Frontend visibility is not authorization. Certificate ownership is explicitly included in the RBAC security rules. Resource-level permissions do not clarify which actions apply to template versus issued certificate; this is a decision.
 
+## Module overview and navigation / entry points
+
+The only target page surfaces mapped for this module are:
+
+| Actor | Source-mapped page | Related entities | Entry-point boundary |
+|---|---|---|---|
+| HOD | Certificate Templates | CertificateTemplate, User, College | Template view/create/update permissions are source-mapped; exact routes, preview, publish, issue and delete details remain decision/technical work. |
+| STUDENT | My Certificates | Certificate, CertificateTemplate, Course, Contest, User, College | Own-record view is source-mapped; open/download and public verification behavior remain decision-dependent. |
+
+No target public verification page, staff issued-certificate console, issuance-rules page, or realtime Certificate page is source-confirmed.
+
 ## Functional inventory
 See [Function-level specifications](./FUNCTION-SPECIFICATIONS.md).
 | ID | Function | Actor | Type | Status |
@@ -105,7 +131,11 @@ See [Function-level specifications](./FUNCTION-SPECIFICATIONS.md).
 | CERT-F008 | Open/download PDF | Student owner; staff scope TBD | Read/download | PDF URL field exists; behavior TBD |
 | CERT-F009 | Verify certificate by code/QR | Actor/page TBD | Verification | Derived candidate only; no workflow source |
 
-## Data and schema
+## Detailed function specifications
+
+The nine target functions **CERT-F001–CERT-F009** are detailed in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md), including source evidence, permissions, inputs, flow boundaries and unresolved decisions. The historical route crosswalk above is evidence only and does not add target functions.
+
+## Data and state reference
 ### CertificateTemplate
 | Field | Type | Source meaning | Unknowns |
 |---|---|---|---|
@@ -148,7 +178,7 @@ Schema does not show Certificate status, revocation/expiry, issuer field, templa
 | CERT-BR-007 | title max length 255; htmlTemplate text; stylesConfig JSON | Schema |
 | CERT-BR-008 | verificationCode, qrCodeUrl, pdfUrl fields exist | Schema; semantics TBD |
 
-## Dependencies
+## Cross-module dependencies
 - Module 1: authentication, active user, Student identity/ownership.
 - Module 2: College/Department/Section authorization scope.
 - Module 4: CourseEnrollment/Course completion source. CourseEnrollment.completedAt exists, but Module 4's adopted v1 completion is HOD-verified; Course completion does not automatically issue a Certificate. Module 12 must decide eligibility/trigger separately.
@@ -158,15 +188,56 @@ Schema does not show Certificate status, revocation/expiry, issuer field, templa
 - Module 17: certificate issue/revoke/reissue state machine; FSM-D12 remains open. Do not treat historical issued/revoked as target states.
 - Module 18: renderer/worker/storage retries, idempotency, partial issuance, outbox and recovery; do not transfer reported BullMQ/S3 settings or payload defect as target architecture.
 
+## Notifications, audit, and integrations
+
+- **Module 13 — Notifications:** owns recipient resolution, channels, templates and delivery. Module 12 must first adopt whether an issuance/revocation event exists and who should receive it; no legacy CertificateIssued event is assumed.
+- **Module 15 — Audit Logging:** owns canonical audit governance. Any approved template/issue/revoke/verification events must comply with AUD-D01–D06 and the per-event metadata allowlist/default-deny rule. Exact event names/fields remain open.
+- **Module 17 — Functional State Machines:** owns the shared transition framework; certificate issue/revoke/reissue states remain open under FSM-D12 and CERT decisions.
+- **Module 18 — Edge Cases & Failure Handling:** owns shared retry/recovery mechanics; renderer, artifact storage, duplicate issue and replay contracts remain undecided.
+- **Modules 4 and 11:** own Course completion and Contest final standings respectively; these source facts do not automatically establish certificate eligibility.
+
 ## Source gaps
 No target source defines eligibility criteria, manual vs automatic issuance, achievement-source cardinality, template publication/active state, HTML placeholder syntax, rendering service, binary PDF/QR generation, verification endpoint/public access, duplicate issuance, revocation, expiration, reissue, template versioning, or notification/audit event names. The target schema contains Course and Contest source fields only; legacy Path/Room/Event triggers are not target evidence. The historical report also describes legacy-only fields/operations and implementation defects; see the LEGACY-SPEC-REPORTED crosswalk. The conceptual schema does not prove deployed constraints or artifact generation.
 
-## Decisions
+## Edge cases and failure handling
+
+The following cases require decision/QA coverage; this section does not choose their target outcomes:
+
+- Certificate references a deleted, archived, moved, or inaccessible Student, College, Course, Contest, or Template.
+- A template is updated or deleted after one or more Certificates reference it.
+- Duplicate issuance is requested, or a request times out after a Certificate/artifact may have been created.
+- Template validation/rendering fails, or PDF/QR artifact generation/storage succeeds only partially.
+- A verification code is malformed, duplicated, or requested by an unauthorized/public caller.
+- Notification or audit delivery fails after an owner action has committed.
+
+Relevant owner decisions include CERT-D08–D19/D21/D26–D28, AUD-D07/D08, and linked Module 13/17/18 decisions. No retry, public response, or state transition is inferred here.
+
+## Open decisions and decision log
 See [CERT decision log](./FUNCTION-SPECIFICATIONS.md#decision-log).
 
 ## QA and review
 See [QA test cases](./QA-TEST-CASES.md). The module remains a **Detailed draft**, not product-approved. Completion of all modules precedes cross-module review and resolution of these decisions. CERT-D01–D28 remain open in this source-first pass; no ADOPTED-DECISIONS file is created.
 
+
+## Acceptance criteria and QA coverage
+
+Derived source-alignment checks for this draft:
+
+- Template and Certificate fields are limited to the supplied conceptual schema unless a CERT decision explicitly authorizes a schema delta.
+- SUPER_ADMIN/HOD/MANAGER/STUDENT access follows the source RBAC scope; FINANCE_TEAM remains denied.
+- Student certificate reads enforce own-record ownership on every request.
+- Public verification, PDF generation, QR format, issuance triggers, revocation and reissue are not enabled by inference.
+- Historical Credentials routes/fields remain labelled LEGACY-SPEC-REPORTED and are not target requirements.
+
+The QA companion contains **88 CERT-QA cases**. Decision-dependent expectations remain blocked/policy-dependent; no test execution is claimed.
+
+## Review and approval checklist
+
+- [ ] CERT-D01–D28 explicitly resolved by the Product Owner.
+- [ ] Security review completed for HTML/template rendering, verification and public access.
+- [ ] Data/schema and template-versioning changes approved before migration.
+- [ ] Module 13/15/17/18 event, audit and recovery contracts aligned.
+- [ ] QA cases executed against approved target behavior.
 
 ## 16. Cross-module reconciliation after Modules 1–11 adoption
 
@@ -206,3 +277,7 @@ Do not convert legacy workflow fields, public verification pages, automatic even
 ### 16.4 Readiness boundary
 
 Module 12 can reuse the source-backed identity, Course completion, Contest result, audit and notification owner boundaries. It remains **not implementation-ready** until certificate eligibility/issuance, staff actions, template security/versioning, artifact and verification contract, lifecycle/retention, and event/recovery policies are approved.
+
+## Source references
+
+The authoritative target source documents are Business Flow v2/original, Page–DB Mapping v2/original, RBAC and the conceptual schema linked in §Sources. The historical Module 12 forensic specification/README are LEGACY-SPEC-REPORTED and are not target authority.

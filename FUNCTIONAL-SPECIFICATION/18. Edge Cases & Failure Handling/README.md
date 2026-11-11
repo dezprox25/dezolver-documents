@@ -300,3 +300,39 @@ Before implementation, ERR-D01–D32 must yield:
 ### 12.5 Readiness boundary
 
 Module 18 owner boundaries are now reconciled with Modules 1–17. ERR-D01–D32 remain open; this section does not implement remediation, choose infrastructure products/constants or execute QA. Module 18 remains **not implementation-ready** until its shared contracts and each linked owner-module failure rule are approved.
+
+## 13. Business rules and validations
+
+- Classify failures before retrying; do not retry permanent validation/permission/business errors indefinitely.
+- Preserve logical operation identity on retry and reconcile uncertain outcomes before creating a second side effect.
+- Keep domain state separate from queue/notification delivery state; assume asynchronous delivery can repeat.
+- Make degraded behavior explicit per feature/dependency; do not generalize fail-open/fail-closed from one owner module.
+- Expose safe errors only; keep diagnostics, secrets, hidden data and provider payloads in protected telemetry.
+- Make partial failures observable and recoverable; no silent loss of required audit/DLQ/reconciliation records.
+- Detailed owner constraints and open ERR-D01–D32 are in §§7/9/12 and linked owner-module specifications.
+
+## Notifications, audit, and integrations
+
+- **Module 13:** delivery failure is separate from the source business action; recipient/channel/outbox delivery decisions remain NOTIF-owned.
+- **Module 15:** audit storage/visibility/metadata rules remain AUD-owned. AUD-D07/D08 durability/deduplication are Open; LAB-D35 is only a Lab-specific fail-closed rule.
+- **Modules 3, 6, 7 and 9:** payment reconciliation, accepted submission identity, grading/infrastructure failure and AssessmentAttempt recovery retain adopted owner contracts.
+- **Modules 10–17:** Group, Contest, Certificate, Support Ticket, analytics and state-machine recovery boundaries remain owner-specific; Module 18 does not create new domain transitions.
+- External provider timeout/circuit-breaker, retries and degraded modes remain decision-dependent where ERR-D01–D32 or owner decisions are open.
+
+## Edge cases and failure handling
+
+Sections 4, 7, 8 and 12.3 define shared resilience rules, the owner failure matrix and dependency-outage cases. The QA companion also contains source-regression and owner-integration cases. Key scenarios include:
+- a mutation commits but its acknowledgement is lost;
+- an idempotency reservation or duplicate delivery races another request;
+- Redis is disabled versus a live Redis connection outage;
+- a rate/quota/fairness lease expires or fails partway through a job;
+- an outbox handler is missing, delayed, duplicated, or a DLQ transfer/replay fails;
+- database pool saturation or startup failure gives a false readiness signal;
+- Judge0, payment, email, PDF/QR renderer or another provider times out with an unknown outcome;
+- frontend token refresh fails while requests are queued.
+
+No universal failure response or retry constant is adopted by this section.
+
+## Acceptance criteria and QA coverage
+
+Module 18 has **12 functions (ERR-F001–ERR-F012)** in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md) and **132 QA cases (ERR-QA-001–ERR-QA-132)** in [QA-TEST-CASES.md](./QA-TEST-CASES.md). Acceptance requires operation-specific retry/acknowledgement policy, no silent failure, owner state preservation, safe error disclosure and recoverability tests. ERR-D01–D32 remain Open; no test execution is claimed.

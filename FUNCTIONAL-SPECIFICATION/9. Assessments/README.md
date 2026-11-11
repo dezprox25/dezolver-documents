@@ -187,6 +187,17 @@ The old code used individual user submissions and had no Group-based Assessment 
 
 **Current conceptual scope:** CODING Assessment only. Quiz/MCQ Assessment types are not confirmed by the conceptual AssessmentType enum and should be treated as a scope extension unless separately approved.
 
+## Terminology and definitions
+
+- **Assessment:** CODING assessment owned by one College and Department under ASMT-D01/D02.
+- **AssessmentProblem:** ordered association between an Assessment revision and a Problem.
+- **Assessment revision:** immutable published configuration/audience/problem snapshot under ASMT-D11–D13.
+- **AssessmentAttempt:** one Student's complete Assessment session under ASMT-D18; distinct from an individual CodeSubmission.
+- **Problem evaluation:** finalized Module 7 result for a submitted Problem; Module 7 remains the grading authority.
+- **Result release:** owner-controlled visibility gate under ASMT-D24/D25; a receipt/pending state is not a released score.
+
+These terms follow the adopted Module 9 decision register. Legacy terms remain historical evidence only.
+
 ## 5. Actors and permissions
 
 The following target action-level mapping reconciles the supplied RBAC matrix with least-privilege scope. Publish/release/rejudge actions are narrower than general CRUD.
@@ -224,6 +235,18 @@ Confirm which roles may:
 - Export reports
 
 Do not infer these rights solely from a page mapping.
+
+## Module overview and navigation / entry points
+
+- **HOD / MANAGER:** the mapped Assessment management surface and Student Performance page are the source-backed staff entry points; actions and scope follow ASMT-D01/D26.
+- **STUDENT:** the mapped Student Assessments page is the entry point; visibility and Start eligibility follow ASMT-D06–D08/D14–D18.
+- **System integration:** accepted CodeSubmission and finalized Module 7 evaluation are owner-function triggers; Module 6/7 own submission and grading execution.
+
+The page map does not specify exact routes, control copy, or additional navigation surfaces. Do not infer them from legacy code.
+
+## Functional inventory
+
+This module contains **22 functions (ASMT-F001–ASMT-F022)**. Function-level actors, flows, validations, and unresolved items are maintained in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md). The QA companion contains **188 scenarios (ASMT-QA-001–ASMT-QA-188)** in [QA-TEST-CASES.md](./QA-TEST-CASES.md). The linked files are the detailed inventory and coverage source; the README does not duplicate their tables.
 
 ## 6. Conceptual data model
 

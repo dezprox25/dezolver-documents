@@ -277,6 +277,38 @@ No target state transition is approved in this draft. The historical Event repor
 | 17 Functional State Machines | Owns canonical Contest/participant/score/rank transitions; old Event cron states/cadence are not copied. Align CON-D04/D05/D17/D20 with FSM-D04/D05. |
 | 18 Edge Cases & Failure Handling | Owns retry, idempotency, concurrency, partial failure, scheduler recovery and outbox behavior; no legacy timing/retry values are reused. |
 
+## Business rules and validations
+
+- ContestStatus is source-enumerated as UPCOMING, LIVE and ENDED; status/isActive precedence and transition behavior remain open (CON-D04/D05).
+- ContestParticipant and GroupContest are distinct relationships. A GroupContest link does not create participant rows, team submissions or shared scores.
+- Contest submissions use Module 6's adopted CONTEST context contract. Module 11 validates ContestProblem association and participant eligibility before submission acceptance.
+- Module 7 owns finalized testcase evaluation and hidden-data protection. Contest-specific pointsWeight conversion, penalties, finalization and rank calculations remain open under CON-D15–D19.
+- Detailed owner rule/validation flows are maintained in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md) and the six submodule specifications. No open CON decision is adopted here.
+
+## Notifications, audit, and integrations
+
+- **Module 13:** owns notification recipients, channels and delivery. Contest reminder schedules/event triggers remain open under CON-D22.
+- **Module 15:** owns canonical audit event governance and metadata policy; Module 11 owns its event classification and owner catalogue.
+- **Modules 6–7:** own submission execution and evaluation result authority; Contest owns eligibility, context validation, score/penalty/rank semantics.
+- **Module 10:** owns GroupContest writes and Group membership; association does not imply participant/team semantics.
+- **Modules 17–18:** own lifecycle transition framework and shared retry/recovery implementation respectively; Contest-specific lifecycle and failure policy remain owner decisions.
+
+## Edge cases and failure handling
+
+Candidate edge/failure cases for CON-QA and the owner functions include:
+- Contest is inactive while status says UPCOMING/LIVE/ENDED, or a transition races the start/end boundary.
+- A participant joins twice, withdraws, changes Group membership, or loses eligibility during a live Contest.
+- A Problem/ProblemVersion changes after Contest publication; a submission arrives after close or is retried after uncertain acceptance.
+- Judge0/Module 7 returns pending, incomplete or infrastructure-failed evaluation; this is not a final Student verdict.
+- Score/penalty recomputation, ranking finalization and tie-breaking run concurrently or receive duplicate/out-of-order results.
+- Notification, audit, or scheduler delivery fails after source-domain state commits.
+
+Expected target outcomes remain decision-dependent where CON-D01–D28 are Open; generic retry values and legacy Event behavior are not adopted.
+
+## Acceptance criteria and QA coverage
+
+The parent Contest module has seven CON-F functions plus the six linked submodule inventories. Detailed parent/submodule acceptance criteria are maintained in the linked function specifications. The QA companion contains **148 cases**; cases depending on CON-D01–D28 remain blocked/policy-dependent until the Product Owner adopts the relevant decisions.
+
 ## 11. Decision log
 
 | ID | Question / conflict | Impact if unresolved | Status |

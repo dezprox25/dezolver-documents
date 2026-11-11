@@ -315,3 +315,37 @@ Understanding a cross-reference does not close the corresponding FSM decision. T
 ### 11.6 Readiness boundary
 
 Module 17 now has an explicit ownership baseline and consolidated schema-gap view. It remains **not implementation-ready** until owner transition graphs, permissions, history, event/outbox, transaction/concurrency, time/reversal and legacy-migration decisions are approved and traced to QA. No shared state-history table or global transition engine implementation is implied.
+
+## Business rules and validations
+
+The invariants in §6 and §11.3 form the shared transition guard baseline:
+- Resolve authentication, active membership/workspace and active organization ancestors before action/resource checks.
+- The domain owner validates current state/version, permission, scope, timing, eligibility and parent relationships.
+- Do not conflate business status, processing state, verdict, notification delivery, inbox read state, entitlement, or user/membership status.
+- Preserve history; archive, suspend, cancel, revoke, withdraw, restore, refund and replay are distinct owner-defined transitions.
+- Use server-authoritative time and concurrency/version protection; exact domain guards remain with owner modules.
+
+This summarizes existing owner rules; it does not adopt FSM-D01–D25 or create a global transition engine.
+
+## Notifications, audit, and integrations
+
+- **Module 13:** owns notification recipient/channel/delivery behavior; Module 17 records transition/event boundaries only where the domain owner adopts them.
+- **Module 15:** owns canonical audit governance. Sensitive transitions must comply with AUD-D01–D06; exact transition catalogue and audit-of-audit remain open.
+- **Module 18:** owns shared retry, ordering, concurrency, outbox/DLQ/replay and partial-failure mechanics; domain owners remain authoritative for business state.
+- **Modules 1–16:** retain ownership of their respective user, organization, academic, financial, submission, evaluation, Contest, Certificate, Group, notification, ticket, analytics and audit states.
+
+## Edge cases and failure handling
+
+The transition catalogue and QA should cover:
+- duplicate, delayed, out-of-order or stale events; repeated commands and uncertain acknowledgements;
+- concurrent user, parent/child, membership, billing, submission or scheduler transitions;
+- parent College/Department/Section/Group status changes while child work is active;
+- deleted, archived, moved or unresolvable targets and historical resources;
+- provider/queue/worker/DB failure during a multi-step transition;
+- replay, compensation, restore and revocation after partial completion.
+
+Expected outcomes follow the owning module's adopted policy. Open FSM/ERR/AUD/owner decisions remain Open.
+
+## Acceptance criteria and QA coverage
+
+Module 17 has **15 functions (FSM-F001–FSM-F015)** in [FUNCTION-SPECIFICATIONS.md](./FUNCTION-SPECIFICATIONS.md) and **130 QA cases** in [QA-TEST-CASES.md](./QA-TEST-CASES.md). Acceptance requires owner state guards, preserved history, idempotent stale/duplicate event handling under an approved contract, and recovery failure not to fabricate a successful business state. The open transition graphs and shared event contract still block implementation readiness.
