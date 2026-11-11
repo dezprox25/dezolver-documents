@@ -60,7 +60,7 @@ Create these queue pairs in ap-south-1:
 - Visibility timeout: initial 300 seconds for short jobs; if the worker can process longer, set this above expected processing time and extend visibility while processing. Do not set arbitrary long visibility without measuring.
 - Message retention: 4 days initially; increase only with recovery/retention need.
 - Delivery delay: 0 seconds.
-- Maximum message size: 256 KiB unless the current SQS console exposes a changed service limit; keep payloads much smaller.
+- Maximum message size: set 256 KiB as a DEZOLVER application-level guardrail; queue messages should normally contain only small opaque identifiers and metadata, never code or files.
 - Receive message wait time: 20 seconds (long polling).
 - Server-side encryption: ON, SQS-managed key (SSE-SQS) for the starter.
 - Access policy: owner account only; grant SendMessage to API task role and ReceiveMessage/DeleteMessage/ChangeMessageVisibility to relevant worker role.
