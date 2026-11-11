@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (SUB-D01–SUB-D28); schema and engineering gates remain  
+**Status:** Product decisions adopted (SUBMIT-D01–SUBMIT-D28); schema and engineering gates remain  
 **Scope:** Student code submission, DEZOLVER backend submission handling, Judge0 integration boundary, submission records, and result retrieval. Detailed test-case evaluation and scoring belong to Module 7 and relevant academic modules.
 
 > This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, conceptual schema, legacy audit observations, Module 5 ProblemVersion/language/resource policy, Module 7 evaluation requirements and official Judge0 CE API documentation. Sections 25–29 and ADOPTED-DECISIONS.md are normative.
@@ -536,7 +536,7 @@ Schema stores stdout, stderr, and failedTestCaseIndex.
 
 ## 10. Adopted product decision register
 
-All SUB-D01–SUB-D28 are adopted as the v1 target baseline. The complete decision register is ADOPTED-DECISIONS.md. Option B is canonical: one CodeSubmission parent, one SubmissionRun per execution generation and one JudgeRun per testcase execution. No product decisions remain open; schema migration, runtime implementation, integrations, deployed Judge0 verification and QA execution remain engineering work.
+All SUBMIT-D01–SUBMIT-D28 are adopted as the v1 target baseline. The complete decision register is ADOPTED-DECISIONS.md. Option B is canonical: one CodeSubmission parent, one SubmissionRun per execution generation and one JudgeRun per testcase execution. No product decisions remain open; schema migration, runtime implementation, integrations, deployed Judge0 verification and QA execution remain engineering work.
 
 ## 11. Acceptance checklist
 
@@ -592,7 +592,7 @@ Original Drive PDFs:
 - [Page - DB Mapping v2.pdf](https://drive.google.com/file/d/1UdzowkDPP85PNI0-GQ2k4cEmwIIAZYcw/view)
 - [scheema.pdf](https://drive.google.com/file/d/10_LGfTsQ2eGmbJM5tQE9Pkmlwhft1lAI/view)
 
-**Historical source-draft note:** source gaps are preserved as evidence. The product owner adopted SUB-D01–SUB-D28; see Sections 25–29 and ADOPTED-DECISIONS.md.
+**Historical source-draft note:** source gaps are preserved as evidence. The product owner adopted SUBMIT-D01–SUBMIT-D28; see Sections 25–29 and ADOPTED-DECISIONS.md.
 
 
 ---
@@ -607,7 +607,7 @@ Original Drive PDFs:
 - **Legacy audit-reported:** described in the supplied forensic investigation for a specific legacy snapshot; not runtime-reverified in this task.
 - **External API verified:** confirmed in official Judge0 CE API documentation; the deployed instance version/configuration still requires pinning and contract tests.
 - **Derived safeguard:** security/integrity rule required by the source architecture.
-- **Adopted target behavior:** resolved product policy SUB-D01–SUB-D28; normative in Sections 25–29 and ADOPTED-DECISIONS.md.
+- **Adopted target behavior:** resolved product policy SUBMIT-D01–SUBMIT-D28; normative in Sections 25–29 and ADOPTED-DECISIONS.md.
 - **Engineering gate:** schema migration, implementation, operational configuration, cross-module integration or QA execution not yet complete.
 
 Earlier sections preserve source analysis. Where source/TBD notes conflict with adopted product policy, Sections 25–29 and ADOPTED-DECISIONS.md take precedence. The legacy Assessment-only model, hard-coded numeric language IDs, polling constants, queue quotas and retry settings are not silently imported.
@@ -763,7 +763,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - UI does not treat pending as graded/accepted.
 - Duplicate request behavior is deterministic.
 
-**Trace:** Business Flow v2; RBAC coding flow; audit-reported POST endpoint. **Decisions:** SUB-D05, D07, D10, D26.
+**Trace:** Business Flow v2; RBAC coding flow; audit-reported POST endpoint. **Decisions:** SUBMIT-D05, D07, D10, D26.
 
 ### SUBMIT-F002 — Authenticate and authorize submission
 **Status:** Derived from RBAC. **Actor:** backend security layer.
@@ -780,7 +780,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Failure/edge:** role/scope changes mid-job, user disabled after submit, Staff scope changed, foreign College ID supplied.
 - **Audit/privacy:** denied sensitive actions may be logged per Module 15.
 - **Acceptance:** unauthorized request never creates a Judge0 job or reads another Student’s private code/results.
-- **Trace:** RBAC Section 8, Code Submission API matrix. **Decision:** SUB-D17.
+- **Trace:** RBAC Section 8, Code Submission API matrix. **Decision:** SUBMIT-D17.
 
 ### SUBMIT-F003 — Validate activity and Problem eligibility
 **Status:** Business flow contexts source-confirmed; eligibility details belong to Modules 4/8/9/10/11 and remain incomplete.
@@ -794,7 +794,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Data:** no submission row or Judge0 job should be created on failed eligibility.
 - **Edge:** membership changes after page load; multiple activity associations; same Problem appears in more than one activity; practice vs contest attempt semantics.
 - **Acceptance:** every context is independently authorized; result can be attributed to the context.
-- **Decision:** SUB-D07, D27; Modules 4/8/9/10/11.
+- **Decision:** SUBMIT-D07, D27; Modules 4/8/9/10/11.
 
 ### SUBMIT-F004 — Validate source code and language
 **Status:** source code/language fields confirmed; rules partly legacy-audit-reported and partly TBD.
@@ -811,7 +811,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Failure:** unsupported language, empty code, too-large payload, invalid encoding → reject before execution.
 - **Edge:** language aliases, language ID removed/upgraded, Unicode source, long code, request body limit.
 - **Acceptance:** language accepted by DEZOLVER maps consistently to Problem and Judge0; code-size limit is explicitly documented and enforced server-side.
-- **Decisions:** SUB-D04, D08, D26.
+- **Decisions:** SUBMIT-D04, D08, D26.
 
 ### SUBMIT-F005 — Enforce attempt and resubmission rules
 **Status:** legacy audit-reported; target policy owned by Modules 8/9/11 and product.
@@ -826,7 +826,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Data:** attempt counter/record requires schema/transaction confirmation.
 - **Edge:** two parallel submissions near maxAttempts; queue error after attempt reservation; deleted/voided submissions; rerun.
 - **Acceptance:** no race permits exceeding an approved attempt cap.
-- **Decisions:** SUB-D09, D27, D28; Module 9/11.
+- **Decisions:** SUBMIT-D09, D27, D28; Module 9/11.
 
 ### SUBMIT-F006 — Persist submission record
 **Status:** conceptual schema source-confirmed; actual legacy model differs.
@@ -840,7 +840,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Failure:** DB insert failure → no Judge0 request; queue failure after DB insert must be recoverable and visible.
 - **Edge:** duplicate create, concurrent attempt number, database outage, Problem deletion/edit during request.
 - **Acceptance:** submission is uniquely identifiable and its owner/context can be traced.
-- **Decision:** SUB-D05, D06, D07, D28.
+- **Decision:** SUBMIT-D05, D06, D07, D28.
 
 ### SUBMIT-F007 — Prevent duplicate Submit requests
 **Status:** legacy partial implementation; target idempotency is TBD.
@@ -853,7 +853,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Data:** idempotency record/TTL/response cache contract TBD.
 - **Edge:** client loses response, key expires, Redis outage, same key in two tenants, race between request and DB commit.
 - **Acceptance:** transport retries do not create unintended duplicate attempts or Judge0 jobs.
-- **Decision:** SUB-D10.
+- **Decision:** SUBMIT-D10.
 
 ### SUBMIT-F008 — Enqueue execution job
 **Status:** legacy audit-reported.
@@ -867,7 +867,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Failure:** queue unavailable → submission must not appear successfully queued unless durable recovery is in place.
 - **Edge:** worker receives duplicate job; retry; stale queued job; queue backlog.
 - **Acceptance:** submission/job correlation remains one-to-one or is explicitly designed for fan-out.
-- **Decision:** SUB-D11/D12/D23.
+- **Decision:** SUBMIT-D11/D12/D23.
 
 ### SUBMIT-F009 — Resolve language mapping
 **Status:** legacy audit-reported; target catalogue decision open.
@@ -879,7 +879,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** frontend/editor support does not prove server support; Judge0 language IDs are deployment-version-specific.
 - **Edge:** missing mapping, changed Judge0 version, alias mismatch.
 - **Acceptance:** unsupported language cannot reach Judge0.
-- **Decision:** SUB-D04.
+- **Decision:** SUBMIT-D04.
 
 ### SUBMIT-F010 — Build Judge0 execution request
 **Status:** legacy audit-reported; request contract needs target architecture approval.
@@ -891,7 +891,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Validation:** missing language ID/testcase data/resource configuration → stop before external request and report operational error.
 - **Edge:** oversized batch, empty testcase set, encoding errors, config changed while queued.
 - **Acceptance:** each execution request maps to exactly one submission + testcase identity in the approved design.
-- **Decision:** SUB-D02/D21/D22.
+- **Decision:** SUBMIT-D02/D21/D22.
 
 ### SUBMIT-F011 — Submit execution request to Judge0
 **Status:** Business Flow source-confirmed; protocol legacy-audit-reported.
@@ -905,7 +905,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Failure:** non-2xx, malformed response, missing token, response-count mismatch → operational failure; do not label as WA.
 - **Edge:** Judge0 accepts some batch entries but rejects others; request timeout after Judge0 created work.
 - **Acceptance:** no token mismatch; retry policy prevents duplicate external work or records it as a separate execution attempt.
-- **Decision:** SUB-D01/D02/D11.
+- **Decision:** SUBMIT-D01/D02/D11.
 
 ### SUBMIT-F012 — Store and correlate Judge0 references
 **Status:** conceptual schema has judge0Token; legacy audit reports per-testcase token array.
@@ -918,7 +918,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Data:** token mapping, execution attempt, testcase association, and timestamp require schema confirmation.
 - **Edge:** token expiry, partial token response, token lost on worker retry.
 - **Acceptance:** every returned Judge0 result resolves to the correct submission and testcase.
-- **Decision:** SUB-D06/D21.
+- **Decision:** SUBMIT-D06/D21.
 
 ### SUBMIT-F013 — Track processing and submission state
 **Status:** conceptual verdict enum source-confirmed; state machine is TBD.
@@ -930,7 +930,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Timestamps:** submittedAt, startedAt, completedAt are conceptual fields; authority/nullability/clock source TBD.
 - **Edge:** worker starts but cannot write; late completion after retry; stale PENDING/RUNNING.
 - **Acceptance:** legal transitions and timestamps are deterministic and documented.
-- **Decision:** SUB-D13/D14/D15; Module 17.
+- **Decision:** SUBMIT-D13/D14/D15; Module 17.
 
 ### SUBMIT-F014 — Handle Judge0 and queue failures
 **Status:** legacy audit-reported and decision-gated.
@@ -940,7 +940,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** infrastructure errors are not Wrong Answer; partial Judge0 responses are not silently treated as complete; duplicate execution side effects must be accounted for.
 - **Edge:** Judge0 outage, 429, 5xx, token not terminal, queue retry exhaustion, worker crash, Redis/database failure, partial batch response.
 - **Acceptance:** failure state is visible, recoverable, and does not incorrectly penalize Student.
-- **Decision:** SUB-D11/D12/D14; Modules 17/18.
+- **Decision:** SUBMIT-D11/D12/D14; Modules 17/18.
 
 ### SUBMIT-F015 — Retrieve submission status and result
 **Status:** source/RBAC-derived; legacy API paths are audit references only.
@@ -953,7 +953,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** pending/running/graded/error states must not be conflated; Student cannot access another user’s submission; result detail must not include hidden test secrets.
 - **Edge:** nonexistent/foreign submission, stale response, partial evaluation, rerun currently processing.
 - **Acceptance:** result read is permission-checked and consistent with current persisted state.
-- **Decision:** SUB-D16/D17/D20.
+- **Decision:** SUBMIT-D16/D17/D20.
 
 ### SUBMIT-F016 — Enforce submission ownership and staff scope
 **Status:** RBAC source-confirmed/derived.
@@ -968,7 +968,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** staff scope does not imply permission to view raw source/hidden output; field-level permission is separate; changing submission ID cannot bypass ownership.
 - **Edge:** user moved to a new Department/Section after submission; archived Student; group membership changed.
 - **Acceptance:** direct API access and list page enforce same scope; foreign IDs are denied or safely masked.
-- **Decision:** SUB-D17/D19.
+- **Decision:** SUBMIT-D17/D19.
 
 ### SUBMIT-F017 — List submission history and attempts
 **Status:** conceptual source mapping; legacy audit-reported endpoint.
@@ -980,7 +980,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** history list must not expose foreign Student code/results; rejudge is not a new Student attempt; deleted/deactivated user retention policy TBD.
 - **Edge:** cursor stability, repeated submission timestamps, large history, activity filters.
 - **Acceptance:** stable pagination, correct owner/scope, safe list DTO.
-- **Decision:** SUB-D19/D20.
+- **Decision:** SUBMIT-D19/D20.
 
 ### SUBMIT-F018 — Deliver completion updates
 **Status:** legacy audit-reported.
@@ -991,7 +991,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** event payload should contain only safe status/summary fields; event delivery must not be treated as source of truth over DB; no duplicate notification side effects.
 - **Failure:** socket disconnect, missed event, Redis failure, stale poll, duplicate event.
 - **Acceptance:** client eventually reflects authoritative persisted result without leaking another Student’s result.
-- **Decision:** SUB-D25; Modules 13/15/18.
+- **Decision:** SUBMIT-D25; Modules 13/15/18.
 
 ### SUBMIT-F019 — Re-evaluate an existing submission
 **Status:** legacy audit-reported; primarily Module 7.
@@ -1002,7 +1002,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** rejudge is not a new Student attempt by default; permission and historical result behavior require approval; no assumption that legacy role names map to DEZOLVER roles.
 - **Edge:** rerun while original job is active; partial rerun; testcase changed; old result overwritten; contest/assessment already finalized.
 - **Acceptance:** rerun is traceable, role-gated, and does not corrupt attempt counts.
-- **Decision:** SUB-D20; Module 7.
+- **Decision:** SUBMIT-D20; Module 7.
 
 ### SUBMIT-F020 — Cancel pending/running submission
 **Status:** legacy report says no cancellation endpoint/job/Judge0 cancellation path; target feature TBD.
@@ -1014,7 +1014,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** cancelling DEZOLVER queue job may not cancel external Judge0 execution; refund/attempt-count behavior is activity-owned.
 - **Edge:** already running, Judge0 already accepted, worker race, completed submission, retries.
 - **Acceptance:** no false claim that remote execution stopped; cancellation state/attempt behavior are defined.
-- **Decision:** SUB-D18; Modules 17/18.
+- **Decision:** SUBMIT-D18; Modules 17/18.
 
 ### SUBMIT-F021 — Run code with custom input (scratchpad)
 **Status:** legacy code audit reports absent; this is not a current feature.
@@ -1025,7 +1025,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** scratchpad execution must not create academic attempts, score, submission history, contest penalties, or completion events unless explicitly approved.
 - **Legacy finding:** optional stdin existed in DTO but frontend did not expose a custom-input UI; if Problem ID exists, worker loads testcase data and ignores stdin; separate Run Code pipeline was reported absent.
 - **Acceptance:** feature cannot be presented as existing or enabled without separate product/architecture design.
-- **Decision:** SUB-D21.
+- **Decision:** SUBMIT-D21.
 
 ### SUBMIT-F022 — Apply rate limits and execution capacity controls
 **Status:** legacy partial implementation; target quotas TBD.
@@ -1035,7 +1035,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** audited numbers are not approved target quotas; tenant and per-user limits need explicit decision. Do not allow a Student to override tenant identity.
 - **Edge:** burst submit, one tenant saturating queue, plan downgrade, Redis limit service failure.
 - **Acceptance:** fairness and capacity policy is approved and observable; limit responses do not create partial submissions.
-- **Decision:** SUB-D09/D22.
+- **Decision:** SUBMIT-D09/D22.
 
 ### SUBMIT-F023 — Serialize result/output safely
 **Status:** derived security requirement; detailed masking belongs Module 7.
@@ -1046,7 +1046,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Legacy audit warning:** reported hidden actual/expected outputs were masked, but stderr/compileOutput were not masked by sample/hidden classification.
 - **Edge:** direct API, WebSocket event, logs, error response, output truncation, malicious code writing secrets to stderr.
 - **Acceptance:** every transport (REST, socket, logs where appropriate) applies the approved privacy policy.
-- **Decision:** SUB-D16/D23; Module 7.
+- **Decision:** SUBMIT-D16/D23; Module 7.
 
 ### SUBMIT-F024 — Emit grading and audit integration events
 **Status:** legacy audit-reported; event contract TBD.
@@ -1057,7 +1057,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** no downstream score/progress change before authoritative result persistence; event delivery should be idempotent; Module 11 owns contest scoring and Module 8 lab score.
 - **Edge:** event duplicate, event missing, consumer unavailable, rerun re-emits grading event.
 - **Acceptance:** downstream modules can identify submission, Student, context, verdict, score, and run version; consumers do not double count.
-- **Decision:** SUB-D24/D25; Modules 8/9/11/13/15/18.
+- **Decision:** SUBMIT-D24/D25; Modules 8/9/11/13/15/18.
 
 ### SUBMIT-F025 — Retain and archive submission history
 **Status:** conceptual lifecycle unresolved; legacy audit reports indefinite retention.
@@ -1069,7 +1069,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Rules:** Student deactivation or Problem deletion must not silently destroy assessment history; source code and raw outputs are sensitive.
 - **Edge:** deletion request, inactive Student, data export, legal hold, retention expiry, rejudge history.
 - **Acceptance:** retention, deletion, and archival behavior are explicit; no indefinite storage is assumed for target.
-- **Decision:** SUB-D19/D23.
+- **Decision:** SUBMIT-D19/D23.
 
 ## 19. Business rules and validation matrix
 
@@ -1233,7 +1233,7 @@ The supplied **DEZOLVER Code Execution and Evaluation Deep Dive** reports the fo
 
 ## 23. Decision log status
 
-SUB-D01–SUB-D28 are adopted. There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
+SUBMIT-D01–SUBMIT-D28 are adopted. There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1249,7 +1249,7 @@ SUB-D01–SUB-D28 are adopted. There are no open product decisions in Module 6. 
 ## 24. Review and readiness checklist
 
 **Product policy — complete**
-- [x] SUB-D01–SUB-D28 adopted.
+- [x] SUBMIT-D01–SUBMIT-D28 adopted.
 - [x] Option B persistence, contexts, version, attempts and language contracts defined.
 - [x] Async delivery, idempotency, retry, polling and failure behavior defined.
 - [x] Role/source/result permissions, rejudge and retention defined.
@@ -1324,7 +1324,7 @@ Emit SubmissionAccepted, ExecutionStarted, Graded only after Module 7 final resu
 
 ## 26. Adopted decision status
 
-All SUB-D01–SUB-D28 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
+All SUBMIT-D01–SUBMIT-D28 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
 
 ## 27. Engineering implementation gates
 1. Add ProblemVersion/context/attempt/processing/idempotency fields to CodeSubmission.

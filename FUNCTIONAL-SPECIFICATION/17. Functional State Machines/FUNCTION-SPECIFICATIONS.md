@@ -65,7 +65,7 @@ For every state-changing command/event: authenticate actor where applicable → 
 **Rules:** EVAL-D04 says no PARTIAL verdict in v1; score carries partial credit. Infrastructure/unknown/incomplete outcomes are recoverable FAILED with null verdict/score, never Wrong Answer. Student cancellation is disabled; privileged cancellation is pre-handoff only. Old legacy pending parent state and overwrite-style rerun are not target behavior.  
 **Failures:** duplicate idempotency key with changed payload, queue/Judge0 failure, missing/duplicate token, partial batch, late/stale callback, concurrent rejudge, invalid context/version.  
 **Acceptance:** trusted worker only sets verdict; runs are version-pinned and preserved; replay/rejudge does not consume another Student attempt; infrastructure failure cannot masquerade as a code verdict.  
-**QA:** FSM-QA-025–032. **Decisions:** FSM-D06/D14–D17; SUB-D05/D13/D14/D18/D20/D24/D28; EVAL-D04/D14/D19/D22.
+**QA:** FSM-QA-025–032. **Decisions:** FSM-D06/D14–D17; SUBMIT-D05/D13/D14/D18/D20/D24/D28; EVAL-D04/D14/D19/D22.
 
 ## FSM-F005 — Learning path and room progress
 
