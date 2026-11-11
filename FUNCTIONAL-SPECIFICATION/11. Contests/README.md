@@ -159,7 +159,7 @@ Do not guess the missing relationship or use creator identity as a substitute fo
 | 11.3 — Contest Scoring | Problem score, weighted Contest score, total-score aggregation/finalization | [Scoring](./11.3%20Contest%20Scoring/README.md) |
 | 11.4 — Contest Penalty | Penalty input, calculation, storage and recomputation | [Penalty](./11.4%20Contest%20Penalty/README.md) |
 | 11.5 — Contest Ranking | Rank calculation, standings, leaderboard visibility | [Ranking](./11.5%20Contest%20Ranking/README.md) |
-| 11.6 — Contest Tie Breaking | Tie detection, tie-break application, final rank handling | [Tie Breaking](./11.6%20Contest%20Tie Breaking/README.md) |
+| 11.6 — Contest Tie Breaking | Tie detection, tie-break application, final rank handling | [Tie Breaking](./11.6%20Contest%20Tie%20Breaking/README.md) |
 
 **Historical numbering note:** the old-code report's six sections use a different decomposition from the six current target subfolders. Current target folder names/function IDs are authoritative; the historical mapping is traceability only.
 
