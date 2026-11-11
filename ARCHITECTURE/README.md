@@ -20,6 +20,10 @@ Adopt a **modular monolith with separately deployable asynchronous workers and a
 10. [Implementation Roadmap](./10-IMPLEMENTATION-ROADMAP.md)
 11. [Open Decisions and Approval Checklist](./11-OPEN-DECISIONS.md)
 
+## Infrastructure deployment blueprint
+
+For the practical AWS demo/first-college configuration, see [`STARTER-INFRASTRUCTURE/`](../STARTER-INFRASTRUCTURE/README.md). The infrastructure pack translates the logical architecture here into selected AWS services, starter settings, network, database and object-storage configuration, queue/cache setup, security, backups, provisioning steps and scaling controls.
+
 ## Source repositories
 
 - [Functional specifications and architecture reviews](https://github.com/dezprox25/dezolver-documents)
