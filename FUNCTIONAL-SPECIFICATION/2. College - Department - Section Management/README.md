@@ -932,7 +932,8 @@ QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. C
 - [ ] Onboarding, College, Department, Section, HOD assignment, and hierarchy validation functions are specified.
 - [ ] Input fields, source types, validation and field-level uncertainty are documented.
 - [ ] Main flows, data/state changes, success, failure, alternate flows, and edge cases are covered.
-- [x] ORG-D01–ORG-D42 have an adopted product baseline.\n- [ ] Required schema migrations and canonical RBAC/Module 1–18 contracts are implemented and verified.
+- [x] ORG-D01–ORG-D42 have an adopted product baseline.
+- [ ] Required schema migrations and canonical RBAC/Module 1–18 contracts are implemented and verified.
 - [ ] Acceptance criteria are observable.
 - [ ] QA tests include preconditions, steps, expected results and traceability.
 - [ ] Dependencies to Modules 1, 3, 4, 10, 13, 15, 17, 18 are documented.
@@ -947,6 +948,9 @@ QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. C
 - [Page-to-DB Mapping v2](../../docs/source-text/Page%20-%20DB%20Mapping%20v2.md)
 - [RBAC](../../docs/source-text/RBAC.md)
 - [Schema](../../docs/source-text/scheema.md)
-- [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)\n- [Adopted Module 2 decisions](./ADOPTED-DECISIONS.md)\n- [Legacy Module 02 forensic README](../../../functional-spec-from-old%20code/module-02-org/README.md)\n- [Legacy Module 02 forensic specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md)
+- [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)
+- [Adopted Module 2 decisions](./ADOPTED-DECISIONS.md)
+- [Legacy Module 02 forensic README](../../../functional-spec-from-old%20code/module-02-org/README.md)
+- [Legacy Module 02 forensic specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md)
 
 **Review gate:** Module 2 product baseline ORG-D01–ORG-D42 is adopted. This document commit does not mean schema migrations, RBAC updates, APIs, UI, or dependent-module contracts have been implemented or tested.

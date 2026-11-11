@@ -760,7 +760,12 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 8. Treat integrity signals as disclosed review evidence only.
 9. Integrate Modules 13/15/16/17/18 for notifications, audit, analytics, state and recovery.
 
-## 24. Function-level specification and QA companion\n\n- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.\n- [QA Test Cases](./QA-TEST-CASES.md) — 188 scenarios ASMT-QA-001–ASMT-QA-188.\n\n## 25. Source references
+## 24. Function-level specification and QA companion
+
+- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.
+- [QA Test Cases](./QA-TEST-CASES.md) — 188 scenarios ASMT-QA-001–ASMT-QA-188.
+
+## 25. Source references
 
 ### Conceptual source documents
 - Business Flow v2: `docs/source-text/Business Flow v2.md`
