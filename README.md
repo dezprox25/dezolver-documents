@@ -17,6 +17,10 @@ DEZOLVER is a multi-tenant academic coding and learning platform. This repositor
 - [Demo seed data](./IMPLEMENTATION/demo/002_demo_seed.sql)
 - [Product decision baseline, 11 November 2026](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)
 
+## Legacy specification archive
+
+The [legacy forensic archive index](./functional-spec-from-old%20code/INDEX.md) preserves prior Module 01–18 documentation and implementation observations. Treat it as historical evidence only; the current target behavior is governed by the active `FUNCTIONAL-SPECIFICATION/` modules and the dated Product Decision Baseline.
+
 ## Repository conventions
 
 - Functional specifications define target behavior; source extracts preserve supplied evidence.

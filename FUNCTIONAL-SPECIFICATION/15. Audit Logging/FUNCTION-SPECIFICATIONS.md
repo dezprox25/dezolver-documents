@@ -56,7 +56,7 @@ The old frontend platform/audit route only admits platform_admin and platform_mo
 
 ## AUD-F001 — Record a sensitive action
 
-**Evidence/status:** Source-confirmed audit intent; AUD-D02 coverage governance and AUD-D03 success/classified-failure rules adopted; exact event names/triggers and outcome representation remain to be specified; archived write instrumentation is historical evidence only.  
+**Evidence/status:** Source-confirmed audit intent; AUD-D02 coverage governance and AUD-D03 success/classified-failure rules adopted; exact owner event names/triggers and technical enforcement remain to be implemented; the dedicated outcome enum is adopted under AUD-D21; archived write instrumentation is historical evidence only.  
 **Actors:** Authenticated user, service/system actor, controller/service producing a sensitive action.  
 **Entry:** Successful or failed operation requiring an audit event.
 

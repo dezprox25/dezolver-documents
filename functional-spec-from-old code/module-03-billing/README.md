@@ -17,7 +17,7 @@ docs/functional-spec/module-03-billing/
 ```
 
 - **Detailed Functional Specification:** [`SPECIFICATION.md`](./SPECIFICATION.md)
-- **Authoring Standard:** [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](../../FUNCTIONAL-SPECIFICATION-STANDARD.md)
+- **Authoring Standard:** [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](../FUNCTIONAL-SPECIFICATION-STANDARD.md)
 - **Master Index & Registry:** [`INDEX.md`](../INDEX.md)
 
 ---

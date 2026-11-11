@@ -1,7 +1,7 @@
 # DEZOLVER — FUNCTIONAL SPECIFICATION MASTER RECONSTRUCTION INDEX
 
 **Platform:** Dezolver v2.0.0 (Multi-Tenant Technical Learning & Assessment Platform)  
-**Authoring Standard:** [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](../../FUNCTIONAL-SPECIFICATION-STANDARD.md) (`DEZ-STD-FS-001`)  
+**Authoring Standard:** [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](./FUNCTIONAL-SPECIFICATION-STANDARD.md) (`DEZ-STD-FS-001`)  
 **Investigation Standard:** Strict Source-Code Forensics (`src/`, `prisma/`, `frontend/src/`)  
 **Current Phase:** Phase One Complete — All 18 Core Modules Reconstructed & Master Registry Finalized  
 
@@ -13,7 +13,7 @@ The 18 core modules of the Dezolver platform are reconstructed strictly sequenti
 
 | Module # | Module Title & Domain | Directory Path | Primary Specification Document | Status | Gate Approval Date |
 |:---:|---|---|---|:---:|:---:|
-| **00** | **Functional Specification Authoring Standard** | `docs/functional-spec/` | [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](../../FUNCTIONAL-SPECIFICATION-STANDARD.md) | `CONFIRMED / APPROVED` | November 2026 |
+| **00** | **Functional Specification Authoring Standard** | `docs/functional-spec/` | [`FUNCTIONAL-SPECIFICATION-STANDARD.md`](./FUNCTIONAL-SPECIFICATION-STANDARD.md) | `CONFIRMED / APPROVED` | November 2026 |
 | **01** | **Authentication & User Lifecycle** | [`module-01-auth/`](./module-01-auth/) | [`SPECIFICATION.md`](./module-01-auth/SPECIFICATION.md) | `COMPLETED & VERIFIED` | November 2026 |
 | **02** | **College / Department / Section Management** | [`module-02-org/`](./module-02-org/) | [`SPECIFICATION.md`](./module-02-org/SPECIFICATION.md) | `COMPLETED & VERIFIED` | November 2026 |
 | **03** | **Subscription & Seat Management** | [`module-03-billing/`](./module-03-billing/) | [`SPECIFICATION.md`](./module-03-billing/SPECIFICATION.md) | `COMPLETED & VERIFIED` | November 2026 |
