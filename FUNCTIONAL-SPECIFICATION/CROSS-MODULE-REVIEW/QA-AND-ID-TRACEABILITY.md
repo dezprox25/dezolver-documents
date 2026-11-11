@@ -111,12 +111,11 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 ### 7.2 Exact collision and count effect
 
-- Decision collisions: `SUB-D01–SUB-D28` — 28 overlapping identifier strings.
-- QA collisions: `SUB-QA-001–SUB-QA-132` — 132 overlapping identifier strings.
-- Current module QA inventory: 2,523 test cases.
-- Current distinct bare QA ID strings in this repository: 2,523.
-- After an approved and complete Module 6 rename: 2,523 distinct bare QA ID strings, assuming the full repository and any connected test-management system are updated and no other collisions are introduced.
-- The inventory count remains 2,523; renaming does not add, remove, pass, or execute tests.
+- Original decision collisions: 28; repository documentation collisions remaining: 0.
+- Original QA collisions: 132; repository documentation collisions remaining: 0.
+- Current module QA inventory: 2,523 test cases; current distinct QA identifiers in this repository: 2,523.
+- The namespace change does not add, remove, pass or execute tests.
+- External test-management systems were not available for verification and still require a separate mapping/export.
 
 ### 7.3 Cross-reference ownership map
 
@@ -127,12 +126,12 @@ Verified owner/cross-reference changes are listed below. The migration has been 
 | Module 6 `ADOPTED-DECISIONS.md` | `SUBMIT-D01–SUBMIT-D28` | Module 6 submission/Judge0 decisions | Updated and verified |
 | Module 6 `QA-TEST-CASES.md` | `SUBMIT-QA-001–180` | Module 6 submission/Judge0 QA cases | Updated and verified; 180 cases retained |
 | Module 6 `README.md` | `SUBMIT-D01–D28` | Module 6 target-decision trace and overview | Updated and verified |
-| `17. Functional State Machines/FUNCTION-SPECIFICATIONS.md`, FSM-F004 | `SUB-D05/D13/D14/D18/D20/D24/D28` | Module 6 submission lifecycle, processing, cancellation, rejudge, events and attempt atomicity | Updated to corresponding `SUBMIT-D` references |
-| `18. Edge Cases & Failure Handling/FUNCTION-SPECIFICATIONS.md`, ERR-F003 | `SUB-D10/D28` | Module 6 submission idempotency and attempt replay | Updated to `SUBMIT-D10/D28`; Module 3 `SUB-D34` preserved |
-| Same file, ERR-F004 | `SUB-D22` | Module 6 submission rate/fairness limits | Updated to `SUBMIT-D22` |
-| Same file, ERR-F005 | `SUB-D22` | Module 6 weighted fair scheduling for code submissions | Change to `SUBMIT-D22` |
-| Same file, ERR-F009 | `SUB-D11/D12` | Module 6 Judge0 retry/deadline/polling contract | Updated to `SUBMIT-D11/D12`; Module 3 `SUB-D30/D31/D34` preserved |
-| Same file, ERR-F012 | `SUB-D19` and `SUB-D38` | Module 6 academic source/history retention and Module 3 financial/subscription retention, respectively | Updated Module 6 reference to `SUBMIT-D19`; Module 3 `SUB-D38` preserved |
+| `17. Functional State Machines/FUNCTION-SPECIFICATIONS.md`, FSM-F004 | `SUBMIT-D05/D13/D14/D18/D20/D24/D28` | Module 6 submission lifecycle, processing, cancellation, rejudge, events and attempt atomicity | Updated and verified |
+| `18. Edge Cases & Failure Handling/FUNCTION-SPECIFICATIONS.md`, ERR-F003 | `SUBMIT-D10/D28` | Module 6 submission idempotency and attempt replay | Updated to `SUBMIT-D10/D28`; Module 3 `SUB-D34` preserved |
+| Same file, ERR-F004 | `SUBMIT-D22` | Module 6 submission rate/fairness limits | Updated to `SUBMIT-D22` |
+| Same file, ERR-F005 | `SUBMIT-D22` | Module 6 weighted fair scheduling for code submissions | Updated and verified |
+| Same file, ERR-F009 | `SUBMIT-D11/D12` | Module 6 Judge0 retry/deadline/polling contract | Updated to `SUBMIT-D11/D12`; Module 3 `SUB-D30/D31/D34` preserved |
+| Same file, ERR-F012 | `SUBMIT-D19` and `SUB-D38` | Module 6 academic source/history retention and Module 3 financial/subscription retention, respectively | Updated Module 6 reference to `SUBMIT-D19`; Module 3 `SUB-D38` preserved |
 | `15. Audit Logging/FUNCTION-SPECIFICATIONS.md` | `SUB-D31/SUB-D37` | Module 3 failed/timed-out payment coverage and financial audit catalogue | Keep as Module 3 `SUB-D`; do not rename |
 | `15. Audit Logging/QA-TEST-CASES.md` | `SUB-D31/SUB-D37` | Module 3 payment-attempt audit coverage and metadata privacy | Keep as Module 3 `SUB-D`; do not rename |
 | `15. Audit Logging/README.md` | `SUB-D31/SUB-D37` | Module 3 financial audit ownership | Keep as Module 3 `SUB-D`; do not rename |
@@ -149,7 +148,7 @@ Verified findings:
 - Module 15 contains `SUB-D31/SUB-D37` references owned by **Module 3**. These must remain unchanged.
 - Module 17's FSM-F001, FSM-F007 and FSM-F015 `SUB-D` references are owned by **Module 3** and must remain unchanged.
 - No external `SUB-QA-###` cross-references were found outside the Module 3 owner file and this migration record. Module 6 QA references now use `SUBMIT-QA-###`.
-- Modules 7–9, 10–14 and 16 did not contain direct `SUB-D` or `SUB-QA` references in the scanned files. Their integration links are primarily through function/event/owner contracts and must still be checked after the rename with a repository-wide search.
+- Modules 7–9, 10–14 and 16 had no direct Module 6 SUB references in the scanned owner documents. Integration links remain through function/event/owner contracts.
 - No external test-management system or exported reports were available in this repository scan. They remain a pre-cutover verification dependency.
 
 ### 7.5 Controlled migration procedure

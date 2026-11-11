@@ -24,15 +24,15 @@
 | 7 — Evaluation | EVAL-D01–D27 adopted | Result/run persistence, hidden-data projections, Module 5/6 integration | Adopted baseline / integration-blocked |
 | 8 — Labs | LAB-D01–D38 adopted | LabAssignmentRevision, LabSection, attempt/version linkage and score history | Adopted baseline / schema-blocked |
 | 9 — Assessments | ASMT-D01–D36 adopted | AssessmentRevision/Attempt, section, score/history/integrity and Module 6/7 integration | Adopted baseline / schema-blocked |
-| 10 — Groups | GRP-D01–D17 open/deferred | Manager-to-Group scope, membership lifecycle/history, Finance visibility | Decision-blocked |
-| 11 — Contests | CON-D01–D28 open | Scope, registration, group participation, submission linkage, scoring/penalty/ranking/tie and paid entry | Decision-blocked |
-| 12 — Certificates | CERT-D01–D28 open | Eligibility, issue/reissue, template lifecycle, PDF/QR, verification and retention | Decision-blocked |
-| 13 — Notifications | NOTIF-D01–D28 open | Event trigger/recipient/channel, delivery/retry, dedupe and event envelope | Decision-blocked |
-| 14 — Support Tickets | TICKET-D01–D23 open | Lifecycle, actor rights, assignment, internal comments, SLA and retention | Decision-blocked |
-| 15 — Audit Logging | AUD-D01–D21 adopted | Canonical fields, coverage governance, classified failures, actor/subject/target attribution, target-resource visibility and strict per-event metadata allowlist/default-deny policy adopted; exact event metadata manifests, numeric size limits, key/envelope encoding, scope persistence/history, outcome representation, durability, viewer masking and retention remain | Decision-blocked; platform-critical |
-| 16 — Student Analytics | ANA-D01–D23 open | Metrics, progress/roadmap model, rating, privacy and aggregation | Decision-blocked |
+| 10 — Groups | 17 adopted in Product Decision Baseline 2026-11-11 | Manager-to-Group scope, membership lifecycle/history, Finance visibility | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 11 — Contests | 28 adopted in Product Decision Baseline 2026-11-11 | Scope, registration, group participation, submission linkage, scoring/penalty/ranking/tie and paid entry | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 12 — Certificates | 28 adopted in Product Decision Baseline 2026-11-11 | Eligibility, issue/reissue, template lifecycle, PDF/QR, verification and retention | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 13 — Notifications | 28 adopted in Product Decision Baseline 2026-11-11 | Event trigger/recipient/channel, delivery/retry, dedupe and event envelope | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 14 — Support Tickets | 23 adopted in Product Decision Baseline 2026-11-11 | Lifecycle, actor rights, assignment, internal comments, SLA and retention | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 15 — Audit Logging | AUD-D01–D21 adopted | Canonical fields, coverage governance, classified failures, actor/subject/target attribution, target-resource visibility and strict per-event metadata allowlist/default-deny policy adopted; exact event metadata manifests, numeric size limits, key/envelope encoding, scope persistence/history, outcome representation, durability, viewer masking and retention remain | Decision-blocked; platform-critical | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 16 — Student Analytics | 23 adopted in Product Decision Baseline 2026-11-11 | Metrics, progress/roadmap model, rating, privacy and aggregation | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
 | 17 — State Machines | FSM-D01–D25 open | Transition catalogues, target fields, history, reversal and owner side effects | Decision-blocked; cross-cutting |
-| 18 — Edge Cases | ERR-D01–D32 open | Error, idempotency, Redis, quotas, fairness, outbox/DLQ, provider and frontend retry contracts | Decision-blocked; cross-cutting |
+| 18 — Edge Cases | 32 adopted in Product Decision Baseline 2026-11-11 | Error, idempotency, Redis, quotas, fairness, outbox/DLQ, provider and frontend retry contracts | Decision-blocked; cross-cutting | Decision adopted; owner-spec synchronization, schema and implementation remain 
 
 ## 3. Suggested dependency order
 
@@ -137,7 +137,7 @@ This review does not approve options in those registers.
 
 ### 7.1 Correct current baseline
 
-The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 open/deferred decision rows in Modules 10–18**. The original 132 overlapping QA identifier strings have been removed in repository documentation by retaining Module 3 SUB-QA and migrating Module 6 to SUBMIT-QA. The repository now has 2,523 distinct QA IDs; no QA case was executed.
+The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 newly adopted decision rows across Modules 10–18** (plus the new AUD-D21 outcome-field decision). The original 132 overlapping QA identifier strings have been removed in repository documentation by retaining Module 3 SUB-QA and migrating Module 6 to SUBMIT-QA. The repository now has 2,523 distinct QA IDs; no QA case was executed.
 
 These are documentation inventory measures only. They do not indicate implementation or test completion.
 
@@ -148,7 +148,7 @@ These are documentation inventory measures only. They do not indicate implementa
 | CMR-P0-01 — Identity/membership | Target rules consolidated in Entity Schema Alignment §7 | Owner-approved relational model, membership status lifecycle, legacy data migration/backfill, active-context/session model, indexes/FKs and implementation tests |
 | CMR-P0-02 — Canonical RBAC | Authorization rules consolidated in RBAC/Page/DB Alignment §7 | Complete resource/action/scope/field-projection matrix, owner reconciliation for open modules, API policy implementation and security tests |
 | CMR-P0-03 — Shared events/outbox | Proposed architecture documented in Event/State/Resilience §6 | Product/architecture approval, final envelope/schema, producer atomicity, consumer dedupe/ack, M18 recovery policy, migrations and cross-module tests |
-| CMR-P0-04 — Audit contract | AUD-D01–D06 adopted; event durability/context gaps documented | AUD-D07–D20 decisions, producer catalogues/allowlists, audit-specific failure policy, scope history/context encoding and implementation |
+| CMR-P0-04 — Audit contract | AUD-D01–D21 adopted, including outcome and durability defaults | Owner event manifests, schema migration, scope-history implementation, immutable storage/KMS, privacy enforcement and QA |
 | CMR-P0-05 — M3/M6 ID collision | Collision and safe migration proposal documented in QA traceability review | Owner-approved full namespace mapping; update every reference atomically and verify no duplicate identifiers |
 | CMR-P0-06 — Academic schema | Missing adopted target entities/fields inventoried | Approved ERD, field/cardinality/constraint decisions, migrations/backfill and integration tests |
 

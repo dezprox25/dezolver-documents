@@ -69,17 +69,17 @@ The schema is a transcription of the conceptual ER diagram. Page–DB Mapping re
 | 7 — Evaluation | 25 | 200 | 27 adopted | Run/result persistence and Module 5/6 integration required |
 | 8 — Labs | 20 | 188 | 38 adopted | Revision, audience, attempt and score-history schema required |
 | 9 — Assessments | 22 | 188 | 36 adopted | Revision, attempt, score-history and result-release schema required |
-| 10 — Groups | 11 | 140 | 17 open/deferred | Manager-to-Group scope and membership lifecycle unresolved |
-| 11 — Contests | 7 core + six submodules | 148 | 28 open | Scope, registration, submission, scoring and ranking unresolved |
-| 12 — Certificates | 9 | 88 | 28 open | Eligibility, issue/reissue, template and verification unresolved |
-| 13 — Notifications | 9 | 90 | 28 open | Trigger, recipient, channel, delivery and event-envelope unresolved |
-| 14 — Support Tickets | 13 | 117 | 23 open | Lifecycle, assignment, comments, SLA and retention unresolved |
-| 15 — Audit Logging | 13 | 123 | 14 open | AUD-D01–D06 adopt canonical fields, coverage governance, classified-failure coverage, actor/subject/target attribution, target-resource visibility scope and strict per-event metadata allowlist/default deny; exact owner event manifests, key/size contracts, scope persistence/history, event-context encoding, durability and retention unresolved |
-| 16 — Student Analytics | 14 | 129 | 23 open | Metrics, roadmap/progress model, rating and privacy unresolved |
-| 17 — State Machines | 15 | 130 | 25 open | Transition catalogues, history and owner contracts unresolved |
-| 18 — Edge Cases | 12 | 132 | 32 open | Error, retry, outbox, idempotency and recovery policies unresolved |
+| 10 — Groups | 11 | 140 | 17 adopted in canonical baseline | Manager-to-Group scope, membership history and archive rules selected; schema/API/QA synchronization pending |
+| 11 — Contests | 7 core + six submodules | 148 | 28 adopted in canonical baseline | Scope, registration, individual participation, scoring, ranking and release defaults selected; schema/API/QA sync pending |
+| 12 — Certificates | 9 | 88 | 28 adopted in canonical baseline | Eligibility, manual issuance, template lifecycle, PDF and verification defaults selected; schema/API/QA sync pending |
+| 13 — Notifications | 9 | 90 | 28 adopted in canonical baseline | Trigger, recipients, channels, delivery, dedupe and retention defaults selected; schema/API/QA sync pending |
+| 14 — Support Tickets | 13 | 117 | 23 adopted in canonical baseline | Lifecycle, assignment, comments, SLA, attachments and retention defaults selected; schema/API/QA sync pending |
+| 15 — Audit Logging | 13 | 123 | AUD-D01–D21 adopted | AUD-D01–D21 adopted, including required outcome; physical schema, producer manifests, immutable storage and runtime controls pending |
+| 16 — Student Analytics | 14 | 129 | 23 adopted in canonical baseline | Metric scope, roadmap/progress, privacy, retention and ranking defaults selected; schema/API/QA sync pending |
+| 17 — State Machines | 15 | 130 | 25 adopted in canonical baseline | Transition, history, concurrency, outbox and legacy-state migration defaults selected; implementation pending |
+| 18 — Edge Cases | 12 | 132 | 32 adopted in canonical baseline | Error, idempotency, retry, queue, dependency and recovery defaults selected; implementation pending |
 
-Modules 1–9 retain 301 adopted decision rows. The 218 decision items previously open/deferred across Modules 10–18 are selected in the Product Decision Baseline dated 11 November 2026, which also adds AUD-D21. This is product direction, not proof that owner specs, schema migrations, APIs, code, security controls or QA have shipped. The baseline is canonical until each owner document is synchronized.
+Modules 1–9 retain 301 adopted decision rows. All 218 decision items previously open/deferred across Modules 10–18 are selected in the Product Decision Baseline dated 11 November 2026, with AUD-D21 added for the RBAC outcome field. The baseline is canonical; individual owner function/API/QA documents still require detailed synchronization. This is not proof that schema migrations, APIs, code, security controls or QA have shipped.
 
 ## 6. Detailed review registers
 
@@ -109,6 +109,6 @@ Modules 1–9 retain 301 adopted decision rows. The 218 decision items previousl
 
 **Overall status: NOT IMPLEMENTATION-READY.**
 
-The adopted direction in Modules 1–9 is a useful product baseline, but implementation needs the identity/membership contract, canonical RBAC, domain schema deltas, durable event/outbox/audit contract and identifier collision resolved first. Modules 10–18 require their remaining owner decisions before their target behavior is treated as approved.
+The adopted direction in Modules 1–18 is a product baseline. Implementation still needs identity/membership and RBAC contracts, domain schema deltas, durable event/outbox/audit design, owner-spec synchronization, migrations, security review and executed QA evidence.
 
-The immediate next step is to close shared P0 contracts, then allow each owning module to close its decisions and schema migrations in dependency order. This review does not approve any new product behavior.
+The immediate next step is to synchronize owner function/API/QA specifications to the adopted baseline and then complete schema migrations and implementation in dependency order.
