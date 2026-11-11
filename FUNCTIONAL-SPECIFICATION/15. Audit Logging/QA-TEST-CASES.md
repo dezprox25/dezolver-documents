@@ -167,3 +167,13 @@
 - **AUD-D07–D20 remain open product decisions:** durability, deduplication, integrity, retention, export, query/UI behavior, taxonomy, IP/user-agent policy, viewer masking, shared event contract, logging separation, impersonation linkage and audit-of-audit requirements.
 - Until then, tests whose expected outcome depends on open decisions are **blocked / policy-dependent**, not failed and not approved.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.
+
+
+## Outcome field coverage — AUD-D21
+
+| Test ID | Function | Scenario / steps | Expected result | Trace |
+|---|---|---|---|---|
+| AUD-QA-124 | F001 | Persist a successful catalogue-required event | Dedicated outcome column contains SUCCESS; no metadata-only substitute | AUD-D03/D21 |
+| AUD-QA-125 | F001 | Persist an owner-classified denied operation | Dedicated outcome column contains DENIED | AUD-D03/D21 |
+| AUD-QA-126 | F001 | Persist a classified failed operation or processing error | Dedicated outcome is FAILURE or ERROR according to the owner-classified result; never null | AUD-D03/D21 |
+| AUD-QA-127 | F001 | Attempt to persist an unsupported outcome or omit outcome | Database/API validation rejects the event; no row is stored without the required enum | AUD-D21 |

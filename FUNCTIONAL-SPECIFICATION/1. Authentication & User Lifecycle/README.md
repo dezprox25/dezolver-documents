@@ -507,7 +507,7 @@ AUTH-D01, D12; role/permission conflict for Manager User Management; shared deni
 ### AUTH-F003 — Sign out / end current session
 
 **Requirement status:** Derived from session lifecycle need and RefreshSession schema; UI not source-mapped.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D08/AUTH-D15 adopted; current-session revocation implementation and UX remain engineering details.  
 **Primary actor:** Authenticated user.
 
 **Supporting/system actor(s):** Authentication/session subsystem.
@@ -576,7 +576,7 @@ AUTH-D08, AUTH-D15; UI placement and current-session representation.
 ### AUTH-F004 — Refresh/renew session
 
 **Requirement status:** RefreshSession schema source-confirmed; renewal workflow not specified.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D08/AUTH-D13 adopted; rotation, reuse detection and client refresh mechanics remain engineering details.  
 **Primary actor:** System/user.
 
 **Supporting/system actor(s):** Authentication/session service.
@@ -719,7 +719,7 @@ AUTH-D01, D11, D12, D16; field visibility and list behavior.
 ### AUTH-F006 — Create/provision user
 
 **Requirement status:** RBAC/page mapping supports user-management create permissions for selected roles; actual provisioning flow is not specified.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D01/AUTH-D04/AUTH-D05/AUTH-D12/AUTH-D17 adopted; invitation/provisioning implementation remains gated by Module 2/3/13.  
 **Primary actors:** SUPER_ADMIN; Finance/HOD conditional by matrix.  
 **Supporting actors:** College onboarding/Module 2/3, Notifications Module 13.
 
@@ -824,7 +824,7 @@ AUTH-D01, D04, D05, D11, D12, D17; invitation and account activation.
 - User Update permission and field-level allow-list are approved; Manager rights remain blocked by AUTH-D12 until resolved.
 
 **Requirement status:** RBAC permission matrix and user page mapping source-confirmed; editable fields not defined.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D12/AUTH-D17/AUTH-D23 adopted; field-level permissions and membership-scope enforcement remain implementation requirements.  
 **Primary actors:** SUPER_ADMIN, HOD; Finance/Manager conditional; Student own profile is AUTH-F010.
 
 **Supporting/system actor(s):** User Management service; organization/scope provider; Module 15 audit subsystem.
@@ -895,7 +895,7 @@ AUTH-D12, D16, D17; field-level edit matrix, concurrency.
 ### AUTH-F008 — Assign/change role and organization scope
 
 **Requirement status:** User schema/RBAC scope source-confirmed; workflow and authority TBD.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D01/AUTH-D13 adopted; session invalidation and active-membership resolution remain engineering requirements.  
 **Primary actor:** Authorized administrator TBD.
 
 **Supporting/system actor(s):** User Management service; Module 2 organization hierarchy; Module 15 audit subsystem.
@@ -979,7 +979,7 @@ AUTH-D01, D11, D12, D13, D18; authority matrix and assignment audit.
 - The requested transition is approved in AUTH-D09/D10 and the canonical Module 17 state machine.
 
 **Requirement status:** Status enum and `isActive` field source-confirmed; lifecycle behavior TBD.  
-**Specification status:** Decision required.  
+**Specification status:** Product decisions AUTH-D09/AUTH-D10/AUTH-D18/AUTH-D23 adopted; retention/restore details remain delegated to owner modules.  
 **Primary actor:** Authorized administrator TBD.
 
 **Supporting/system actor(s):** User Management service; session service; Module 17 state machine; Module 15 audit subsystem.
@@ -1198,7 +1198,7 @@ AUTH-D03–D06, D08, D13, D17.
 - Supported method, actor authority, and recovery policy are approved.
 
 **Requirement status:** MFA fields source-confirmed; workflow not source-specified.  
-**Specification status:** Decision required.
+**Specification status:** MFA policy AUTH-D07 approved and deferred from the demo; enrollment, challenge and recovery design remains a production security task.
 
 **Primary actor(s):** User/account holder; authorized administrator only if approved.
 **Supporting/system actor(s):** Authentication/MFA service; security/audit subsystem.

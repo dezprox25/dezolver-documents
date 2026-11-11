@@ -1,6 +1,6 @@
 # Module 15 — Audit Logging: Function-Level Specifications
 
-**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.9 | **Status:** Detailed draft; decision-dependent behavior open  
+**Document ID:** AUDIT-FS-FUNCTIONS-001 | **Version:** 0.9 | **Status:** Product decision baseline AUD-D01–D21 adopted; implementation and owner-event manifest dependencies remain  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA test cases](./QA-TEST-CASES.md)
 
@@ -34,7 +34,7 @@
 
 | Target function / concern | Legacy source evidence | Target boundary / decision gate |
 |---|---|---|
-| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads action metadata and writes after successful handler emission. | AUD-D02 adopts a central baseline plus owner catalogues. AUD-D03 now requires every successful catalogue-required action and only explicitly module-classified failures (including AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts). Generic 4xx/5xx are not automatically logged; outcome/event envelope contract remains AUD-D17. |
+| AUD-F001 / F002 event write | AuditAction decorator and global AuditInterceptor are present. The interceptor reads action metadata and writes after successful handler emission. | AUD-D02 adopts a central baseline plus owner catalogues. AUD-D03 now requires every successful catalogue-required action and only explicitly module-classified failures (including AUTH-D15 failed login and SUB-D31/SUB-D37 failed/timed-out payment attempts). Generic 4xx/5xx are not automatically logged; outcome is the dedicated AUD-D21 field; event envelope uses AUD-D17. |
 | AUD-F002 actor/target/context | Interceptor derives actor from req.principal, but does not set resourceType/resourceId and hardcodes metadata to {}. | AUD-D04 adopts actual initiating principal as actor, impersonated person as a separate subject in event context, and affected resource as independent target; no subjectId column is added. Exact context encoding/allowlist remains AUD-D06/D17. |
 | AUD-F010 failure/durability | Write is fire-and-forget and insert errors are swallowed; the interceptor tap callback runs on successful emissions rather than thrown request errors. | Business-operation failure coverage is governed by adopted AUD-D03; audit-store durability, retry, and visibility remain open under AUD-D07/D08/D18. Preserve LAB-D35 as a Lab-only fail-closed rule. |
 | AUD-F011 redaction | LogRedact and redactFields exist, but the audit interceptor does not inspect their metadata or invoke the redaction helper. | Do not treat legacy decorator presence as functioning redaction. AUD-D06. |
@@ -46,7 +46,7 @@
 | AUD-F009 authorization/scope | Legacy backend read:audit belongs to college_admin, platform_moderator, platform_admin; all except platform_admin are tenant-filtered. Legacy frontend route admits only platform_admin and platform_moderator. | Current target roles/scopes are different; target AuditLog schema has no tenantId field. Do not reuse old role gates or tenant predicate. AUD-D05. |
 | AUD-F013 export/retention | Earlier forensic report says no export, automatic retention/archive/purge, or external SIEM feature was found. | Reported absence does not choose a target feature or policy. AUD-D09/D10/D11/D18/D20. |
 
-The conceptual target AuditLog field names are adopted under AUD-D01: actorId, targetId, targetType, and createdAt are canonical. The archived backend AuditEntry instead uses actorUserId, resourceId, resourceType, and occurredAt; any migration/integration translation must be explicit. The target schema does not define tenantId or a dedicated outcome/result field. Scope, actor/subject semantics, outcome representation, privacy, and event-contract details remain governed by AUD-D03–D05, AUD-D15, AUD-D17, and AUD-D19.
+The conceptual target AuditLog field names are adopted under AUD-D01: actorId, targetId, targetType, and createdAt are canonical. The archived backend AuditEntry instead uses actorUserId, resourceId, resourceType, and occurredAt; any migration/integration translation must be explicit. The source schema does not define tenantId or outcome. AUD-D21 adds the dedicated outcome field to the target model; AUD-D17 defines the versioned envelope and correlation context.
 
 The old backend returns { items, nextCursor }, but the legacy envelope interceptor requires { items, pagination } before producing a paginated envelope. The legacy frontend service expects an array at res.data.data and separate pagination at res.data.pagination. This is a historical contract defect, not a target API response shape.
 
@@ -79,7 +79,7 @@ Record an event that can answer who performed what action, against which target,
 | metadata | JSON context governed by adopted AUD-D06: strict per-event allowlist/default deny; only owner-approved keys and value shapes/types may persist. Prohibited secrets/raw request bodies are excluded. Exact per-event manifests, numeric size/nesting limits, and overflow/reject-versus-omit behavior remain technical deliverables under AUD-D06/D17. |
 | ipAddress | Schema field; trusted proxy extraction TBD |
 | userAgent | Schema field; truncation/retention TBD |
-| outcome/result | RBAC document suggests status/result is relevant; schema does not include a dedicated result column; placement TBD |
+| outcome | Required target field under AUD-D21; enum SUCCESS, FAILURE, DENIED, ERROR; required on every persisted event. This is a target schema delta, not present in the source extract. |
 
 ### Candidate main flow
 1. A sensitive operation begins.
@@ -97,7 +97,7 @@ Record an event that can answer who performed what action, against which target,
 ### Success / failure
 - Each successful operation classified as audit-required must produce its defined audit event.
 - A failed operation produces an audit event only when its failure condition is explicitly classified as required by the owning module. Failed login (AUTH-D15) and failed/timed-out payment attempts (SUB-D31/SUB-D37) are adopted examples; generic 4xx/5xx are not automatically logged.
-- Outcome representation and acknowledgement contract remain open under AUD-D17; a metadata outcome value may be persisted only where that event's AUD-D06 allowlist explicitly permits it. No result/status column is added by AUD-D03.
+- Persist the required AUD-D21 outcome enum on every event. Do not place outcome only in metadata. A required audit event commits via the AUD-D07 outbox before the business transaction reports success.
 - Audit persistence failure follows AUD-D07/D08 and Module 18.
 
 ### Acceptance criteria
@@ -107,7 +107,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Adopted:** AUD-D02/D03 event coverage and AUD-D04 actor/subject/target separation; AUD-D06 strict per-event metadata allowlist/default deny. **Open:** AUD-D07/D08 durability/deduplication, AUD-D17 shared envelope/outcome representation, and owner-module event manifests.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Adopted:** AUD-D02/D03 event coverage and AUD-D04 actor/subject/target separation; AUD-D06 strict per-event metadata allowlist/default deny. **Adopted:** AUD-D07/D08 durability/deduplication and AUD-D17 envelope/outcome context; owner-module event manifests and implementation evidence remain.
 
 ---
 
@@ -159,7 +159,7 @@ Attach correct identity and resource context to an audit event.
 - Unknown identity/target cases are represented according to policy.
 
 ### QA trace
-AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01/D04 adopted:** canonical target field names and separate actor/subject/target semantics. **Adopted:** AUD-D06 storage allowlist/default-deny policy applies to any subject context. **Open:** AUD-D15 IP/user-agent handling, AUD-D17 exact context key/envelope and anonymous/system actor representation, and AUD-D19 session linkage.
+AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01/D04 adopted:** canonical target field names and separate actor/subject/target semantics. **Adopted:** AUD-D06 storage allowlist/default-deny policy applies to any subject context. **Adopted:** AUD-D15 IP/user-agent policy and AUD-D19 session linkage; anonymous/system actor serialization and implementation evidence remain.
 
 ---
 
