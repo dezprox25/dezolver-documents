@@ -6,6 +6,10 @@ This folder contains developer-facing documentation extracted from the source PD
 
 The architecture decision and implementation blueprint is maintained in [`ARCHITECTURE/`](../ARCHITECTURE/README.md). Start with the architecture ADR, then review system topology, module boundaries, backend/data design, events and resilience, Judge0 execution, security, deployment, roadmap and open approval decisions.
 
+## Starter infrastructure documentation
+
+The AWS demo and first-college deployment blueprint is maintained in [`STARTER-INFRASTRUCTURE/`](../STARTER-INFRASTRUCTURE/README.md). It covers the exact recommended Mumbai-region services, starter resource sizes, account/network setup, ECS compute, PostgreSQL, S3 storage, Valkey, SQS, Judge0, security, backups, step-by-step provisioning, scaling and cost controls.
+
 ## Source document inventory
 
 | Document | Pages | Size | Purpose |
