@@ -1,0 +1,145 @@
+# Document Update Log: Owner Decisions Applied (16–18 November 2026)
+
+**Scope:** every Product Owner decision from Sessions 1–12 (OWN-1.1 … OWN-12.16), plus the approved mechanical fixes (Session 4) and housekeeping (Session 6), applied across the repository.
+**Decision source:** [PRODUCT-DECISION-BASELINE-2026-11-16.md](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md)
+**Method:** six parallel editing passes, each owning a separate set of folders, followed by a central verification pass. `docs/` (source evidence) was not modified. Nothing has been committed to git yet.
+
+---
+
+## 1. Totals
+
+| Measure | Result |
+|---|---|
+| Existing files modified | 99 (`git diff --stat`: 5,755 insertions, 4,225 deletions) |
+| New files | Decision baseline addendum; `IMPLEMENTATION/demo/README.md`; this `BUILD-READINESS/` folder |
+| Relative links checked | 536; **0 broken** after this log was added |
+| Links into the deleted legacy folder | **0**; all replaced with plain-text references to archive commit `3b73b7c` |
+| Leftover "pending F-n" markers | **0** |
+| QA cases | **2,634** (was 2,527); **0 duplicate IDs** |
+
+### QA cases per module (recounted 18 Nov 2026)
+
+| Module | Before | After | Module | Before | After |
+|---|---:|---:|---|---:|---:|
+| 1 Authentication | 68 | 75 | 10 Groups | 140 | 149 |
+| 2 Organisation | 90 | 94 | 11 Contests | 148 | 157 |
+| 3 Subscription & Seats | 132 | 141 | 12 Certificates | 88 | 98 |
+| 4 Course & Enrollment | 180 | 181 | 13 Notifications | 90 | 99 |
+| 5 Problem Management | 200 | 208 | 14 Support Tickets | 117 | 124 |
+| 6 Code Submission | 180 | 194 | 15 Audit Logging | 127 | 131 |
+| 7 Evaluation | 200 | 205 | 16 Student Analytics | 129 | 129 |
+| 8 Labs | 188 | 188 | 17 State Machines | 130 | 136 |
+| 9 Assessments | 188 | 188 | 18 Edge Cases | 132 | 137 |
+
+Obsolete contest-penalty cases (CON-QA-093–102) and TICKET-QA-050 are kept and marked "Not applicable in v1" rather than deleted.
+
+---
+
+## 2. Changes by folder
+
+### ARCHITECTURE/ (12 files)
+- ADR register closed for framework, ORM, queue, workers, Judge0 hosting, hosting, outbox, realtime, cache and frontend (OWN-1.x, 12.1, 12.2). ADR-001 (architecture shape) and ADR-010 (service extraction) remain PROPOSED until the OWN-5.5 sign-offs.
+- Two workers, PostgreSQL queue and outbox, REST polling only, Redis deferred, PostgreSQL 17, Kysely + SQL migrations, SES.
+- Selective audit fail-closed (OWN-3.1); audit gate owner and deadline (OWN-12.13).
+- Render described as the legacy app's host only.
+- Sign-off owners filled in from OWN-5.5.
+
+### STARTER-INFRASTRUCTURE/ (11 files)
+- SQS design replaced by the PostgreSQL queue, with per-College round-robin and bounded concurrency (OWN-3.4, 12.15). The SQS limit conflict (R-C14) is moot.
+- ElastiCache optional and deferred; PostgreSQL 17.
+- **New Judge0 EC2 host design** (§4 of `06`) and Phase 7 provisioning checklist (`08`): private execution subnet, security groups, cgroup v1 host, server settings kept separate from per-submission limits, and monitoring endpoints.
+- SES setup (OWN-10.8, 12.3); Object Lock deferred behind the production gate (OWN-3.5, 12.13).
+- Pilot targets (OWN-5.4).
+- Reference and cost corrections (R-G07, R-G08). The worker-size warning is added, but the sizing values are unchanged (R-G09).
+
+### IMPLEMENTATION/ (3 changed + 1 new)
+- **Demo Pack rewritten** for the expanded demo scope (OWN-2.4):
+  - stack and roles
+  - invitation flow and DEMO/TRIAL entitlements
+  - full API and screen tables for all five roles
+  - result contract, deadlines, recovery, idempotency, limits and Judge0 rules
+- **Demo schema:**
+  - 13 new tables, 5 new enums, a `RECOVERY` run reason
+  - academic batch and GLOBAL scope removed
+  - draft test cases; a contest-reserved flag
+  - publish requires at least one visible case; time limits enforced by checks
+  - immutable published content and audit log
+- **Seed:** all five roles, a DEMO entitlement, and language rows disabled until they are verified against `GET /languages`.
+- **New `demo/README.md`** explains how to apply the files and how to verify the language mapping.
+- **Validation:** checked by script and by hand; **never executed**, because no PostgreSQL is available on this machine.
+
+### FUNCTIONAL-SPECIFICATION/ Modules 1–18 (52 files)
+- **Modules 1–4:**
+  - invitation activation via SES, with acceptance counting as verification
+  - mandatory email; membership statuses; register number
+  - Finance has no Student rights; reactivation and transfer rules
+  - sessions, pagination, Department-seat cap, invite-time seat reservation, DEMO/TRIAL
+  - academic batch dropped; Practice/Course use the latest Problem version
+  - new decisions AUTH-D26–D33, ORG-D43, SUB-D41–D42, COURSE-D41
+- **Modules 5–9:**
+  - draft test cases; no GLOBAL; Section targeting; size limits and ZIP import
+  - time multipliers with the 5 s / 15 s caps; 256000 KB memory; at least one visible case
+  - contest-only visibility
+  - PostgreSQL queue; polling; 24 h idempotency; deadlines and recovery
+  - starter templates; plagiarism out of scope; 2-decimal half-up percentages
+  - result-screen contract and neutral statuses during exams
+  - autosave, disruption attempts, per-Student result release, limits
+  - Module 6 requirement IDs migrated SUB → SUBMIT (80 occurrences); `context`/`contextId` naming adopted
+  - new decisions SUBMIT-D29–D31, EVAL-D28, LAB-D39, ASMT-D37
+- **Modules 10–14:** all 11 November Baseline decisions marked Adopted, plus:
+  - Section-linked Groups and invite codes
+  - contest best-attempt scoring, tie-break, per-problem result entity, finalisation, leaderboard and registration window
+  - penalty sub-module marked not applicable
+  - certificate lifecycle, Department-scoped templates, bulk issue and public verification
+  - SES, scoped announcements and in-app assignment notices
+  - new ticket enums, resolution targets, routing and manual escalation flag
+- **Modules 15–18:** all Baseline decisions marked Adopted, plus:
+  - selective fail-closed audit; audit gate; metadata limits
+  - analytics candidates recorded as *not adopted*
+  - full lifecycle tables (invitation, membership, certificate, contest, ticket)
+  - Redis dependency replaced by PostgreSQL rate limiting
+  - rate-limit defaults; round-robin; deadlines
+
+### FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/ (10 files changed + 1 new)
+- **New:** the 16 November decision baseline addendum. The 11 November Baseline only gained a header note saying it is extended and superseded where stated.
+- **Target Schema Blueprint:** outbox adopted; entities for Modules 10–18 and all new OWN entities added; the demo schema's new enums and tables listed.
+- **Schema Migration Register:** MIG-21–28 added (Ticket, Contest, membership, entitlement, Problem scope/limits, academic batch, certificate, draft test cases).
+- **RBAC alignment:** Finance/HOD/Manager rules; SUB-D17 corrected to SUBMIT-D17.
+- **Event/integration documents:** outbox, fail-closed rule, no WebSocket, PostgreSQL queue.
+- **Implementation Readiness:** module rows rewritten; still **NOT IMPLEMENTATION-READY**.
+- **QA traceability:** totals and ranges updated.
+
+### Index and repository README
+- **FUNCTIONAL-SPECIFICATION/README:** both baselines linked; precedence rule added; decision ranges and QA counts updated; typo fixed.
+- **FUNCTIONAL-SPECIFICATION-STANDARD v1.1:** precedence rule §2a added; "Adopted" status allowed.
+- **Root README:**
+  - 9.2/10 rating removed; readiness shown separately per area (overall NOT IMPLEMENTATION-READY)
+  - chosen stack listed
+  - archive commit corrected to `3b73b7c`
+  - endpoint over-claims removed
+
+---
+
+## 3. Corrections made during verification
+
+| Item | Correction |
+|---|---|
+| Judge0 defaults | The earlier review claimed Judge0's default `max_memory_limit` is 256000 KB, so 262144 KB "would always be rejected". The shipped v1.13.1 `judge0.conf` defaults to **512000 KB** (and `ENABLE_NETWORK=false`); the 256000 figure comes from the API documentation's example. Review files 02 and 03 are corrected. The decision (256000 KB, server maximum set explicitly) is unaffected. |
+| `contextType` | 7 remaining uses in Module 11 changed to `context` (R-C08). |
+| Decision ranges | SUB-D01–D42 in the Implementation Readiness report and the Blueprint. |
+| Academic batch | ANA-D11 added to the list of decisions superseded by OWN-7.5. |
+
+---
+
+## 4. Not done here (by design)
+
+- **No git commit.** The owner reviews and approves before committing.
+- **Drafts approved for preparation**, each to be written for owner approval in the next step:
+  - engineering standards (OWN-5.3)
+  - notification catalogue (OWN-10.9)
+  - audit event manifest (OWN-11.3)
+  - state-transition catalogue (OWN-11.4)
+  - analytics definitions (OWN-11.5)
+  - test fixture plan (OWN-5.6)
+- **Session 13** small follow-ups (21 items) are recorded in [04-OWNER-QUESTIONS-AND-DECISIONS.md](04-OWNER-QUESTIONS-AND-DECISIONS.md). None blocks Step 2.
+- **Remaining narrative "TBD" words** in older function narratives of Modules 1, 2 and 4 (UI copy and engineering detail). Each document's precedence statement says the adopted decisions override them; they are cleaned up during Step 2 task planning.

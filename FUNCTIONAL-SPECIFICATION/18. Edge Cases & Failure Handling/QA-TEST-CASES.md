@@ -1,9 +1,9 @@
 # Module 18 — Edge Cases & Failure Handling QA Test Cases
 
-**Document ID:** EDGE-FAILURE-QA-001 | **Version:** 0.2 | **Status:** QA draft; source-regression and target owner-module cases added; execution not performed  
+**Document ID:** EDGE-FAILURE-QA-001 | **Version:** 0.3 | **Status:** QA draft; ERR-D01–D32 and OWN-1.9/3.4/8.2/8.3/11.6/12.15 expected results applied; execution not performed  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
-> Tests dependent on open policy decisions are blocked pending approval. Security, integrity, bounded retries, and safe error disclosure are mandatory quality gates.
+> ERR-D01–D32 are adopted; expected results that cite them or the 2026-11-16 OWN decisions reflect the adopted rule. Redis-specific cases (ERR-QA-050–057, 121) apply only if Redis is added later (OWN-1.9). Security, integrity, bounded retries, and safe error disclosure are mandatory quality gates.
 
 ## Fixtures
 - HTTP requests for validation, auth, permission, conflict, not-found, DB, and unknown exceptions.
@@ -18,6 +18,7 @@
 ## Cases
 
 | Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
+|---|---|---|---|---|---|
 | ERR-QA-001 | ERR-F001 | Known validation error | DTO invalid → Submit invalid request | Correct status/code/envelope returned | ERR-F001 |
 | ERR-QA-002 | ERR-F001 | Unauthorized error mapping | JWT missing/expired → Call protected API | 401 normalized response | ERR-F001 |
 | ERR-QA-003 | ERR-F001 | Feature plan gate | Feature not entitled → Call feature API | 402/code contract matches approved mapping | ERR-F001 |
@@ -40,14 +41,14 @@
 | ERR-QA-020 | ERR-F003 | Anonymous same key collision | Unauthenticated clients → Use same key from two clients | Namespace isolation or route restriction; no response leak | ERR-F003 |
 | ERR-QA-021 | ERR-F003 | Handler throws | Mutation fails → Request with idempotency key | Key release/retention follows retry policy | ERR-F003 |
 | ERR-QA-022 | ERR-F003 | Long-running handler exceeds processing TTL | Mutation runs longer than TTL → Concurrent retry | No duplicate execution due to lock expiry | ERR-F003 |
-| ERR-QA-023 | ERR-F003 | Redis unavailable for idempotency | Redis outage → Submit mutation | Fail-open/closed policy is explicit; critical operation protected | ERR-F003 |
+| ERR-QA-023 | ERR-F003 | Idempotency without Redis | Demo deployment has no Redis → Submit mutation twice with same key | Atomic PostgreSQL reservation prevents a duplicate side effect; no Redis dependency | ERR-F003/ERR-D25/OWN-1.9 |
 | ERR-QA-024 | ERR-F004 | Within tenant quota | Requests under limit → Submit requests | Requests allowed | ERR-F004 |
 | ERR-QA-025 | ERR-F004 | Exceed quota | Requests reach limit+1 → Submit request | 429 response and approved retry metadata | ERR-F004 |
 | ERR-QA-026 | ERR-F004 | Boundary burst | Burst at adjacent windows → Submit across boundary | Algorithm prevents unintended quota burst | ERR-F004 |
 | ERR-QA-027 | ERR-F004 | Concurrent rate-limit requests | Many parallel requests → Hit quota simultaneously | Atomic count; no over-admission beyond policy | ERR-F004 |
 | ERR-QA-028 | ERR-F004 | Plan-specific quota | Tenant has plan tier → Send requests | Correct configured quota applied | ERR-F004 |
 | ERR-QA-029 | ERR-F004 | Plan upgrade/downgrade | Plan changes during rate window → Request | Quota transition behavior matches policy | ERR-F004 |
-| ERR-QA-030 | ERR-F004 | Rate-limit Redis outage | Redis unavailable → Request | Route-specific fail-open/closed policy applied | ERR-F004 |
+| ERR-QA-030 | ERR-F004 | Rate limiting without Redis | Demo deployment has no Redis → Exceed a limit | PostgreSQL-backed atomic counter enforces the limit; 429 + Retry-After | ERR-F004/OWN-1.9 |
 | ERR-QA-031 | ERR-F004 | Retry-After metadata | Request limited → Inspect response | Retry timing/headers match API contract | ERR-F004 |
 | ERR-QA-032 | ERR-F004 | Exempt health/public route | Route exemption configured → Request repeatedly | Exemption follows documented rule; not overly broad | ERR-F004 |
 | ERR-QA-033 | ERR-F005 | Tenant reaches concurrency cap | Tenant A has max active jobs → Enqueue more jobs | Excess tenant jobs queued/deferred | ERR-F005 |
@@ -69,7 +70,7 @@
 | ERR-QA-049 | ERR-F006 | DLQ recovery failure | Archive insert fails → Run transfer | Original event remains recoverable; alert/error recorded | ERR-F006 |
 | ERR-QA-050 | ERR-F007 | Redis transient disconnect | Redis connection drops briefly → Observe service | Reconnection retry policy restores connection | ERR-F007 |
 | ERR-QA-051 | ERR-F007 | Redis restart | Redis restarts → API continues/reconnects | System recovers without manual container restart if target policy requires | ERR-F007 |
-| ERR-QA-052 | ERR-F007 | Rate limiter during Redis outage | Redis down → Send API requests | Fail-open/closed policy for endpoint applied | ERR-F007 |
+| ERR-QA-052 | ERR-F007 | Rate limiter does not depend on Redis | Redis absent or (if added later) down → Send API requests | Limits still enforced from PostgreSQL; a Redis outage bypasses only cache | ERR-F007/OWN-1.9/ERR-D26 |
 | ERR-QA-053 | ERR-F007 | Idempotency during Redis outage | Redis down → Retry mutation | No unsafe duplicate mutation | ERR-F007 |
 | ERR-QA-054 | ERR-F007 | Redis degraded mode telemetry | Redis unavailable → Inspect health/logs | Alert and degraded status observable | ERR-F007 |
 | ERR-QA-055 | ERR-F007 | Redis recovery cache state | Redis reconnects → Resume requests | Stale/partial cache invalidation or reconciliation occurs | ERR-F007 |
@@ -121,10 +122,10 @@
 
 | Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
 |---|---|---|---|---|---|
-| ERR-QA-097 | ERR-F003 | Atomic idempotency reservation | Two same-scope requests with same key arrive before either completes | Exactly one reservation wins; handler is not invoked twice | ERR-D05/D25; SUB-D10 |
+| ERR-QA-097 | ERR-F003 | Atomic idempotency reservation | Two same-scope requests with same key arrive before either completes | Exactly one reservation wins; handler is not invoked twice | ERR-D05/D25; SUBMIT-D10 |
 | ERR-QA-098 | ERR-F003 | Same key used for another route or payload | Existing key is completed; submit a different method, route, context or body | Conflict; response from another operation is never replayed | ERR-D05/D06/D25 |
 | ERR-QA-099 | ERR-F003 | Anonymous idempotency namespace | Two independent callers use the same key on eligible public routes | No response or operation identity is shared; anonymous policy is explicit | ERR-D05/D25 |
-| ERR-QA-100 | ERR-F003 | Missing or invalid required key | Required endpoint called without key or with malformed key | Validation failure; required idempotency is not silently bypassed | ERR-D05/D25; SUB-D10 |
+| ERR-QA-100 | ERR-F003 | Missing or invalid required key | Required endpoint called without key or with malformed key | Validation failure; required idempotency is not silently bypassed | ERR-D05/D25; SUBMIT-D10 |
 | ERR-QA-101 | ERR-F003 | Processing reservation expires while operation runs | Mutation exceeds configured processing lease; same request is retried | Reconciliation or lease renewal prevents a second handler execution | ERR-D06/D07/D25 |
 | ERR-QA-102 | ERR-F003 | Replay response fidelity | First mutation returns non-default status and headers; repeat same completed request | Approved status/body/replay metadata are consistent | ERR-D06/D23 |
 | ERR-QA-103 | ERR-F003 | Commit succeeds but response is lost | Business mutation and outbox commit; connection drops before response; client retries same key | Committed result is reconciled/replayed; no duplicate side effect | ERR-D06/D07/D20/D25; SUB-D34 |
@@ -145,21 +146,31 @@
 | ERR-QA-118 | ERR-F006 | Concurrent DLQ replay | Two authorized operators replay same unresolved entry simultaneously | One canonical replay or duplicate-safe action; source resolution is atomic | ERR-D14/D30 |
 | ERR-QA-119 | ERR-F006/F012 | DLQ diagnostic provenance | Event reaches DLQ after repeated failure | Safe classification, correlation and original event identity are retained per redaction policy | ERR-D14/D19/D21/D30 |
 | ERR-QA-120 | ERR-F012 | Cleanup races with transfer/replay | Retention job runs while event is unresolved, replaying or held | Record excluded from purge until safely resolved and retention eligibility confirmed | ERR-D14/D21/D30; Module 15 |
-| ERR-QA-121 | ERR-F007 | Redis reconnect after transient disconnect | Configured Redis loses network then returns | Approved backoff restores connection; no permanent disconnect from null retry strategy | ERR-D08/D09/D26 |
-| ERR-QA-122 | ERR-F002/F007 | Health with disabled Redis and partial DB failure | Redis absent or one schema client unavailable while platform DB responds | Health/readiness reflects actual process-critical dependencies; disabled dependency is not automatically fully healthy | ERR-D08/D17/D26/D31 |
+| ERR-QA-121 | ERR-F007 | Redis reconnect after transient disconnect | Only if Redis is added later (OWN-1.9): configured Redis loses network then returns | Exponential + jitter backoff 1–30 s restores the connection; no permanent disconnect from null retry strategy | ERR-D08/D09/D26; OWN-1.9 |
+| ERR-QA-122 | ERR-F002/F007 | Health with no Redis and partial DB failure | Redis not deployed (OWN-1.9); one required schema/migration check fails while the DB responds | Redis is not a readiness dependency; readiness fails on the required DB/migration check | ERR-D17/D31; OWN-1.9 |
 | ERR-QA-123 | ERR-F008 | One Prisma schema client fails at startup | Required schema client fails; platform client responds | Process readiness follows required-schema policy, not only platform DB check | ERR-D16/D17/D31 |
 | ERR-QA-124 | ERR-F008 | Pool exhaustion and P2024 mapping | DB pool reaches configured limit and query times out | Bounded safe response; observable diagnostic; no SQL leak; retry only when safe | ERR-D02/D16/D19/D31 |
-| ERR-QA-125 | ERR-F009 | Judge0 request stalls after token submission | External fetch hangs or poll deadline is reached | Module 6/7 deadline/recovery applies; after tokens exist, poll/reconcile existing tokens rather than re-submit | ERR-D15/D32; SUB-D11/D12; EVAL-D19 |
+| ERR-QA-125 | ERR-F009 | Judge0 request stalls after token submission | External fetch hangs or poll deadline is reached | Module 6/7 deadline/recovery applies; after tokens exist, poll/reconcile existing tokens rather than re-submit | ERR-D15/D32; SUBMIT-D11/D12; EVAL-D19 |
 | ERR-QA-126 | ERR-F009 | Payment webhook secret absent | Gateway webhook arrives with missing/misconfigured secret | Fail closed; no payment/subscription mutation | SUB-D30; ERR-D15 |
 | ERR-QA-127 | ERR-F009 | Payment timeout with uncertain outcome | Payment/capture/refund request times out after provider may have received it | Reconcile provider/local state with same logical idempotency identity before another financial side effect | ERR-D07/D15/D20; SUB-D31/D32/D34 |
 | ERR-QA-128 | ERR-F010 | Concurrent refresh fails | Several requests wait for one refresh; refresh endpoint fails | All waiting promises settle with safe auth failure; no request remains pending indefinitely | ERR-D18/D32 |
-| ERR-QA-129 | ERR-F010 | Logical POST retry preserves key | POST is replayed by refresh or approved retry mechanism | Original Idempotency-Key and payload fingerprint are retained | ERR-D05/D18/D25/D32; SUB-D10 |
+| ERR-QA-129 | ERR-F010 | Logical POST retry preserves key | POST is replayed by refresh or approved retry mechanism | Original Idempotency-Key and payload fingerprint are retained | ERR-D05/D18/D25/D32; SUBMIT-D10 |
 | ERR-QA-130 | ERR-F010 | ErrorBoundary exposes internal exception | Component throws Error containing internal data/token/SQL | UI shows safe recovery message; protected diagnostics use redaction | ERR-D03/D18/D19 |
-| ERR-QA-131 | ERR-F011 | Required audit persistence fails | Operation requires audit; DB/outbox audit write fails | Operation outcome follows approved AUD fail-open/fail-closed class; failure is observable and not silently dropped | AUD-F010; AUD-D07/D08; ERR-D19/D20 |
+| ERR-QA-131 | ERR-F011 | Required audit persistence fails | Operation requires audit; DB/outbox audit write fails | Privileged/security-sensitive event: operation fails; ordinary event: operation proceeds and the audit event is retried durably with de-duplication; failure observable, never silently dropped | AUD-F010; AUD-D07/D08; OWN-3.1; ERR-D19/D20 |
 | ERR-QA-132 | ERR-F011 | Notification channel fails after source commit | Domain event is committed; email/realtime channel is unavailable | Source mutation remains committed; channel retry/status follows Module 13 policy without false delivery claim or source rollback | NOTIF-F009; NOTIF-D13/D24/D25; ERR-D13/D20 |
 
+## Adopted resilience defaults — OWN decisions (added 2026-11-16)
+
+| Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
+|---|---|---|---|---|---|
+| ERR-QA-133 | ERR-F004 | Concurrent requests at a rate limit without Redis | Demo deployment (no Redis); 50 parallel requests from one user at the 300/min boundary | Atomic PostgreSQL-backed counting admits no more than the limit; excess requests get HTTP 429 with Retry-After; no Redis dependency | OWN-1.9; ERR-D10 |
+| ERR-QA-134 | ERR-F004 | Default rate limits and configuration | Exceed each default: authenticated 300/min; unauthenticated IP 60/min; certificate verification 20/min per IP; Group join 10/hour per Student; new tickets 10/day per user; then change one limit in configuration | Each returns HTTP 429 with Retry-After; rate-limit events recorded without sensitive data; the changed limit applies without a code change | OWN-11.6; ERR-D10/D11 |
+| ERR-QA-135 | ERR-F005 | Round-robin per College | College A has 100 pending submissions, College B 2, College C none; workers claim with bounded concurrency | Claims alternate A, B, A, B, then A only; FIFO within each College; College C is skipped; B is never starved by A | OWN-3.4/12.15; ERR-D12/D28 |
+| ERR-QA-136 | ERR-F009 | Evaluation deadlines | Submission waits 10 minutes in the queue, then a test case runs in Judge0 longer than 120 s; separately a run exceeds 15 minutes from dispatch | Queue waiting is not counted against the Student; the 120 s limit counts from processing start; the 15-minute cap ends the run as an operational timeout, never TLE/Wrong Answer; dispatch, processing start, completion and timeout reason recorded | OWN-8.2; SUBMIT-D12 |
+| ERR-QA-137 | ERR-F009/F011 | Operational failure recovery | Judge0 fails during a Lab run; Judge0 recovers; recovery run also fails; SUPER_ADMIN requests a manual rejudge while recovery is active | One automatic recovery run starts once Judge0 is healthy; after its failure the Student may resubmit without consuming a Lab attempt; manual rejudge is rejected while the run or its recovery is active; no duplicate recovery | OWN-8.3; LAB-D18; EVAL-D14 |
+
 ## Coverage / gates
-- **Total:** 132 sequential cases, ERR-QA-001–132 (96 existing cases retained and 36 source-regression/owner-module integration cases added).
+- **Total:** 137 sequential cases, ERR-QA-001–137 (96 existing cases retained, 36 source-regression/owner-module integration cases and 5 adopted-default cases added on 2026-11-16).
 - Coverage: API error envelope, trace/health, idempotency, rate limits, tenant fairness, outbox/DLQ, Redis, DB pool, external providers, frontend refresh/retry, cross-module edge cases, archive/purge.
-- ERR-D01–D32 and linked owner-module decisions must be resolved before target acceptance where they affect expected results.
+- ERR-D01–D32 are adopted (2026-11-11) with the 2026-11-16 amendments (OWN-1.9/3.4/8.2/8.3/11.6/12.15); legacy-phrased expected results (e.g. "per policy") are read against the adopted rule in the Module 18 README §9.
 - Modules 1–17 must confirm domain-specific edge cases and compensation semantics. None of these cases is marked executed by this documentation revision.

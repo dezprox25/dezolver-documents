@@ -1,7 +1,7 @@
 # Module 6 — Code Submission & Judge0 QA Test Cases
 
 **Version:** 1.0 — Adopted target baseline QA companion  
-**Status:** 180 target cases; implementation execution not yet performed  
+**Status:** 194 target cases (SUBMIT-QA-181–194 added for the 2026-11-16 Addendum); implementation execution not yet performed  
 **Spec:** [Module 6](./README.md)
 
 ## Execution conventions
@@ -36,7 +36,7 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-025 | Language alias normalization | cpp/c++ alias | Submit | Canonical mapping matches approved table | SUBMIT-F004/SUBMIT-F009 |
 | SUBMIT-QA-026 | Language not allowed by Problem | Valid platform language, not allowed | Submit | Reject | SUBMIT-F004/Module 5 |
 | SUBMIT-QA-027 | Judge0 mapping unavailable | Valid Problem language, no mapping | Submit | Operational validation failure; no wrong-answer result | SUBMIT-F009 |
-| SUBMIT-QA-028 | Language version changed | Config updated | Submit old/new version | Version policy consistent | SUBMIT-F009/SUBMIT-D04 |
+| SUBMIT-QA-028 | Language version changed | Configuration refreshed from GET /languages | Submit before and after refresh | New submissions use the refreshed configured ID/version; queued runs keep the mapping pinned at acceptance | SUBMIT-F009/SUBMIT-D04 (OWN-2.8) |
 | SUBMIT-QA-029 | Invalid code encoding | Malformed payload | Submit | Reject safely | SUBMIT-F004/SUBMIT-D08 |
 | SUBMIT-QA-030 | Client sends privileged CPU limit | Alter request | Submit | Backend ignores/rejects client-controlled limit | SUBMIT-F004/SUBMIT-F010 |
 | SUBMIT-QA-031 | Attempt limit reached | Assessment maxAttempts reached | Submit | Reject and do not create attempt/job | SUBMIT-F005 |
@@ -62,7 +62,7 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-051 | Single token vs per-testcase tokens | conceptual model vs audit | compare design | Schema/API adopted target policy before finalization | SUBMIT-F012/SUBMIT-D06/SUBMIT-D21 |
 | SUBMIT-QA-052 | Token persistence | token returned | persist | Token tied to submission/run/testcase as approved | SUBMIT-F012 |
 | SUBMIT-QA-053 | Token missing on retry | retry context | worker executes | Recovery/deduplication policy applied | SUBMIT-F012/SUBMIT-F014 |
-| SUBMIT-QA-054 | Submission remains pending | queue backlog | read status | Pending displayed distinctly; stale threshold TBD | SUBMIT-F013 |
+| SUBMIT-QA-054 | Submission remains pending | queue backlog | read status at 4 and 6 minutes unresolved | Pending displayed distinctly; after 5 minutes unresolved the run is shown as stale — calculated from timestamps, not a stored status; not failed or cancelled; still recoverable | SUBMIT-F013; SUBMIT-D14 (OWN-9.6, OWN-12.12) |
 | SUBMIT-QA-055 | Worker begins execution | job active | status update | State/timestamp follows Module 17 | SUBMIT-F013 |
 | SUBMIT-QA-056 | Judge0 processing status | token processing | read result | Not mistaken for final verdict | SUBMIT-F013 |
 | SUBMIT-QA-057 | Completed verdict | results saved | retrieve | Completed state and verdict are distinct | SUBMIT-F013 |
@@ -70,7 +70,7 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-059 | Judge0 429/5xx | external service failure | submit batch | Retry per approved transient policy | SUBMIT-F014 |
 | SUBMIT-QA-060 | Judge0 network timeout | timeout | worker | Infrastructure failure; not Wrong Answer | SUBMIT-F014 |
 | SUBMIT-QA-061 | Polling timeout with unfinished tokens | tokens remain processing | poll | Incomplete result identified; no false final grade | SUBMIT-F014 |
-| SUBMIT-QA-062 | BullMQ retry creates new token batch | failure retry | worker | Duplicate external executions tracked/prevented per policy | SUBMIT-F014/SUBMIT-D11 |
+| SUBMIT-QA-062 | Queue retry after tokens persisted | PostgreSQL-backed queue; worker lease expires after Judge0 tokens were stored | Another worker reclaims the job | Reclaiming worker reconciles existing tokens; no new Judge0 batch is dispatched; any extra dispatch is recorded as a new dispatch generation (no BullMQ/SQS) | SUBMIT-F014/SUBMIT-D11 (OWN-1.4) |
 | SUBMIT-QA-063 | Retry exhaustion | max retries reached | worker | Operational failure state + visibility | SUBMIT-F014 |
 | SUBMIT-QA-064 | Worker crash | job active | recovery | Job state/retry behavior deterministic | SUBMIT-F014 |
 | SUBMIT-QA-065 | Missing Judge0 token result | one result missing | evaluation | Incomplete evaluation not accepted | SUBMIT-F014/Module 7 |
@@ -86,11 +86,11 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-075 | History list own submissions | Student-A | list | Own records only | SUBMIT-F017 |
 | SUBMIT-QA-076 | History list foreign scope filter | Student/HOD query foreign scope | list | Scope filter cannot widen data | SUBMIT-F017 |
 | SUBMIT-QA-077 | Pagination stable | many records | next cursor | No unexpected duplicates/skips under defined cursor contract | SUBMIT-F017 |
-| SUBMIT-QA-078 | Deactivated Student history | inactive account | retrieve | Retention/access follows policy | SUBMIT-F017/SUBMIT-D19 |
-| SUBMIT-QA-079 | WebSocket result update | completed submission | receive event | Client updates authorized result only | SUBMIT-F018 |
-| SUBMIT-QA-080 | WebSocket disconnected | no socket | polling fallback | Client eventually gets authoritative persisted state | SUBMIT-F018 |
+| SUBMIT-QA-078 | Deactivated Student history | inactive account | retrieve | History retained (deactivation never cascade-deletes); access per SUBMIT-D17; retention defaults per OWN-11.2 | SUBMIT-F017/SUBMIT-D19 |
+| SUBMIT-QA-079 | REST poll after completion | completed submission | Poll status endpoint | Client shows the authorized persisted result; no WebSocket channel exists in v1 | SUBMIT-F018; SUBMIT-D25 (OWN-1.8) |
+| SUBMIT-QA-080 | Polling interrupted | client offline during processing | Resume polling | Client eventually gets authoritative persisted state | SUBMIT-F018; SUBMIT-D25 (OWN-1.8) |
 | SUBMIT-QA-081 | Duplicate grading event | repeated event | client/consumer | No duplicate side effects | SUBMIT-F018/SUBMIT-F024 |
-| SUBMIT-QA-082 | Event for another user | socket subscription | publish | Unauthorized client receives no submission data | SUBMIT-F018 |
+| SUBMIT-QA-082 | Poll for another user's submission | Student-B has Student-A's status URL | GET status | Deny; no submission data returned | SUBMIT-F018; SUBMIT-D17 |
 | SUBMIT-QA-083 | Student requests rerun | Student role | rerun endpoint | Deny | SUBMIT-F019 |
 | SUBMIT-QA-084 | HOD rerun permission | HOD actor | rerun | Follow approved DEZOLVER mapping; legacy faculty role not assumed | SUBMIT-F019 |
 | SUBMIT-QA-085 | Rerun during active job | current job active | rerun | Reject/serialize per policy | SUBMIT-F019 |
@@ -102,14 +102,14 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-091 | Custom stdin with formal submission | Problem/testcases exist | submit stdin | Behavior matches contract; do not bypass official testcases | SUBMIT-F021 |
 | SUBMIT-QA-092 | Tenant limit exceeded | limit configured | submit burst | Rate limit response; no partial submission | SUBMIT-F022 |
 | SUBMIT-QA-093 | Per-user burst | user submits rapidly | request burst | Approved throttle policy applied | SUBMIT-F022/SUBMIT-D09 |
-| SUBMIT-QA-094 | Tenant queue fairness | multiple tenants | enqueue load | Approved fairness behavior | SUBMIT-F022 |
+| SUBMIT-QA-094 | Tenant queue fairness | multiple Colleges with pending submissions | enqueue load | Bounded execution concurrency; claims rotate round-robin across Colleges, FIFO within each College; Colleges with nothing pending skipped; no weights | SUBMIT-F022; SUBMIT-D22 (OWN-3.4, OWN-12.15) |
 | SUBMIT-QA-095 | Client changes tenant | forged tenant context | submit | Server derives tenant; deny/ignore tampering | SUBMIT-F022 |
 | SUBMIT-QA-096 | Student response contains hidden stderr | hidden test failure | inspect response | Hidden-sensitive output masked by Module 7 policy | SUBMIT-F023 |
 | SUBMIT-QA-097 | Student response contains compiler diagnostics | compilation error | inspect | Only approved sanitized diagnostics | SUBMIT-F023 |
 | SUBMIT-QA-098 | Raw Judge0 response requested by Student | Student role | raw endpoint | Deny | SUBMIT-F023 |
 | SUBMIT-QA-099 | Raw token/secret appears in API/log | execution result | inspect outputs | Secrets/internal tokens not disclosed | SUBMIT-F023 |
-| SUBMIT-QA-100 | Source code retention expires | retention policy configured | lifecycle job | Retention applied without breaking required audit record | SUBMIT-F025 |
-| SUBMIT-QA-101 | Student deleted/deactivated | historical submission | access/retention | Approved retention and privacy behavior | SUBMIT-F025 |
+| SUBMIT-QA-100 | Source code retention expires | Default retention (3 years after graduation or final academic exit); no College extension or legal hold | Run lifecycle job after expiry | Source/raw retention default applied without breaking required audit record; extended or held records untouched | SUBMIT-F025; SUBMIT-D19 (OWN-11.2) |
+| SUBMIT-QA-101 | Student deleted/deactivated | historical submission | access/retention | History retained under OWN-11.2 defaults; erasure/anonymisation only through the lawful request workflow of OWN-11.1 | SUBMIT-F025; SUBMIT-D19 |
 | SUBMIT-QA-102 | Problem deleted with submissions | linked history | delete/archive | Submission history preserved per approved policy | SUBMIT-F025 |
 | SUBMIT-QA-103 | Audit submit/rerun/staff access | audit catalog approved | perform action | Required audit record exists | SUBMIT-F024 |
 | SUBMIT-QA-104 | Grading event triggers course progress | accepted result | inspect consumer | Event names/contract align; legacy mismatch not repeated | SUBMIT-F024 |
@@ -117,11 +117,11 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-106 | Lab score consumes result | Lab context | graded result | Module 8 integration contract applies | SUBMIT-F024 |
 | SUBMIT-QA-107 | Notification on grading | notification policy approved | graded event | Trigger/recipient follow Module 13 | SUBMIT-F018 |
 | SUBMIT-QA-108 | Quiz/MCQ submit | noncoding assessment | submit | Reject or route only according to approved Module 9/quiz feature | SUBMIT-F003 |
-| SUBMIT-QA-109 | Plagiarism detection assumption | submit same code across users | inspect outcome | No plagiarism feature assumed without specification/implementation | SUBMIT-F025 |
+| SUBMIT-QA-109 | Plagiarism detection assumption | submit same code across users | inspect outcome | No plagiarism/similarity detection, flag or penalty exists in v1 | SUBMIT-F025; SUBMIT-D31 (OWN-8.10) |
 | SUBMIT-QA-110 | Formal submission vs scratchpad | both workflows proposed | compare side effects | Separate rules and attempt/scoring behavior | SUBMIT-F021 |
 | SUBMIT-QA-111 | Code editor default language | UI loads | inspect default | Target default is approved, not inherited from audit | SUBMIT-F009 |
 | SUBMIT-QA-112 | Problem time limit maps to Judge0 CPU time | Problem timeLimitMs configured | execution | Correct units/field conversion; not assessment duration × 60 by assumption | SUBMIT-F010/Module 5 |
-| SUBMIT-QA-113 | Memory limit conversion | Problem memoryLimitMb | execution | Unit conversion is correct and documented | SUBMIT-F010/Module 5 |
+| SUBMIT-QA-113 | Memory limit conversion | Any Problem, any language | execution | Judge0 receives memory_limit = 256000 KB | SUBMIT-F010/Module 5; SUBMIT-D15 (OWN-2.7) |
 | SUBMIT-QA-114 | Judge0 endpoint environment | staging vs prod | submit | Environment config does not cross-contaminate | SUBMIT-F011 |
 | SUBMIT-QA-115 | Request retry after client timeout | submission persisted, response lost | retry same key | Same submission response replayed or approved conflict | SUBMIT-F007 |
 | SUBMIT-QA-116 | Same key with different code | same idempotency key | retry changed payload | Reject/conflict per contract | SUBMIT-F007 |
@@ -133,19 +133,19 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-121 | Canonical parent/run/outbox | Valid Student and ProblemVersion | POST | One parent, INITIAL run, attempt and outbox commit atomically | SUBMIT-F006; SUBMIT-D05/SUBMIT-D06/SUBMIT-D28 |
 | SUBMIT-QA-122 | Transaction rollback | Run/outbox write fails | POST | No parent/attempt/Judge0 job committed | SUBMIT-F006; SUBMIT-D05 |
 | SUBMIT-QA-123 | Duplicate outbox delivery | Same event twice | Worker handles | One run dispatch; duplicate ignored | SUBMIT-F008; SUBMIT-D11/SUBMIT-D24 |
-| SUBMIT-QA-124 | Single context only | Multiple contexts supplied | Submit | Reject; one contextType/contextId only | SUBMIT-F003; SUBMIT-D07 |
+| SUBMIT-QA-124 | Single context only | Multiple contexts supplied | Submit | Reject; one context/contextId only (R-C08 field names) | SUBMIT-F003; SUBMIT-D07 |
 | SUBMIT-QA-125 | Practice context ID | PRACTICE with contextId | Submit | Reject; contextId must be null | SUBMIT-F003; SUBMIT-D07 |
 | SUBMIT-QA-126 | Course association | CourseProblem/enrollment valid | Submit COURSE | Module 4 validates link and membership | SUBMIT-F003; SUBMIT-D07/SUBMIT-D27 |
 | SUBMIT-QA-127 | Lab association | LabAssignment/group valid | Submit LAB | Module 8/10 validates | SUBMIT-F003; SUBMIT-D07/SUBMIT-D27 |
 | SUBMIT-QA-128 | Assessment association | AssessmentProblem/window valid | Submit ASSESSMENT | Module 9 validates membership/window/attempt | SUBMIT-F003/SUBMIT-F005; SUBMIT-D07 |
 | SUBMIT-QA-129 | Contest association | ContestProblem/participant valid | Submit CONTEST | Module 11 validates window/participant/attempt | SUBMIT-F003/SUBMIT-F005; SUBMIT-D07 |
 | SUBMIT-QA-130 | No Problem activity link | Activity lacks Problem link | Submit | Reject before parent/attempt | SUBMIT-F003; SUBMIT-D07 |
-| SUBMIT-QA-131 | ProblemVersion pin | Current Problem V4 | Submit | Parent/run use V4; browser cannot set version | SUBMIT-F003/SUBMIT-F006; SUBMIT-D05 |
+| SUBMIT-QA-131 | ProblemVersion pin | Practice Problem current V4; client loaded V4 | Submit with problemVersionId=V4 | Accepted after server validation; parent/run use V4 | SUBMIT-F003/SUBMIT-F006; SUBMIT-D05/SUBMIT-D29 (OWN-8.4) |
 | SUBMIT-QA-132 | New version while queued | Submission V4; current V5 | Worker loads tests | Use V4 snapshot | SUBMIT-F010/SUBMIT-F013; SUBMIT-D15 |
 | SUBMIT-QA-133 | 100KiB boundary | Code exactly 102400 bytes | Submit | Accept if other checks pass | SUBMIT-F004; SUBMIT-D08 |
 | SUBMIT-QA-134 | Over 100KiB | Code 102401 bytes | Submit | Reject pre-attempt | SUBMIT-F004; SUBMIT-D08 |
 | SUBMIT-QA-135 | Invalid UTF-8 | Malformed source | Submit | Reject; no corrupted source | SUBMIT-F004; SUBMIT-D08 |
-| SUBMIT-QA-136 | Client version override | Foreign version in payload | Submit | Ignore/reject; server resolves | SUBMIT-F002/SUBMIT-F003; SUBMIT-D07 |
+| SUBMIT-QA-136 | Client version override | Version in payload belongs to another Problem or was never assigned to the Student | Submit | Never graded against that version; Practice/Course → HTTP 409; Lab/Assessment/Contest → pinned version authoritative | SUBMIT-F002/SUBMIT-F003; SUBMIT-D29 (OWN-8.4) |
 | SUBMIT-QA-137 | Client runtime override | Higher CPU/memory sent | Submit | Ignore/reject; pinned limits used | SUBMIT-F004/SUBMIT-F010; SUBMIT-D15 |
 | SUBMIT-QA-138 | Parent token deprecated | Read CodeSubmission | Inspect | Token only on JudgeRun | SUBMIT-F006/SUBMIT-F012; SUBMIT-D06 |
 | SUBMIT-QA-139 | JudgeRun cardinality | N testcases | Dispatch | N JudgeRuns or unresolved markers | SUBMIT-F010/SUBMIT-F012; SUBMIT-D06 |
@@ -154,14 +154,14 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-142 | Partial batch errors | Some row errors | Process | Valid tokens persist; verdict withheld until resolved | SUBMIT-F012/SUBMIT-F014; SUBMIT-D14 |
 | SUBMIT-QA-143 | Ambiguous batch timeout | No token after possibly accepted POST | Recover | Dispatch uncertain; no blind repost | SUBMIT-F014; SUBMIT-D11/SUBMIT-D14 |
 | SUBMIT-QA-144 | Retry after token | Tokens stored | Retry | Poll only; no second execution | SUBMIT-F008/SUBMIT-F014; SUBMIT-D11 |
-| SUBMIT-QA-145 | Polling deadline | Judge0 slow | Test | 120s configurable; recoverable failure | SUBMIT-F014; SUBMIT-D12 |
+| SUBMIT-QA-145 | Evaluation deadline | Judge0 slow to finish a test case | Test | 120 s per test case from Judge0 processing start; 15-minute hard cap from dispatch; then operational (recoverable) timeout with reason recorded | SUBMIT-F014; SUBMIT-D12 (OWN-8.2) |
 | SUBMIT-QA-146 | Status In Queue | Native status 1 | Poll | Nonterminal | SUBMIT-F013; SUBMIT-D13 |
 | SUBMIT-QA-147 | Status Processing | Native status 2 | Poll | Nonterminal | SUBMIT-F013; SUBMIT-D13 |
 | SUBMIT-QA-148 | Status Internal Error | Native status 13 | Poll | Operational, not WA | SUBMIT-F013/SUBMIT-F014; SUBMIT-D13/SUBMIT-D14 |
 | SUBMIT-QA-149 | Unknown status | Unknown native status | Process | Fail closed as mapping failure | SUBMIT-F013; SUBMIT-D13 |
 | SUBMIT-QA-150 | No MLE status | Generic runtime only | Process | Do not infer MLE | SUBMIT-F013; SUBMIT-D13 |
 | SUBMIT-QA-151 | CPU conversion | timeLimitMs 2000 | Build request | 2.0 seconds | SUBMIT-F010; SUBMIT-D15 |
-| SUBMIT-QA-152 | Memory conversion | memoryLimitMb 256 | Build request | 262144 KiB | SUBMIT-F010; SUBMIT-D15 |
+| SUBMIT-QA-152 | Memory conversion | Any language | Build request | memory_limit = 256000 KB (not 262144) | SUBMIT-F010; SUBMIT-D15 (OWN-2.7) |
 | SUBMIT-QA-153 | Aggregate metrics | Case runtime 120/300/210 | Finalize | Max 300ms, not sum | SUBMIT-F013; SUBMIT-D15 |
 | SUBMIT-QA-154 | Failed index | First failure orderIndex 2 | Finalize | Display index 3; testcase ID canonical | SUBMIT-F013; SUBMIT-D15 |
 | SUBMIT-QA-155 | Compile error index | Compilation fails before tests | Finalize | Index null | SUBMIT-F013; SUBMIT-D15 |
@@ -177,20 +177,34 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-165 | Student cancel disabled | Student queued | Cancel | Unavailable | SUBMIT-F020; SUBMIT-D18 |
 | SUBMIT-QA-166 | Ops cancel pre-handoff | No token | Cancel | CANCELLED + audit + worker guard | SUBMIT-F020/SUBMIT-F024; SUBMIT-D18 |
 | SUBMIT-QA-167 | Ops cancel post-handoff | Token exists | Cancel | Do not claim remote execution stopped | SUBMIT-F020; SUBMIT-D18 |
-| SUBMIT-QA-168 | Polling fallback | Websocket unavailable | Poll | Starts 3s, backs off max 10s | SUBMIT-F018; SUBMIT-D25 |
-| SUBMIT-QA-169 | Foreign websocket | Student B subscribes A | Publish | No foreign data | SUBMIT-F018; SUBMIT-D17 |
+| SUBMIT-QA-168 | Polling cadence | REST polling is the only channel in v1 | Poll | Starts 3 s, backs off to max 10 s | SUBMIT-F018; SUBMIT-D25 (OWN-1.8) |
+| SUBMIT-QA-169 | Foreign status poll | Student B polls A's submission | GET | No foreign data | SUBMIT-F018; SUBMIT-D17 |
 | SUBMIT-QA-170 | Duplicate grading event | Same event twice | Consume | Dedupe by eventId/runId | SUBMIT-F024; SUBMIT-D24 |
 | SUBMIT-QA-171 | Rate limit | 11 submissions/minute | Submit | At most 10 accepted | SUBMIT-F022; SUBMIT-D22 |
 | SUBMIT-QA-172 | Concurrency limit | Two active runs | Submit third | Throttle | SUBMIT-F022; SUBMIT-D22 |
-| SUBMIT-QA-173 | Tenant fairness | Tenant saturates queue | Observe | Weighted fair scheduling | SUBMIT-F022; SUBMIT-D22 |
-| SUBMIT-QA-174 | Idempotency expiry | Same key after 24h | Submit | Expiry + attempt policy | SUBMIT-F007; SUBMIT-D10 |
+| SUBMIT-QA-173 | Tenant fairness | One College saturates the queue | Observe claims | Other Colleges still served round-robin; FIFO within each College; bounded concurrency; no weights in the pilot | SUBMIT-F022; SUBMIT-D22 (OWN-3.4, OWN-12.15) |
+| SUBMIT-QA-174 | Idempotency expiry | Same key after 24h | Submit | Treated as a new submission (new attempt under owner caps) | SUBMIT-F007; SUBMIT-D10 (OWN-3.7) |
 | SUBMIT-QA-175 | Idempotency scope | Same key by different Students | Submit | No cross-user leak/conflict | SUBMIT-F007; SUBMIT-D10 |
 | SUBMIT-QA-176 | Queue source isolation | Job created | Inspect | IDs only; no code/secrets | SUBMIT-F008/SUBMIT-F023; SUBMIT-D23 |
 | SUBMIT-QA-177 | Base64 roundtrip | Unicode/control text | Submit | Bytes preserved | SUBMIT-F010/SUBMIT-F011; SUBMIT-D02 |
 | SUBMIT-QA-178 | Judge0 max under Problem limit | Problem exceeds instance cap | Dispatch | Config failure; no widening | SUBMIT-F010/SUBMIT-F014; SUBMIT-D15 |
-| SUBMIT-QA-179 | No retention policy | Policy absent | Run purge | No automatic delete | SUBMIT-F025; SUBMIT-D19 |
-| SUBMIT-QA-180 | History after deactivation | Student disabled; record exists | Read | Academic record retained per policy | SUBMIT-F025; SUBMIT-D19 |
+| SUBMIT-QA-179 | Retention period not reached | Source within the 3-year default; or legal hold set | Run purge | No deletion | SUBMIT-F025; SUBMIT-D19 (OWN-11.2) |
+| SUBMIT-QA-180 | History after deactivation | Student disabled; record exists | Read | Academic record retained per OWN-11.2 defaults | SUBMIT-F025; SUBMIT-D19 |
+| SUBMIT-QA-181 | v1 language list | Problem allows all v1 languages | Submit with `cpp`, `java`, `javascript`, `python`; then with `c` and `typescript` | First four accepted; others rejected before queueing | SUBMIT-F004/SUBMIT-F009; SUBMIT-D04 (OWN-2.3) |
+| SUBMIT-QA-182 | Language IDs from configuration | Configured Judge0 ID not present in the instance's GET /languages | Provision/validate configuration | Validation fails; no hard-coded fallback ID is used | SUBMIT-F009; SUBMIT-D04 (OWN-2.8) |
+| SUBMIT-QA-183 | Per-language time multiplier and cap | Base time 2000 ms; then base 5000 ms | Build requests for each language | Base 2000: C++/JavaScript 2 s, Java 4 s, Python 6 s. Base 5000: Python and Java capped at 15 s (MIN(base × multiplier, 15 s)); same limit for every case of the run; wall time ≥ CPU limit | SUBMIT-F010; SUBMIT-D15 (OWN-8.6, OWN-12.9) |
+| SUBMIT-QA-184 | Starter-code template | Language configuration holds templates | Student picks Java, edits code, re-opens editor in another Problem | Java template with `public class Main` loaded; stored template unchanged by edits; no per-Problem template | SUBMIT-F001; SUBMIT-D30 (OWN-8.8) |
+| SUBMIT-QA-185 | Stale ProblemVersion in Practice | Client loaded V4; V5 published before Submit | Submit with problemVersionId=V4 | HTTP 409 "Problem updated, please reload."; no CodeSubmission and no attempt | SUBMIT-F003; SUBMIT-D29 (OWN-8.4) |
+| SUBMIT-QA-186 | Pinned version in Lab | Lab pinned to V3; Problem now at V5 | Submit with problemVersionId=V5 | Run is graded only against V3 | SUBMIT-F003; SUBMIT-D29 (OWN-8.4) |
+| SUBMIT-QA-187 | Queue wait is not time limit | Submission waits 10 minutes in queue, then each case runs in 1 s | Complete run | Not TLE and not timed out; deadline counted from Judge0 processing start; queue wait recorded separately | SUBMIT-F013/SUBMIT-F014; SUBMIT-D12 (OWN-8.2) |
+| SUBMIT-QA-188 | 15-minute dispatch cap | Run dispatched; Judge0 never returns terminal status | Wait past 15 minutes from dispatch | Operational timeout with reason recorded; never TLE/WA; recoverable | SUBMIT-F014; SUBMIT-D12/SUBMIT-D14 (OWN-8.2) |
+| SUBMIT-QA-189 | Automatic recovery run | Judge0 outage fails a run | Judge0 becomes healthy | Exactly one automatic recovery run; no attempt consumed; no duplicate recovery | SUBMIT-F014; SUBMIT-D14 (OWN-8.3) |
+| SUBMIT-QA-190 | Recovery also fails | Automatic recovery run fails | Student resubmits | Resubmission accepted without consuming an attempt; Lab/Assessment attempt counts unchanged | SUBMIT-F005/SUBMIT-F014; SUBMIT-D09/SUBMIT-D14 (OWN-8.3) |
+| SUBMIT-QA-191 | Manual rejudge during recovery | Automatic recovery run active | SUPER_ADMIN requests rejudge with reason | Rejected while the run or its recovery is active | SUBMIT-F019; SUBMIT-D20 (OWN-8.3) |
+| SUBMIT-QA-192 | Concurrent queue claims | Two workers poll the PostgreSQL queue at once | Claim jobs | Each job claimed by one worker (`FOR UPDATE SKIP LOCKED`); expired lease reclaimed once | SUBMIT-F008; SUBMIT-D03 (OWN-1.4) |
+| SUBMIT-QA-193 | Oversized program output | Program prints more than the application output cap | Evaluate | Oversized output rejected safely; never silently truncated and treated as valid; Judge0 `max_file_size` ≥ 1024 KB | SUBMIT-F010/SUBMIT-F023; SUBMIT-D15 (OWN-12.10) |
+| SUBMIT-QA-194 | Stale is not stored | Run unresolved for 6 minutes | Inspect database and API | No stored STALE status; API/UI derives the stale indicator from timestamps | SUBMIT-F013; SUBMIT-D14 (OWN-12.12) |
 
 ## QA review notes
 
-SUBMIT-QA-001–180 map to SUBMIT-F001–SUBMIT-F025 and SUBMIT-D01–SUBMIT-D28. Product decisions are adopted; implementation execution remains pending. Do not mark cases passed until executed against the implementation with evidence recorded.
+SUBMIT-QA-001–194 map to SUBMIT-F001–SUBMIT-F025 and SUBMIT-D01–SUBMIT-D31. Product decisions are adopted; implementation execution remains pending. Do not mark cases passed until executed against the implementation with evidence recorded.

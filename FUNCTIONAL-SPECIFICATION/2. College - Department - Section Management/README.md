@@ -2,13 +2,13 @@
 
 **Document ID:** DEZ-ORG-FS-002  
 **Document type:** Functional Specification  
-**Version:** 0.4 — Audit metadata policy cross-reference aligned to AUD-D06  
-**Status:** Detailed draft — ORG-D01–ORG-D42 adopted; schema and cross-module implementation pending  
+**Version:** 0.5 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.4, OWN-7.5, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
+**Status:** Detailed draft — ORG-D01–ORG-D43 adopted (ORG-D21/D29/D33/D34/D35/D40 amended 2026-11-16); schema and cross-module implementation pending  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/2. College - Department - Section Management/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema  
 **QA companion:** [ORG QA Test Cases](./QA-TEST-CASES.md)
 
-> **Evidence boundary:** This is a source-grounded target functional draft. Schema and page mappings confirm represented data/pages, not implemented workflows. ORG-D01–ORG-D42 were resolved using the recommended baseline authorized by the product owner; the adopted decision record supersedes conflicting TBD wording. Legacy findings are document-reported historical evidence only.
+> **Evidence boundary:** This is a source-grounded target functional draft. Schema and page mappings confirm represented data/pages, not implemented workflows. ORG-D01–ORG-D43 were resolved using the recommended baseline authorized by the product owner and the [Product Decision Baseline addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md); the adopted decision record supersedes conflicting TBD wording. Legacy findings are document-reported historical evidence only.
 
 ---
 
@@ -42,7 +42,7 @@ The module does **not** define user credential/invitation behavior, subscription
 |---|---|
 | User create/edit/delete, role changes, credentials, invitations, account activation | Module 1. This module defines organization-reference validity only. |
 | Subscription, billing, purchased seats, seat accounting, allocation, quota enforcement | Module 3. This module does not define seat calculations. |
-| Course assignment to Section, enrollment, academicBatch eligibility | Module 4. |
+| Course assignment to Section, enrollment eligibility | Module 4. (No academicBatch in v1 — ORG-D35, OWN-7.5.) |
 | Group and Group-to-Section/Manager scope details | Module 10. |
 | Notifications | Module 13. |
 | Audit event catalog, retention, audit UI | Module 15. |
@@ -79,7 +79,7 @@ The module does **not** define user credential/invitation behavior, subscription
 
 ### 3.4 Legacy-code forensic comparison (historical evidence only)
 
-**Historical sources:** [legacy Module 02 README](../../../functional-spec-from-old%20code/module-02-org/README.md) and [legacy Module 02 specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md).
+**Historical sources:** legacy Module 02 README (archived at commit `3b73b7c`: `functional-spec-from-old code/module-02-org/README.md`) and legacy Module 02 specification (archived at commit `3b73b7c`: `functional-spec-from-old code/module-02-org/SPECIFICATION.md`). The folder was deleted from the working tree; the links were replaced with plain-text archive references (OWN-6.1).
 
 **Evidence qualification:** These files are forensic reports about an older Dezolver v2.0.0 implementation. This review examined the reports as documents; it did not independently re-open or re-test the legacy application source. Findings below are legacy-document-reported, not verified facts about the current target implementation, and are not target requirements.
 
@@ -89,11 +89,11 @@ This differs materially from the target schema, which explicitly defines College
 
 The old-code reports describe onboarding with a 14-day trial subscription, tenant listing/detail/configuration, Cohort list/create, invitation issue/list/revoke/accept, CSV roster import and scheduled overdue-subscription suspension plus personal-data anonymization/purge. These are historical behaviors only. Subscription provisioning belongs to Module 3; invitation/credential behavior belongs to Module 1; purge is not carried forward. In particular, the legacy reports identify (1) an invitation acceptance backend/frontend mismatch where the UI expected an access token but the reported backend path did not create a User or issue a token, and (2) a CSV queue payload defect where the producer omitted worker-required s3Key and type fields.
 
-Legacy Tenant states/timers, including pending/trial/active/suspended/expired/cancelled/purged, 14-day trial, 7-day invitation expiry, 03:00 IST suspension job and 04:00 IST purge job, are not adopted. Current College uses EntityStatus. Module 17 owns status transitions; Module 3 owns subscription effects. Legacy role names and Tenant/Cohort/Invitation IDs do not map one-to-one to target roles or entities.
+Legacy Tenant states/timers, including pending/trial/active/suspended/expired/cancelled/purged, 14-day trial, 03:00 IST suspension job and 04:00 IST purge job, are not adopted. (A 7-day single-use invitation link **is** adopted for the target, by Product Owner decision rather than from legacy: AUTH-D26 / OWN-2.1, consistent with FSM-D08. The earlier statement that 7-day invitation expiry is not adopted is withdrawn.) Current College uses EntityStatus. Module 17 owns status transitions; Module 3 owns subscription effects. Legacy role names and Tenant/Cohort/Invitation IDs do not map one-to-one to target roles or entities.
 
 ### 3.5 Adopted product decision baseline
 
-The product owner authorized using the recommended answers for the remaining minimal Module 2 decisions on 2026-11-06. ORG-D01–ORG-D42 are therefore adopted as the Module 2 target baseline. The detailed decisions, required schema deltas, RBAC alignment and cross-module contracts are recorded in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md). That decision record supersedes any conflicting TBD or “recommendation not approved” text in this specification and its QA companion. It does not assert that the required schema, API, UI or dependent-module changes are already implemented.
+The product owner authorized using the recommended answers for the remaining minimal Module 2 decisions on 2026-11-06. ORG-D01–ORG-D42 are therefore adopted as the Module 2 target baseline; ORG-D43 and amendments to ORG-D21/D29/D33/D34/D35/D40 were added from the Product Decision Baseline addendum of 2026-11-16. The detailed decisions, required schema deltas, RBAC alignment and cross-module contracts are recorded in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md). That decision record supersedes any conflicting TBD or “recommendation not approved” text in this specification and its QA companion. It does not assert that the required schema, API, UI or dependent-module changes are already implemented.
 
 ## 4. Terminology
 
@@ -113,18 +113,20 @@ The product owner authorized using the recommended answers for the remaining min
 
 | Organization action | SUPER_ADMIN | FINANCE_TEAM | HOD | MANAGER | STUDENT | Status |
 |---|---|---|---|---|---|---|
-| View College | Allow globally | Allow assigned College | View appears in RBAC College Management matrix; scope/route details TBD | No management permission shown | No management permission shown | Source-confirmed except HOD page detail |
+| View College | Allow globally | Allow assigned College | Limited parent College identity context only; no College Management/admin API (ORG-D12) | No management permission shown | No management permission shown | Adopted — ORG-D12/D13 |
 | Create / update / delete College | Full CRUD | Deny for write | Deny for write | Deny | Deny | Source-confirmed RBAC |
 | View Department | Allow globally | Allow within assigned College | Allow assigned Department | No management permission shown | No management permission shown | Source-confirmed RBAC |
 | Create Department | Allow globally | Deny | Not explicitly allowed | Deny | Deny | Source-confirmed RBAC |
-| Update Department | Allow globally | Deny | Allow within assigned Department; fields TBD | Deny | Deny | Source-confirmed permission; field limits TBD |
-| Delete Department | Allow globally per Full CRUD matrix | Deny | Not explicitly allowed | Deny | Deny | Source-confirmed role action; deletion semantics TBD |
-| View Section | Allow globally | College-view context only if permitted; detailed need TBD | Department-view context; explicit Section permission TBD | Assigned Section context only, not configuration access | No organization-admin access | Section access partly derived/TBD |
-| Create / update / delete Section | Allow only if Full CRUD hierarchy permission is confirmed for this page/action | Deny unless explicitly approved | TBD: RBAC lacks dedicated Section row | Deny unless explicitly approved | Deny | TBD |
-| Assign/change Department HOD | Allow; source supports Department Full CRUD | Deny | TBD; no explicit HOD assignment action | Deny | Deny | TBD |
+| Update Department | Allow globally (non-system fields except seats) | Deny | Name and code only, within assigned Department (ORG-D20) | Deny | Deny | Adopted — ORG-D20 |
+| Delete Department | Reversible archive/restore only; no physical delete (ORG-D23/D42) | Deny | Deny | Deny | Deny | Adopted — ORG-D23/D42 |
+| View Section | Allow globally | Department-level aggregate Section counts only (ORG-D13/D26) | Sections of assigned Department | Assigned Section context only, not configuration access | No organization-admin access | Adopted — ORG-D24/D26 |
+| Create / update / archive / restore Section | Allow | Deny | Allow within assigned Department (ORG-D24) | Deny | Deny | Adopted — ORG-D24/D28/D42 |
+| Assign/change Department HOD | Allow | Allow within assigned College (ORG-D29, amended by OWN-2.4) | Deny | Deny | Deny | Adopted — ORG-D29–D31 |
+| Assign Manager to Section(s) | Allow | Deny — no Section-level permission (OWN-7.11) | Allow within assigned Department (ORG-D34, amended by OWN-7.11) | Deny | Deny | Adopted — ORG-D34 |
+| Create HOD / Manager accounts | Allow | Allow within assigned College (ORG-D29/D43, OWN-2.4) | Manager only (AUTH-D04) | Deny | Deny | Adopted — AUTH-D04/D21; ORG-D43 |
 | View organization hierarchy | Global | Assigned College only | Assigned College+Department | Assigned College+Department+Section | Own permitted context only; no admin browsing | Derived from scope |
 
-**Important:** “Full CRUD” for College and Department is the explicit RBAC matrix wording. It does not settle physical deletion, cascade behavior, or whether child records block deletion. Do not implement destructive behavior without decisions.
+**Important:** “Full CRUD” for College and Department is the explicit RBAC matrix wording. Physical deletion and cascade are not permitted; delete means reversible archive/restore (ORG-D23/D28/D42).
 
 ### 5.2 Role scope
 - **SUPER_ADMIN:** global/platform-wide.
@@ -149,7 +151,7 @@ For every protected organization request, server-side checks must establish:
 
 | Page / entry point | Role | Source mapping | What can be specified now |
 |---|---|---|---|
-| College Management | SUPER_ADMIN | Page-to-DB Mapping | Page exists and is associated with College/User/Department/Section/Subscription. Search/filter/layout/actions are TBD. |
+| College Management | SUPER_ADMIN | Page-to-DB Mapping | Page exists and is associated with College/User/Department/Section/Subscription. Required in the demo with create, view, update and controlled archive/deactivate (ORG-D43, OWN-2.4). Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14). Layout is UI design. |
 | College Details | SUPER_ADMIN | Page-to-DB Mapping | Page exists and maps College/Department/Section/User. Detail tabs/fields/actions TBD. |
 | Department Management | HOD | Page-to-DB Mapping | Page exists and maps College/Department/Section. Exact field-level controls TBD. |
 | College onboarding flow | SUPER_ADMIN in Business Flow | Business Flow original/v2 | High-level flow exists; intake channel and approval UI TBD. |
@@ -157,30 +159,30 @@ For every protected organization request, server-side checks must establish:
 
 ## 7. Functional inventory
 
-Function IDs are stable and module-specific. “Decision required” means the behavior is documented but cannot be treated as approved.
+Function IDs are stable and module-specific. The status column cites the adopted decisions in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md); function narratives below may still carry older TBD wording that those decisions supersede.
 
 | Function ID | Function | Primary actor | Type | Specification status |
 |---|---|---|---|---|
-| ORG-F001 | Create / capture College onboarding record | SUPER_ADMIN / submitter TBD | Workflow/Create | Decision required |
-| ORG-F002 | View onboarding records and details | SUPER_ADMIN | Read | Decision required |
-| ORG-F003 | Review onboarding record | SUPER_ADMIN/reviewer TBD | Workflow/Update | Decision required |
-| ORG-F004 | Create College from approved onboarding or admin input | SUPER_ADMIN | Create/workflow | Decision required |
+| ORG-F001 | Create / capture College onboarding record | SUPER_ADMIN (ORG-D01) | Workflow/Create | Adopted — ORG-D01/D02/D05 |
+| ORG-F002 | View onboarding records and details | SUPER_ADMIN | Read | Adopted — ORG-D03/D04; pagination OWN-7.14 |
+| ORG-F003 | Review onboarding record | SUPER_ADMIN (ORG-D03) | Workflow/Update | Adopted — ORG-D03/D04 |
+| ORG-F004 | Create College from approved onboarding or admin input | SUPER_ADMIN | Create/workflow | Adopted — ORG-D06–D11; demo scope ORG-D43 |
 | ORG-F005 | List and view Colleges | SUPER_ADMIN; scoped Finance/HOD view where allowed | Read | Draft |
-| ORG-F006 | Update College details | SUPER_ADMIN | Update | Decision required |
-| ORG-F007 | Change College status | SUPER_ADMIN | Lifecycle | Decision required |
+| ORG-F006 | Update College details | SUPER_ADMIN | Update | Adopted — ORG-D14/D15 |
+| ORG-F007 | Change College status | SUPER_ADMIN | Lifecycle | Adopted — ORG-D16–D18 |
 | ORG-F008 | Create Department under College | SUPER_ADMIN | Create | Draft |
 | ORG-F009 | View/list Department and hierarchy | SUPER_ADMIN/Finance/HOD by scope | Read | Draft |
-| ORG-F010 | Update Department details | SUPER_ADMIN; HOD limited fields TBD | Update | Decision required |
-| ORG-F011 | Delete Department | SUPER_ADMIN | Delete | Decision required |
-| ORG-F012 | Create Section under Department | SUPER_ADMIN; HOD permission TBD | Create | Decision required |
+| ORG-F010 | Update Department details | SUPER_ADMIN; HOD name/code only (ORG-D20) | Update | Adopted — ORG-D20/D22 |
+| ORG-F011 | Delete Department (reversible archive) | SUPER_ADMIN | Archive/restore | Adopted — ORG-D23/D42 |
+| ORG-F012 | Create Section under Department | SUPER_ADMIN; assigned HOD (ORG-D24) | Create | Adopted — ORG-D24/D25 |
 | ORG-F013 | View/list Sections | SUPER_ADMIN/HOD/Finance/Manager by scope | Read | Draft |
-| ORG-F014 | Update Section details | SUPER_ADMIN; HOD permission TBD | Update | Decision required |
-| ORG-F015 | Delete Section | SUPER_ADMIN; HOD permission TBD | Delete | Decision required |
-| ORG-F016 | Assign/change Department HOD | SUPER_ADMIN; other roles TBD | Assignment | Decision required |
-| ORG-F017 | Validate user organization placement | Module 1 user provisioning/update with Module 2 constraints | Validation | Derived / decision required |
+| ORG-F014 | Update Section details | SUPER_ADMIN; assigned HOD (ORG-D24) | Update | Adopted — ORG-D24/D25/D27 |
+| ORG-F015 | Delete Section (reversible archive) | SUPER_ADMIN; assigned HOD (ORG-D24) | Archive/restore | Adopted — ORG-D28/D42 |
+| ORG-F016 | Assign/change Department HOD | SUPER_ADMIN; FINANCE_TEAM within its College (ORG-D29) | Assignment | Adopted — ORG-D29–D31, D40 (OWN-2.4, OWN-7.12) |
+| ORG-F017 | Validate user organization placement | Module 1 user provisioning/update with Module 2 constraints | Validation | Adopted — ORG-D32–D35 (OWN-7.5, OWN-7.7, OWN-7.11) |
 | ORG-F018 | Resolve/filter organization hierarchy by actor scope | System / authorized actor | Read/security | Derived |
 | ORG-F019 | Validate parent-child relationships and prevent cross-scope writes | System | Validation/security | Derived |
-| ORG-F020 | Handle organization status and hierarchy impact | SUPER_ADMIN / system | Lifecycle/cross-module | Decision required |
+| ORG-F020 | Handle organization status and hierarchy impact | SUPER_ADMIN / system | Lifecycle/cross-module | Adopted — ORG-D16–D18/D39 |
 
 ## 8. Detailed function specifications
 
@@ -277,7 +279,7 @@ ORG-D01, ORG-D02, ORG-D03, ORG-D04, ORG-D05.
 - Entry point: onboarding review context; page/route not shown in Page-to-DB Mapping.
 - Data displayed: CollegeOnboarding fields; whether contact details, paymentStatus, or departmentDetails are visible to each role is TBD.
 - Scope: onboarding records are platform-wide if SUPER_ADMIN-only. Any delegated reviewer must have a defined scope.
-- Flow: actor requests list/detail → server checks reviewer permission → retrieves only permitted onboarding records → UI displays data. Search/filter/sort/pagination are TBD.
+- Flow: actor requests list/detail → server checks reviewer permission → retrieves only permitted onboarding records → UI displays data. Search/filter/sort layout is UI design. Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14).
 - Data changes: none.
 - Failure: unauthorized access denied; nonexistent ID returns not-found without revealing unrelated records; loading/error UX TBD.
 - Acceptance: only approved reviewers can retrieve onboarding; returned record is limited to permitted data; no record mutation occurs from read.
@@ -357,7 +359,7 @@ QA: ORG-QA-014–018. Decisions: ORG-D08–D11.
 
 #### Entry/UI
 - College Management / College Details pages are mapped for SUPER_ADMIN.
-- Table columns, filters, search, sorting, pagination, and empty state are not source-defined.
+- Table columns, filters, search, sorting and empty state are UI design. Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14).
 - Finance Team/HOD view pages and fields are TBD.
 
 #### Main flow
@@ -419,11 +421,11 @@ Schema status enum: `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ARCHIVED`.
 | Field | Type | Required? | Validation / notes |
 |---|---|---|---|
 | `collegeId` | varchar | Yes, derived from parent relationship | Must reference existing College |
-| `name` | varchar(255) | TBD | Requiredness, whitespace normalization, uniqueness TBD |
-| `code` | varchar(50) | TBD | Requiredness/uniqueness/format TBD |
-| `allocatedSeats` | int | TBD | Module 3 owns allocation semantics |
-| `usedSeats` | int | System-managed/TBD | Module 3 owns counting |
-| `hodId` | varchar | Optional/TBD | Must reference eligible HOD if assigned |
+| `name` | varchar(255) | Yes | Normalized, case-insensitive unique within the College (ORG-D19) |
+| `code` | varchar(50) | Yes | Normalized, case-insensitive unique within the College (ORG-D19) |
+| `allocatedSeats` | int | No — not set here | Module 3-managed optional cap set by FINANCE_TEAM (SUB-D21, amended by OWN-7.1); read-only in Module 2 (ORG-D10/D41) |
+| `usedSeats` | int | System-managed | Module 3 counting (ORG-D10/D41) |
+| `hodId` | varchar | Optional (may be null) | Must reference an ACTIVE HOD membership in the same College and Department (ORG-D19/D31) |
 
 System: id, createdAt, updatedAt.
 
@@ -466,7 +468,7 @@ QA: ORG-QA-031–035. Decisions: ORG-D19/D20.
 - Entry: College Details / HOD Department Management pages.
 - Main flow: actor opens view → scope derived server-side → retrieve parent-linked Department/Section data → render permitted records.
 - Hierarchy output must not leak records from unrelated Colleges/Departments.
-- Search/filter/pagination fields and UX TBD.
+- Search by name/code and HOD filter (ORG-D21). Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14).
 - Acceptance: query results respect assigned scope; direct object ID and altered filter do not bypass scope.
 - QA: ORG-QA-036–039. Decisions: ORG-D12/D21.
 
@@ -522,8 +524,8 @@ QA: ORG-QA-040–044. Decisions: ORG-D20/D22.
 
 #### Inputs
 - `departmentId` (varchar): parent Department; required by relationship.
-- `name` (varchar(255)): requiredness TBD.
-- `code` (varchar(50)): requiredness/uniqueness TBD.
+- `name` (varchar(255)): required; normalized, case-insensitive unique within the Department (ORG-D25).
+- `code` (varchar(50)): required; normalized, case-insensitive unique within the Department (ORG-D25).
 - `id`, `createdAt`, `updatedAt`: system fields.
 
 #### Permissions
@@ -544,13 +546,14 @@ QA: ORG-QA-040–044. Decisions: ORG-D20/D22.
 - Section belongs to one Department.
 - College scope is inherited from the parent Department.
 - Do not accept a conflicting independent College ID for Section creation.
-- Duplicate code/name handling is TBD.
+- Duplicate normalized name/code within the Department is rejected (ORG-D25).
 
 #### Acceptance
 - Section references valid Department.
 - Unauthorized Section creation denied.
 - No cross-College/Department Section creation.
-- HOD permission is not assumed before decision.
+- SUPER_ADMIN and the HOD assigned to the parent Department may create Sections (ORG-D24).
+
 QA: ORG-QA-048–052. Decision: ORG-D24/D25.
 
 ### ORG-F013 — View/list Sections
@@ -595,19 +598,19 @@ QA: ORG-QA-053–056. Decisions: ORG-D24/D26.
 
 ### ORG-F016 — Assign or change Department HOD
 
-**Requirement status:** Department `hodId` source-confirmed; assignment workflow TBD  
-**Actor:** SUPER_ADMIN is the likely administrator based on Department Full CRUD; exact permission requires approval.
+**Requirement status:** Department `hodId` source-confirmed; assignment workflow adopted (ORG-D29–D31, D40)  
+**Actor:** SUPER_ADMIN; FINANCE_TEAM within its assigned College (ORG-D29, amended by OWN-2.4).
 
 #### Input
 - Department ID
-- HOD User ID (nullable/unassign behavior TBD)
+- HOD User ID (nullable; unassign sets hodId to null — ORG-D19/D31)
 
 #### Validation
 - Department must exist.
 - HOD candidate must be a valid User.
-- Candidate role should be HOD and organization placement should match Department College/Department; this is a **derived safeguard**, pending approval of role/assignment model.
-- Schema supports one `hodId` per Department, not multiple HOD references.
-- Whether one HOD may be assigned to multiple Departments is not defined.
+- Candidate must be ACTIVE and hold the HOD role in a membership for the same College and target Department (ORG-D31).
+- One `hodId` per Department (ORG-D30).
+- The same HOD may head multiple Departments through separate memberships (ORG-D30).
 
 #### Flow
 1. Authorized actor opens Department.
@@ -619,8 +622,8 @@ QA: ORG-QA-053–056. Decisions: ORG-D24/D26.
 
 #### Alternate/failure
 - Candidate not found/wrong role/scope → reject, no assignment.
-- Department already has HOD → replace/deny/allow multiple behavior TBD.
-- HOD removal/reassignment side effects and active-session behavior TBD.
+- Department already has HOD → replacement updates hodId; the global User is never deactivated (ORG-D31).
+- HOD removal/reassignment revokes the affected membership sessions (ORG-D31/D37) and sends an in-app notification only; notification failure does not roll back the assignment (ORG-D40, amended by OWN-7.12; AUTH-D33).
 
 Acceptance: HOD reference cannot point to a nonexistent User; role/scope checks follow approved policy; unauthorized actor denied.
 QA: ORG-QA-064–067. Decisions: ORG-D29–D31.
@@ -639,10 +642,10 @@ User fields:
 #### Relationship checks
 - If Department is supplied, it must belong to the supplied College.
 - If Section is supplied, its Department must match the supplied Department.
-- A Manager's Section must be in the assigned College/Department.
+- A Manager's Section must be in the assigned College/Department; the HOD assigns Manager Sections (ORG-D34, amended by OWN-7.11).
 - A Student's Section must be in the assigned College/Department.
-- Finance Team should be scoped to College; HOD to College+Department; exact role assignment semantics are Module 1 decisions.
-- Nullability and cross-section/multiple-assignment behavior are TBD.
+- Finance Team is scoped to College; HOD to College+Department (ORG-D32; Module 1 AUTH-D11).
+- A Student may have no Section at provisioning; once assigned, exactly one active Department + Section per College; transfer ends the old assignment and starts the new one (ORG-D33, amended by OWN-7.7). Managers may hold multiple Section assignments (ORG-D34). No academicBatch is derived or stored (ORG-D35, amended by OWN-7.5).
 
 #### Flow
 1. Module 1 receives create/update user organization values.
@@ -674,7 +677,7 @@ QA: ORG-QA-068–072. Decisions: ORG-D32–D35.
 #### Security rules
 - Never trust client-provided scope IDs as authorization.
 - Scope must apply to list, search, direct record access, exports and mutations.
-- Do not return “exists but forbidden” details where that would leak protected information; exact 403/404 policy is TBD.
+- Return 404 for a resource outside the actor's data scope and 403 for an in-scope action that is not permitted (ORG-D36).
 - Access denial must not change organization state.
 
 Acceptance: changing IDs/query filters cannot expand actor scope; HOD and Manager cannot cross Department/Section boundary.
@@ -689,7 +692,7 @@ QA: ORG-QA-073–078. Decisions: ORG-D36/D37.
 - Department.`collegeId` references an existing College.
 - Section.`departmentId` references an existing Department.
 - Department parent College is authoritative for child Section College scope.
-- Department.`hodId`, if set, references a valid User; exact role/scope constraints await ORG-D29–D31.
+- Department.`hodId`, if set, references an ACTIVE HOD membership in the same College and Department (ORG-D29–D31).
 - User Department/Section chain matches College/Department chain.
 - Parent moves are distinct workflows and must not be permitted through arbitrary ID edits.
 
@@ -730,11 +733,13 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 | ORG-R07 | Student admin access is not granted by organization hierarchy; student access is self/permitted academic data. | Source-confirmed RBAC |
 | ORG-R08 | Frontend visibility must not replace backend authorization. | Source-confirmed RBAC |
 | ORG-R09 | Parent relationship must be checked on create/update; child must not be attached to an unrelated parent. | Derived |
-| ORG-R10 | HOD assignment must not create a dangling `hodId`; detailed eligibility is TBD. | Derived + decision |
+| ORG-R10 | HOD assignment must not create a dangling `hodId`; candidate must hold an ACTIVE HOD membership for the College and Department. | Adopted — ORG-D31 |
 | ORG-R11 | Seat counters and allocation arithmetic are owned by Module 3. | Cross-module boundary |
-| ORG-R12 | Physical delete/cascade/soft delete cannot be inferred from “Full CRUD”. | TBD / decision |
-| ORG-R13 | College status transitions and downstream effects cannot be inferred from EntityStatus enum alone. | TBD / decision |
-| ORG-R14 | Onboarding-to-College linkage is not defined by the current schema excerpt. | Source gap |
+| ORG-R12 | No physical delete or cascade; College/Department/Section use reversible archive/restore. | Adopted — ORG-D23/D28/D42 |
+| ORG-R13 | College status effects: non-ACTIVE College blocks logins/requests for its memberships; College and Subscription status independent; transitions via Module 17. | Adopted — ORG-D16–D18/D39 |
+| ORG-R14 | Onboarding links to College through a nullable unique CollegeOnboarding.collegeId set atomically on conversion. | Adopted — ORG-D06/D07 (schema change required) |
+| ORG-R15 | A Student has at most one active Department + Section per College; the Department must match the Section's parent. | Adopted — ORG-D33 (amended by OWN-7.7) |
+| ORG-R16 | List endpoints paginate with default 20, maximum 100 (backend-enforced). | Adopted — ORG-D21 (amended by OWN-7.14) |
 
 ## 10. Validation matrix
 
@@ -748,9 +753,11 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 | ORG-V06 | HOD outside Department scope | Department/Section operation | Deny | RBAC |
 | ORG-V07 | Manager outside assigned Section | Section-scoped operation | Deny | RBAC |
 | ORG-V08 | Attempt to modify protected parent IDs | Department/Section update | Reject unless approved move workflow | Derived |
-| ORG-V09 | HOD candidate role/scope invalid | HOD assignment | Reject per approved eligibility rules | TBD |
-| ORG-V10 | College status transition invalid | Status change | Reject, no state change | TBD / Module 17 |
-| ORG-V11 | Name/code duplicate | College/Department/Section | Behavior TBD; no assumed unique constraint | TBD |
+| ORG-V09 | HOD candidate role/scope invalid | HOD assignment | Reject; candidate must be ACTIVE with HOD membership for the College and Department | Adopted — ORG-D31 |
+| ORG-V10 | College status transition invalid | Status change | Reject, no state change | Adopted — ORG-D16; graph in Module 17 |
+| ORG-V11 | Name/code duplicate | Department (within College) / Section (within Department) | Reject normalized duplicate; College names may repeat globally; a populated College domain must be globally unique | Adopted — ORG-D09/D19/D25 |
+| ORG-V13 | Second active Section assignment for a Student in the same College, or Department not matching the Section's parent | Student Section assignment | Reject; use a transfer | Adopted — ORG-D33 (amended by OWN-7.7) |
+| ORG-V14 | Page size above 100 | Any list | Reject or cap at 100 server-side | Adopted — ORG-D21 (amended by OWN-7.14) |
 | ORG-V12 | Seat values inconsistent/over quota | College/Department | Validate through Module 3 policy; do not calculate here | Module 3 |
 
 ## 11. Data and state reference
@@ -759,10 +766,10 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 
 | Field | Type | Meaning | Required/editability/constraint |
 |---|---|---|---|
-| `id` | varchar | Identifier | Primary identifier; generation TBD |
-| `name` | varchar(255) | College name | Requiredness and uniqueness TBD |
-| `domain` | varchar(255) | Domain | Intended meaning (email domain, website domain, etc.) TBD |
-| `status` | EntityStatus | College lifecycle/status | Values source-confirmed; transition behavior TBD |
+| `id` | varchar | Identifier | Primary identifier; generation is engineering design |
+| `name` | varchar(255) | College name | Required; may repeat globally (ORG-D08/D09) |
+| `domain` | varchar(255) | Primary official institutional email domain | Optional; normalized, verified before enforcement, globally unique when populated; not a website URL or login subdomain (ORG-D09/D15) |
+| `status` | EntityStatus | College lifecycle/status | ACTIVE default on creation; SUPER_ADMIN changes via Module 17; independent of Subscription status (ORG-D16–D18) |
 | `totalSeats` | int | Capacity-related field | Module 3 owns semantics/calculation |
 | `usedSeats` | int | Usage-related field | Module 3 owns semantics/calculation |
 | `createdAt` | timestamp | Creation time | Schema field |
@@ -772,23 +779,25 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 
 | Field | Type | Meaning | Required/editability/constraint |
 |---|---|---|---|
-| `id` | varchar | Identifier | Generation TBD |
-| `collegeId` | varchar | Parent College | Parent relationship source-confirmed |
-| `name` | varchar(255) | Department name | Requiredness/uniqueness TBD |
-| `code` | varchar(50) | Department code | Requiredness/uniqueness/format TBD |
-| `allocatedSeats` | int | Seat allocation | Module 3 |
-| `usedSeats` | int | Seat usage | Module 3 |
-| `hodId` | varchar | HOD reference | Assignment rules TBD |
+| `id` | varchar | Identifier | Generation is engineering design |
+| `collegeId` | varchar | Parent College | Required; immutable in normal edits; SUPER_ADMIN-only controlled migration (ORG-D22) |
+| `name` | varchar(255) | Department name | Required; normalized case-insensitive unique within College (ORG-D19) |
+| `code` | varchar(50) | Department code | Required; normalized case-insensitive unique within College (ORG-D19) |
+| `allocatedSeats` | int | Optional seat allocation cap | Module 3 (SUB-D21, amended by OWN-7.1); read-only here |
+| `usedSeats` | int | Seat usage | Module 3; always tracked (OWN-7.1); read-only here |
+| `hodId` | varchar | HOD reference | Nullable; ACTIVE HOD membership for this College/Department (ORG-D29–D31) |
+| `status` (required addition) | EntityStatus | Department lifecycle | NOT NULL DEFAULT ACTIVE; reversible archive (ORG-D23/D39) |
 | `createdAt`, `updatedAt` | timestamp | Record timestamps | Schema fields |
 
 ### 11.3 Section
 
 | Field | Type | Meaning | Required/editability/constraint |
 |---|---|---|---|
-| `id` | varchar | Identifier | Generation TBD |
-| `departmentId` | varchar | Parent Department | Parent relationship source-confirmed |
-| `name` | varchar(255) | Section name | Requiredness/uniqueness TBD |
-| `code` | varchar(50) | Section code | Requiredness/uniqueness/format TBD |
+| `id` | varchar | Identifier | Generation is engineering design |
+| `departmentId` | varchar | Parent Department | Required; immutable in normal edits; SUPER_ADMIN-only controlled migration (ORG-D25/D27) |
+| `name` | varchar(255) | Section name | Required; normalized case-insensitive unique within Department (ORG-D25) |
+| `code` | varchar(50) | Section code | Required; normalized case-insensitive unique within Department (ORG-D25) |
+| `status` (required addition) | EntityStatus | Section lifecycle | NOT NULL DEFAULT ACTIVE; reversible archive (ORG-D28/D39) |
 | `createdAt`, `updatedAt` | timestamp | Record timestamps | Schema fields |
 
 ### 11.4 CollegeOnboarding
@@ -796,19 +805,21 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 | Field | Type | Meaning | Constraint/status |
 |---|---|---|---|
 | `id` | varchar | Identifier | Schema field |
-| `collegeName` | varchar(255) | Proposed College name | Requiredness/uniqueness TBD |
-| `contactPerson` | varchar(255) | Contact | Requiredness TBD |
-| `contactEmail` | varchar(255) | Contact email | Format/uniqueness/verification TBD |
-| `phone` | varchar(30) | Contact phone | Format TBD |
-| `address` | text | Address | Requiredness TBD |
-| `studentCount` | int | Expected student count | Range TBD |
-| `departmentDetails` | json | Proposed department information | JSON schema TBD |
-| `paymentStatus` | varchar(30) | Payment-related status | Allowed values and business meaning TBD |
-| `reviewedById` | varchar | Reviewer reference | Review workflow TBD |
-| `reviewedAt` | timestamp | Review time | Review workflow TBD |
+| `collegeName` | varchar(255) | Proposed College name | Required; normalized; likely duplicates flagged for review, never auto-merged (ORG-D02) |
+| `contactPerson` | varchar(255) | Contact | Required (ORG-D02) |
+| `contactEmail` | varchar(255) | Contact email | Required; valid email format; normalized for duplicate flagging (ORG-D02) |
+| `phone` | varchar(30) | Contact phone | Optional (ORG-D02); format validation not decided |
+| `address` | text | Address | Optional (ORG-D02) |
+| `studentCount` | int | Expected student count | Optional; non-negative (ORG-D02) |
+| `departmentDetails` | json | Proposed department information | Optional (ORG-D02); JSON structure not decided |
+| `paymentStatus` | varchar(30) | Payment-related status | Deprecated/removed from the onboarding workflow; Module 3 owns payment (ORG-D05) |
+| `reviewedById` | varchar | Reviewer reference | Latest SUPER_ADMIN reviewer; every review action in Module 15 audit (ORG-D03/D04) |
+| `reviewedAt` | timestamp | Review time | Latest review time (ORG-D04) |
+| `status` (required addition) | enum | Onboarding state | SUBMITTED → UNDER_REVIEW → NEEDS_INFORMATION / APPROVED / REJECTED (ORG-D03) |
+| `collegeId` (required addition) | varchar | Linked College | Nullable unique FK set atomically on conversion (ORG-D06) |
 | `createdAt`, `updatedAt` | timestamp | Timestamps | Schema fields |
 
-**Schema gap:** the supplied schema does not show an explicit `CollegeOnboarding.collegeId` or a College foreign key. The onboarding-to-College linkage must be resolved before conversion is finalized.
+**Schema gap:** the supplied schema does not show `CollegeOnboarding.collegeId` or `status`; both are required additions (ORG-D03/D06).
 
 ### 11.5 User organization references (Module 1 interface)
 
@@ -816,7 +827,9 @@ QA: ORG-QA-084–087. Decisions: ORG-D16–D18/D39.
 |---|---|---|
 | `collegeId` | varchar | Verify referenced College exists and role scope aligns |
 | `departmentId` | varchar | Verify Department belongs to selected College |
-| `sectionId` | varchar | Verify Section belongs to selected Department |
+| `sectionId` | varchar | Verify Section belongs to selected Department; Student: optional at provisioning, then one active Section per College (ORG-D33, amended by OWN-7.7) |
+
+These references live on Module 1 membership records, not on User (ORG-D32; AUTH-D11).
 | `role` | Role | Role-specific organization constraints are coordinated with Module 1 |
 
 User create/update, role assignment, credential and account lifecycle remain Module 1-owned.
@@ -825,9 +838,10 @@ User create/update, role assignment, credential and account lifecycle remain Mod
 
 | Current state | Trigger | Next state | Side effects | Status |
 |---|---|---|---|---|
-| College status enum value | SUPER_ADMIN requests status change | One of ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED | Downstream user/subscription/academic effects TBD | Decision required |
-| CollegeOnboarding record | Review/approve/reject action | Status/state not represented clearly in schema | reviewedById/reviewedAt may be populated | Decision required |
-| Department / Section | Delete/archive/deactivate action | Lifecycle field not shown in schema | Child and academic dependency behavior TBD | Decision required |
+| College status | SUPER_ADMIN requests an approved Module 17 transition | ACTIVE / SUSPENDED / DEACTIVATED / ARCHIVED | Non-ACTIVE blocks new logins/protected requests for that College's memberships and revokes College-scoped sessions; global identities, other memberships, child statuses and Subscription status are not rewritten | Adopted — ORG-D16–D18/D39 |
+| CollegeOnboarding | SUPER_ADMIN review action | SUBMITTED → UNDER_REVIEW → NEEDS_INFORMATION / APPROVED / REJECTED | Latest reviewedById/reviewedAt stored; every action audited; approval does not create the College | Adopted — ORG-D03/D04/D07 |
+| Department / Section | Archive / restore (SUPER_ADMIN; assigned HOD for Section) | ARCHIVED / ACTIVE (own EntityStatus) | No cascade delete; history preserved; archived ancestor makes descendant access ineffective | Adopted — ORG-D23/D28/D39/D42 |
+| Student Section assignment | Transfer (HOD within Department; SUPER_ADMIN across Departments/Colleges) | Old assignment ended; new assignment active | History kept; audited; sessions revoked | Adopted — ORG-D33 (amended by OWN-7.7); AUTH-D31 |
 
 ## 12. Notifications, audit, and privacy
 
@@ -837,7 +851,7 @@ RBAC source calls out College creation/update/deletion and Department/Section ch
 **Derived requirement:** organization changes should be traceable through Module 15's approved audit events. Exact event names, retention, and visibility remain Module 15 decisions. Any metadata emitted for an ORG event must follow AUD-D06's strict per-event allowlist/default-deny rule; Module 2 owns the exact safe keys/value shapes for its events. Do not persist raw College/Department/Section snapshots or unrelated contact details by default.
 
 ### 12.2 Notifications
-No organization-specific notification schedule/recipient is specified. Any onboarding review, College creation, HOD assignment, or organization change notification must be defined in Module 13 and approved before implementation.
+HOD assignment/replacement/removal for a Department and Manager assignment for a Section produce an in-app notification only (no email) to the affected HOD/Manager; delivery failure does not roll back the assignment and audit is independent (ORG-D40, amended by OWN-7.12; AUTH-D33). College status change notices go to relevant College administrators (ORG-D40). Module 13 owns delivery and templates.
 
 ### 12.3 Privacy
 Onboarding contains contact details, phone and address. Access roles, data minimization, retention, and external-submit privacy notice are TBD. Do not expose onboarding contact details to broad College/Department users without approved access rules.
@@ -861,24 +875,25 @@ Onboarding contains contact details, phone and address. Access roles, data minim
 |---|---|---|---|
 | ORG-E01 | Department creation references nonexistent College | Reject; no orphan Department | Derived |
 | ORG-E02 | Section creation references nonexistent Department | Reject; no orphan Section | Derived |
-| ORG-E03 | Department is moved to another College | Treat as high-impact parent migration; block ordinary update pending policy | TBD |
-| ORG-E04 | Section is moved to another Department | Treat as parent migration; block ordinary update pending policy | TBD |
-| ORG-E05 | HOD assigned to Department in another College/Department | Reject under approved role/scope consistency policy | Derived/TBD |
-| ORG-E06 | College has Departments and user/academic references when deletion requested | Do not cascade implicitly; policy TBD | TBD |
-| ORG-E07 | Department has Sections and dependent records when deletion requested | Do not cascade implicitly; policy TBD | TBD |
-| ORG-E08 | Section has assigned Users/CourseSection/group/academic references when deletion requested | Do not cascade implicitly; policy TBD | TBD |
+| ORG-E03 | Department is moved to another College | Blocked in ordinary update; SUPER_ADMIN-only controlled migration with validation, transaction and audit | Adopted — ORG-D22 |
+| ORG-E04 | Section is moved to another Department | Blocked in ordinary update; SUPER_ADMIN-only controlled migration with validation, transaction and audit | Adopted — ORG-D27 |
+| ORG-E05 | HOD assigned to Department in another College/Department | Reject | Adopted — ORG-D31 |
+| ORG-E06 | College has Departments and user/academic references when deletion requested | Reversible archive only; no cascade | Adopted — ORG-D42 |
+| ORG-E07 | Department has Sections and dependent records when deletion requested | Reversible archive; Sections and history preserved; no cascade | Adopted — ORG-D23 |
+| ORG-E08 | Section has assigned Users/CourseSection/group/academic references when deletion requested | Reversible archive; blocks new assignments/enrollments/Section-scoped work; history preserved | Adopted — ORG-D28 |
 | ORG-E09 | Actor changes request College/Department/Section IDs | Recompute scope server-side; deny mismatch | RBAC |
-| ORG-E10 | HOD or Manager assignment changes during active session | Session/authorization refresh policy belongs to Module 1 | TBD |
-| ORG-E11 | Duplicate College/Department/Section name or code | Constraint and feedback TBD; avoid unsupported uniqueness assumption | TBD |
-| ORG-E12 | College status changes while subscription status differs | No assumed cascade; coordinate Module 3/17 | TBD |
+| ORG-E10 | HOD or Manager assignment changes during active session | Affected membership sessions revoked; re-authentication/workspace selection required; in-app notice only | Adopted — ORG-D37/D40 (amended by OWN-7.12) |
+| ORG-E11 | Duplicate College/Department/Section name or code | Department/Section normalized duplicates rejected within parent; College names may repeat | Adopted — ORG-D09/D19/D25 |
+| ORG-E12 | College status changes while subscription status differs | Each status gates independently; neither rewrites the other | Adopted — ORG-D18 |
 | ORG-E13 | Seat count exceeds plan/capacity | Module 3 determines response; this module must not silently adjust counters | Module 3 |
-| ORG-E14 | Concurrent users update same Department/Section | Conflict detection and merge policy TBD | TBD |
-| ORG-E15 | Onboarding conversion is retried | Idempotency/linking policy TBD; avoid duplicate College creation | TBD |
+| ORG-E14 | Concurrent users update same Department/Section | Optimistic concurrency; retryable conflict; no orphan links | Adopted — ORG-D38 |
+| ORG-E15 | Onboarding conversion is retried | Return the already linked College; never create a duplicate | Adopted — ORG-D06/D07 |
+| ORG-E17 | Student assigned a second active Section in the same College | Reject; use a transfer that ends the old assignment | Adopted — ORG-D33 (amended by OWN-7.7) |
 | ORG-E16 | External/onboarding contact data is requested by unauthorized role | Deny/minimize response | Derived privacy safeguard |
 
 ## 15. Adopted decision baseline and remaining implementation gates
 
-The product owner authorized using recommended answers for the remaining minimal questions. **ORG-D01–ORG-D42 are adopted** as the target product baseline dated 2026-11-06. The complete decision matrix is maintained in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md).
+The product owner authorized using recommended answers for the remaining minimal questions. **ORG-D01–ORG-D42 are adopted** as the target product baseline dated 2026-11-06, and **ORG-D43 plus amendments to ORG-D21/D29/D33/D34/D35/D40** were adopted from the Product Decision Baseline addendum of 2026-11-16. The complete decision matrix is maintained in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md).
 
 The adopted baseline supersedes inconsistent decision-gated language earlier in this draft. Key outcomes include:
 - SUPER_ADMIN-only onboarding with review states and explicit, idempotent College creation.
@@ -889,6 +904,10 @@ The adopted baseline supersedes inconsistent decision-gated language earlier in 
 - College, Department and Section use reversible lifecycle/archive behavior; no physical deletion or cascade delete.
 - Parent status gates effective descendant access without rewriting child statuses; College and Subscription statuses remain independent.
 - Parent-child mutations use FK/transaction safeguards and optimistic concurrency; out-of-scope resources return 404 and in-scope unauthorized actions return 403.
+- The demo includes organisation management: SUPER_ADMIN manages Colleges and Finance Team accounts; FINANCE_TEAM creates HOD and Manager accounts and assigns HODs (ORG-D29/D43, OWN-2.4).
+- The HOD assigns Manager Sections; FINANCE_TEAM has no Section-level permission (ORG-D34, OWN-7.11).
+- A Student may start without a Section; once assigned, one active Department + Section per College (ORG-D33, OWN-7.7). No academic batch in v1 (ORG-D35, OWN-7.5).
+- HOD/Manager assignment notices are in-app only (ORG-D40, OWN-7.12). Lists paginate at 20 by default, 100 maximum (ORG-D21, OWN-7.14).
 
 The adopted decisions are product baseline, not implementation evidence. Remaining gates are engineering and cross-module contracts: schema migration; canonical RBAC alignment; final Module 1 membership schema; Module 3 billing/seats; Module 4 enrollment; Modules 13/15 notifications and audit; Module 17 transition graphs; and Module 18 conflict/error handling. These dependencies must be completed before the affected features and tests are considered implementation-ready.
 
@@ -905,7 +924,10 @@ The adopted decisions are product baseline, not implementation evidence. Remaini
 - AC-ORG-09: Student cannot access organization administration.
 - AC-ORG-10: Client-supplied IDs cannot bypass backend permission/scope/parent checks.
 - AC-ORG-11: User organization references must match the College → Department → Section chain.
-- AC-ORG-12: No delete, status cascade, seat calculation, onboarding conversion, or HOD assignment rule is treated as approved while its decision remains open.
+- AC-ORG-12: Delete is reversible archive with no cascade; status changes do not cascade to child or Subscription statuses; seat calculation stays in Module 3; onboarding conversion is idempotent; HOD assignment follows ORG-D29–D31 (all adopted).
+- AC-ORG-15: A Student has at most one active Department + Section per College (ORG-D33, OWN-7.7).
+- AC-ORG-16: Only the HOD (or SUPER_ADMIN) assigns Manager Sections; FINANCE_TEAM cannot (ORG-D34, OWN-7.11).
+- AC-ORG-17: All Module 2 lists paginate with default 20 and maximum 100 (ORG-D21, OWN-7.14).
 - AC-ORG-13: College status effects follow approved Module 1/3/17 rules.
 - AC-ORG-14: Organization audit/notification behavior references approved Modules 13/15.
 
@@ -922,7 +944,7 @@ Detailed test cases are in [QA-TEST-CASES.md](./QA-TEST-CASES.md). The QA compan
 - hierarchy integrity and cross-parent tampering;
 - status and delete decision gates.
 
-QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. Cases dependent on schema migrations or unfinished cross-module contracts remain blocked until those prerequisites are delivered.
+QA expected results for ORG-D01–ORG-D43 are aligned to the adopted baseline; ORG-QA-091–094 were added on 2026-11-16 for OWN-7.7, OWN-7.11, OWN-7.12 and OWN-7.14. Cases dependent on schema migrations or unfinished cross-module contracts remain blocked until those prerequisites are delivered.
 
 ## 18. Review and approval checklist
 
@@ -932,7 +954,8 @@ QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. C
 - [ ] Onboarding, College, Department, Section, HOD assignment, and hierarchy validation functions are specified.
 - [ ] Input fields, source types, validation and field-level uncertainty are documented.
 - [ ] Main flows, data/state changes, success, failure, alternate flows, and edge cases are covered.
-- [x] ORG-D01–ORG-D42 have an adopted product baseline.\n- [ ] Required schema migrations and canonical RBAC/Module 1–18 contracts are implemented and verified.
+- [x] ORG-D01–ORG-D43 have an adopted product baseline (amended 2026-11-16).
+- [ ] Required schema migrations and canonical RBAC/Module 1–18 contracts are implemented and verified.
 - [ ] Acceptance criteria are observable.
 - [ ] QA tests include preconditions, steps, expected results and traceability.
 - [ ] Dependencies to Modules 1, 3, 4, 10, 13, 15, 17, 18 are documented.
@@ -947,6 +970,10 @@ QA expected results for ORG-D01–ORG-D42 are aligned to the adopted baseline. C
 - [Page-to-DB Mapping v2](../../docs/source-text/Page%20-%20DB%20Mapping%20v2.md)
 - [RBAC](../../docs/source-text/RBAC.md)
 - [Schema](../../docs/source-text/scheema.md)
-- [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)\n- [Adopted Module 2 decisions](./ADOPTED-DECISIONS.md)\n- [Legacy Module 02 forensic README](../../../functional-spec-from-old%20code/module-02-org/README.md)\n- [Legacy Module 02 forensic specification](../../../functional-spec-from-old%20code/module-02-org/SPECIFICATION.md)
+- [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)
+- [Adopted Module 2 decisions](./ADOPTED-DECISIONS.md)
+- [Product Decision Baseline addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md)
+- Legacy Module 02 forensic README — archived at commit `3b73b7c`: `functional-spec-from-old code/module-02-org/README.md`
+- Legacy Module 02 forensic specification — archived at commit `3b73b7c`: `functional-spec-from-old code/module-02-org/SPECIFICATION.md`
 
-**Review gate:** Module 2 product baseline ORG-D01–ORG-D42 is adopted. This document commit does not mean schema migrations, RBAC updates, APIs, UI, or dependent-module contracts have been implemented or tested.
+**Review gate:** Module 2 product baseline ORG-D01–ORG-D43 is adopted. This document commit does not mean schema migrations, RBAC updates, APIs, UI, or dependent-module contracts have been implemented or tested.

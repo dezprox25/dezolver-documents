@@ -17,7 +17,7 @@
 - Assessment-B: out of scope or foreign College.
 - Problem-A: linked to Assessment-A.
 - Problem-B: not linked to Assessment-A.
-- Attempt-A: hypothetical active attempt; attempt storage model is not source-confirmed.
+- Attempt-A: active AssessmentAttempt (ASMT-D18).
 - Finance-A: Finance Team assigned to College-A.
 
 ## QA scenarios
@@ -39,7 +39,7 @@
 | ASMT-QA-013 | F002 | Unsupported Assessment type | Reject enum value; CODING is current source enum | Schema |
 | ASMT-QA-014 | F002 | Manager creates Assessment draft | Manager assigned Section-A | Allow scoped DRAFT create only; server sets collegeId/departmentId/createdById | ASMT-F002; ASMT-D01/D06 |
 | ASMT-QA-015 | F002 | Missing fields required by publish/create policy | Block according to approved required field list | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-016 | F002 | Create request times out and client retries | Duplicate prevention/idempotency behavior TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-016 | F002 | Create request times out and client retries | No duplicate Assessment is created; retry is idempotent | ASMT-D35 |
 | ASMT-QA-017 | F003 | Published Assessment configuration edit | Published revision exists | Create a new draft revision; never mutate current published revision | ASMT-F003; ASMT-D11/D13 |
 | ASMT-QA-018 | F003 | Manager-A edits in-scope Assessment-A | Allow only fields/actions authorized | RBAC |
 | ASMT-QA-019 | F003 | Manager-A edits Assessment-B | Deny | RBAC |
@@ -49,51 +49,51 @@
 | ASMT-QA-023 | F004 | Problem ordering | Several Problems added/reordered | Persist zero-based contiguous unique orderIndex | ASMT-F004; ASMT-D04 |
 | ASMT-QA-024 | F004 | Add Problem-A to Assessment-A | Association created with valid IDs/order | Schema |
 | ASMT-QA-025 | F004 | Add Problem-B outside permitted scope | Deny | RBAC |
-| ASMT-QA-026 | F004 | Add duplicate Problem-A | Duplicate constraint/UX policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-026 | F004 | Add duplicate Problem-A | Rejected; duplicate Problem IDs within one revision are not allowed | ASMT-D04 |
 | ASMT-QA-027 | F005 | Assessment assignment outside HOD scope | HOD-A; Assessment targets Department-B | Deny cross-Department target | ASMT-F005; ASMT-D01/D06 |
-| ASMT-QA-028 | F004 | Remove Problem after attempt started | Mutation/snapshot policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-029 | F004 | Attempt to set Problem weight | Weight field absent from source schema; feature blocked pending decision | Schema gap |
-| ASMT-QA-030 | F004 | Assessment includes multiple Problems | Multi-Problem relationship supported conceptually; attempt/result flow TBD | Schema |
-| ASMT-QA-031 | F005 | Assign Assessment-A to Group-A | Allowed if target assignment model approved | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-028 | F004 | Remove Problem after attempt started | Published revision is unchanged; removal needs a new draft revision and publish; the started attempt stays on its original revision | ASMT-D11/D13 |
+| ASMT-QA-029 | F004 | Attempt to set Problem weight | Rejected/ignored; no Problem weights in v1 | ASMT-D05 |
+| ASMT-QA-030 | F004 | Assessment includes multiple Problems | Supported: ordered multi-Problem revision; one AssessmentAttempt covers all Problems | ASMT-D03/D18 |
+| ASMT-QA-031 | F005 | Assign Assessment-A to Group-A | Allowed for one active same-College/Department Group; membership becomes an additional eligibility requirement | ASMT-D06/D32 |
 | ASMT-QA-032 | F005 | Assign foreign Group-B | Deny | RBAC |
 | ASMT-QA-033 | F006 | Manager attempts publish | Manager owns scoped DRAFT | Deny; only HOD/SUPER_ADMIN publish | ASMT-F006; ASMT-D01/D10 |
-| ASMT-QA-034 | F005 | Configure individual Student exception | Not source-confirmed; feature decision required | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-034 | F005 | Configure individual Student exception | No individual Student assignment or time extension in v1; the only per-Student exception is one disruption extra attempt granted by HOD/SUPER_ADMIN with a reason | ASMT-D06/D19 (OWN-9.3) |
 | ASMT-QA-035 | F007 | Archive Assessment with active attempts | PUBLISHED with active attempts | Archive blocks new starts; existing attempts retain pinned revision/deadline and history | ASMT-F007; ASMT-D09/D10/D11 |
-| ASMT-QA-036 | F005 | Student removed from Group during active attempt | Active attempt policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-037 | F005 | Group inactive at start | Eligibility rule TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-036 | F005 | Student removed from Group during active attempt | Started attempt stays valid until its deadline; no new attempt may start; history read-only | ASMT-D08 |
+| ASMT-QA-037 | F005 | Group inactive at start | Start denied; the assigned Group must be active | ASMT-D07/D32 |
 | ASMT-QA-038 | F005 | Manager assigns across Section scope | Deny unless approved exception | RBAC |
-| ASMT-QA-039 | F006 | Publish valid configured Assessment | Transition to PUBLISHED if actor/action approved | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-039 | F006 | Publish valid configured Assessment | HOD/SUPER_ADMIN publish → PUBLISHED with an immutable revision; Manager denied | ASMT-D01/D09–D11 |
 | ASMT-QA-040 | F008 | Student opens Assessment detail before startsAt | Eligible Student; PUBLISHED; startsAt in future | Show safe details/Upcoming state; Start remains disabled until startsAt | ASMT-F008; ASMT-D14/D15 |
-| ASMT-QA-041 | F006 | Publish Assessment with no Problems | Block if required by approved readiness rules | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-042 | F006 | Publish with invalid startsAt/endsAt | Block under approved timing validation | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-043 | F006 | Publish action repeated | Idempotency/no-op/error behavior TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-041 | F006 | Publish Assessment with no Problems | Blocked; at least one Problem required | ASMT-D03/D11 |
+| ASMT-QA-042 | F006 | Publish with invalid startsAt/endsAt | Blocked; startsAt must precede endsAt when both exist | ASMT-D14 |
+| ASMT-QA-043 | F006 | Publish action repeated | No duplicate revision or event; transactional publish with optimistic concurrency | ASMT-D11/D35 |
 | ASMT-QA-044 | F006 | Publish event/notification fails | State/delivery recovery follows Module 13/18 | Cross-module |
 | ASMT-QA-045 | F009 | Student opens workspace without Start | Assessment eligible | No AssessmentAttempt is created or consumed until explicit successful Start | ASMT-F009; ASMT-D18 |
-| ASMT-QA-046 | F007 | Cancel Assessment | Cancel status/action model not source-confirmed | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-047 | F007 | Reschedule published Assessment | Date/notification/active attempt rules TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-046 | F007 | Cancel Assessment | No CANCELLED status in v1; archive is used and history preserved | ASMT-D09/D10 |
+| ASMT-QA-047 | F007 | Reschedule published Assessment | Requires a new draft revision and publish; attempts already started keep their revision and deadline | ASMT-D11/D13 |
 | ASMT-QA-048 | F010 | Student refreshes active workspace | Active AssessmentAttempt exists | Resume same attempt and original deadline; no new attempt | ASMT-F010; ASMT-D18 |
-| ASMT-QA-049 | F007 | Archive then Student opens prior result | Historical access policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-049 | F007 | Archive then Student opens prior result | Read-only access to own released history; no new starts or submissions | ASMT-D09/D10 |
 | ASMT-QA-050 | F010 | Student reconnects after deadline | Attempt deadline passed | Show expired/read-only attempt; do not reopen or reset timer | ASMT-F010/F012; ASMT-D15/D16 |
 | ASMT-QA-051 | F008 | Student-A opens Student Assessments page | Page exists in original and v2 mapping | Page mapping |
 | ASMT-QA-052 | F008 | Student-A sees eligible Assessment-A | Visible under approved publication/assignment policy | target policy defined by ASMT-D01–ASMT-D36 |
 | ASMT-QA-053 | F008 | Student-A requests Assessment-B | Deny/omit | RBAC |
 | ASMT-QA-054 | F008 | Student-A requests detail with Student-B ID | Identity must be auth-derived; deny spoof | Security |
 | ASMT-QA-055 | F008 | Student requests hidden testcase inputs/expected output | Never return protected content | Security/Module 7 |
-| ASMT-QA-056 | F008 | Student list is empty | Empty state | UX TBD |
-| ASMT-QA-057 | F009 | Eligible Student starts published Assessment in window | Attempt/session created according to approved policy | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-056 | F008 | Student list is empty | Empty state shown (wording is UX copy) | UX |
+| ASMT-QA-057 | F009 | Eligible Student starts published Assessment in window | AssessmentAttempt created transactionally; deadlineAt = min(startedAt + durationMinutes, endsAt) | ASMT-D15/D18 |
 | ASMT-QA-058 | F011 | Student submits for Problem not in pinned revision | Problem-B not in AssessmentRevisionProblem | Reject before Module 6 CodeSubmission creation | ASMT-F011; ASMT-D03/D12/D34 |
 | ASMT-QA-059 | F011 | Duplicate code submit request | Same Idempotency-Key and payload | Return same accepted CodeSubmission; do not create another submission/attempt | ASMT-F011; ASMT-D20/D35 |
 | ASMT-QA-060 | F011 | Submission arrives after attempt deadline | Server receivedAt > deadlineAt | Reject before Module 6 execution; preserve last accepted submission | ASMT-F011/F012; ASMT-D16 |
-| ASMT-QA-061 | F009 | Student has reached attempt limit | Block under approved counting policy | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-062 | F009 | Start click repeated due network retry | No duplicate attempt if idempotency approved; behavior TBD | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-063 | F009 | AssessmentAttempt storage absent | Implementation blocked until architecture decision | Schema gap |
+| ASMT-QA-061 | F009 | Student has reached attempt limit | Start blocked once committed attempts (excluding operational failures) reach maxAttempts plus any disruption grant | ASMT-D19 (OWN-8.3, OWN-9.3) |
+| ASMT-QA-062 | F009 | Start click repeated due network retry | One attempt; the repeated Start returns the same active attempt | ASMT-D18/D35 |
+| ASMT-QA-063 | F009 | AssessmentAttempt storage absent | Implementation must add AssessmentAttempt before Start is enabled | ASMT-D18/D33 |
 | ASMT-QA-064 | F009 | Start persistence fails | Do not open phantom active attempt | Reliability |
-| ASMT-QA-065 | F010 | Student refreshes active workspace | Resume same attempt if resume policy approved | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-065 | F010 | Student refreshes active workspace | Same attempt and deadline resumed; autosaved drafts restored | ASMT-D18 (OWN-9.2) |
 | ASMT-QA-066 | F012 | Submit at exact attempt deadline | Server receivedAt equals deadlineAt | Accept; deadline comparison is inclusive | ASMT-F012; ASMT-D15/D16 |
 | ASMT-QA-067 | F012 | Assessment endsAt before duration deadline | Attempt deadline is later than revision endsAt | Use endsAt as the effective deadline | ASMT-F012; ASMT-D14/D15 |
 | ASMT-QA-068 | F012 | Browser timer altered | Client time is wrong | Server deadline remains authoritative; no extension | ASMT-F012; ASMT-D15 |
 | ASMT-QA-069 | F012 | Expiry with unsent editor code | No CodeSubmission accepted for that code | Lock attempt; do not auto-submit browser/editor code | ASMT-F012; ASMT-D16 |
-| ASMT-QA-070 | F011 | Student submits valid code for linked Problem-A | Module 6 submission accepted if policy permits | Module 6 |
+| ASMT-QA-070 | F011 | Student submits valid code for linked Problem-A | Accepted through Module 6 with context=ASSESSMENT; during the exam the Student sees only neutral statuses and permitted compiler errors — no verdict, pass/fail or score | ASMT-D25/D34 (OWN-12.8) |
 | ASMT-QA-071 | F011 | Student submits for Problem-B not in Assessment | Reject | Relationship integrity |
 | ASMT-QA-072 | F011 | Student sends Student-B ID | Use authenticated Student; reject spoof | Security |
 | ASMT-QA-073 | F013 | Infrastructure evaluation error | Accepted CodeSubmission has Module 7 infrastructure failure | Keep attempt FINALIZING/RECOVERY_REQUIRED; no fake zero for that Problem | ASMT-F013/F014; ASMT-D17/D35 |
@@ -102,12 +102,12 @@
 | ASMT-QA-076 | F011 | Judge0 unavailable | Operational failure, not code verdict | Module 6/18 |
 | ASMT-QA-077 | F011 | CodeSubmission save fails | Do not report accepted submission | Reliability |
 | ASMT-QA-078 | F011 | Student bypasses DEZOLVER and calls Judge0 directly | Backend-only execution boundary; reject/unsupported | Security |
-| ASMT-QA-079 | F012 | Submit exactly at endsAt | Inclusive/exclusive boundary TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-079 | F012 | Submit exactly at endsAt | Accepted when receivedAt equals the attempt deadline; deadline is inclusive | ASMT-D16 |
 | ASMT-QA-080 | F012 | durationMinutes expires before endsAt | Attempt started before global endsAt | Deadline is min(startedAt+durationMinutes, endsAt) | ASMT-F012; ASMT-D15 |
-| ASMT-QA-081 | F012 | durationMinutes expires before endsAt | Per-attempt deadline behavior TBD | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-082 | F012 | endsAt occurs before per-attempt duration | Global cutoff precedence TBD | target policy defined by ASMT-D01–ASMT-D36 |
-| ASMT-QA-083 | F012 | Client clock altered | Server time authoritative if approved | Recommendation |
-| ASMT-QA-084 | F012 | Timezone/DST boundary | Timezone policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-081 | F012 | durationMinutes expires before endsAt | Deadline = startedAt + durationMinutes; later submissions rejected | ASMT-D15/D16 |
+| ASMT-QA-082 | F012 | endsAt occurs before per-attempt duration | endsAt cuts off: deadline = min(startedAt + duration, endsAt) | ASMT-D15 |
+| ASMT-QA-083 | F012 | Client clock altered | Server time authoritative | ASMT-D15 |
+| ASMT-QA-084 | F012 | Timezone/DST boundary | UTC stored and compared; local time for display only | ASMT-D14 |
 | ASMT-QA-085 | F012 | Browser closes at expiry | No additional accepted submission | Lock attempt at server deadline; preserve last accepted submission; do not auto-submit unsent code | ASMT-F012; ASMT-D16 |
 | ASMT-QA-086 | F012 | Expiry job fails | Submission endpoint still checks deadline | Recommendation |
 | ASMT-QA-087 | F013 | Module 7 sends completed evaluation for linked submission | Associate correct result/context | Cross-module |
@@ -120,7 +120,7 @@
 | ASMT-QA-094 | F014 | Assessment has multiple equal-score Problems | Two Problems return 80 and 60 | Attempt score is 70.00 | ASMT-F014; ASMT-D05/D21 |
 | ASMT-QA-095 | F014 | AssessmentProblem weights supplied by client | Weights not supported in v1 | Reject/ignore weight field; all Problems equally weighted | ASMT-F014; ASMT-D05 |
 | ASMT-QA-096 | F014 | One Problem unanswered at Finish | Other Problems are complete | Unanswered Problem contributes 0 to denominator and score | ASMT-F014; ASMT-D17/D21 |
-| ASMT-QA-097 | F014 | One Problem evaluation is pending | Do not calculate final grade unless approved | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-097 | F014 | One Problem evaluation is pending | No final grade while any submitted Problem evaluation is pending | ASMT-D17/D22 |
 | ASMT-QA-098 | F014 | Infrastructure error for one Problem | Other submitted Problems are complete | Do not finalize attempt as if failed Problem scored 0; await recovery/reconciliation | ASMT-F014; ASMT-D17/D35 |
 | ASMT-QA-099 | F014 | Score equals passingPercentage | Attempt score=50.00; threshold=50.00 | Pass; comparison is inclusive | ASMT-F014; ASMT-D22 |
 | ASMT-QA-100 | F014 | Assessment score decimal rounding | Mean produces repeating decimal | Round half-up once to 2 decimal places | ASMT-F014; ASMT-D21 |
@@ -141,17 +141,17 @@
 | ASMT-QA-115 | F016 | Staff requests source code | HOD/Manager scoped summary permission | Deny raw source; SUPER_ADMIN privileged/audited access only | ASMT-F016; ASMT-D25 |
 | ASMT-QA-116 | F016 | Staff requests hidden testcase outputs | Deny/mask | Security |
 | ASMT-QA-117 | F017 | SUPER_ADMIN re-evaluates submission | Reason supplied; same CodeSubmission/ProblemVersion | Module 6/7 creates new SubmissionRun; no new AssessmentAttempt | ASMT-F017; ASMT-D27 |
-| ASMT-QA-118 | F017 | Student requests re-evaluation | Deny unless explicitly approved | RBAC |
+| ASMT-QA-118 | F017 | Student requests re-evaluation | Deny; rejudge is SUPER_ADMIN-only with reason | ASMT-D27 |
 | ASMT-QA-119 | F017 | Re-evaluation creates extra Assessment attempt | Existing AssessmentAttempt | Attempt count unchanged; rejudge is not another attempt | ASMT-F017/F022; ASMT-D27 |
-| ASMT-QA-120 | F017 | Two re-evaluations run concurrently | Serialize/reject policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-120 | F017 | Two re-evaluations run concurrently | Second request rejected while a run or its recovery is active | ASMT-D27 (OWN-8.3) |
 | ASMT-QA-121 | F017 | Re-evaluation infrastructure fails | No fabricated final score | Reliability |
-| ASMT-QA-122 | F017 | Older result arrives last | Prevent stale overwrite after version policy approved | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-122 | F017 | Older result arrives last | Stale result cannot overwrite the newer run; pinned ProblemVersion | ASMT-D27/D35 |
 | ASMT-QA-123 | F018 | Score adjustment feature not approved | Manual override disabled in v1 | No score-adjustment endpoint/control available | ASMT-F018; ASMT-D28 |
 | ASMT-QA-124 | F018 | Unauthorized Manager adjusts out-of-scope score | Deny | RBAC |
 | ASMT-QA-125 | F018 | Authorized adjustment lacks required reason | Manual adjustment disabled | Deny feature regardless; no v1 adjustment path | ASMT-F018; ASMT-D28 |
-| ASMT-QA-126 | F018 | Adjusted score exceeds permitted range | Reject per approved range | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-126 | F018 | Adjusted score exceeds permitted range | Not applicable: manual score adjustment disabled in v1 | ASMT-D28 |
 | ASMT-QA-127 | F018 | Adjustment changes pass/fail | Manual adjustment disabled | No override path; automated/rejudged score only | ASMT-F018; ASMT-D28 |
-| ASMT-QA-128 | F018 | Concurrent score adjustments | Conflict/history policy TBD | target policy defined by ASMT-D01–ASMT-D36 |
+| ASMT-QA-128 | F018 | Concurrent score adjustments | Not applicable: manual score adjustment disabled in v1 | ASMT-D28 |
 | ASMT-QA-129 | F018 | Adjustment history/audit write fails | Do not report adjustment complete | Reliability |
 | ASMT-QA-130 | F019 | Integrity telemetry disabled | Default revision settings | Collect no tab/window/paste signals | ASMT-F019; ASMT-D29 |
 | ASMT-QA-131 | F019 | Telemetry enabled without Student notice | Revision telemetry enabled | Block Start until notice is shown/acknowledged | ASMT-F019; ASMT-D29 |
@@ -215,7 +215,7 @@
 | ASMT-QA-188 | F022 | Concurrent Start requests | Two Start requests race for last attempt | POST Start twice | Unique/transaction guard creates one attempt and returns same active attempt or conflict |
 
 ## QA review notes
-- ASMT-QA-001–188 trace to ASMT-F001–ASMT-F022 and ASMT-D01–ASMT-D36.
+- ASMT-QA-001–188 trace to ASMT-F001–ASMT-F022 and ASMT-D01–ASMT-D37 (amended 2026-11-16).
 - All expected results are adopted target requirements; cases are defined, not executed.
 - The legacy Assessment audit remains factual evidence about the older implementation only.
 - Release validation must include schema migration, cross-tenant authorization, timer boundary, attempt concurrency, event idempotency, rejudge and result-release tests.

@@ -77,7 +77,7 @@ src/modules/<domain>/
   module.ts            # composition/export boundary
 ```
 
-This is framework-neutral. NestJS modules/providers can enforce the boundary if NestJS is selected. Express can enforce it through explicit composition and restricted imports.
+NestJS is the selected framework (OWN-1.2): NestJS modules/providers enforce the boundary, with restricted imports checked in CI. "ORM adapters" here means the typed query layer over SQL-migration-defined tables (Kysely; OWN-1.3, OWN-12.1).
 
 ## 6. Data ownership map
 

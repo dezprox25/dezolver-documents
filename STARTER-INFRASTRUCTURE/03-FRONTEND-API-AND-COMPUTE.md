@@ -4,7 +4,7 @@
 
 **Use:** Amazon S3 + Amazon CloudFront.
 
-The existing frontend is React 18 + Vite. The build output is a static site; no always-on Node server is required just to serve the production bundle.
+The frontend is a **React + Vite + TypeScript SPA with Tailwind CSS + shadcn/ui**, statically hosted and calling the NestJS API (OWN-1.11). The build output is a static site; no always-on Node server is required just to serve the production bundle.
 
 ### S3 frontend bucket
 
@@ -64,7 +64,7 @@ AWS documents valid Linux Fargate CPU/memory pairs. 256 CPU units (0.25 vCPU) su
 | Submission worker | 512 (0.5 vCPU) | 1 GiB | 1 | None inbound |
 | Platform worker | 256 (0.25 vCPU) | 0.5 GiB | 1 | None inbound |
 
-These are initial test sizes, not a performance guarantee. A Node API with 1 GiB needs heap limits and load testing; increase to 1 vCPU/2 GiB if metrics show insufficient headroom. Worker sizing depends on the job profile. Do not execute student code inside the Fargate worker; it should orchestrate Judge0.
+These are initial test sizes, not a performance guarantee. A Node API with 1 GiB needs heap limits and load testing; increase to 1 vCPU/2 GiB if metrics show insufficient headroom. Worker sizing depends on the job profile. The platform worker's 0.25 vCPU / 0.5 GiB is likely insufficient for ClamAV scanning and PDF rendering and must be validated in the load test (R-G09; value unchanged here). Do not execute student code inside the Fargate worker; it orchestrates Judge0. Judge0 itself cannot run on Fargate (it needs privileged containers and cgroup v1) and runs on a dedicated EC2 host (06 §4).
 
 Fargate Linux platform 1.4.0 or later provides at least 20 GiB ephemeral task storage. Use it only for temporary files; it is not persistent storage.
 
@@ -90,32 +90,32 @@ With a single desired task, deployments may cause brief downtime depending on ro
 - No load balancer.
 - Private application subnets.
 - Assign public IP: Disabled.
-- Separate security group and task role from API.
-- Outbound access only to required PostgreSQL, cache, SQS, S3, Judge0 and approved providers.
-- Configure graceful shutdown and queue visibility/acknowledgment behavior.
-- Start with one worker task per worker group.
-- Scale on queue age/backlog after duplicate-safe processing is proven.
+- Separate security group and task role from API; the submission worker has its own security group because it alone may reach the Judge0 host.
+- Outbound access only to required PostgreSQL, S3, Judge0 (submission worker only), Amazon SES (platform worker) and approved providers.
+- Configure graceful shutdown: stop claiming new queue rows, finish or release leased rows, then exit.
+- Start with one task per worker (two workers: submission, platform; OWN-1.7).
+- Scale on PostgreSQL queue age/backlog after duplicate-safe processing is proven.
 
 ## 4. ECS IAM roles
 
 Create separate roles:
 
 - Task execution role: pull ECR images, write CloudWatch logs and retrieve ECS-injected secrets as required.
-- API task role: only API actions, such as requesting scoped pre-signed S3 URLs, sending approved SQS messages and reading required secret ARNs.
-- Submission worker role: receive/delete from submission queues, read permitted execution objects, write approved outcomes and retrieve Judge0 credentials.
-- Platform worker role: consume platform queues, write certificate/artifact objects and call required providers.
+- API task role: only API actions, such as requesting scoped pre-signed S3 URLs and reading required secret ARNs. Queue writes are database writes; no queue-service IAM permissions are needed (OWN-1.4).
+- Submission worker role: read permitted execution objects and retrieve Judge0 credentials.
+- Platform worker role: write certificate/artifact objects, send email through SES (`ses:SendEmail`/`ses:SendRawEmail` restricted to the verified identity) and call required providers.
 
-Never give every task AdministratorAccess. Limit permissions by action, resource ARN, queue, bucket and environment. The task execution role and task role are different roles.
+Never give every task AdministratorAccess. Limit permissions by action, resource ARN, bucket and environment. The task execution role and task role are different roles.
 
 ## 5. Environment variables and secrets
 
-Non-secret environment configuration may include NODE_ENV, PORT, AWS_REGION, queue URLs, bucket names, public app URL, permitted CORS origins and log level.
+Non-secret environment configuration may include NODE_ENV, PORT, AWS_REGION, bucket names, public app URL, permitted CORS origins, log level, the configurable Judge0 endpoint URL (OWN-2.8) and the SES sender address.
 
 Store these secrets in Secrets Manager and inject them into the relevant task:
 - PostgreSQL password/connection secret.
-- Valkey AUTH secret if enabled.
-- Judge0 API key.
-- Email-provider credentials.
+- Judge0 authentication token (`X-Auth-Token`) for the self-hosted instance.
+- Email-provider credentials, if SES is used over SMTP rather than through the task role (OWN-10.8).
+- Valkey AUTH secret only if ElastiCache is added later (OWN-1.9).
 - JWT signing and session secrets.
 
 Never put secrets in React/Vite VITE_ variables; those values are visible in the client bundle.
@@ -134,8 +134,8 @@ Never put secrets in React/Vite VITE_ variables; those values are visible in the
 
 Start fixed at one API task and one task per worker group. Later use:
 - API: CPU/memory target tracking or ALB request count per target.
-- Submission workers: SQS ApproximateAgeOfOldestMessage and visible backlog, with safe concurrency.
-- Platform workers: queue age/backlog.
+- Submission workers: age of the oldest pending submission queue row and pending count (published as custom CloudWatch metrics), with safe concurrency within Judge0 capacity.
+- Platform workers: platform/outbox queue age and backlog.
 - Graceful task draining and scale-in cooldown.
 
 ECS min/max task count is a resource safety setting, not an enrollment limit.

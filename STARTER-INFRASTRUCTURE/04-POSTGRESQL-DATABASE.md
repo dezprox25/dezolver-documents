@@ -4,7 +4,7 @@
 
 **Use:** Amazon RDS for PostgreSQL.
 
-DEZOLVER's documented application and source schema already use PostgreSQL/relational data. RDS provides managed backups, storage controls and Multi-AZ options. Do not migrate the platform to MongoDB or create one database per module for this starter.
+DEZOLVER uses **PostgreSQL 17** (OWN-1.10). PostgreSQL holds business state, the transactional outbox, the submission/job queue (OWN-1.4) and atomic rate-limit and OTP/request-tracking state while Redis is deferred (OWN-1.9); it is the only durable store. RDS provides managed backups, storage controls and Multi-AZ options. Do not migrate the platform to MongoDB or create one database per module for this starter.
 
 ## 2. Starter DB instance values
 
@@ -14,7 +14,7 @@ Create a DB instance in ap-south-1:
 |---|---|
 | Creation method | Standard create |
 | Engine | PostgreSQL |
-| Engine version | PostgreSQL 15, latest supported minor version offered in Mumbai |
+| Engine version | PostgreSQL 17, latest supported minor version offered in Mumbai (OWN-1.10) |
 | Template | Dev/Test for disposable demo; Production for real-data pilot |
 | Instance identifier | dezolver-demo-db |
 | Master username | Non-default administrative name, e.g. dbadmin |
@@ -39,7 +39,7 @@ Create a DB instance in ap-south-1:
 | Performance Insights / Database Insights | Enable only the budget-appropriate option offered in console |
 | Log exports | PostgreSQL and upgrade logs to CloudWatch where useful |
 
-**Version note:** PostgreSQL 15 preserves compatibility with the current application docs. Do not pin an obsolete patch release. Select the latest supported RDS PostgreSQL 15 minor offered in Mumbai, test extensions/migrations and schedule major upgrades separately. If code has already moved to another supported version, match the validated app version.
+**Version note:** PostgreSQL 17 is the decided version for demo and v1 (OWN-1.10). Do not pin an obsolete patch release. Select the latest supported RDS PostgreSQL 17 minor offered in Mumbai, test extensions/migrations and schedule major upgrades separately. Local development and CI use the same major version.
 
 ## 3. Why db.t4g.small
 
@@ -78,10 +78,10 @@ Do not finalize table definitions from this infrastructure guide. The target sch
 
 ## 7. Connection management
 
-- Use a finite TypeORM pool per task.
+- Use a finite connection pool per task for the Kysely typed query layer (OWN-1.3, OWN-12.1).
 - Set connection and statement timeouts.
-- Calculate total API + worker connections before choosing pool sizes.
-- Do not blindly carry forward the current app documentation's pool size of 100.
+- Calculate total API + worker connections before choosing pool sizes, including connections held by queue-claiming workers.
+- Do not carry forward the legacy app documentation's pool size of 100.
 - Consider RDS Proxy only if connection churn/scale justifies its fixed cost and driver/authentication behavior is verified.
 - Run migrations once as a controlled deployment job, not on every API task startup.
 
@@ -106,7 +106,8 @@ Disposable demo:
 Real-data pilot:
 - Multi-AZ deployment ON.
 - Deletion protection ON.
-- Backup retention per approved RPO/legal retention.
+- Backup retention per approved RPO/legal retention; pilot engineering targets are RPO 24 h and RTO 8 h (OWN-5.4).
+- Because the job queue and outbox live in this database, a restore also restores queue state; workers must recover expired leases after restore.
 - Snapshot/restore runbook and regular restore drills.
 - Restrict snapshot and restore permissions.
 
@@ -114,7 +115,7 @@ RDS Multi-AZ instance deployment maintains standby capacity in another AZ for fa
 
 ## 9. What to monitor
 
-CPU, CPU credit balance where relevant, FreeableMemory, DatabaseConnections, FreeStorageSpace, read/write latency, IOPS, database load, slow queries, deadlocks, transaction duration, backup status and maintenance events.
+CPU, CPU credit balance where relevant, FreeableMemory, DatabaseConnections, FreeStorageSpace, read/write latency, IOPS, database load, slow queries, deadlocks, transaction duration, backup status and maintenance events. For the PostgreSQL queue also monitor pending rows and oldest pending age per College, expired leases, retry/DLQ row counts, outbox lag and table/index bloat on queue tables (autovacuum).
 
 Do not add a read replica just because enrollment grows. First optimize queries/indexes and connection pools, then scale the primary vertically. Add a replica only for measured read load and an understood replication-lag model.
 
@@ -123,7 +124,8 @@ Do not add a read replica just because enrollment grows. First optimize queries/
 - [Create an RDS DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateDBInstance.html)
 - [RDS PostgreSQL](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_PostgreSQL.html)
 - [RDS storage and gp3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html)
-- [RDS storage autoscaling](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.StorageTypes.html)
+- [RDS storage autoscaling](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html)
+- [PostgreSQL 17 `SELECT … FOR UPDATE SKIP LOCKED`](https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE)
 - [RDS automated backups and restore](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html)
 - [RDS Multi-AZ](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)
 - [RDS DB instance classes](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.Types.html)

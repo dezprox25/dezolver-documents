@@ -2,10 +2,12 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (SUBMIT-D01–SUBMIT-D28); schema and engineering gates remain  
+**Status:** Product decisions adopted (SUBMIT-D01–SUBMIT-D31; amended 2026-11-16); schema and engineering gates remain  
 **Scope:** Student code submission, DEZOLVER backend submission handling, Judge0 integration boundary, submission records, and result retrieval. Detailed test-case evaluation and scoring belong to Module 7 and relevant academic modules.
 
-> This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, conceptual schema, legacy audit observations, Module 5 ProblemVersion/language/resource policy, Module 7 evaluation requirements and official Judge0 CE API documentation. Sections 25–29 and ADOPTED-DECISIONS.md are normative.
+> This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, conceptual schema, legacy audit observations, Module 5 ProblemVersion/language/resource policy, Module 7 evaluation requirements and official Judge0 CE API documentation. Sections 25–29 and ADOPTED-DECISIONS.md are normative. The [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), including its Section 11 resolutions (OWN-12.x), amends this baseline (OWN-1.4, 1.5, 1.8, 2.3, 2.6–2.8, 3.4, 3.7, 8.2–8.4, 8.8, 8.10, 9.6, 11.2, 12.2, 12.8–12.10, 12.12, 12.15).
+>
+> **Identifier migration (R-C03, 2026-11-16):** requirement and rule IDs formerly written `SUB-001`–`SUB-015`, `SUB-R01`–`SUB-R20` and `SUB-V01`–`SUB-V28` are now `SUBMIT-001`–`SUBMIT-015`, `SUBMIT-R01`–`SUBMIT-R20` and `SUBMIT-V01`–`SUBMIT-V31`, because the `SUB-` prefix belongs to Module 3. Field names follow the Target Schema Blueprint: `context` / `contextId` (R-C08).
 
 ## 1. Purpose
 
@@ -124,10 +126,10 @@ No additional source enum values are assumed. Target processing status is separa
 
 | Role | Source-described relationship | Submission access |
 |---|---|---|
-| SUPER_ADMIN | Platform administration | Submission inspection/administration permissions are not specified |
+| SUPER_ADMIN | Platform administration | Source did not specify; adopted: raw access privileged and audited (SUBMIT-D17) |
 | FINANCE_TEAM | Billing/subscription workflows | No CodeSubmission responsibility is mapped |
-| HOD | Courses & Labs, Problems, Assessments, Contests pages include CodeSubmission | Access to authorized academic scope; exact inspection/export rights TBD |
-| MANAGER | Courses & Labs, Problems, Assessments, Contests pages include CodeSubmission | Must remain within assigned Section/activity scope; exact inspection rights TBD |
+| HOD | Courses & Labs, Problems, Assessments, Contests pages include CodeSubmission | Summary-only within College + Department; no source/raw (SUBMIT-D17) |
+| MANAGER | Courses & Labs, Problems, Assessments, Contests pages include CodeSubmission | Summary-only within assigned Section/permitted Group (SUBMIT-D17) |
 | STUDENT | Submits code for Problems in Courses, Labs, Practice, and Contests | May create and view own submissions in eligible contexts |
 
 ### 4.1 Derived authorization safeguards
@@ -144,7 +146,7 @@ No additional source enum values are assumed. Target processing status is separa
 
 ## 5. Functional requirements
 
-### SUB-001 — Create a CodeSubmission record
+### SUBMIT-001 — Create a CodeSubmission record
 
 **Source-confirmed schema.**
 
@@ -167,24 +169,24 @@ A submission record includes:
 
 **Derived requirement:** a submission must be persisted and associated with its authenticated Student and Problem so its lifecycle/result can be tracked.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D05, SUBMIT-D06, SUBMIT-D07 and SUBMIT-D19 (OWN-11.2):**
 - Whether record creation occurs before Judge0 handoff or only after successful handoff.
 - Whether judge0Token is nullable before Judge0 accepts the request.
 - Initial field values/defaults.
 - Whether submission metadata includes activity/context IDs beyond problemId.
 - Source-code retention rules.
 
-### SUB-002 — Capture submitted source code
+### SUBMIT-002 — Capture submitted source code
 
 **Source-confirmed schema:** code is text.
 
 Submitted source code is stored in CodeSubmission.
 
-**TBD:** maximum code length/request payload size; normalization before storage/execution; encryption/retention policy; whether a submission is immutable after creation; and whether HOD/Manager can view code and under what conditions.
+**Original question — resolved by SUBMIT-D06, SUBMIT-D08 (100 KiB), SUBMIT-D17 and SUBMIT-D19 (OWN-11.2):** maximum code length/request payload size; normalization before storage/execution; encryption/retention policy; whether a submission is immutable after creation; and whether HOD/Manager can view code and under what conditions.
 
 **Derived safeguard:** source code is untrusted input and must never be executed directly on the DEZOLVER application server.
 
-### SUB-003 — Capture programming language
+### SUBMIT-003 — Capture programming language
 
 **Source-confirmed schema:** language is varchar(50).
 
@@ -192,15 +194,15 @@ The submission records the language used by the Student.
 
 **Derived requirement:** submitted language must be compatible with Problem.allowedLanguages (Module 5) and platform Judge0 mapping.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D04 (OWN-2.3, OWN-2.8):**
 - Canonical stored values: language names, internal IDs, or Judge0 IDs.
 - Language version selection.
 - Behavior if a configured Judge0 language becomes unavailable.
 - Normalization rules.
 
-The language catalogue and Judge0 language mapping must be finalized in implementation design. Problem's allowed-language policy is defined in Module 5.
+Adopted (OWN-2.3): the v1 language list is C++, Java, JavaScript and Python, owned by Module 6 (Section 25.9). Judge0 language IDs and compiler versions are read from `GET /languages` on the connected instance and stored in backend configuration (OWN-2.8). Problem's allowed-language policy is defined in Module 5 (PROB-D10).
 
-### SUB-004 — Validate submission eligibility
+### SUBMIT-004 — Validate submission eligibility
 
 **Derived requirement from business context and access controls.**
 
@@ -212,15 +214,15 @@ Before accepting a submission, DEZOLVER should verify:
 - Activity-level submission restrictions are satisfied.
 - Source code and request payload satisfy approved size/format limits.
 
-**TBD:** exact checks, attempt limits, deadlines, cooldowns, and context-specific eligibility rules. These are primarily owned by Modules 8–11.
+**Original question — resolved by SUBMIT-D07, SUBMIT-D09, SUBMIT-D27 and SUBMIT-D28; activity rules are owned by Modules 4 and 8–11:** exact checks, attempt limits, deadlines, cooldowns, and context-specific eligibility rules.
 
-### SUB-005 — Initialize submission verdict
+### SUBMIT-005 — Initialize submission verdict
 
 **Source-confirmed enum:** JudgeVerdict includes PENDING and RUNNING.
 
 **Proposed/derived behavior:** a newly accepted submission begins in a pending/queued state, then enters running when execution starts.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D05, SUBMIT-D13 and SUBMIT-D14 (Section 25.4):**
 - Whether initial persisted verdict is always PENDING.
 - Whether RUNNING is set by DEZOLVER or inferred from Judge0.
 - Whether a separate queue state is required.
@@ -229,7 +231,7 @@ Before accepting a submission, DEZOLVER should verify:
 
 Do not add enum values without schema/product approval.
 
-### SUB-006 — Submit code from DEZOLVER backend to Judge0
+### SUBMIT-006 — Submit code from DEZOLVER backend to Judge0
 
 **Source-confirmed flow:** DEZOLVER backend sends Code Submission to Judge0.
 
@@ -242,7 +244,7 @@ The backend is the integration boundary.
 - Backend maps DEZOLVER language/resource settings to Judge0's accepted format.
 - Backend does not expose privileged Judge0 credentials to Students.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D01–SUBMIT-D03 (OWN-1.4, OWN-1.8, OWN-2.8, OWN-12.2):**
 - Judge0 deployment type (hosted vs self-hosted).
 - API endpoint(s), request body, headers, authentication.
 - Synchronous vs asynchronous submission.
@@ -252,7 +254,7 @@ The backend is the integration boundary.
 - Whether Judge0 receives DEZOLVER test cases directly or evaluation is orchestrated separately.
 - Callback URL or integration metadata, if applicable.
 
-### SUB-007 — Store Judge0 reference
+### SUBMIT-007 — Store Judge0 reference
 
 **Source-confirmed schema:** judge0Token varchar(255).
 
@@ -260,9 +262,9 @@ The CodeSubmission record stores a Judge0 token/reference.
 
 **Derived requirement:** token/reference must be associated with the correct submission and used to correlate later execution/result retrieval.
 
-**TBD:** token uniqueness/database constraints, nullability before handoff, expiration/result retention, sensitivity, reuse rules, and duplicate-job prevention.
+**Original question — resolved by SUBMIT-D06, SUBMIT-D10, SUBMIT-D11 and SUBMIT-D23:** token uniqueness/database constraints, nullability before handoff, expiration/result retention, sensitivity, reuse rules, and duplicate-job prevention.
 
-### SUB-008 — Track execution timestamps
+### SUBMIT-008 — Track execution timestamps
 
 **Source-confirmed schema:** submittedAt, startedAt, completedAt.
 
@@ -271,15 +273,15 @@ Interpretation:
 - startedAt records execution start.
 - completedAt records completion.
 
-**TBD:** timestamp authority (backend vs Judge0-derived); nullability; whether submittedAt means DEZOLVER receipt or Judge0 acceptance; timezone convention; and behavior when execution never starts or no completion result is received.
+**Original question — resolved by SUBMIT-D12 and SUBMIT-D15 (UTC server time; dispatch, processing start, completion and timeout reason recorded — OWN-8.2):** timestamp authority (backend vs Judge0-derived); nullability; whether submittedAt means DEZOLVER receipt or Judge0 acceptance; timezone convention; and behavior when execution never starts or no completion result is received.
 
-### SUB-009 — Store execution result metadata
+### SUBMIT-009 — Store execution result metadata
 
 **Source-confirmed schema:** verdict, executionTimeMs, memoryUsageKb, failedTestCaseIndex, stdout, stderr.
 
 These fields capture verdict and execution-related information.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D15, SUBMIT-D16 and Module 7 (OWN-8.1):**
 - Which values come from Judge0 vs DEZOLVER Evaluation.
 - Whether executionTimeMs and memoryUsageKb are totals, maxima, or per-test values.
 - Units and rounding conventions.
@@ -291,13 +293,13 @@ These fields capture verdict and execution-related information.
 
 Detailed test-by-test semantics belong to Module 7.
 
-### SUB-010 — Support submissions from multiple activity contexts
+### SUBMIT-010 — Support submissions from multiple activity contexts
 
 **Source-confirmed business flow/page mapping:** CodeSubmission is used in Courses, Labs, Practice Problems, and Contests. Page-to-DB Mapping also associates CodeSubmission with HOD/Manager Assessments pages.
 
 **Derived requirement:** submission service validates activity context before accepting a submission.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D07 (`context`/`contextId`):**
 - Whether CodeSubmission needs explicit courseId, labAssignmentId, assessmentId, contestId, or other context fields.
 - Whether context is stored on CodeSubmission or in a separate association.
 - Whether one submission can count toward more than one activity.
@@ -307,11 +309,11 @@ Detailed test-by-test semantics belong to Module 7.
 
 The schema reconstruction shows problemId and studentId as direct academic references; context linkage is not explicitly shown in those fields.
 
-### SUB-011 — Retrieve submission status and result
+### SUBMIT-011 — Retrieve submission status and result
 
 **Derived requirement:** Student can retrieve status/result for own submissions; authorized staff can inspect submissions within their permitted academic scope.
 
-**TBD:**
+**Original questions — resolved by SUBMIT-D16, SUBMIT-D17, SUBMIT-D25 (REST polling only — OWN-1.8) and SUBMIT-D26; result visibility timing is owned by the activity module (e.g. OWN-12.8 for Assessments):**
 - Automatic refresh vs manual refresh.
 - Detail page vs inline result display.
 - Fields shown for each verdict.
@@ -321,17 +323,17 @@ The schema reconstruction shows problemId and studentId as direct academic refer
 - Export/download.
 - Immediate result visibility vs activity-close visibility.
 
-### SUB-012 — Preserve submission ownership and history
+### SUBMIT-012 — Preserve submission ownership and history
 
 **Source-confirmed schema:** submission stores studentId and submittedAt.
 
 **Derived requirement:** each submission retains its Student association and unique identity.
 
-**TBD:** Student/staff deletion rights; retention after Student deactivation; history after Problem archival/deletion; rejudge updates existing vs creates new record; immutability; and staff-action audit behavior.
+**Original question — resolved by SUBMIT-D19 (OWN-11.2) and SUBMIT-D20:** Student/staff deletion rights; retention after Student deactivation; history after Problem archival/deletion; rejudge updates existing vs creates new record; immutability; and staff-action audit behavior.
 
-### SUB-013 — Handle duplicate/repeated Submit requests
+### SUBMIT-013 — Handle duplicate/repeated Submit requests
 
-**Decision required / not source-defined.**
+**Original question — resolved by SUBMIT-D10 and SUBMIT-D28 (24-hour idempotency — OWN-3.7).**
 
 Confirm:
 - Whether repeated clicks/retries create separate submissions.
@@ -340,11 +342,11 @@ Confirm:
 - Whether duplicate Judge0 jobs are prevented if network response is lost.
 - Whether identical code submitted multiple times counts as separate attempts.
 
-Do not assume idempotency behavior without confirmation.
+Adopted behavior: Section 25.5.
 
-### SUB-014 — Submission concurrency and rate controls
+### SUBMIT-014 — Submission concurrency and rate controls
 
-**Decision required / not source-defined.**
+**Original question — resolved by SUBMIT-D09, SUBMIT-D18 and SUBMIT-D22 (bounded concurrency, round-robin per College, FIFO within a College — OWN-3.4, OWN-12.15).**
 
 Confirm:
 - Maximum concurrent submissions per Student.
@@ -354,7 +356,7 @@ Confirm:
 - Execution quota/Judge0 capacity limits.
 - Retry-after or other rate-limit response behavior.
 
-### SUB-015 — Restrict result/output disclosure
+### SUBMIT-015 — Restrict result/output disclosure
 
 **Derived security safeguard.**
 - Student result APIs enforce submission ownership.
@@ -363,7 +365,7 @@ Confirm:
 - Staff access to source code/output follows academic scope.
 - Judge0 integration errors do not disclose credentials, internal hostnames, or infrastructure secrets.
 
-**TBD:** exact result payload per verdict and whether source code/stdout/stderr are visible to Student, HOD, Manager, or platform administrators.
+**Original question — resolved by SUBMIT-D16/SUBMIT-D17 and Module 7 (OWN-8.1):** exact result payload per verdict and whether source code/stdout/stderr are visible to Student, HOD, Manager, or platform administrators.
 
 ---
 
@@ -393,7 +395,7 @@ Steps 4–11 are a detailed proposed decomposition of the source diagram; transa
 4. Backend returns only fields authorized for the caller.
 5. Student UI displays current verdict and permitted execution details.
 
-**TBD:** whether result retrieval triggers Judge0 polling or a background worker updates CodeSubmission.
+**Resolved by SUBMIT-D03/SUBMIT-D25 (OWN-1.4, OWN-1.8):** the submission worker polls Judge0 and persists results; clients poll the DEZOLVER REST API, which reads persisted state only.
 
 ### 6.3 Staff submission inspection — conceptual outline
 
@@ -402,7 +404,7 @@ Steps 4–11 are a detailed proposed decomposition of the source diagram; transa
 3. Authorized CodeSubmission records are retrieved.
 4. Staff sees permitted status/result/source details.
 
-Exact inspection capabilities and fields are not defined in source mapping.
+Exact inspection capabilities and fields are not defined in source mapping. Adopted: SUBMIT-D17.
 
 ---
 
@@ -434,16 +436,16 @@ Source-confirmed values:
 
 | Value | Meaning |
 |---|---|
-| PENDING | Initial/waiting state; exact semantics TBD |
+| PENDING | Initial/waiting state; target uses processingStatus QUEUED/RUNNING with verdict null (Section 25.4) |
 | RUNNING | Execution in progress |
 | ACCEPTED | Accepted verdict |
 | WRONG_ANSWER | Wrong-answer verdict |
 | TIME_LIMIT_EXCEEDED | Time-limit verdict |
-| MEMORY_LIMIT_EXCEEDED | Memory-limit verdict |
+| MEMORY_LIMIT_EXCEEDED | Memory-limit verdict (unused in v1 — OWN-2.10 S7) |
 | RUNTIME_ERROR | Runtime-error verdict |
 | COMPILATION_ERROR | Compilation-error verdict |
 
-Enum values are source-confirmed. Transition rules, terminal-state behavior, and mapping from Judge0 native statuses are TBD.
+Enum values are source-confirmed. Transition rules, terminal-state behavior, and mapping from Judge0 native statuses are adopted in Sections 25.4 and 25.7 (SUBMIT-D13/D14); Module 17 owns the shared state machine.
 
 ### 7.3 Related entities
 
@@ -454,31 +456,31 @@ Enum values are source-confirmed. Transition rules, terminal-state behavior, and
 - ContestProblem / ContestParticipant / ContestScoreRank — Contest context (Module 11)
 - User — Student identity and authorization (Module 1)
 
-The schema reconstruction does not show direct CodeSubmission foreign-key fields to LabSubmission, Assessment, Contest, Course, or Group. Context association must be confirmed.
+The schema reconstruction does not show direct CodeSubmission foreign-key fields to LabSubmission, Assessment, Contest, Course, or Group. Adopted: `context`/`contextId` on CodeSubmission (SUBMIT-D07).
 
 ---
 
 ## 8. Integration and validation requirements
 
-These are derived requirements; implementation details remain TBD.
+These are derived requirements; adopted details are in Sections 25–29.
 
 | Rule ID | Requirement | Status |
 |---|---|---|
-| SUB-V01 | Submission references a valid Problem. | Derived |
-| SUB-V02 | studentId comes from authenticated identity. | Derived security safeguard |
-| SUB-V03 | Submission is permitted in selected academic context. | Derived; activity rules TBD |
-| SUB-V04 | Submitted language is allowed for Problem/activity. | Derived; mapping TBD |
-| SUB-V05 | Source code/request size satisfies approved limits. | Limit TBD |
-| SUB-V06 | Judge0 credentials are never exposed to client. | Security safeguard |
-| SUB-V07 | Judge0 reference is correlated to correct CodeSubmission. | Derived |
-| SUB-V08 | Judge0 result updates cannot modify another submission. | Derived |
-| SUB-V09 | Verdict uses schema JudgeVerdict enum unless change approved. | Source enum |
-| SUB-V10 | Execution metadata uses agreed units/interpretation. | Exact behavior TBD |
-| SUB-V11 | Student result access enforces submission ownership. | Derived |
-| SUB-V12 | Hidden TestCase data is not exposed through result APIs. | Security safeguard |
-| SUB-V13 | Staff submission access enforces RBAC and academic scope. | Derived |
-| SUB-V14 | Duplicate request/retry behavior is explicitly defined. | TBD |
-| SUB-V15 | Submission context is retained for activity-specific scoring/reporting. | Context linkage TBD |
+| SUBMIT-V01 | Submission references a valid Problem. | Derived |
+| SUBMIT-V02 | studentId comes from authenticated identity. | Derived security safeguard |
+| SUBMIT-V03 | Submission is permitted in selected academic context. | Derived; SUBMIT-D07/D27 |
+| SUBMIT-V04 | Submitted language is allowed for Problem/activity. | Derived; SUBMIT-D04 (OWN-2.3, OWN-2.8) |
+| SUBMIT-V05 | Source code/request size satisfies approved limits. | SUBMIT-D08 (100 KiB) |
+| SUBMIT-V06 | Judge0 credentials are never exposed to client. | Security safeguard |
+| SUBMIT-V07 | Judge0 reference is correlated to correct CodeSubmission. | Derived |
+| SUBMIT-V08 | Judge0 result updates cannot modify another submission. | Derived |
+| SUBMIT-V09 | Verdict uses schema JudgeVerdict enum unless change approved. | Source enum |
+| SUBMIT-V10 | Execution metadata uses agreed units/interpretation. | SUBMIT-D15 |
+| SUBMIT-V11 | Student result access enforces submission ownership. | Derived |
+| SUBMIT-V12 | Hidden TestCase data is not exposed through result APIs. | Security safeguard |
+| SUBMIT-V13 | Staff submission access enforces RBAC and academic scope. | Derived |
+| SUBMIT-V14 | Duplicate request/retry behavior is explicitly defined. | SUBMIT-D10 (OWN-3.7) |
+| SUBMIT-V15 | Submission context is retained for activity-specific scoring/reporting. | SUBMIT-D07 (`context`/`contextId`) |
 
 ---
 
@@ -488,7 +490,7 @@ These are derived requirements; implementation details remain TBD.
 
 Business Flow shows backend-to-Judge0 handoff but does not define API endpoint, authentication, payload, callback/polling, or deployment model.
 
-**Decision:** establish Judge0 integration contract, environment configuration, and response mapping.
+**Adopted:** SUBMIT-D01/D02 (OWN-2.8, OWN-12.2); see Section 25.7.
 
 ### 9.2 CodeSubmission context fields may be incomplete
 
@@ -496,7 +498,7 @@ Schema shows problemId and studentId but no explicit Course, Lab, Assessment, Co
 
 **Risk:** score aggregation and activity history may not identify the activity without an additional association.
 
-**Decision:** confirm whether context is stored on CodeSubmission, in link tables, or inferred from existing relationships.
+**Adopted:** SUBMIT-D07 — `context`/`contextId` on CodeSubmission.
 
 ### 9.3 JudgeVerdict lacks infrastructure/queue failure states
 
@@ -504,13 +506,13 @@ Source enum includes PENDING, RUNNING, ACCEPTED, WRONG_ANSWER, TIME_LIMIT_EXCEED
 
 **Risk:** Judge0 outage, submission rejection, queue timeout, or lost result may not map cleanly.
 
-**Decision:** add operational states only if approved, or represent infrastructure failure separately. Do not silently expand the enum.
+**Adopted:** SUBMIT-D13/D14 — separate processingStatus; the verdict enum is not expanded.
 
 ### 9.4 PENDING/RUNNING lifecycle is unspecified
 
 Schema has verdict and timestamps but no transition rules.
 
-**Decision:** define state/timestamp assignment and authoritative system.
+**Adopted:** SUBMIT-D13/D15 and OWN-8.2; see Section 25.4.
 
 ### 9.5 Result feedback may expose hidden information
 
@@ -518,25 +520,25 @@ Schema stores stdout, stderr, and failedTestCaseIndex.
 
 **Risk:** detailed output could leak hidden TestCase information or infrastructure details.
 
-**Decision:** define verdict-specific Student/staff payloads and output sanitization.
+**Adopted:** SUBMIT-D16/D17 and Module 7 (OWN-8.1, OWN-12.8).
 
 ### 9.6 Submission retries/idempotency are unspecified
 
 **Risk:** network retry or repeated Submit could create multiple CodeSubmission records and Judge0 jobs.
 
-**Decision:** define idempotency, retry policy, and duplicate handling.
+**Adopted:** SUBMIT-D10/D11 (OWN-3.7).
 
 ### 9.7 Historical submissions and rejudging are unspecified
 
 **Risk:** Problem/TestCase or Judge0 configuration changes could affect historical result interpretation.
 
-**Decision:** define rejudge behavior, record versioning, and result retention with Modules 5, 7, and 15.
+**Adopted:** SUBMIT-D19/D20 (OWN-2.6, OWN-11.2).
 
 ---
 
 ## 10. Adopted product decision register
 
-All SUBMIT-D01–SUBMIT-D28 are adopted as the v1 target baseline. The complete decision register is ADOPTED-DECISIONS.md. Option B is canonical: one CodeSubmission parent, one SubmissionRun per execution generation and one JudgeRun per testcase execution. No product decisions remain open; schema migration, runtime implementation, integrations, deployed Judge0 verification and QA execution remain engineering work.
+All SUBMIT-D01–SUBMIT-D31 are adopted as the v1 target baseline (SUBMIT-D29–D31 added and several rows amended by the 2026-11-16 Addendum and its OWN-12.x resolutions). The complete decision register is ADOPTED-DECISIONS.md. Option B is canonical: one CodeSubmission parent, one SubmissionRun per execution generation and one JudgeRun per testcase execution. No product decisions remain open; schema migration, runtime implementation, integrations, deployed Judge0 verification and QA execution remain engineering work.
 
 ## 11. Acceptance checklist
 
@@ -560,7 +562,7 @@ All SUBMIT-D01–SUBMIT-D28 are adopted as the v1 target baseline. The complete 
 - [ ] Implement/pin Judge0 adapter and deployment contract tests.
 - [ ] Integrate Module 7 version-pinned evaluation and activity owners.
 - [ ] Integrate Module 17/18 state/recovery, Module 13 notifications and Module 15 audit.
-- [ ] Execute 180 QA cases, load/security review and release sign-off.
+- [ ] Execute 194 QA cases, load/security review and release sign-off.
 
 ## 12. Dependencies and interfaces
 
@@ -599,7 +601,7 @@ Original Drive PDFs:
 
 # Functional Specification Standard v1.0 compliance expansion
 
-> This expansion supplements SUB-001–SUB-015 above. The original requirements remain source anchors. Stable function IDs below use SUBMIT-Fxxx. This document distinguishes the conceptual schema, business/RBAC sources, and supplied legacy code forensic report. Legacy audit findings are not target requirements unless separately approved.
+> This expansion supplements SUBMIT-001–SUBMIT-015 above. The original requirements remain source anchors. Stable function IDs below use SUBMIT-Fxxx. This document distinguishes the conceptual schema, business/RBAC sources, and supplied legacy code forensic report. Legacy audit findings are not target requirements unless separately approved.
 
 ## 14. Evidence and specification status
 
@@ -607,7 +609,7 @@ Original Drive PDFs:
 - **Legacy audit-reported:** described in the supplied forensic investigation for a specific legacy snapshot; not runtime-reverified in this task.
 - **External API verified:** confirmed in official Judge0 CE API documentation; the deployed instance version/configuration still requires pinning and contract tests.
 - **Derived safeguard:** security/integrity rule required by the source architecture.
-- **Adopted target behavior:** resolved product policy SUBMIT-D01–SUBMIT-D28; normative in Sections 25–29 and ADOPTED-DECISIONS.md.
+- **Adopted target behavior:** resolved product policy SUBMIT-D01–SUBMIT-D31; normative in Sections 25–29 and ADOPTED-DECISIONS.md.
 - **Engineering gate:** schema migration, implementation, operational configuration, cross-module integration or QA execution not yet complete.
 
 Earlier sections preserve source analysis. Where source/TBD notes conflict with adopted product policy, Sections 25–29 and ADOPTED-DECISIONS.md take precedence. The legacy Assessment-only model, hard-coded numeric language IDs, polling constants, queue quotas and retry settings are not silently imported.
@@ -622,7 +624,7 @@ Earlier sections preserve source analysis. Where source/TBD notes conflict with 
 | Activity context | Course, Practice Problem, Lab, Assessment, Contest, or Group-related workflow that permits submission. | Business Flow/Page mapping |
 | Judge0 token | External execution correlation reference. Conceptual schema has one judge0Token; legacy evaluation report says a separate token is returned per testcase. | Conflict |
 | Formal Submit | Persisted submission with eligibility/attempt handling and evaluation. | Legacy audited flow |
-| Run Code / scratchpad | Separate custom-input execution without formal submission/attempt side effects. | Reported absent in legacy code; target TBD |
+| Run Code / scratchpad | Separate custom-input execution without formal submission/attempt side effects. | Reported absent in legacy code; deferred from v1 (SUBMIT-D21) |
 | Evaluation | Testcase execution, comparison, verdict and score aggregation. | Module 7 |
 | Activity score | Lab/Assessment/Contest/Course progress derived from a submission result. | Owning academic module |
 
@@ -636,10 +638,10 @@ Earlier sections preserve source analysis. Where source/TBD notes conflict with 
 
 | Role | Conceptual RBAC permission | Scope | Submission behavior |
 |---|---|---|---|
-| SUPER_ADMIN | View/Manage Code Submissions | Global | Administrative inspection/manage; precise source/raw execution access TBD |
+| SUPER_ADMIN | View/Manage Code Submissions | Global | Administrative inspection/manage; raw access privileged and audited (SUBMIT-D17) |
 | FINANCE_TEAM | No Code Submission grant in platform/API matrix | Assigned College for Finance duties, but no submission permission | Deny unless a new explicit grant is approved |
-| HOD | View | College + Department | Inspect submissions in authorized academic scope; raw code/output access needs field-level decision |
-| MANAGER | View* | College + Department + assigned Section/permitted Group | Scope-limited inspection; field-level access TBD |
+| HOD | View | College + Department | Summary-only in authorized academic scope; no source/raw (SUBMIT-D17) |
+| MANAGER | View* | College + Department + assigned Section/permitted Group | Scope-limited summary only (SUBMIT-D17) |
 | STUDENT | Create / View own | Own submissions + permitted academic resources | Submit only when Problem/activity eligibility passes; view own records |
 
 **Source conflict/interpretation**
@@ -647,7 +649,7 @@ Earlier sections preserve source analysis. Where source/TBD notes conflict with 
 - Page/API matrices also show HOD V*, Manager V*, Student CREATE/V OWN.
 - The RBAC *scope marker* restricts data to the actor’s allowed academic scope.
 - Page visibility does not authorize backend access. Every API must enforce role, scope, and ownership.
-- Staff access to source code, stdout, stderr, compiler output, hidden-test metadata, raw Judge0 response, or rejudge is not fully specified by the conceptual RBAC matrix.
+- Staff access to source code, stdout, stderr, compiler output, hidden-test metadata, raw Judge0 response, or rejudge is not fully specified by the conceptual RBAC matrix. Adopted: SUBMIT-D17/SUBMIT-D20.
 
 ## 17. Functional inventory
 
@@ -657,27 +659,27 @@ Earlier sections preserve source analysis. Where source/TBD notes conflict with 
 | SUBMIT-F002 | Authenticate and authorize submission | System | Submit request | Security | Derived |
 | SUBMIT-F003 | Validate activity and Problem eligibility | System + activity owner | Submit request | Eligibility | Draft |
 | SUBMIT-F004 | Validate code and language | System | Submit request | Validation | Draft |
-| SUBMIT-F005 | Enforce attempt/resubmission rules | System | Submit request | Limit | Legacy behavior + TBD target |
+| SUBMIT-F005 | Enforce attempt/resubmission rules | System | Submit request | Limit | Adopted (SUBMIT-D09/D28; OWN-8.3) |
 | SUBMIT-F006 | Persist submission record | System | Valid submission | Create | Draft |
-| SUBMIT-F007 | Prevent duplicate requests | System | Repeated Submit / retry | Reliability | Legacy partial + TBD |
+| SUBMIT-F007 | Prevent duplicate requests | System | Repeated Submit / retry | Reliability | Adopted (SUBMIT-D10; OWN-3.7) |
 | SUBMIT-F008 | Enqueue execution job | System | Persisted submission | Async workflow | Legacy audit-reported |
 | SUBMIT-F009 | Resolve language mapping | System | Job preparation | Configuration | Legacy audit-reported |
 | SUBMIT-F010 | Build Judge0 request | System | Worker processing | Integration | Legacy audit-reported |
 | SUBMIT-F011 | Submit execution request to Judge0 | System | Worker processing | External integration | Legacy audit-reported |
 | SUBMIT-F012 | Store/correlate Judge0 execution reference | System | Judge0 acceptance | Data correlation | Draft |
-| SUBMIT-F013 | Track processing and submission state | System | Queue/worker/result events | State | Decision-gated |
-| SUBMIT-F014 | Handle Judge0/queue failures and retries | System/Operations | Error/timeout | Recovery | Decision-gated |
+| SUBMIT-F013 | Track processing and submission state | System | Queue/worker/result events | State | Adopted (SUBMIT-D13/D14) |
+| SUBMIT-F014 | Handle Judge0/queue failures and retries | System/Operations | Error/timeout | Recovery | Adopted (SUBMIT-D11/D12/D14; OWN-8.2, OWN-8.3) |
 | SUBMIT-F015 | Retrieve submission status/result | Student/staff | Result page/API | Read | Draft |
 | SUBMIT-F016 | Enforce submission/result ownership | System | Every read/write | Authorization | Derived |
 | SUBMIT-F017 | List submission history/attempts | Student/staff | History page/API | Read | Draft |
 | SUBMIT-F018 | Deliver completion updates | System | Grading completion | Event/notification | Legacy audit-reported |
-| SUBMIT-F019 | Re-evaluate an existing submission | Authorized staff | Rerun action | Admin workflow | Module 7 / decision-gated |
-| SUBMIT-F020 | Cancel pending/running submission | Student/staff | Cancel action | Workflow | Legacy reported absent; TBD |
-| SUBMIT-F021 | Run code with custom input (scratchpad) | Student | Run Code UI | Optional feature | Legacy reported absent; TBD |
-| SUBMIT-F022 | Apply rate limits and execution capacity controls | System | Submit/queue | Reliability/security | Legacy partial; target TBD |
+| SUBMIT-F019 | Re-evaluate an existing submission | Authorized staff | Rerun action | Admin workflow | Adopted (SUBMIT-D20; Module 7) |
+| SUBMIT-F020 | Cancel pending/running submission | Student/staff | Cancel action | Workflow | Adopted: privileged pre-handoff only (SUBMIT-D18) |
+| SUBMIT-F021 | Run code with custom input (scratchpad) | Student | Run Code UI | Optional feature | Deferred from v1 (SUBMIT-D21) |
+| SUBMIT-F022 | Apply rate limits and execution capacity controls | System | Submit/queue | Reliability/security | Adopted (SUBMIT-D22; OWN-3.4, OWN-12.15) |
 | SUBMIT-F023 | Serialize results safely | System | Result response | Privacy/security | Derived |
 | SUBMIT-F024 | Emit grading/audit integration events | System | Submission lifecycle | Integration | Legacy audit-reported |
-| SUBMIT-F025 | Retain/archive submission history | System/admin | Retention policy | Data lifecycle | Decision-gated |
+| SUBMIT-F025 | Retain/archive submission history | System/admin | Retention policy | Data lifecycle | Adopted (SUBMIT-D19; OWN-11.2) |
 
 ## 18. Detailed function specifications
 
@@ -699,26 +701,27 @@ Student must have Create/Submit permission and access to the Problem and activit
 - Language and code are supplied.
 
 #### Entry point and UI behavior
-Business Flow shows Student access to Course/Problem, Lab/Problem, Contest Problem/Participation, and Practice Problems. The Page-to-DB mapping names Student Assignments, My Labs, Practice Problems, Contests, and My Courses. The legacy code audit reports a coding Assessment workspace with a Submit button. Exact target page routing and button labels are TBD.
+Business Flow shows Student access to Course/Problem, Lab/Problem, Contest Problem/Participation, and Practice Problems. The Page-to-DB mapping names Student Assignments, My Labs, Practice Problems, Contests, and My Courses. The legacy code audit reports a coding Assessment workspace with a Submit button. Exact page routing and button labels are UX detail (Figma reference — OWN-12.14).
 
 UI behavior:
 1. Student edits code and chooses a language.
 2. Student invokes Submit.
 3. UI prevents accidental duplicate clicks only as a convenience; server-side idempotency remains required.
 4. UI receives a submission identifier and pending status.
-5. UI tracks completion through the approved push/poll method.
+5. UI tracks completion by REST polling (OWN-1.8).
 
 #### Inputs
 
 | Input | Source | Type | Required? | Validation | Notes |
 |---|---|---|---|---|---|
 | Problem ID | route/context | ID | Yes | Must exist and be accessible | May be derived from activity |
-| Activity/context ID | route/context | ID/type | Conditional | Must be supported and valid | Course/Lab/Assessment/Contest/Practice; linkage TBD |
-| Code | editor/request | string/text | Yes for formal submission | Non-empty; maximum size TBD | Legacy DTO reported min length 1 |
-| Language | editor/request | string | Yes | Canonical language ID and Problem allowlist | Stored value vs Judge0 ID TBD |
+| Loaded ProblemVersion | client (version loaded with the Problem) | ID | Yes | Practice/Course: must equal the latest published version, else HTTP 409 "Problem updated, please reload."; Lab/Assessment/Contest: the activity's pinned version is authoritative | SUBMIT-D29 (OWN-8.4) |
+| Activity/context ID | route/context | ID/type | Conditional | Must be supported and valid | `context` + `contextId` (SUBMIT-D07) |
+| Code | editor/request | string/text | Yes for formal submission | Non-empty; maximum 100 KiB (SUBMIT-D08) | Legacy DTO reported min length 1 |
+| Language | editor/request | string | Yes | Canonical language key and Problem allowlist | Canonical key stored; Judge0 ID from configuration (SUBMIT-D04) |
 | Student ID | authenticated principal | ID | System | Must not trust request body | Derived safeguard |
-| stdin | request | string | Optional in legacy DTO | Policy TBD | Legacy frontend does not send it; custom input behavior is not a target contract |
-| Idempotency key | request header | string | Target decision | Syntax/TTL/replay policy TBD | Legacy interceptor supports header but frontend reportedly omits it |
+| stdin | request | string | Not accepted in v1 | SUBMIT-D08/D21 | Legacy frontend does not send it; custom input behavior is not a target contract |
+| Idempotency key | request header | string | Required | 16–128 printable ASCII; valid 24 h (SUBMIT-D10, OWN-3.7) | Legacy interceptor supports header but frontend reportedly omits it |
 
 #### Main flow
 1. Student invokes Submit.
@@ -728,7 +731,7 @@ UI behavior:
 5. Backend persists the submission using SUBMIT-F006.
 6. Backend dispatches execution using SUBMIT-F008.
 7. Backend returns a submission ID and status. Legacy audit reports HTTP 202 with pending status and poll URL.
-8. Frontend subscribes/polls using SUBMIT-F018.
+8. Frontend polls using SUBMIT-F018 (REST polling only — OWN-1.8).
 
 #### Business rules
 - A formal submission is distinct from a scratchpad run.
@@ -741,7 +744,7 @@ UI behavior:
 - Inaccessible Problem/activity → reject.
 - Invalid language/code/context → reject before queueing.
 - Duplicate idempotency key → replay/reject according to approved policy.
-- Exact error messages and response shape remain TBD.
+- Response envelope and HTTP codes follow Module 18 (ERR-D01–D04); message copy is UX detail.
 
 #### Backend/data behavior
 Creates or resolves a persisted submission record and execution job. No Judge0 credentials are exposed to the browser.
@@ -763,7 +766,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - UI does not treat pending as graded/accepted.
 - Duplicate request behavior is deterministic.
 
-**Trace:** Business Flow v2; RBAC coding flow; audit-reported POST endpoint. **Decisions:** SUBMIT-D05, D07, D10, D26.
+**Trace:** Business Flow v2; RBAC coding flow; audit-reported POST endpoint. **Decisions:** SUBMIT-D05, D07, D10, D26, D29.
 
 ### SUBMIT-F002 — Authenticate and authorize submission
 **Status:** Derived from RBAC. **Actor:** backend security layer.
@@ -775,7 +778,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Inputs:** principal, action, Problem/context ID, submission ID. Client-supplied user/student/tenant/College/Department/Section values are untrusted.
 - **Main flow:** authenticate → check role/action → resolve submission/problem/activity → check tenant/academic scope → check ownership/membership → permit data operation.
 - **Rules:** role + scope + ownership/context must all pass; frontend visibility is not authorization; foreign resource IDs cannot widen access.
-- **Validation:** unauthenticated → 401-equivalent; permission/scope failure → deny; existence-disclosure behavior (403 vs not-found) TBD.
+- **Validation:** unauthenticated → 401-equivalent; permission/scope failure → deny; existence-disclosure follows the Module 18 error-envelope policy (ERR-D01–D04).
 - **Backend/data:** authorization must occur before code persistence, queue dispatch, result read, or raw Judge0 read.
 - **Failure/edge:** role/scope changes mid-job, user disabled after submit, Staff scope changed, foreign College ID supplied.
 - **Audit/privacy:** denied sensitive actions may be logged per Module 15.
@@ -797,7 +800,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Decision:** SUBMIT-D07, D27; Modules 4/8/9/10/11.
 
 ### SUBMIT-F004 — Validate source code and language
-**Status:** source code/language fields confirmed; rules partly legacy-audit-reported and partly TBD.
+**Status:** source code/language fields confirmed; target rules adopted (SUBMIT-D04/D08; OWN-2.3).
 
 | Field | Legacy audit-reported behavior | Target decision |
 |---|---|---|
@@ -806,6 +809,7 @@ Submission creation event and source-code access controls are Module 15 decision
 | stdin | optional DTO field; frontend reportedly does not populate | Formal submission vs scratchpad behavior |
 | source-code payload | Express default body parser reported around 100 KB; no dedicated DTO max | API and Judge0 limit contract |
 
+- **Adopted target:** UTF-8 non-empty code ≤ 100 KiB (SUBMIT-D08); canonical keys `cpp`, `java`, `javascript`, `python` with Judge0 IDs from `GET /languages` configuration (SUBMIT-D04, OWN-2.3, OWN-2.8); no stdin or compiler options in v1.
 - **Main flow:** validate code type/nonempty → canonicalize language alias → verify Problem.allowedLanguages → verify Judge0 mapping is available → validate request size/format → continue.
 - **Rules:** no client-supplied Judge0 language ID may bypass the allowlist; no dependency installation or custom compiler flags unless separately approved.
 - **Failure:** unsupported language, empty code, too-large payload, invalid encoding → reject before execution.
@@ -823,7 +827,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Target flow:** read authoritative policy → count eligible attempts with concurrency-safe transaction/constraint → reject if limit exceeded → reserve/create attempt → persist attempt identity.
 - **Rules:** attempt count must be activity-specific; rejudge must not count as a new Student attempt unless owner module says otherwise; Practice resubmission may differ from Assessment/Contest attempts.
 - **Validation:** maxAttempts reached → reject; negative/invalid configured limit → owner module validation.
-- **Data:** attempt counter/record requires schema/transaction confirmation.
+- **Data:** attempt number on CodeSubmission, unique per Student + Problem + context + contextId (Section 25.5). Operational failures never consume an attempt (OWN-8.3).
 - **Edge:** two parallel submissions near maxAttempts; queue error after attempt reservation; deleted/voided submissions; rerun.
 - **Acceptance:** no race permits exceeding an approved attempt cap.
 - **Decisions:** SUBMIT-D09, D27, D28; Module 9/11.
@@ -836,22 +840,22 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Legacy audit-reported model:** assessment.submissions with assessmentId, userId/tenant association, code, language, attemptNumber, pending status, anti-cheat telemetry, score/verdict/result fields, and timestamps. This is not the same shape as conceptual CodeSubmission.
 - **Inputs:** validated Student, Problem/context, code/language, request metadata.
 - **Main flow:** derive actor → persist submission in approved model → initialize status/verdict/timestamps → return ID → queue.
-- **Rules:** never persist a foreign studentId; initial status/verdict and transaction boundary require decision; persistence/queue dispatch must avoid orphaned submission or lost job.
+- **Rules:** never persist a foreign studentId; initial processingStatus QUEUED, verdict null, atomic parent + run + attempt + outbox (SUBMIT-D05); persistence/queue dispatch must avoid orphaned submission or lost job.
 - **Failure:** DB insert failure → no Judge0 request; queue failure after DB insert must be recoverable and visible.
 - **Edge:** duplicate create, concurrent attempt number, database outage, Problem deletion/edit during request.
 - **Acceptance:** submission is uniquely identifiable and its owner/context can be traced.
 - **Decision:** SUBMIT-D05, D06, D07, D28.
 
 ### SUBMIT-F007 — Prevent duplicate Submit requests
-**Status:** legacy partial implementation; target idempotency is TBD.
+**Status:** legacy partial implementation; target idempotency adopted (SUBMIT-D10, OWN-3.7).
 
 - **Actor:** API middleware/backend.
 - **Legacy audit finding:** backend IdempotencyInterceptor accepts an Idempotency-Key, validates key length/pattern, stores a Redis processing lock (reported 30-second TTL), replays successful responses for a reported 24-hour TTL, and returns 409 for an in-flight key. The frontend submission client reportedly does not send the key. No database unique constraint on user/assessment/code was reported.
 - **Target flow:** require/accept approved key → bind key to actor + operation/context → reject/replay duplicates deterministically → avoid multiple records/jobs.
 - **Rules:** identical code is not necessarily a duplicate; explicit repeated submissions may be valid attempts. Idempotency protects request retries, not academic attempt policy.
-- **Validation:** malformed key → reject; same key/different payload behavior must be defined.
-- **Data:** idempotency record/TTL/response cache contract TBD.
-- **Edge:** client loses response, key expires, Redis outage, same key in two tenants, race between request and DB commit.
+- **Validation:** malformed key → reject; same key + different payload within 24 h → HTTP 409 (OWN-3.7).
+- **Data:** idempotency record scoped to Student + context, valid 24 h; after 24 h the key is treated as a new submission (OWN-3.7); exact storage representation is engineering detail.
+- **Edge:** client loses response, key expires (24 h), database outage, same key in two tenants, race between request and DB commit.
 - **Acceptance:** transport retries do not create unintended duplicate attempts or Judge0 jobs.
 - **Decision:** SUBMIT-D10.
 
@@ -862,15 +866,16 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Preconditions:** persisted valid submission and approved execution context.
 - **Inputs:** submissionId, activityId/assessmentId, problemId, language, code, actor/user, tenant, resource configuration, optional rerun marker.
 - **Legacy audit finding:** BullMQ queue named code-execution; job name reported as judge; payload includes submissionId, assessmentId, optional problemId, language, code, optional stdin, userId, tenantId, cpuTimeLimit, memoryLimitKb, isRerun. Worker concurrency reported as 20.
+- **Target (OWN-1.4, OWN-3.4, OWN-12.15):** PostgreSQL-backed submission queue claimed with `FOR UPDATE SKIP LOCKED` and a renewable lease; no SQS or BullMQ; jobs carry IDs only; bounded execution concurrency, Colleges served round-robin and FIFO within a College.
 - **Main flow:** build minimal payload → enqueue with approved retry policy → record queue correlation/status → return submission pending.
-- **Rules:** queue payload must be trusted server-side and not allow client to set privileged resource limits/tenant; sensitive source code in Redis requires access/retention controls.
+- **Rules:** queue payload must be trusted server-side and not allow client to set privileged resource limits/tenant; the queue carries IDs only; source code is never placed in queue payloads (SUBMIT-D23).
 - **Failure:** queue unavailable → submission must not appear successfully queued unless durable recovery is in place.
 - **Edge:** worker receives duplicate job; retry; stale queued job; queue backlog.
 - **Acceptance:** submission/job correlation remains one-to-one or is explicitly designed for fan-out.
 - **Decision:** SUBMIT-D11/D12/D23.
 
 ### SUBMIT-F009 — Resolve language mapping
-**Status:** legacy audit-reported; target catalogue decision open.
+**Status:** legacy audit-reported; target catalogue adopted (SUBMIT-D04; OWN-2.3, OWN-2.8; Section 25.9).
 
 - **Actor:** worker/backend.
 - **Legacy frontend subset reported:** Python, Java, C++, C, JavaScript, TypeScript, Go, Rust, Kotlin; default UI language reported as Python.
@@ -882,7 +887,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Decision:** SUBMIT-D04.
 
 ### SUBMIT-F010 — Build Judge0 execution request
-**Status:** legacy audit-reported; request contract needs target architecture approval.
+**Status:** legacy audit-reported; target request contract adopted in Section 25.7.
 
 - **Actor:** worker.
 - **Legacy reported integration:** batch POST to /submissions/batch with base64_encoded=true; one Judge0 execution per testcase. Source code, stdin and expected output are base64-encoded. Request fields include source_code, language_id, stdin, expected_output, cpu_time_limit, wall_time_limit, memory_limit, and optional compiler_options/command_line_arguments.
@@ -921,22 +926,22 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Decision:** SUBMIT-D06/D21.
 
 ### SUBMIT-F013 — Track processing and submission state
-**Status:** conceptual verdict enum source-confirmed; state machine is TBD.
+**Status:** conceptual verdict enum source-confirmed; target processing lifecycle adopted (Section 25.4; Module 17 owns the shared state machine).
 
 - **Conceptual JudgeVerdict:** PENDING, RUNNING, ACCEPTED, WRONG_ANSWER, TIME_LIMIT_EXCEEDED, MEMORY_LIMIT_EXCEEDED, RUNTIME_ERROR, COMPILATION_ERROR.
 - **Legacy audit-reported status:** pending → queue/worker processing → graded, with verdict/score separate; error/internal_error may appear in implementation.
 - **Flow:** create pending → queue/worker start → Judge0 accepted/processing → evaluation complete → persist final result; state/timestamp mapping is Module 17-owned.
 - **Rules:** do not add persisted verdict values (PARTIAL, INTERNAL_ERROR, CANCELLED, etc.) without schema approval; infrastructure state may need a separate status field.
-- **Timestamps:** submittedAt, startedAt, completedAt are conceptual fields; authority/nullability/clock source TBD.
-- **Edge:** worker starts but cannot write; late completion after retry; stale PENDING/RUNNING.
+- **Timestamps:** UTC server time (SUBMIT-D15); dispatch, processing start, completion and timeout reason recorded (OWN-8.2).
+- **Edge:** worker starts but cannot write; late completion after retry; stale PENDING/RUNNING (shown as stale after 5 minutes unresolved — a display indicator calculated from timestamps, not a stored status; OWN-9.6, OWN-12.12).
 - **Acceptance:** legal transitions and timestamps are deterministic and documented.
 - **Decision:** SUBMIT-D13/D14/D15; Module 17.
 
 ### SUBMIT-F014 — Handle Judge0 and queue failures
-**Status:** legacy audit-reported and decision-gated.
+**Status:** legacy audit-reported; target adopted (SUBMIT-D11/D12/D14; OWN-8.2, OWN-8.3).
 
 - **Legacy findings:** BullMQ job attempts reported as 3 with exponential backoff starting at 2 seconds; polling deadline reported as 60 seconds; poll delay grows from 1s by 0.5s up to 4s. On worker exception, audit reports status/error/internal_error update then rethrow/retry. Poll timeout reportedly returns partial results rather than throwing. The source audit reports that retries can submit a fresh batch/token set, creating duplicate external execution.
-- **Target flow:** classify transient vs permanent error → retry only according to approved policy → maintain correlation and attempt history → mark unresolved work operationally recoverable → avoid grading incomplete results as student failures.
+- **Target flow:** classify transient vs permanent error → retry only according to approved policy → maintain correlation and attempt history → mark unresolved work operationally recoverable → avoid grading incomplete results as student failures. One automatic recovery run once Judge0 is healthy; if that also fails, the Student may resubmit without consuming an attempt (OWN-8.3).
 - **Rules:** infrastructure errors are not Wrong Answer; partial Judge0 responses are not silently treated as complete; duplicate execution side effects must be accounted for.
 - **Edge:** Judge0 outage, 429, 5xx, token not terminal, queue retry exhaustion, worker crash, Redis/database failure, partial batch response.
 - **Acceptance:** failure state is visible, recoverable, and does not incorrectly penalize Student.
@@ -974,10 +979,10 @@ Submission creation event and source-code access controls are Module 15 decision
 **Status:** conceptual source mapping; legacy audit-reported endpoint.
 
 - **Actors:** Student own history; HOD/Manager scoped views if authorized; SUPER_ADMIN.
-- **Inputs:** filters, cursor/page, Problem/activity, status, dates; query contract TBD.
+- **Inputs:** filters, cursor/page, Problem/activity, status, dates; pagination per OWN-7.14 (default 20; choices 20/50/100; maximum 100).
 - **Legacy audit report:** GET /api/v1/me/submissions with cursor-based pagination ordered by submittedAt descending; submission rows retained indefinitely in the reported snapshot.
 - **Flow:** authorize → filter by ownership/scope before pagination → sort deterministically → return safe summary → load detail on demand.
-- **Rules:** history list must not expose foreign Student code/results; rejudge is not a new Student attempt; deleted/deactivated user retention policy TBD.
+- **Rules:** history list must not expose foreign Student code/results; rejudge is not a new Student attempt; deleted/deactivated user retention per SUBMIT-D19 (OWN-11.2).
 - **Edge:** cursor stability, repeated submission timestamps, large history, activity filters.
 - **Acceptance:** stable pagination, correct owner/scope, safe list DTO.
 - **Decision:** SUBMIT-D19/D20.
@@ -985,11 +990,11 @@ Submission creation event and source-code access controls are Module 15 decision
 ### SUBMIT-F018 — Deliver completion updates
 **Status:** legacy audit-reported.
 
-- **Actors:** backend event/outbox, Redis, Socket.io client, polling fallback.
+- **Actors:** backend outbox and REST-polling clients (no WebSocket/Socket.IO in v1 — OWN-1.8).
 - **Legacy report:** grading event is emitted to outbox/Redis channels and frontend receives submission:graded; Assessment workspace reportedly polls every 3 seconds as fallback.
-- **Flow:** persist final result → emit approved event → push status update → client updates result panel; polling remains fallback if push is unavailable.
+- **Flow:** persist final result → emit outbox event for consumers → client REST polling (3 s backing off to 10 s) reads the persisted result → client updates result panel.
 - **Rules:** event payload should contain only safe status/summary fields; event delivery must not be treated as source of truth over DB; no duplicate notification side effects.
-- **Failure:** socket disconnect, missed event, Redis failure, stale poll, duplicate event.
+- **Failure:** missed event, stale poll, polling interruption, duplicate event.
 - **Acceptance:** client eventually reflects authoritative persisted result without leaking another Student’s result.
 - **Decision:** SUBMIT-D25; Modules 13/15/18.
 
@@ -999,13 +1004,13 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Actors:** authorized faculty/platform administrator only if approved.
 - **Legacy report:** POST /api/v1/submissions/:id/rerun requires manage:assessment and legacy platform_admin/faculty role checks; rerun resets submission to pending and enqueues a new job with isRerun=true; main aggregate record is overwritten while judge_runs are retained.
 - **Flow:** authorize rerun → record reason/actor (if required) → re-evaluate under approved Problem/testcase version → preserve run history → update aggregate and downstream events per Module 7/15.
-- **Rules:** rejudge is not a new Student attempt by default; permission and historical result behavior require approval; no assumption that legacy role names map to DEZOLVER roles.
+- **Rules:** rejudge is not a new Student attempt; permission and history adopted (SUBMIT-D20; OWN-2.6); manual rejudge is rejected while the run or its automatic recovery is active (OWN-8.3); no assumption that legacy role names map to DEZOLVER roles.
 - **Edge:** rerun while original job is active; partial rerun; testcase changed; old result overwritten; contest/assessment already finalized.
 - **Acceptance:** rerun is traceable, role-gated, and does not corrupt attempt counts.
 - **Decision:** SUBMIT-D20; Module 7.
 
 ### SUBMIT-F020 — Cancel pending/running submission
-**Status:** legacy report says no cancellation endpoint/job/Judge0 cancellation path; target feature TBD.
+**Status:** legacy report says no cancellation endpoint/job/Judge0 cancellation path; target adopted: Student cancel disabled; SUPER_ADMIN/Ops pre-handoff only (SUBMIT-D18).
 
 - **Actor:** Student or staff only if approved.
 - **Inputs:** submission ID and cancel action.
@@ -1028,12 +1033,12 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Decision:** SUBMIT-D21.
 
 ### SUBMIT-F022 — Apply rate limits and execution capacity controls
-**Status:** legacy partial implementation; target quotas TBD.
+**Status:** legacy partial implementation; target adopted (SUBMIT-D22; OWN-3.4, OWN-12.15).
 
 - **Legacy audit reports:** plan-based per-tenant request rates (starter 1,000/min, professional 10,000/min, enterprise 50,000/min, unlimited/direct-free unbounded); worker concurrency 20; tenant fairness guard reported as max 3 tenant jobs in a 60-second window. Per-user submission throttle reportedly absent.
 - **Target flow:** validate plan/tenant limits → validate per-user/activity policy → queue fairly → return accepted/rate-limited response with retry guidance.
-- **Rules:** audited numbers are not approved target quotas; tenant and per-user limits need explicit decision. Do not allow a Student to override tenant identity.
-- **Edge:** burst submit, one tenant saturating queue, plan downgrade, Redis limit service failure.
+- **Rules:** audited numbers are not approved target quotas. Adopted defaults: 10 accepted/minute and 2 in-flight per Student; bounded execution concurrency; round-robin per College claiming, FIFO within a College, no weights in the pilot (SUBMIT-D22, OWN-3.4, OWN-12.15); general API rate limits per OWN-11.6. Do not allow a Student to override tenant identity.
+- **Edge:** burst submit (e.g. 300 Students × 50 test cases), one tenant saturating queue, plan downgrade, rate-limit store failure (PostgreSQL-backed — OWN-1.9).
 - **Acceptance:** fairness and capacity policy is approved and observable; limit responses do not create partial submissions.
 - **Decision:** SUBMIT-D09/D22.
 
@@ -1044,12 +1049,12 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Flow:** authorize caller → map stored raw execution to role-specific response → apply hidden-case masking and field policy → limit/redact outputs → return.
 - **Rules:** hidden inputs/expected outputs, raw tokens, secrets, internal hostnames, unfiltered stderr/compiler output, and infrastructure internals must not leak to Students. Masking must be server-side.
 - **Legacy audit warning:** reported hidden actual/expected outputs were masked, but stderr/compileOutput were not masked by sample/hidden classification.
-- **Edge:** direct API, WebSocket event, logs, error response, output truncation, malicious code writing secrets to stderr.
-- **Acceptance:** every transport (REST, socket, logs where appropriate) applies the approved privacy policy.
+- **Edge:** direct API, polling response, outbox event, logs, error response, output truncation, malicious code writing secrets to stderr.
+- **Acceptance:** every transport (REST, events, logs where appropriate) applies the approved privacy policy.
 - **Decision:** SUBMIT-D16/D23; Module 7.
 
 ### SUBMIT-F024 — Emit grading and audit integration events
-**Status:** legacy audit-reported; event contract TBD.
+**Status:** legacy audit-reported; target adopted (SUBMIT-D24; PostgreSQL outbox — OWN-2.6).
 
 - **Actors:** submission service, outbox, event consumers.
 - **Legacy audit:** code execution worker emits SubmissionGraded; a course progress consumer reportedly listens for SubmissionAccepted, creating an event-name mismatch; contest consumer reportedly accepts accepted/partial verdicts and updates score.
@@ -1060,7 +1065,7 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Decision:** SUBMIT-D24/D25; Modules 8/9/11/13/15/18.
 
 ### SUBMIT-F025 — Retain and archive submission history
-**Status:** conceptual lifecycle unresolved; legacy audit reports indefinite retention.
+**Status:** target adopted (SUBMIT-D19 as amended by OWN-11.2); legacy audit reports indefinite retention.
 
 - **Actors:** system/data governance/admin.
 - **Inputs:** approved retention policy, submission owner/context, legal/operational requirements.
@@ -1075,57 +1080,60 @@ Submission creation event and source-code access controls are Module 15 decision
 
 | Rule ID | Rule | Evidence/status |
 |---|---|---|
-| SUB-R01 | Submission must be associated with authenticated Student and Problem. | Schema + derived |
-| SUB-R02 | Student submits only in a permitted academic context. | RBAC + Business Flow |
-| SUB-R03 | Finance Team has no Code Submission permission in source RBAC. | RBAC |
-| SUB-R04 | HOD/Manager submission inspection is scope-limited. | RBAC |
-| SUB-R05 | Judge0 request is server-side; browser does not own privileged execution. | RBAC Judge0 flow |
-| SUB-R06 | Formal submission acceptance is not equivalent to ACCEPTED verdict. | Derived |
-| SUB-R07 | Problem.allowedLanguages/resource limits are governed by Module 5. | Module 5 |
-| SUB-R08 | Testcase evaluation and score are Module 7 responsibilities. | Module boundary |
-| SUB-R09 | Activity attempt/deadline rules are owned by Modules 8–11. | Module boundary |
-| SUB-R10 | Rejudge must not count as new Student attempt unless approved. | Derived |
-| SUB-R11 | Infrastructure failure must not be mapped to Wrong Answer by default. | Derived |
-| SUB-R12 | Client-provided Student/tenant/scope values cannot widen access. | RBAC |
-| SUB-R13 | Result and raw output visibility is role/ownership-controlled. | RBAC + derived |
-| SUB-R14 | Code source and execution output are untrusted/sensitive. | Security derived |
-| SUB-R15 | Legacy code uses assessment-specific Submission model; conceptual schema uses CodeSubmission. | Source conflict |
-| SUB-R16 | Legacy per-testcase Judge0 token fanout conflicts with conceptual single token field. | Source conflict |
-| SUB-R17 | Legacy audit reports idempotency partial; frontend omitted key. | Audit-reported |
-| SUB-R18 | Legacy audit reports no Run Code/cancel flow. | Audit-reported |
-| SUB-R19 | Legacy audit reports no plagiarism similarity feature. | Audit-reported; not target promise |
-| SUB-R20 | Submission history retention must be approved, not inferred from legacy permanence. | Decision required |
+| SUBMIT-R01 | Submission must be associated with authenticated Student and Problem. | Schema + derived |
+| SUBMIT-R02 | Student submits only in a permitted academic context. | RBAC + Business Flow |
+| SUBMIT-R03 | Finance Team has no Code Submission permission in source RBAC. | RBAC |
+| SUBMIT-R04 | HOD/Manager submission inspection is scope-limited. | RBAC |
+| SUBMIT-R05 | Judge0 request is server-side; browser does not own privileged execution. | RBAC Judge0 flow |
+| SUBMIT-R06 | Formal submission acceptance is not equivalent to ACCEPTED verdict. | Derived |
+| SUBMIT-R07 | Problem.allowedLanguages/resource limits are governed by Module 5. | Module 5 |
+| SUBMIT-R08 | Testcase evaluation and score are Module 7 responsibilities. | Module boundary |
+| SUBMIT-R09 | Activity attempt/deadline rules are owned by Modules 8–11. | Module boundary |
+| SUBMIT-R10 | Rejudge must not count as new Student attempt unless approved. | Derived |
+| SUBMIT-R11 | Infrastructure failure must not be mapped to Wrong Answer by default. | Derived |
+| SUBMIT-R12 | Client-provided Student/tenant/scope values cannot widen access. | RBAC |
+| SUBMIT-R13 | Result and raw output visibility is role/ownership-controlled. | RBAC + derived |
+| SUBMIT-R14 | Code source and execution output are untrusted/sensitive. | Security derived |
+| SUBMIT-R15 | Legacy code uses assessment-specific Submission model; conceptual schema uses CodeSubmission. | Source conflict |
+| SUBMIT-R16 | Legacy per-testcase Judge0 token fanout conflicts with conceptual single token field. | Source conflict |
+| SUBMIT-R17 | Legacy audit reports idempotency partial; frontend omitted key. | Audit-reported |
+| SUBMIT-R18 | Legacy audit reports no Run Code/cancel flow. | Audit-reported |
+| SUBMIT-R19 | Legacy audit reports no plagiarism similarity feature. | Audit-reported; plagiarism/similarity detection is out of scope for v1 (SUBMIT-D31, OWN-8.10) |
+| SUBMIT-R20 | Submission history retention must be approved, not inferred from legacy permanence. | SUBMIT-D19 (OWN-11.2 retention defaults) |
 
 | Validation ID | Condition | Expected behavior | Decision |
 |---|---|---|---|
-| SUB-V01 | Unauthenticated request | Reject before persistence/queue | RBAC |
-| SUB-V02 | Student inactive/disabled | Reject per Module 1 | AUTH/Module 1 |
-| SUB-V03 | Student submits foreign Problem | Deny | RBAC/Module 5 |
-| SUB-V04 | Activity context invalid/closed | Deny by owner module | D27 |
-| SUB-V05 | Problem not in activity | Deny | D07 |
-| SUB-V06 | Unsupported activity context | Reject; no guessed behavior | D07 |
-| SUB-V07 | Missing/blank code | Reject | D08 |
-| SUB-V08 | Code exceeds approved payload limit | Reject before queue | D08 |
-| SUB-V09 | Unsupported language | Reject | D04 |
-| SUB-V10 | Language not in Problem allowedLanguages | Reject | Module 5 |
-| SUB-V11 | Client supplies foreign studentId/tenantId | Ignore/deny; use principal | RBAC |
-| SUB-V12 | Max attempts reached | Reject | D09 |
-| SUB-V13 | Concurrent submissions near attempt cap | Atomic cap enforcement | D09 |
-| SUB-V14 | Duplicate request with same key | Replay/reject per idempotency contract | D10 |
-| SUB-V15 | Same key but different payload | Reject/conflict per policy | D10 |
-| SUB-V16 | Judge0 request non-2xx | Operational failure; not WA | D11/D14 |
-| SUB-V17 | Missing/duplicate Judge0 token | Correlation failure | D06 |
-| SUB-V18 | Partial batch response | Incomplete/operational outcome | D12/D14 |
-| SUB-V19 | Result retrieval by another Student | Deny | RBAC |
-| SUB-V20 | Staff views out-of-scope submission | Deny | RBAC |
-| SUB-V21 | Student requests raw judge-run record | Deny unless policy grants | D17 |
-| SUB-V22 | Result contains hidden case diagnostics | Mask per Module 7 | Module 7 |
-| SUB-V23 | Socket event for foreign submission | Do not emit/serialize to unauthorized user | D25 |
-| SUB-V24 | Rejudge by Student | Deny | D20 |
-| SUB-V25 | Cancel completed submission | Reject/no-op per state policy | D18 |
-| SUB-V26 | Queue retry creates repeated external jobs | Deduplicate or retain run IDs per policy | D11 |
-| SUB-V27 | Submission status stuck pending | Operational detection/recovery per Module 18 | D12 |
-| SUB-V28 | Retention expiry | Apply approved retention rule | D19 |
+| SUBMIT-V01 | Unauthenticated request | Reject before persistence/queue | RBAC |
+| SUBMIT-V02 | Student inactive/disabled | Reject per Module 1 | AUTH/Module 1 |
+| SUBMIT-V03 | Student submits foreign Problem | Deny | RBAC/Module 5 |
+| SUBMIT-V04 | Activity context invalid/closed | Deny by owner module | D27 |
+| SUBMIT-V05 | Problem not in activity | Deny | D07 |
+| SUBMIT-V06 | Unsupported activity context | Reject; no guessed behavior | D07 |
+| SUBMIT-V07 | Missing/blank code | Reject | D08 |
+| SUBMIT-V08 | Code exceeds approved payload limit | Reject before queue | D08 |
+| SUBMIT-V09 | Unsupported language | Reject | D04 |
+| SUBMIT-V10 | Language not in Problem allowedLanguages | Reject | Module 5 |
+| SUBMIT-V11 | Client supplies foreign studentId/tenantId | Ignore/deny; use principal | RBAC |
+| SUBMIT-V12 | Max attempts reached | Reject | D09 |
+| SUBMIT-V13 | Concurrent submissions near attempt cap | Atomic cap enforcement | D09 |
+| SUBMIT-V14 | Duplicate request with same key | Replay/reject per idempotency contract | D10 |
+| SUBMIT-V15 | Same key but different payload | Reject/conflict per policy | D10 |
+| SUBMIT-V16 | Judge0 request non-2xx | Operational failure; not WA | D11/D14 |
+| SUBMIT-V17 | Missing/duplicate Judge0 token | Correlation failure | D06 |
+| SUBMIT-V18 | Partial batch response | Incomplete/operational outcome | D12/D14 |
+| SUBMIT-V19 | Result retrieval by another Student | Deny | RBAC |
+| SUBMIT-V20 | Staff views out-of-scope submission | Deny | RBAC |
+| SUBMIT-V21 | Student requests raw judge-run record | Deny unless policy grants | D17 |
+| SUBMIT-V22 | Result contains hidden case diagnostics | Mask per Module 7 | Module 7 |
+| SUBMIT-V23 | Status poll or event for foreign submission | Do not serialize to unauthorized user; no WebSocket channel in v1 (OWN-1.8) | D25 |
+| SUBMIT-V24 | Rejudge by Student | Deny | D20 |
+| SUBMIT-V25 | Cancel completed submission | Reject/no-op per state policy | D18 |
+| SUBMIT-V26 | Queue retry creates repeated external jobs | Deduplicate or retain run IDs per policy | D11 |
+| SUBMIT-V27 | Submission status stuck pending | Operational detection/recovery per Module 18 | D12 |
+| SUBMIT-V28 | Retention expiry | Apply approved retention rule (OWN-11.2 defaults) | D19 |
+| SUBMIT-V29 | Client-sent ProblemVersion is not the latest published version (PRACTICE/COURSE) | HTTP 409 "Problem updated, please reload."; no submission or attempt created | D29 (OWN-8.4) |
+| SUBMIT-V30 | Client-sent ProblemVersion differs from the activity's pinned version (LAB/ASSESSMENT/CONTEST) or was never assigned to the Student | Grade only against the pinned/assigned version; the client value is never trusted | D29 (OWN-8.4) |
+| SUBMIT-V31 | Same Idempotency-Key reused after 24 h | Treated as a new submission under normal attempt rules | D10 (OWN-3.7) |
 
 ## 20. Data and state reference
 
@@ -1136,18 +1144,18 @@ Submission creation event and source-code access controls are Module 15 decision
 | id | varchar | Submission ID | generation unspecified |
 | problemId | varchar | Problem reference | source |
 | studentId | varchar | Student reference | owner |
-| language | varchar(50) | Language name/identifier | canonical format TBD |
-| code | text | Source code | retention/size TBD |
+| language | varchar(50) | Language name/identifier | canonical key (SUBMIT-D04) |
+| code | text | Source code | ≤ 100 KiB; retention per SUBMIT-D19 |
 | judge0Token | varchar(255) | Judge0 reference | one token field in conceptual schema |
 | verdict | JudgeVerdict | execution/evaluation verdict | enum source |
-| executionTimeMs | int | execution time | aggregation/units semantics TBD |
-| memoryUsageKb | int | memory usage KB | aggregation semantics TBD |
-| failedTestCaseIndex | int | failed testcase pointer | index base/meaning TBD |
-| stdout | text | output | exposure/size policy TBD |
-| stderr | text | error output | exposure/sanitization TBD |
-| submittedAt | timestamp | submission time | clock source TBD |
-| startedAt | timestamp | execution start | clock source/nullability TBD |
-| completedAt | timestamp | completion | clock source/nullability TBD |
+| executionTimeMs | int | execution time | max per case, ms (SUBMIT-D15) |
+| memoryUsageKb | int | memory usage KB | max per case (SUBMIT-D15) |
+| failedTestCaseIndex | int | failed testcase pointer | derived one-based display ordinal (SUBMIT-D15, EVAL-D11) |
+| stdout | text | output | protected; Student caps per SUBMIT-D16/EVAL-D25 |
+| stderr | text | error output | protected and sanitized per SUBMIT-D16/EVAL-D25 |
+| submittedAt | timestamp | submission time | UTC server time (SUBMIT-D15) |
+| startedAt | timestamp | execution start | UTC server time; processing start recorded (OWN-8.2) |
+| completedAt | timestamp | completion | UTC server time (SUBMIT-D15) |
 
 ### 20.2 Conceptual JudgeVerdict enum
 
@@ -1161,19 +1169,19 @@ The legacy audit reports other status strings in the physical assessment submiss
 |---|---|---|
 | assessment.submissions | Submission rows include assessmentId, userId, attemptNumber, code/language, status/verdict, score, passed/total, testCaseResults, anti-cheat signals, submitted/graded timestamps | Not same as conceptual CodeSubmission |
 | assessment.judge_runs | Per-testcase raw execution rows with token/status/output/runtime/memory/compile output/exit code | conceptual CodeSubmission has one judge0Token |
-| outbox events | SubmissionGraded event recorded after grading | canonical event contract TBD |
-| Redis/WebSocket | submission:graded push, user/submission channels; UI poll fallback | transport contract TBD |
+| outbox events | SubmissionGraded event recorded after grading | target: SUBMIT-D24 (PostgreSQL outbox — OWN-2.6) |
+| Redis/WebSocket | submission:graded push, user/submission channels; UI poll fallback | not used in v1: REST polling only (OWN-1.8) |
 | testcases | content.problem_test_cases with isSample, weight (audit) | schema reconstruction uses TestCase.isHidden/orderIndex |
 
 ### 20.4 State reference (not canonical state machine)
 
 | Concept | Source/audit states | Status |
 |---|---|---|
-| Conceptual verdict | PENDING/RUNNING + terminal JudgeVerdict enum values | Schema confirmed; transitions TBD |
+| Conceptual verdict | PENDING/RUNNING + terminal JudgeVerdict enum values | Schema confirmed; target lifecycle Section 25.4 |
 | Legacy submission status | pending → graded; error on worker exception; separate verdict/score | Audit-reported |
 | Judge0 status | queued/processing/terminal Judge0 native status IDs | External protocol |
-| Queue job | waiting/active/retry/completed/failed according to BullMQ | Legacy architecture; Module 17/18 |
-| Rerun | submission row reset pending, fresh Judge0 tokens; old aggregate overwritten, raw judge-run history retained | Audit-reported; target TBD |
+| Queue job | waiting/active/retry/completed/failed according to BullMQ | Legacy architecture; target is the PostgreSQL-backed queue (OWN-1.4) |
+| Rerun | submission row reset pending, fresh Judge0 tokens; old aggregate overwritten, raw judge-run history retained | Audit-reported; target SUBMIT-D20 (append-only runs) |
 
 ## 21. Legacy code audit findings and source conflicts
 
@@ -1194,8 +1202,8 @@ The supplied **DEZOLVER Code Execution and Evaluation Deep Dive** reports the fo
 13. Legacy Judge0 polling deadline reportedly 60 seconds; unfinished tokens can return partial results; infrastructure mapping requires review.
 14. Legacy IdempotencyInterceptor is reported, but frontend omits Idempotency-Key, leaving normal Submit workflow exposed to duplicate requests.
 15. Legacy cancellation and separate Run Code/custom input UI are reported absent.
-16. Legacy submission records are reported as retained indefinitely; target retention is TBD.
-17. Legacy source audit reports no plagiarism/similarity engine.
+16. Legacy submission records are reported as retained indefinitely; target retention is SUBMIT-D19 (OWN-11.2).
+17. Legacy source audit reports no plagiarism/similarity engine. Out of scope for v1 (OWN-8.10, SUBMIT-D31).
 18. Legacy output/result DTO may expose stderr/compiler diagnostics without hidden-case masking; Module 7 must address.
 19. Legacy course progress event mismatch is reported: worker emits SubmissionGraded while progress consumer listens for SubmissionAccepted.
 20. Legacy quiz/MCQ submissions are reportedly rejected by code submission service; do not assume quiz support.
@@ -1233,7 +1241,7 @@ The supplied **DEZOLVER Code Execution and Evaluation Deep Dive** reports the fo
 
 ## 23. Decision log status
 
-SUBMIT-D01–SUBMIT-D28 are adopted. There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
+SUBMIT-D01–SUBMIT-D31 are adopted (amended 2026-11-16, including the OWN-12.x follow-up resolutions). There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1244,12 +1252,12 @@ SUBMIT-D01–SUBMIT-D28 are adopted. There are no open product decisions in Modu
 | Evaluation | Defined | Module 7 implementation |
 | Activity contexts | Defined | Modules 4/8/9/10/11 integration |
 | Security/retention | Policy adopted | Implementation/privacy validation |
-| QA | 180 cases defined | Execute and attach evidence |
+| QA | 194 cases defined | Execute and attach evidence |
 
 ## 24. Review and readiness checklist
 
 **Product policy — complete**
-- [x] SUBMIT-D01–SUBMIT-D28 adopted.
+- [x] SUBMIT-D01–SUBMIT-D31 adopted.
 - [x] Option B persistence, contexts, version, attempts and language contracts defined.
 - [x] Async delivery, idempotency, retry, polling and failure behavior defined.
 - [x] Role/source/result permissions, rejudge and retention defined.
@@ -1262,22 +1270,22 @@ SUBMIT-D01–SUBMIT-D28 are adopted. There are no open product decisions in Modu
 - [ ] Implement worker, batch/token correlation, retry/polling and recovery.
 - [ ] Implement DTO masking, encryption, audit and retention.
 - [ ] Integrate Modules 4/7/8/9/10/11/13/15/17/18.
-- [ ] Execute 180 QA cases, load/security review and release sign-off.
+- [ ] Execute 194 QA cases, load/security review and release sign-off.
 
 ## 25. Adopted target architecture — Option B
 
 CodeSubmission is one Student formal submission; SubmissionRun is one execution generation; JudgeRun is one testcase execution with its own Judge0 token. Run 1 is INITIAL. Rejudge creates a new REJUDGE run and preserves earlier results. Parent-level judge0Token is deprecated.
 
 ### 25.1 Activity context
-Exactly one contextType: PRACTICE, COURSE, LAB, ASSESSMENT or CONTEST. PRACTICE contextId is null and Module 5 scope applies. Course is validated by Module 4; Lab by Module 8 (+ Module 10 group membership where required); Assessment by Module 9; Contest by Module 11. Owner module validates Problem attachment and Student eligibility.
+Exactly one `context`: PRACTICE, COURSE, LAB, ASSESSMENT or CONTEST. Field names `context`/`contextId` follow the Target Schema Blueprint (R-C08; earlier drafts said `contextType`). PRACTICE contextId is null and Module 5 scope applies. Course is validated by Module 4; Lab by Module 8 (+ Module 10 group membership where required); Assessment by Module 9; Contest by Module 11. Owner module validates Problem attachment and Student eligibility.
 
 ### 25.2 Submit API
-POST /api/v1/submissions body: problemId, contextType, contextId (null only for PRACTICE), canonical language key and code. Require Idempotency-Key. Do not accept client Student/tenant/org/version/Judge0 IDs/runtime limits/official testcase data/compiler options.
+POST /api/v1/submissions body: problemId, problemVersionId (the version the client loaded), context, contextId (null only for PRACTICE), canonical language key and code. Require Idempotency-Key. The backend validates problemVersionId (SUBMIT-D29, OWN-8.4): for PRACTICE/COURSE, if the Problem was republished since loading, return HTTP 409 "Problem updated, please reload."; for LAB/ASSESSMENT/CONTEST the activity's pinned version is authoritative. Never grade against a version the Student was not assigned and never trust an arbitrary client version. Do not accept client Student/tenant/org/Judge0 IDs/runtime limits/official testcase data/compiler options.
 
-Return HTTP 202 only after parent + initial run + attempt + outbox transaction commits. Response identifies submissionId, QUEUED processingStatus, runNumber=1 and statusUrl. 202 means queued, not Accepted verdict. GET detail/history use safe DTOs. Rejudge is SUPER_ADMIN-only and reason-required. These are target contracts, not claims that code is implemented.
+Return HTTP 202 only after parent + initial run + attempt + outbox transaction commits. Response identifies submissionId, QUEUED processingStatus, runNumber=1 and statusUrl. 202 means queued, not Accepted verdict. GET detail/history use safe DTOs; clients poll GET for status (REST polling only — OWN-1.8). Rejudge is SUPER_ADMIN-only and reason-required. These are target contracts, not claims that code is implemented.
 
 ### 25.3 Function-level adopted behavior
-The existing SUBMIT-F001–SUBMIT-F025 specifications are governed by this target policy: authenticate Student; validate Problem/activity/context/language; atomically create CodeSubmission + INITIAL SubmissionRun + attempt + outbox; require Idempotency-Key; dispatch ID-only async jobs; pin ProblemVersion/language/runtime; create one JudgeRun/token per testcase; correlate by token and stable testcase ID; separate processingStatus from JudgeVerdict; do not map infrastructure failure to Wrong Answer; read persisted results; scope history/staff; rejudge as new run; disable Student cancellation/scratchpad v1; enforce rate/fairness; mask hidden fields; emit durable deduplicated events; preserve academic history.
+The existing SUBMIT-F001–SUBMIT-F025 specifications are governed by this target policy: authenticate Student; validate Problem/activity/context/language; atomically create CodeSubmission + INITIAL SubmissionRun + attempt + outbox; require Idempotency-Key; dispatch ID-only jobs through the PostgreSQL-backed queue (OWN-1.4); pin ProblemVersion/language/runtime; create one JudgeRun/token per testcase; correlate by token and stable testcase ID; separate processingStatus from JudgeVerdict; do not map infrastructure failure to Wrong Answer; read persisted results; scope history/staff; rejudge as new run; disable Student cancellation/scratchpad v1; enforce rate/fairness; mask hidden fields; emit durable deduplicated events; preserve academic history.
 
 ### 25.4 Processing status
 | Status | Meaning |
@@ -1288,55 +1296,79 @@ The existing SUBMIT-F001–SUBMIT-F025 specifications are governed by this targe
 | FAILED | Infrastructure/configuration/dispatch/evaluation failure |
 | CANCELLED | Privileged pre-handoff cancellation only |
 
-JudgeVerdict stays null until Module 7 completes all required testcases. Module 17 owns the shared state machine. Infrastructure failure is never Wrong Answer.
+JudgeVerdict stays null until Module 7 completes all required testcases. Module 17 owns the shared state machine. Infrastructure failure is never Wrong Answer, Runtime Error or TLE.
+
+- **Operational failure recovery (OWN-8.3):** operational failures are classified separately from Student code failures. The system makes **one automatic recovery run** once Judge0 is healthy; if that also fails, the Student may resubmit without consuming an attempt. Operational failures never count toward Lab or Assessment attempt limits. Manual rejudge is rejected while the run or its recovery is active; no duplicate recovery or attempt consumption. How the recovery run is represented (for example a SubmissionRun type) is engineering detail.
+- **Stale indicator (OWN-9.6, OWN-12.12):** a run unresolved for more than 5 minutes is shown as stale — an operational display indicator calculated from timestamps, not a stored status; it is not failed or cancelled and remains recoverable.
+- `MEMORY_LIMIT_EXCEEDED` stays unused in v1 (OWN-2.10 S7).
 
 ### 25.5 Attempts and idempotency
-- Attempt number is atomic per Student + Problem + contextType + contextId.
+- Attempt number is atomic per Student + Problem + context + contextId.
 - PRACTICE/COURSE have no fixed product cap; LAB/ASSESSMENT/CONTEST caps remain with Modules 8/9/11.
 - Idempotency-Key required, 16–128 printable ASCII chars, Student/context scoped.
-- Same key+same payload replays for 24h minimum; changed payload returns 409. New key creates intentional submission; rejudge does not increment attempt.
+- Keys are valid for 24 hours (OWN-3.7). Same key + same payload within 24 h returns the original outcome and creates no new attempt; same key + different payload within 24 h returns HTTP 409; after 24 h the key is treated as a new submission; expiry and concurrency are handled safely.
+- Operational failures never consume an attempt (OWN-8.3). New key creates intentional submission; rejudge does not increment attempt.
 
 ### 25.6 Target schema delta
-**CodeSubmission:** id, problemId, problemVersionId, studentId, contextType/contextId, canonical language, code, attemptNumber, processingStatus, nullable verdict, latestRunId, timestamps, idempotencyKey/requestHash. Enforce unique attempt and idempotency scopes.
+**CodeSubmission:** id, problemId, problemVersionId, studentId, context/contextId, canonical language, code, attemptNumber, processingStatus, nullable verdict, latestRunId, timestamps, idempotencyKey/requestHash. Enforce unique attempt and idempotency scopes.
 
-**SubmissionRun:** id, submissionId, runNumber, runType INITIAL/REJUDGE, problemVersionId, processingStatus, verdict/score, passed count, max runtime/memory, requestedById/reason, timestamps and error category. Unique submissionId+runNumber.
+**SubmissionRun:** id, submissionId, runNumber, runType INITIAL/REJUDGE, problemVersionId, processingStatus, verdict/score, passed count, max runtime/memory, requestedById/reason (OWN-2.6), dispatch/processing-start/completion timestamps and timeout reason (OWN-8.2) and error category. Unique submissionId+runNumber.
 
 **JudgeRun:** id, submissionRunId, problemVersionTestCaseId, orderIndex, judge0Token, dispatchGeneration, native/result status, runtime/memory, protected stdout/stderr/compile output/exit metadata and timestamps. Unique run+testcase+dispatch generation and unique token.
 
-**OutboxEvent/IdempotencyRecord:** committed with accepted parent/run/attempt; queue carries IDs/correlation only. Backfill old single-token rows only if testcase mapping is proven; never fabricate.
+**OutboxEvent/IdempotencyRecord:** PostgreSQL outbox with retry and duplicate protection (OWN-2.6), committed with accepted parent/run/attempt; queue carries IDs/correlation only. Backfill old single-token rows only if testcase mapping is proven; never fabricate.
 
 ### 25.7 Judge0 CE adapter
+- Official upstream Judge0 CE (not Extra CE), pinned tested release. Public Judge0 CE only for early development with dummy, non-sensitive data; official Judge0 CE via Docker Compose on AWS EC2 is the production target, validated before any real College or Student data (OWN-1.5, OWN-2.8, OWN-12.2). The endpoint is configurable.
 - Backend/worker only; environment-specific JUDGE0_BASE_URL and secret-managed authentication. Official CE docs identify X-Auth-Token as configurable default.
 - CE endpoints: async POST /submissions; batch POST /submissions/batch?base64_encoded=true; GET /submissions/{token}; batch GET /submissions/batch?tokens=... . Each returned token maps to one JudgeRun; preserve per-row validation errors.
 - Do not use wait=true for formal Submit; documentation warns it does not scale. One request per testcase; batch is transport optimization, not parallelism guarantee.
 - Use Base64 for source_code/stdin/expected_output where required; decode outputs only server-side.
-- Poll deadline default 120s configurable; polling 1s/2s/4s/max 5s with jitter. Up to 3 pre-handoff retries. After token persistence poll/reconcile only. Ambiguous POST outcome/no token is dispatch-uncertain; no blind repost.
+- Evaluation deadline: 120 s from when a test case starts processing in Judge0, plus a 15-minute hard cap from dispatch for the whole run, then operational timeout; queue waiting never counts as a Student time-limit failure; dispatch, processing start, completion and timeout reason are recorded (OWN-8.2). These are operational deadlines, not CPU time (OWN-12.9). Polling 1s/2s/4s/max 5s with jitter. Up to 3 pre-handoff retries. After token persistence poll/reconcile only. Ambiguous POST outcome/no token is dispatch-uncertain; no blind repost.
 - Verify deployed /about or /version, /languages, /statuses and /config_info; pin version/config and contract-test.
-- Official CE docs describe v1.13.1 status IDs: 1 In Queue, 2 Processing, 3 Accepted, 4 Wrong Answer, 5 TLE, 6 Compilation Error, 7–12 Runtime Error variants, 13 Internal Error, 14 Exec Format Error. Query deployed /statuses. Published list has no dedicated MLE; do not infer MLE from generic runtime error.
-- Judge0 CPU time is seconds and memory is kilobytes. Convert ProblemVersion timeLimitMs to seconds. Interpret Module 5 memoryLimitMb as MiB and convert to KB ×1024; validate deployed /config_info maxima.
+- Official CE docs describe v1.13.1 status IDs: 1 In Queue, 2 Processing, 3 Accepted, 4 Wrong Answer, 5 TLE, 6 Compilation Error, 7–12 Runtime Error variants, 13 Internal Error, 14 Exec Format Error. Query deployed /statuses. Published list has no dedicated MLE; do not infer MLE from generic runtime error. `MEMORY_LIMIT_EXCEEDED` stays unused in v1 (OWN-2.10 S7).
+- Judge0 CPU time is seconds and memory is kilobytes. `cpu_time_limit` = MIN(ProblemVersion base timeLimitMs × language multiplier, 15 s), with base ≤ 5 s, converted to seconds (OWN-8.6, OWN-12.9); Judge0 `MAX_CPU_TIME_LIMIT` is configured accordingly; each run's `wall_time_limit` is at least its effective CPU limit and within `MAX_WALL_TIME_LIMIT` (default 20 s). `memory_limit` = 256000 KB for every submission and language (OWN-2.7; replaces the earlier MiB × 1024 conversion that produced 262144 KB). `max_file_size` ≥ 1024 KB aligned to the 1 MiB expected-output limit (e.g. 2048 KB; server `MAX_MAX_FILE_SIZE` to match); the application rejects oversized output safely and never silently truncates it and treats it as valid (OWN-12.10). Validate deployed /config_info maxima before production.
 
 ### 25.8 Metrics, privacy, retention and events
 Use max per-testcase runtime/memory aggregates, not sums. failedTestCaseIndex if retained is one-based display ordinal; testcase ID is canonical. Lifecycle timestamps use UTC server time.
 
-Student sees own source/result and visible-case feedback only. Hide hidden testcase data/count/order/runtime, raw token/payload and host secrets. HOD/Manager summary-only; SUPER_ADMIN raw access privileged and audited. Encrypt source/raw artifacts at rest; logs/events/queue exclude source/token/hidden data. Academic history follows institution policy; source/raw retention separate. No automatic purge without policy; Student deactivation does not cascade-delete history.
+Student sees own source/result and visible-case feedback only. Hide hidden testcase data/count/order/runtime, raw token/payload and host secrets. HOD/Manager summary-only; SUPER_ADMIN raw access privileged and audited. Encrypt source/raw artifacts at rest; logs/events/queue exclude source/token/hidden data. Retention defaults (OWN-11.2): source code and raw execution output — 3 years after graduation or final academic exit; scores and academic results — institutional academic records per law and policy; archived accounts — personal identifiers anonymised after 3 years unless a legal or institutional requirement prevents it. Colleges may lengthen with a documented reason; legal holds and statutory retention apply first; lawful erasure/anonymisation follows OWN-11.1. Source/raw retention is separate, category-specific, enforceable and auditable; Student deactivation does not cascade-delete history. Student result-screen contents follow Module 7 (OWN-8.1); during an Assessment only neutral statuses and permitted compiler errors are shown until release (OWN-12.8).
 
 Emit SubmissionAccepted, ExecutionStarted, Graded only after Module 7 final result, ExecutionFailed and RejudgeRequested via outbox. Modules 4/8/9/11 dedupe by eventId/runId; Module 13 owns notices; Module 15 owns audit.
 
+### 25.9 Language configuration (OWN-2.3, OWN-2.8, OWN-8.6, OWN-8.8, OWN-12.9)
+
+| Language | Key | Time multiplier | Starter template |
+|---|---|---|---|
+| C++ | `cpp` | ×1 | Default template for the language |
+| Java | `java` | ×2 | Default template using `public class Main` |
+| JavaScript | `javascript` | ×1 | Default template for the language |
+| Python | `python` | ×3 | Default template for the language |
+
+- Module 6 owns this list (OWN-2.3). Keys are those used in the Demo Implementation Pack. Judge0 language IDs and compiler versions are read from `GET /languages` on the connected instance and stored in backend configuration; the Demo Pack IDs 91/102/105/109 are examples to verify, never hard-coded (OWN-2.8).
+- Effective CPU limit = MIN(ProblemVersion base × multiplier, 15 s); base ≤ 5 s; the same limit applies to all cases of a run; not Student-changeable (OWN-8.6, OWN-12.9).
+- Memory is 256000 KB for all languages; no memory multipliers (OWN-2.7, OWN-8.6).
+- The starter template is loaded when the Student picks a language; Student edits never change the template; no per-Problem starter code in v1 (OWN-8.8, SUBMIT-D30).
+
+### 25.10 Out of scope in v1
+- Plagiarism/similarity detection: no detection, flags or penalties; a future feature needs its own Product Owner decision (OWN-8.10, SUBMIT-D31).
+- WebSocket/Socket.IO result push (OWN-1.8).
+
 ## 26. Adopted decision status
 
-All SUBMIT-D01–SUBMIT-D28 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
+All SUBMIT-D01–SUBMIT-D31 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
 
 ## 27. Engineering implementation gates
 1. Add ProblemVersion/context/attempt/processing/idempotency fields to CodeSubmission.
 2. Add SubmissionRun, JudgeRun, OutboxEvent and IdempotencyRecord.
-3. Implement atomic attempts/outbox/idempotency and idempotent worker.
+3. Implement atomic attempts/outbox/idempotency and an idempotent worker on the PostgreSQL-backed queue (OWN-1.4) with bounded execution concurrency (OWN-12.15).
 4. Backfill legacy tokens only where testcase mapping is provable.
 5. Align Module 5 snapshots and language catalogue.
 6. Integrate activity validators for Modules 4/8/9/10/11.
 7. Implement/pin Judge0 adapter and status/language/config contract.
 8. Integrate Module 7 evaluation, Modules 17/18 recovery, Module 13 and Module 15.
 9. Implement DTO masking/encryption/audit/retention.
-10. Execute 180 QA cases plus concurrency/fault/security/load evidence.
+10. Execute 194 QA cases plus concurrency/fault/security/load evidence (p95 target proven by load test — OWN-12.15).
 
 ## 28. Official Judge0 CE API evidence
 

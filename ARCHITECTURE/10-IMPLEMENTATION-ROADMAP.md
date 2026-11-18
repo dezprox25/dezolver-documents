@@ -4,7 +4,7 @@
 
 ## 1. Guiding approach
 
-Stabilize product and architecture decisions before restructuring. Then establish module boundaries, migrate core capabilities, implement the execution pipeline, complete platform capabilities and validate production operations. Avoid an uncontrolled rewrite that changes framework, ORM, schema and deployment at the same time.
+Stabilize product and architecture decisions first. Then establish module boundaries, build core capabilities, implement the execution pipeline, complete platform capabilities and validate production operations. DEZOLVER is a **new build** from these documents (OWN-1.1), so there is no framework, ORM or hosting migration of the legacy app; the technology stack is fixed by OWN-1.2–OWN-1.11.
 
 ## 2. Roadmap overview
 
@@ -22,12 +22,12 @@ flowchart TD
 ## 3. Phase details and exit criteria
 
 ### Phase 0 — Architecture and product decisions
-- Approve or amend ADR-001.
-- Confirm implementation repository and target product scope.
+- Approve or amend ADR-001 (sign-off owners per OWN-5.5).
+- ~~Confirm implementation repository and target product scope.~~ Decided: new build from these documents (OWN-1.1); HR/payroll out of scope (OWN-12.16).
 - Reconcile module ownership and dependencies.
 - Close P0 schema and identifier namespace issues.
-- Resolve FINANCE_TEAM RBAC/schema discrepancy.
-- Verify current framework, ORM, DB, Redis, deployment and Judge0 configuration from code/config.
+- ~~Resolve FINANCE_TEAM RBAC/schema discrepancy.~~ Resolved: FINANCE_TEAM is an adopted tenant role (Baseline 2026-11-11, Target Schema Blueprint).
+- ~~Verify current framework, ORM, DB, Redis, deployment and Judge0 configuration from code/config.~~ Decided: NestJS (OWN-1.2), hand-written SQL migrations + Kysely (OWN-1.3, OWN-12.1), PostgreSQL 17 (OWN-1.10), PostgreSQL queue (OWN-1.4), no Redis initially (OWN-1.9), AWS `ap-south-1` (OWN-1.6), Judge0 path per OWN-1.5 and OWN-12.2.
 - Assign owners to queue/event/outbox/audit/notification/recovery gates.
 
 **Exit:** approved ADR, owners and decisions recorded; no unapproved migration.
@@ -63,9 +63,9 @@ Implement M12 Certificates, M13 Notifications, M14 Support, M15 Audit and M16 An
 **Exit:** certificate lifecycle, notification delivery state, audit policy, analytics metric source and recovery contract are adopted and testable.
 
 ### Phase 6 — Production readiness
-Perform load/soak/failure-injection tests, backup restore drills, Judge0 security/capacity tests, tenant isolation, dashboards/alerts, SLO and rollback validation.
+Perform load/soak/failure-injection tests, backup restore drills, Judge0 security/capacity tests (self-hosted EC2 instance), tenant isolation, dashboards/alerts, SLO and rollback validation. Test against the pilot targets in OWN-5.4 and report p50/p95/p99. Pass the audit production-readiness gate (OWN-3.5; owner Dinesh (CTO), before the first paid College goes live, OWN-12.13).
 
-**Exit:** critical flows meet agreed SLOs, no unresolved P0 security/data-integrity issue, operations can recover.
+**Exit:** critical flows meet the OWN-5.4 pilot targets, no unresolved P0 security/data-integrity issue, operations can recover.
 
 ### Phase 7 — Service extraction
 Extract only a bounded capability that satisfies measurable criteria. Use a strangler migration: route one narrow use case through a stable interface, compare outputs, transfer single-writer ownership and retire the old path only after reconciliation.
@@ -112,8 +112,8 @@ Require evidence of:
 ## 7. First engineering backlog
 
 1. Approve architecture and scope.
-2. Confirm source code repository and inventory current code/routes/models.
-3. Map existing code to M1–M18 and identify legacy/out-of-scope features.
+2. Create the new repository and engineering standards (OWN-1.1, OWN-5.3); the legacy app is reference only.
+3. Draft the OpenAPI contract from the approved specifications for Product Owner approval (OWN-5.2).
 4. Add module boundary and dependency tests.
 5. Reconcile target schema and migration gates.
 6. Implement trusted auth context and tenant-scoped query conventions.

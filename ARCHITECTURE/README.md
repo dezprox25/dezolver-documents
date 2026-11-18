@@ -1,10 +1,12 @@
 # DEZOLVER Architecture Documentation
 
-**Status:** Proposed target architecture; approval gates are explicit.
+**Status:** Proposed target architecture; approval gates are explicit. Technology decisions realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), which takes precedence over this folder (OWN-1.12).
 
 ## Recommendation
 
-Adopt a **modular monolith with separately deployable asynchronous workers and an isolated Judge0 execution boundary**. Keep the 18 functional modules as logical business modules, not 18 microservices. Start with one authoritative relational database and explicit table ownership. Approve event/outbox, audit, queue and recovery contracts before implementation.
+Adopt a **modular monolith with separately deployable asynchronous workers and an isolated Judge0 execution boundary**. Keep the 18 functional modules as logical business modules, not 18 microservices. Start with one authoritative PostgreSQL 17 database and explicit table ownership.
+
+**Decided stack (OWN-1.1–OWN-1.11):** new build; NestJS + TypeScript; hand-written SQL migrations + Kysely (OWN-12.1); PostgreSQL 17; PostgreSQL-backed queue; two workers (submission, platform); REST polling only; Redis deferred; React + Vite + TypeScript + Tailwind CSS + shadcn/ui static SPA; AWS `ap-south-1`; Judge0 CE public for dummy data, then self-hosted on AWS EC2 (OWN-12.2). The transactional outbox is adopted. The Session 12 follow-ups are resolved by OWN-12.1–OWN-12.16 and OWN-12.3a.
 
 ## Read in order
 
@@ -27,10 +29,10 @@ For the practical AWS demo/first-college configuration, see [`STARTER-INFRASTRUC
 ## Source repositories
 
 - [Functional specifications and architecture reviews](https://github.com/dezprox25/dezolver-documents)
-- [Application repository](https://github.com/dezprox25/Dezolver) — its current `ARCHITECTURE.md` documents Express 4, TypeORM, PostgreSQL, Redis, Judge0, React/Vite, Socket.IO and Render.
+- [Legacy application repository](https://github.com/dezprox25/Dezolver) — its `ARCHITECTURE.md` documents Express 4, TypeORM, PostgreSQL, Redis, Judge0, React/Vite, Socket.IO and Render. It is background evidence only; it is not evolved or reused (OWN-1.1).
 
 ## Important status distinction
 
-This pack separates current application facts, adopted module decisions, proposed architecture and unresolved decisions. The target schema blueprint/migration register are planning artifacts; no migration is approved here. Shared event/outbox policy remains proposed and M13/M15/M17/M18 owner decisions remain open. Module 10–18 decisions must be closed through their existing decision process.
+This pack separates legacy application facts, adopted module decisions, proposed architecture and unresolved decisions. The target schema blueprint/migration register are planning artifacts; no migration is approved here. The transactional outbox is adopted (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) and audit failure policy is selective fail-closed (OWN-3.1). Module 10–18 decisions are adopted in the Product Decision Baselines and are being applied to module documents (OWN-4.1).
 
-**Reviewed:** 10 November 2026.
+**Reviewed:** 10 November 2026; realigned 16 November 2026.

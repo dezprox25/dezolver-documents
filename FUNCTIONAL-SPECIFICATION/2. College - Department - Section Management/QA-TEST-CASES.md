@@ -2,8 +2,8 @@
 ## QA Test Cases
 
 **Document ID:** DEZ-ORG-QA-002  
-**Version:** 0.2 — Adopted decision baseline  
-**Status:** QA draft aligned to adopted ORG-D01–ORG-D42; schema and cross-module dependencies remain gated  
+**Version:** 0.3 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.4, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
+**Status:** QA draft aligned to adopted ORG-D01–ORG-D43; schema and cross-module dependencies remain gated  
 **Specification:** [Module 2 README](./README.md)
 
 > Test cases reflect the adopted Module 2 decision baseline. Where a case depends on schema migrations or an unfinished cross-module contract, it remains blocked until that prerequisite is delivered. See [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md).
@@ -73,7 +73,7 @@
 |ORG-QA-061 | Delete Section with no dependencies | SUPER_ADMIN or assigned HOD; Section exists | Archive Section | Archive reversibly; preserve historical records and relationships. Do not physically delete the Section. | ORG-F015, D28|
 |ORG-QA-062 | Delete Section with dependent Users/academic data | Section has dependent Users/academic records | Archive Section | Preserve dependents/history and block new assignments, enrollments and new Section-scoped work; do not cascade-delete. | ORG-F015, D28|
 | ORG-QA-063 | Unauthorized Section delete | HOD/Manager/Student without explicit permission | Attempt delete | Denied; Section unchanged | ORG-F015, D24/D28 |
-|ORG-QA-064 | Assign eligible HOD | SUPER_ADMIN or FINANCE_TEAM scoped to the target College; eligible HOD candidate | Assign HOD to Department | Allow assignment only within the actor's College scope. Department.hodId references an eligible HOD membership in the target College/Department. | ORG-F016, D29–D31|
+|ORG-QA-064 | Assign eligible HOD | SUPER_ADMIN or FINANCE_TEAM scoped to the target College; eligible HOD candidate | Assign HOD to Department | Allow assignment only within the actor's College scope. Department.hodId references an eligible HOD membership in the target College/Department. | ORG-F016, D29–D31 (OWN-2.4)|
 |ORG-QA-065 | Assign User with non-HOD role | Candidate User is active but has no HOD role in the required membership | Attempt HOD assignment | Reject assignment; candidate must be ACTIVE and hold HOD role in the target College and Department membership. | ORG-F016, D31|
 |ORG-QA-066 | Assign HOD from another College/Department | HOD candidate belongs to a different College or lacks membership in the target Department | Attempt HOD assignment | Reject the cross-scope assignment. A HOD may lead multiple Departments only through separately valid memberships. | ORG-F016, D30/D31|
 |ORG-QA-067 | Unassign/reassign HOD | Department currently has an assigned HOD; affected membership session active | Unassign or replace HOD | Update Department.hodId and membership scope consistently; revoke only the affected membership session(s). Never deactivate the global User. | ORG-F016, D30/D31|
@@ -81,7 +81,7 @@
 | ORG-QA-069 | User Department belongs to different College | User request College A, Department B under College B | Submit | Reject; no mismatched user scope stored | ORG-F017, ORG-V03 |
 | ORG-QA-070 | User Section belongs to different Department | User Dept A, Section under Dept B | Submit | Reject; no mismatched user scope stored | ORG-F017, ORG-V04 |
 |ORG-QA-071 | Manager has section outside assigned department | Manager has an explicit membership for Section A only | Attempt assignment/access to Section B | Reject unless a separate explicit membership for Section B has been provisioned; each workspace context remains restricted to its membership. | ORG-F017, D34|
-|ORG-QA-072 | Student Section nullability | Student identity created without a Section membership | Provision Student, then request Section-scoped course/group activity | Allow initial identity provisioning without Section; deny Section-scoped activity until a valid Section membership/enrollment exists. | ORG-F017, D33|
+|ORG-QA-072 | Student Section nullability | Student identity created without a Section membership | Provision Student, then request Section-scoped course/group activity | Allow initial identity provisioning without Section; deny Section-scoped activity until a valid Section membership/enrollment exists; College-wide resources remain available. | ORG-F017, D33 (amended by OWN-7.7)|
 | ORG-QA-073 | SUPER_ADMIN scoped hierarchy lookup | SUPER_ADMIN request all Colleges/Departments/Sections | Query | Global results permitted | ORG-F018 |
 | ORG-QA-074 | Finance Team hierarchy lookup | Finance assigned College A; request College B | Query | Results restricted to College A | ORG-F018, RBAC |
 | ORG-QA-075 | HOD hierarchy lookup | HOD assigned Dept A; query sibling Dept B | Query | Dept B excluded/denied | ORG-F018, RBAC |
@@ -100,7 +100,11 @@
 |ORG-QA-088 | Onboarding privacy/retention access | Onboarding contact data exists; caller is not SUPER_ADMIN | Request onboarding list/detail/contact data | Deny access; onboarding contact data is visible only to SUPER_ADMIN. | ORG-F001/F002, D40|
 | ORG-QA-089 | Parent-child data leak through search | HOD/Manager/Finance search query includes foreign names/IDs | Search | Search results respect same scope as direct list/detail | ORG-F018, RBAC |
 |ORG-QA-090 | Seat counters edited outside billing workflow | College/Department seat values exist; Module 3 is authoritative | Attempt direct edit through Module 2 UI/API | Reject the edit or route only through the approved Module 3 operation; do not update counters in Module 2. | ORG-F006/F008/F010, D41|
+| ORG-QA-091 | One active Section per Student; transfer | Student with an active assignment to Section A1 (Department A); Section A2 in Department A; Section B1 in Department B | 1. Assign a second active Section A2 directly. 2. Assign Section B1 with Department A. 3. HOD transfers the Student from A1 to A2 with a reason. | 1 and 2 rejected (one active Department + Section per College; Department must match the Section's parent). 3: A1 assignment ended, A2 started; history kept; audited; Student sessions revoked | ORG-F017, D33 (amended by OWN-7.7); AUTH-D31 |
+| ORG-QA-092 | Manager Section assignment authority | FINANCE_TEAM creates Manager M at College A + Department A; HOD of Department A; HOD of Department B | 1. FINANCE_TEAM tries to assign M to Section A1. 2. HOD A assigns M to Sections A1 and A2. 3. HOD B tries to assign M to Section B1. 4. HOD A assigns A1 again. | 1: denied (no Section-level permission). 2: allowed; M sees only A1/A2 and permitted Groups; audited; M's sessions refreshed. 3: denied (out of scope). 4: rejected as duplicate | ORG-F017, D29/D34 (amended by OWN-2.4/OWN-7.11) |
+| ORG-QA-093 | HOD/Manager assignment notification | Department A with HOD H1; replacement HOD H2; Module 13 delivery can be made to fail | 1. Replace H1 with H2. 2. Repeat with Module 13 delivery failing. | In-app notifications to the affected HODs only; no email. With delivery failing the assignment still succeeds and is audited | ORG-F016, D40 (amended by OWN-7.12); AUTH-D33 |
+| ORG-QA-094 | Pagination on organisation lists | 130 Colleges; 130 Departments in one College | 1. List without paging parameters. 2. Request page size 50. 3. Request page size 500. 4. Apply a filter and move to page 2. | 1: 20 records, newest first, with total records/page/page size/total pages. 2: 50 records. 3: rejected or capped at 100 by the backend. 4: filter and sort preserved | ORG-F002/F005/F009/F013, D21 (amended by OWN-7.14) |
 
 ## QA execution note
 
-ORG-D01–ORG-D42 are adopted and are no longer product-decision blockers. Before execution, block only cases whose required schema migrations, canonical RBAC/Module 1 membership changes, or Modules 3/4/10/13/15/17/18 contracts are not yet implemented. Do not treat a blocked implementation dependency as an unresolved product decision.
+ORG-D01–ORG-D43 are adopted (amended 2026-11-16) and are no longer product-decision blockers. Before execution, block only cases whose required schema migrations, canonical RBAC/Module 1 membership changes, or Modules 3/4/10/13/15/17/18 contracts are not yet implemented. Do not treat a blocked implementation dependency as an unresolved product decision.

@@ -31,7 +31,7 @@
 | LAB-QA-011 | Problem outside staff scope | HOD; Problem-B | Attempt create | Denied; no Lab created | LAB-F002 |
 | LAB-QA-012 | Title exceeds 255 chars | Create form | Submit oversized title | Reject field | LAB-F002/V004 |
 | LAB-QA-013 | Invalid ContentScope | Scope value not in enum | Submit | Reject; allowed enum only | LAB-F002/V005 |
-| LAB-QA-014 | maxScore invalid | zero, negative or outside integer type range | Create LabAssignment | Reject; maxScore must be a positive integer and score precision must be representable | LAB-F002; LAB-D04/D08 |
+| LAB-QA-014 | maxScore invalid | zero, negative, above 1,000 or outside integer type range | Create LabAssignment | Reject; maxScore must be a positive integer ≤ 1,000 | LAB-F002; LAB-D04/D08 (OWN-9.6) |
 | LAB-QA-015 | dueDate malformed | invalid timestamp | Submit | Reject date/time input | LAB-F002/V007 |
 | LAB-QA-016 | Staff edits valid Lab | HOD scoped Lab | Update title/description | Fields update; updatedAt refreshed | LAB-F003 |
 | LAB-QA-017 | Student edits Lab | Student | Direct update API | Deny | LAB-F003/V010 |
@@ -41,7 +41,7 @@
 | LAB-QA-021 | Change dueDate after submission | Published revision has prior attempts | Edit dueDate | Create a new revision; previous submittedAt/isLate values do not change | LAB-F003/F016; LAB-D12/D29 |
 | LAB-QA-022 | Concurrent staff edits | Two editors | Save stale edit | Conflict/reload behavior; no silent overwrite | LAB-F003/V008 |
 | LAB-QA-023 | Change Lab scope | Existing Group/Student assignments | Update scope | Eligibility follows approved scope policy; no unauthorized access | LAB-F003/D32 |
-| LAB-QA-024 | Publish valid Lab | Lifecycle field/flow approved | Publish | Status transition and visibility follow approved state model | LAB-F004/D10 |
+| LAB-QA-024 | Publish valid Lab | DRAFT Lab with complete revision | HOD publishes | Status DRAFT→PUBLISHED; immutable revision pins ProblemVersion; visible to eligible Students | LAB-F004/D10/D11 |
 | LAB-QA-025 | Publish incomplete Lab | Missing title, Course, Problem, positive maxScore or valid audience/ProblemVersion | Publish | Block publication; all required source and target configuration must validate | LAB-F004; LAB-D02/D03/D04/D12/D13 |
 | LAB-QA-026 | Student archives Lab | Student | Direct status API | Deny | LAB-F004/V013 |
 | LAB-QA-027 | Invalid lifecycle enum | status=Closed or unsupported | Save transition | Reject unsupported enum; Closed not in source enum | LAB-F004/R10 |
@@ -76,7 +76,7 @@
 | LAB-QA-056 | Student ID spoof | Client sends Student-B ID | Submit as Student-A | Server uses Student-A auth; deny spoof attempt | LAB-F008 |
 | LAB-QA-057 | Unsupported language | Language unsupported by Module 6 | Submit | Module 6 validation; no invalid execution | LAB-F008/V023 |
 | LAB-QA-058 | Submit after dueDate | Default BLOCK_AFTER_DUE; server receivedAt > dueDate | Submit | Reject before CodeSubmission/Judge0 creation | LAB-F008/F016; LAB-D09/D29/D31 |
-| LAB-QA-059 | Attempt limit reached | Revision maxAttempts=2; two accepted attempts | Submit third attempt | Reject; only accepted submissions count; rejudge/idempotent replay do not increment attempt | LAB-F008; LAB-D18/D19/D20 |
+| LAB-QA-059 | Attempt limit reached | Revision maxAttempts=2; two accepted attempts | Submit third attempt | Reject; only accepted submissions count; rejudge/idempotent replay and operational failures do not increment attempt | LAB-F008; LAB-D18/D19/D20 (OWN-8.3) |
 | LAB-QA-060 | Duplicate submit click | Same Student, Lab and Idempotency-Key/payload | Retry POST | Return existing accepted CodeSubmission/LabSubmission; do not allocate another attempt | LAB-F008/F009; LAB-D18/D19 |
 | LAB-QA-061 | Judge0 outage after accepted submit | CodeSubmission accepted | Execute | Operational failure/recovery, not Student verdict | LAB-F008/F010 |
 | LAB-QA-062 | Deadline race | Trusted server receivedAt equals dueDate | Submit at exact boundary | Accept as on-time; comparison is inclusive and uses UTC server timestamp | LAB-F008/F016; LAB-D29/D31 |
@@ -102,7 +102,7 @@
 | LAB-QA-082 | Complete code-failure evaluation | Module 7 complete result with 0% or partial percent and a final code verdict | Finalize score | Convert the finalized percentage using the same formula; never infer score from verdict name alone | LAB-F011; LAB-D07 |
 | LAB-QA-083 | maxScore zero | Lab maxScore=0 | Calculate | Reject/explicit rule; no divide-by-zero | LAB-F011/V032 |
 | LAB-QA-084 | Score exceeds maxScore | invalid evaluation/manual data | Persist | Reject/flag under approved range | LAB-F011/R28 |
-| LAB-QA-085 | Rounding boundary | Computed score has >2 decimal places | Finalize score | Round half-up once to 2 decimal places; preserve Module 7 integer percentage and maxScore snapshot | LAB-F011; LAB-D08 |
+| LAB-QA-085 | Rounding boundary | Computed score has >2 decimal places | Finalize score | Round half-up once to 2 decimal places; preserve the stored 2-decimal Module 7 percentage and maxScore snapshot | LAB-F011; LAB-D08 (OWN-2.9, OWN-12.11) |
 | LAB-QA-086 | Score precision | maxScore within supported range; result is two-decimal value | Persist/display | Persist DECIMAL(12,2); score remains between 0 and maxScore | LAB-F011; LAB-D04/D08 |
 | LAB-QA-087 | Rejudge changes evaluation score | Attempt has prior completed score; SUPER_ADMIN rejudge completes | Consume finalized rejudge result | Recompute same attempt score from pinned revision; append LabScoreHistory; preserve prior history | LAB-F011/F019; LAB-D20/D21 |
 | LAB-QA-088 | maxScore changes after prior score | Old revision has finalized submissions | Publish new revision with changed maxScore | Existing scores remain on old snapshot; new attempts use new revision/maxScore | LAB-F011; LAB-D12/D27 |
@@ -129,7 +129,7 @@
 | LAB-QA-109 | Student reads another Student feedback | Student-B | Direct ID | Deny | LAB-F014 |
 | LAB-QA-110 | Feedback exceeds length limit | Feedback exceeds 10,000 characters after trim | Save feedback | Reject; maximum is 10,000 characters | LAB-F014; LAB-D28 |
 | LAB-QA-111 | Feedback cleared/blank | Existing feedback exists | Submit blank feedback | Clear feedback to null; only scoped HOD/Manager may update | LAB-F014; LAB-D28 |
-| LAB-QA-112 | Manual override feature unapproved | No policy | Attempt override | Feature unavailable/denied | LAB-F015 |
+| LAB-QA-112 | Manual override disabled | HOD/Manager | Attempt override | No override endpoint/control in v1 | LAB-F015; LAB-D22 |
 | LAB-QA-113 | Override by unauthorized role | No grading permission | Override score | Deny | LAB-F015/V043 |
 | LAB-QA-114 | Manual override attempt with reason | Manual score override disabled in v1 | Call score adjustment endpoint | Deny; no score override endpoint/control is available in v1 | LAB-F015; LAB-D22/D34 |
 | LAB-QA-115 | Override without reason | Reason required | Save | Reject | LAB-F015/V042 |
@@ -155,7 +155,7 @@
 | LAB-QA-135 | CourseEnrollment.completedAt set | CourseEnrollment.status=COMPLETED | Request Lab | Allow historical/read access only; no new attempt unless a new ENROLLED state is explicitly established by Module 4 | LAB-F017; LAB-D14 |
 | LAB-QA-136 | Enrollment revoked | Student no longer enrolled | Request | Deny current access unless approved historical access | LAB-F017 |
 | LAB-QA-137 | Cross-College relation | foreign Course/Group | Request | Deny unless explicit global exception approved | LAB-F017 |
-| LAB-QA-138 | Student has not submitted | Eligible Lab | View progress | Display not-submitted only if status semantics approved | LAB-F018/D33 |
+| LAB-QA-138 | Student has not submitted | Eligible Lab | View progress | NOT_STARTED displayed (derived) | LAB-F018/D33 |
 | LAB-QA-139 | Student submitted, evaluation pending | LabSubmission exists | View progress | Submitted/pending; not completed | LAB-F018/R50 |
 | LAB-QA-140 | Evaluation complete, score below 50% | Complete Module 7 evaluation; no configured pass threshold | View progress | Lab is COMPLETED because evaluation is finalized; score does not gate completion | LAB-F018; LAB-D17/D33 |
 | LAB-QA-141 | CourseEnrollment.completedAt set | Course completed | View Lab progress | Must not imply Lab completion | LAB-F018/R48 |
@@ -163,12 +163,12 @@
 | LAB-QA-143 | Lab archived | Student has prior LabSubmission | View Dashboard/My Labs | Historical Lab and own result remain read-only | LAB-F018; LAB-D11/D15 |
 | LAB-QA-144 | Manual score adjusted | Override disabled in v1 | View progress | No manual score change exists; progress derives from accepted evaluation only | LAB-F018; LAB-D17/D22/D33 |
 | LAB-QA-145 | Authorized rejudge | Existing submission | Request rejudge | Module 6/7 permissions and state apply | LAB-F019 |
-| LAB-QA-146 | Student requests rejudge | Student | Rerun endpoint | Deny absent approved Student rerun permission | LAB-F019 |
+| LAB-QA-146 | Student requests rejudge | Student | Rerun endpoint | Deny; rejudge is SUPER_ADMIN-only | LAB-F019; LAB-D20 |
 | LAB-QA-147 | Rejudge active | Evaluation already running | Request another rerun | Serialize/reject per Module 6/7 | LAB-F019/D20 |
 | LAB-QA-148 | Rejudge returns newer result | Existing Lab score | Process result | Update score only per approved recalculation/history policy | LAB-F019/D21 |
 | LAB-QA-149 | Stale rejudge result | Old generation | Process late result | Cannot overwrite current generation | LAB-F019/R52 |
 | LAB-QA-150 | Rejudge fails operationally | Judge0 outage | Rerun | Preserve recoverable status; no false score | LAB-F019 |
-| LAB-QA-151 | Rejudge creates attempt | Existing Student attempt | Inspect attempt count | Must not count as new attempt unless explicitly approved | LAB-F019/R51 |
+| LAB-QA-151 | Rejudge creates attempt | Existing Student attempt | Inspect attempt count | Rejudge never counts as a new attempt | LAB-F019/R51; LAB-D18/D20 |
 | LAB-QA-152 | Lab create audit event | Audit policy enabled | Create Lab | Module 15 event with approved actor/target context | LAB-F020 |
 | LAB-QA-153 | Lab publish notification | Notification policy enabled | Publish | Module 13 recipient/event policy applied | LAB-F020 |
 | LAB-QA-154 | Score notification | Final score event | Complete evaluation | Recipient/notification policy applied | LAB-F020 |

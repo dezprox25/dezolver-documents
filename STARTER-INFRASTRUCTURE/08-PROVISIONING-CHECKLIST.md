@@ -10,10 +10,10 @@
 - [ ] Confirm demo domain and DNS ownership.
 - [ ] Set an approved monthly budget in AWS Budgets.
 - [ ] Confirm whether this is disposable demo data or real student data.
-- [ ] Confirm actual app container builds, required environment variables and ports.
-- [ ] Confirm current DB migration compatibility with PostgreSQL 15.
-- [ ] Confirm Redis client supports Valkey with TLS.
-- [ ] Confirm Judge0 demo/production provider terms and allowed workload.
+- [ ] Confirm the new application's container builds, required environment variables and ports.
+- [ ] Confirm the SQL migrations run on PostgreSQL 17 (OWN-1.10).
+- [ ] No Redis/ElastiCache, SQS or Socket.IO is provisioned (OWN-1.4, OWN-1.8, OWN-1.9).
+- [ ] Confirm public Judge0 CE terms for dummy-data development; confirm the self-hosted Judge0 EC2 host (Phase 7) is in place before any real College data (OWN-1.5, OWN-12.2).
 
 ## Phase 1 — Account security
 
@@ -31,13 +31,13 @@
 2. Name: dezolver-demo-vpc.
 3. IPv4 CIDR: 10.20.0.0/16.
 4. Select two Availability Zones in Mumbai.
-5. Create two public, two private application and two private data subnets using CIDRs in 02-AWS-ACCOUNT-AND-NETWORK.md.
+5. Create two public, two private application, two private data subnets and one private execution subnet (Judge0 host) using CIDRs in 02-AWS-ACCOUNT-AND-NETWORK.md.
 6. Create/attach Internet Gateway.
 7. Create one NAT Gateway in Public A for the recommended private-task demo design; allocate an Elastic IP. Review the hourly and per-GB charges.
 8. Associate public route table with public subnets and route 0.0.0.0/0 to Internet Gateway.
 9. Associate private app route table with private subnets and route 0.0.0.0/0 to NAT Gateway.
 10. Associate private data route table with data subnets and no general internet route.
-11. Create security groups for ALB, API, workers, RDS and cache exactly as documented in 02.
+11. Create security groups for ALB, API, platform worker, submission worker, Judge0 host and RDS exactly as documented in 02 (cache SG only if ElastiCache is added later).
 12. Verify data subnets have no public IP assignment and no public route.
 
 ## Phase 3 — S3 and frontend
@@ -78,7 +78,7 @@ For each bucket:
 ## Phase 5 — RDS PostgreSQL
 
 1. Open RDS → Databases → Create database → Standard create.
-2. Engine: PostgreSQL; choose latest supported PostgreSQL 15 minor in ap-south-1, after validating app compatibility.
+2. Engine: PostgreSQL; choose the latest supported PostgreSQL 17 minor in ap-south-1 (OWN-1.10).
 3. Template: Dev/Test for a disposable demo; do not select dev/test for real-data production just to save clicks.
 4. Identifier: dezolver-demo-db.
 5. Class: db.t4g.small, if offered for the selected engine/region.
@@ -96,37 +96,31 @@ For each bucket:
 17. Test TLS connection from a temporary task inside VPC; do not whitelist a developer laptop on the public internet.
 18. Run approved schema migrations through a one-off CI/CD task.
 
-## Phase 6 — ElastiCache Valkey
+## Phase 6 — ElastiCache Valkey: deferred
 
-1. Open ElastiCache → Valkey → create node-based cache.
-2. Select compatible engine version and node-based deployment.
-3. Select cluster mode disabled.
-4. Node type: cache.t4g.micro if available in ap-south-1; otherwise select the smallest supported T4g type and record the actual size.
-5. One node/no replica for disposable demo.
-6. Select private cache subnet group and sg-dezolver-cache.
-7. Enable encryption in transit and at rest where offered.
-8. Enable AUTH/RBAC; TLS is required for AUTH.
-9. Store auth token in Secrets Manager.
-10. Connect from API/worker tasks using TLS and validate ioredis compatibility.
+**Not provisioned initially** (OWN-1.9). Rate limiting and OTP/request tracking are PostgreSQL-backed. Add ElastiCache later only when measured traffic or performance justifies it, using the settings in 06 §1.
 
-If the application does not require Redis features in the first demo, defer this resource rather than paying for unused capacity. Do not remove Redis from code/config without verifying sessions, Socket.IO, cache and rate-limit dependencies.
+## Phase 7 — Judge0 EC2 host (replaces the withdrawn SQS phase)
 
-## Phase 7 — SQS
+The PostgreSQL queue needs no AWS resource beyond RDS (OWN-1.4); its tables come from the SQL migrations. This phase provisions the self-hosted Judge0 host required before any real College data (OWN-1.5, OWN-2.8). Design: 06 §4.
 
-1. Create each main queue and DLQ described in 06.
-2. Queue type: Standard.
-3. Enable SQS-managed server-side encryption.
-4. Set receive wait time to 20 seconds.
-5. Set visibility timeout to the expected job duration and implement heartbeat/visibility extension for longer processing.
-6. Set main retention to 4 days and DLQ retention to 14 days as a starting policy.
-7. Attach redrive policy; maxReceiveCount 5 initially.
-8. Restrict queue access with IAM roles and queue resource policies.
-9. Add DLQ visible message alarms.
-10. Test duplicate delivery and worker crash recovery.
+1. Launch one x86_64 EC2 instance in the private execution subnet; no public IP; IMDSv2 required; encrypted EBS; SSM Session Manager for access (no internet SSH). Instance type from the load-test plan (OWN-5.4, OWN-12.15).
+2. Attach `sg-dezolver-judge0` (Judge0 API port from `sg-dezolver-submission-worker` only).
+3. Configure the host for **cgroup v1** and install Docker with Docker Compose; Judge0 server and workers run as **privileged** containers.
+4. Download the **official upstream Judge0 CE** release files (not Extra CE) for the pinned, tested release; record the version.
+5. Generate Judge0 authentication tokens; store them in Secrets Manager (`dezolver/<env>/judge0-auth-token`); grant read only to the submission worker task role and host bootstrap.
+6. Set `judge0.conf` per 06 §4.3: `ENABLE_NETWORK=false`, `ALLOW_ENABLE_NETWORK=false`, `AUTHN_TOKEN`/`AUTHZ_TOKEN` set, `ENABLE_WAIT_RESULT=false`, `ENABLE_COMPILER_OPTIONS=false`, `ENABLE_COMMAND_LINE_ARGUMENTS=false`, `ENABLE_SUBMISSION_DELETE` per adapter design, `MAX_MEMORY_LIMIT` ≥ 256000, `MAX_QUEUE_SIZE` from the load test. `MAX_CPU_TIME_LIMIT=15`, `MAX_WALL_TIME_LIMIT` ≥ the largest wall-time limit the adapter sends (OWN-12.9); `MAX_FILE_SIZE` about 2048 KB and `MAX_MAX_FILE_SIZE` ≥ that value (OWN-12.10).
+7. Start Judge0 with Docker Compose; ship logs to CloudWatch.
+8. From a submission worker task, verify: `GET /version` and `GET /isolate` (pinned release), `GET /config_info` (network off, auth on, memory/queue values), `GET /workers` (workers idle, none failed), `GET /statuses`.
+9. Read `GET /languages` and load the IDs for C++, Java, JavaScript and Python into backend configuration (OWN-2.3, OWN-2.8); do not hard-code them.
+10. Set the backend's configurable Judge0 endpoint to the private host; confirm the public CE endpoint is no longer configured for any environment holding real data.
+11. Verify unauthenticated requests are rejected and that the host is unreachable from the API, platform worker and internet.
+12. Test: network call from student code fails; memory limit 256000 KB accepted for all four languages; HTTP 503 at `MAX_QUEUE_SIZE` is throttled and retried by the worker; worker crash during a run recovers via lease expiry; duplicate claim does not double-score.
 
-## Phase 8 — DNS, TLS and WAF
+## Phase 8 — DNS, TLS, email and WAF
 
 1. Create app and api DNS records.
+1a. Create the SES domain identity for `dezprox.com` in `ap-south-1`; publish DKIM, SPF (custom MAIL FROM) and DMARC records; set sender `no-reply@dezprox.com`; configure bounce/complaint handling; separate dev/prod configuration; request production access. No production email until DNS verification is complete (OWN-10.8, OWN-12.3, OWN-12.3a; SES API or SMTP endpoint). Details: 07 §2a.
 2. Verify CloudFront certificate is in us-east-1 and ALB certificate is in ap-south-1.
 3. Configure exact frontend CORS origin.
 4. For a public pilot, create WAF Web ACL in ap-south-1 and associate it with the ALB.
@@ -136,14 +130,16 @@ If the application does not require Redis features in the first demo, defer this
 ## Phase 9 — Monitoring and backups
 
 1. Create CloudWatch log groups and retention.
-2. Create ECS/ALB/RDS/ElastiCache/SQS alarms.
+2. Create ECS/ALB/RDS alarms, PostgreSQL queue custom-metric alarms, Judge0 host and `GET /workers` alarms, and SES bounce/complaint alarms.
 3. Create monthly budget with actual cost alerts at 50%, 80%, 100%; add forecast alerts.
 4. Verify RDS automated backups.
 5. Take a manual snapshot before migration.
 6. Test point-in-time restore into a separate DB.
 7. Verify S3 versioning and restoration of a sample document.
-8. Run a worker crash/DLQ recovery exercise.
-9. Document RPO/RTO and incident owner before real-data pilot.
+8. Run a worker crash / lease-expiry / dead-letter replay exercise on the PostgreSQL queue.
+9. Document backup/restore/DR against the pilot targets RPO 24 h and RTO 8 h (OWN-5.4) and name the incident owner before the real-data pilot.
+10. Record the audit production-readiness gate (Object Lock, KMS, access restrictions, retention) as a blocking item before production onboarding (OWN-3.5; owner Dinesh (CTO), before the first paid College goes live, OWN-12.13).
+11. Run the load and stress test before the first live College (OWN-5.4): up to 300 concurrent Students in one contest; report p50/p95/p99 for submission result (target 15 s p95) and API (target 500 ms p95); use it to size `MAX_QUEUE_SIZE`, the Judge0 instance and the platform worker (R-G09).
 
 ## Phase 10 — Demo acceptance tests
 
@@ -151,12 +147,14 @@ If the application does not require Redis features in the first demo, defer this
 - [ ] API health/readiness returns expected status.
 - [ ] Login, refresh and logout work with secret configuration.
 - [ ] API connects to PostgreSQL over TLS.
-- [ ] API connects to Valkey over TLS, if enabled.
 - [ ] Direct S3 upload works and object remains private.
 - [ ] Authorized download works; unauthorized tenant download is denied.
-- [ ] SQS worker receives job, persists completion and acknowledges.
-- [ ] Duplicate delivery does not duplicate scores/results.
-- [ ] Judge0 demo executes non-sensitive sample code.
+- [ ] Submission worker claims a PostgreSQL queue row, persists completion and marks it complete; claims rotate round-robin across two test Colleges (OWN-3.4).
+- [ ] Duplicate claim/redelivery does not duplicate scores/results.
+- [ ] Public Judge0 CE executes non-sensitive sample code (dummy data only).
+- [ ] Self-hosted Judge0 passes the Phase 7 verification before any real data.
+- [ ] Rate limits return HTTP 429 with `Retry-After` (OWN-11.6).
+- [ ] SES sends from `no-reply@dezprox.com` to a controlled recipient; bounce handling recorded.
 - [ ] Logs contain correlation IDs and no sensitive payloads.
 - [ ] Budget alerts and database alarms are active.
 - [ ] Restore test is complete before real student data is accepted.

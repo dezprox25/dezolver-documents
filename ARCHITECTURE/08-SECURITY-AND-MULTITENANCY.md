@@ -28,7 +28,7 @@ Authentication
 | MANAGER | College + department + section/permitted group | Section/group operations |
 | STUDENT | Own records + permitted academic resources | Student self-service and academic participation |
 
-**Source discrepancy:** RBAC includes FINANCE_TEAM, while the extracted source schema Role enum lists SUPER_ADMIN, HOD, MANAGER and STUDENT. Reconcile before implementation/migration.
+**Resolved:** the legacy extracted schema Role enum omitted FINANCE_TEAM; the Baseline 2026-11-11 RBAC rules, the Target Schema Blueprint and the demo schema (`user_role`) adopt FINANCE_TEAM as a tenant role. FINANCE_TEAM sees aggregate counts, not Student academic detail. FINANCE_TEAM gets no Student-level membership management and no unrestricted Student detail; it may see permitted College-level seat allocation and utilisation (OWN-12.5).
 
 ## 3. Scope hierarchy
 
@@ -78,7 +78,7 @@ The exact HTTP status and resource-existence disclosure policy must be consisten
 
 Separate global user identity from college membership where the adopted M1 design requires it. A single global role may not represent multiple college memberships or changing assignments.
 
-Verify active membership, context selection, invitation/onboarding state, session invalidation, refresh rotation, suspension/deactivation, multi-college role mapping and least-privilege worker identities. The source review notes INVITED is not included in the supplied EntityStatus; resolve this in the target contract.
+Verify active membership, context selection, invitation/onboarding state, session invalidation, refresh rotation, suspension/deactivation, multi-college role mapping and least-privilege worker identities. INVITED is settled: FSM-D08 adopts User.status INVITED/ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED, and OWN-2.1 defines invitation-based activation with a single-use 7-day link. Accepting a valid invitation sent to the exact normalised address counts as email verification; a later email change uses the separate 24-hour link (OWN-12.4).
 
 ## 7. Judge0 security
 
@@ -86,6 +86,7 @@ Verify active membership, context selection, invitation/onboarding state, sessio
 - Judge0 secrets remain server-side.
 - Workers execute only authorized jobs.
 - Network and resource limits are enforced server-side.
+- Public Judge0 CE receives dummy, non-sensitive data only; real data only on the self-hosted EC2 instance in a private subnet, reachable only from the submission worker, with authentication on (OWN-1.5, OWN-2.8; see STARTER-INFRASTRUCTURE/06 §4).
 - Callback/polling data is validated against the correct run.
 - Hidden tests and private output remain protected.
 
@@ -93,7 +94,7 @@ Verify active membership, context selection, invitation/onboarding state, sessio
 
 M15 owns canonical audit records and visibility. Audit is distinct from application logs/metrics. Source decisions include actor/subject/target separation, target-resource visibility bounded by viewer membership, and strict per-event metadata allowlist/default-deny.
 
-Do not place raw request bodies, secrets, payment payload dumps, private source code or hidden testcase content in generic audit metadata. Global audit durability/failure rules remain open. Preserve M8 LAB-D35 fail-closed behavior for required privileged Lab audit actions; do not generalize it to every module without owner approval.
+Do not place raw request bodies, secrets, payment payload dumps, private source code or hidden testcase content in generic audit metadata. Audit failure policy is **selective fail-closed** (OWN-3.1): privileged and security-sensitive events on a centrally managed list fail the action if the audit record cannot be stored; ordinary events go to durable, de-duplicated retry. M8 LAB-D35 is consistent with this. Audit metadata ≤ 8 KB and nesting depth ≤ 3; oversized payloads are rejected, never truncated (OWN-11.3). S3 Object Lock / dedicated KMS audit protection is off for the pilot behind a mandatory production-readiness gate (OWN-3.5); gate owner Dinesh (CTO, Security), deadline before the first paid (non-DEMO/TRIAL) College goes live (OWN-12.13).
 
 ## 9. Security QA matrix
 

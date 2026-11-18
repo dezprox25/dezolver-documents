@@ -1,45 +1,54 @@
 # DEZOLVER
 
-DEZOLVER is a multi-tenant academic coding and learning platform. This repository holds its functional specifications, source-document extracts, architecture decisions, cross-module reviews, deployment guidance, and runnable demo implementation contracts.
+DEZOLVER is a multi-tenant academic coding and learning platform. This repository holds its functional specifications, source-document extracts, architecture decisions, cross-module reviews, deployment guidance, and draft demo implementation contracts. It contains no application code.
 
-## Executive Assessment: Demo Readiness
+## Current status (16 November 2026)
 
-**Executive Rating: 9.2 / 10 for Demo Readiness**  
-*(Industry Benchmark: "Exceptional / Production-Grade Architecture Blueprint")*
+**Overall: NOT IMPLEMENTATION-READY.** Readiness is tracked per area in [BUILD-READINESS](./BUILD-READINESS/README.md) (OWN-6.2). No single score is given.
 
-### Why this repository is ready to build the demo:
+| Area | Status | Where to look |
+|---|---|---|
+| Documentation (functional specifications and product decisions) | All product decisions are recorded: Modules 1–9 in their `ADOPTED-DECISIONS.md`; Modules 10–18 in the [Product Decision Baseline 2026-11-11](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md); platform choices and follow-ups in the [addendum of 2026-11-16](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.1 … OWN-12.16). Applying them to every module document is in progress. | [Document Readiness Review](./BUILD-READINESS/02-DOCUMENT-READINESS-REVIEW.md) |
+| Architecture / specification | Technology stack chosen (below). `ARCHITECTURE/` and `STARTER-INFRASTRUCTURE/` are being aligned to it. Still to be drafted for approval: OpenAPI contract (OWN-5.2), engineering standards (OWN-5.3), test fixture plan (OWN-5.6), notification catalogue (OWN-10.9), audit event manifest (OWN-11.3), state-transition catalogue (OWN-11.4), analytics definitions (OWN-11.5). | [Cross-Module Review](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/README.md), [Implementation Readiness](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) |
+| Implementation | Not started. The demo schema and seed are drafts that need the corrections listed in the readiness review (e.g. R-B05–R-B07). | [Demo implementation](#demo-implementation) |
+| Testing / deployment | No QA case has been executed; nothing is deployed. | [BUILD-READINESS](./BUILD-READINESS/README.md) |
 
-1. **Isolated & Unambiguous Demo Scope (10 / 10):**  
-   The critical golden path (`College → Department → Section → Student → Published Problem → Code Submission → Judge0 → Evaluation`) is cleanly separated from non-demo platform modules in the [Demo Implementation Pack](./IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md), eliminating scope creep and guesswork.
-2. **Complete, Runnable Database DDL & Seed (9.5 / 10):**  
-   The [Demo PostgreSQL Schema](./IMPLEMENTATION/demo/001_demo_schema.sql) and [Demo Seed Data](./IMPLEMENTATION/demo/002_demo_seed.sql) provide ready-to-execute PostgreSQL 15+ DDL with multi-tenant `membership` scoping, immutable `problem_version` pinning, Option B submission decoupling (`code_submission`, `submission_run`, `judge_run`, `submission_queue`), and Argon2id password-hashed test accounts.
-3. **Pre-Engineered Security & Anti-Cheat Invariants (9.5 / 10):**  
-   Hardened architectural safeguards are specified upfront: hidden testcases and raw Judge0 outputs are masked at the DTO and database query layer, operational failures/timeouts are cleanly decoupled from student code verdicts (preventing false "Wrong Answer" or 0% penalties), and duplicate requests are prevented via a mandatory 16–128 character `Idempotency-Key`.
-4. **100% Contracted API Endpoints (9.0 / 10):**  
-   All 18 necessary demo endpoints (from `/auth/login` to `POST /submissions` and `GET /submissions/:id/runs`) are fully defined with exact HTTP verbs, actor permissions, request bodies, status codes (200, 202, 404, 409), and safe response projections.
-5. **Cloud-Ready Starter Infrastructure:**  
-   Complete AWS Mumbai (`ap-south-1`) deployment blueprints with ECS Fargate (API and Workers), ALB, RDS PostgreSQL 15, S3, Secrets Manager, and ElastiCache Valkey are specified in [Starter Infrastructure](./STARTER-INFRASTRUCTURE/README.md).
+### Document precedence (OWN-1.12)
 
----
+When documents disagree, the higher one wins: (1) Product Decision Baselines, newest first; (2) module `ADOPTED-DECISIONS.md`; (3) `TARGET-SCHEMA-BLUEPRINT.md`; (4) module README / function specifications / QA cases; (5) Demo Implementation Pack and demo SQL; (6) `ARCHITECTURE/`; (7) `STARTER-INFRASTRUCTURE/`; (8) `docs/source-text/` (read-only evidence).
+
+### Chosen stack (OWN-1.x, OWN-12.x)
+
+- **New build** from these documents; the old application is not reused. HR/payroll features of the old app are out of scope (OWN-1.1, OWN-12.16).
+- **Backend:** NestJS + TypeScript (OWN-1.2). **Database:** PostgreSQL 17 (OWN-1.10); hand-written SQL migrations are the schema source of truth, with the **Kysely** typed query layer (OWN-1.3, OWN-12.1).
+- **Queue:** PostgreSQL-backed submission queue (`FOR UPDATE SKIP LOCKED`, renewable lease); no SQS, no BullMQ (OWN-1.4). Round-robin across Colleges, FIFO within a College, bounded execution concurrency (OWN-3.4, OWN-12.15). Transactional outbox in PostgreSQL (OWN-2.6).
+- **Redis:** deferred for the demo phase; rate limiting and OTP tracking are PostgreSQL-backed (OWN-1.9).
+- **Realtime:** REST polling only; no WebSocket or Socket.IO in v1 (OWN-1.8).
+- **Workers:** two — submission worker and platform worker (OWN-1.7).
+- **Judge0:** official Judge0 CE. Public Judge0 CE with dummy, non-sensitive data only in early development; self-hosted Judge0 CE (Docker Compose) on AWS EC2 before any real College or Student data (OWN-1.5, OWN-2.8, OWN-12.2). Languages: C++, Java, JavaScript, Python (OWN-2.3).
+- **Hosting:** AWS ap-south-1 (Mumbai) (OWN-1.6) with PostgreSQL 17; ElastiCache is optional/deferred (OWN-1.9); Judge0 on EC2 (OWN-12.2). **Email:** Amazon SES, sender `no-reply@dezprox.com` (OWN-10.8, OWN-12.3, OWN-12.3a).
+- **Frontend:** React + Vite + TypeScript SPA, Tailwind CSS + shadcn/ui (OWN-1.11); UI reference: the Figma prototype at https://dezolver.figma.site/ (OWN-12.14). Package manager npm (OWN-5.3).
 
 ## Start here
 
-1. [Functional Specification index](./FUNCTIONAL-SPECIFICATION/README.md) — module inventory, evidence status, function and QA coverage.
-2. [Cross-Module Review](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/README.md) — schema, RBAC, event, QA and implementation-readiness registers.
-3. [Architecture](./ARCHITECTURE/README.md) — system boundaries, data, Judge0, security and deployment decisions.
-4. [Starter Infrastructure](./STARTER-INFRASTRUCTURE/README.md) — first-deployment infrastructure and provisioning.
-5. [Source documentation](./docs/README.md) — source PDFs and extracted text.
+1. [Build Readiness](./BUILD-READINESS/README.md) — plan, readiness review and owner decisions.
+2. [Functional Specification index](./FUNCTIONAL-SPECIFICATION/README.md) — module inventory, evidence status, function and QA coverage.
+3. [Cross-Module Review](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/README.md) — schema, RBAC, event, QA and implementation-readiness registers, and the Product Decision Baselines.
+4. [Architecture](./ARCHITECTURE/README.md) — system boundaries, data, Judge0, security and deployment decisions.
+5. [Starter Infrastructure](./STARTER-INFRASTRUCTURE/README.md) — first-deployment infrastructure and provisioning.
+6. [Source documentation](./docs/README.md) — source PDFs and extracted text.
 
 ## Demo implementation
 
-- [Demo implementation contract](./IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md)
-- [Demo PostgreSQL schema](./IMPLEMENTATION/demo/001_demo_schema.sql)
-- [Demo seed data](./IMPLEMENTATION/demo/002_demo_seed.sql)
-- [Product decision baseline, 11 November 2026](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)
+- [Demo folder README](./IMPLEMENTATION/demo/README.md) — what the demo schema and seed contain and how they map to the decisions.
+- [Demo implementation contract](./IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md) — golden path `College → Department → Section → Student → Published Problem → Code Submission → Judge0 → Evaluation`. It lists 19 demo endpoints; only `POST /submissions` has a fully specified request and response. The demo also includes organisation management (OWN-2.4), whose endpoints are not yet in the pack. The full API contract will be drafted as OpenAPI for approval (OWN-5.2).
+- [Demo PostgreSQL schema](./IMPLEMENTATION/demo/001_demo_schema.sql) and [demo seed data](./IMPLEMENTATION/demo/002_demo_seed.sql) — drafts, not yet executed against PostgreSQL.
+- [Product Decision Baseline, 11 November 2026](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)
+- [Product Decision Baseline addendum, 16 November 2026](./FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md)
 
 ## Historical specifications
 
-The historical Module 01–18 documentation and legacy forensic observations are preserved in the git commit archive (commit `ea5d624`). Active target behavior is governed exclusively by the `FUNCTIONAL-SPECIFICATION/` modules, the canonical target schema blueprint, and the dated Product Decision Baseline.
+The historical Module 01–18 documentation and legacy forensic observations (`functional-spec-from-old code/`) are preserved in git history at commit `3b73b7c` (the parent of `ea5d624`, which deleted the folder). They are evidence only. Active target behavior follows the precedence rule above.
 
 ## Repository conventions
 

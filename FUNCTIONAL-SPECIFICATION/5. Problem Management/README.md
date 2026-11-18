@@ -5,7 +5,7 @@
 **Status:** Product decisions adopted (PROB-D01–PROB-D25); schema and engineering gates remain  
 **Scope:** Problem authoring, metadata, access scope, publication, and TestCase management. Submission execution and evaluation belong to Modules 6–7.
 
-> This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, target schema, Module 4 adopted decisions, Modules 6–7 interfaces, and reviewed legacy Module 05 documentation. Sections 25–27 and ADOPTED-DECISIONS.md are normative where earlier draft passages retain TBD wording.
+> This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, target schema, Module 4 adopted decisions, Modules 6–7 interfaces, and reviewed legacy Module 05 documentation. Sections 25–27 and ADOPTED-DECISIONS.md are normative where earlier draft passages retain historical source questions. The [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) amends this baseline (OWN-2.3, OWN-2.5, OWN-3.6, OWN-7.5, OWN-8.5–OWN-8.7, OWN-8.9, OWN-9.5, OWN-10.2); amended decisions are marked in ADOPTED-DECISIONS.md. The Session 12 follow-ups of [BUILD-READINESS/04](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) are resolved by OWN-12.6, OWN-12.7, OWN-12.9 and OWN-12.10 and are applied in this document.
 
 ## 1. Purpose
 
@@ -23,7 +23,7 @@ Problems are reusable content used in:
 ### Included
 - Problem authoring and ownership
 - Problem statement and metadata
-- Difficulty, tags, and academic batch
+- Difficulty and tags (academic batch dropped in v1 — OWN-7.5)
 - College/Department scope, public visibility, and ContentScope
 - Allowed programming languages and resource limits
 - Problem publication/lifecycle questions
@@ -83,7 +83,7 @@ The schema defines Problem and TestCase, and links Problem to CodeSubmission. Pr
 
 | Role | Source-described responsibility | Scope |
 |---|---|---|
-| SUPER_ADMIN | Platform administration exists; Problem authoring rights are not explicit in the Problem page mapping. | Platform role; Problem permissions TBD |
+| SUPER_ADMIN | Platform administration exists; Problem authoring rights are not explicit in the Problem page mapping. | Platform role; Problem permissions adopted in PROB-D01 |
 | FINANCE_TEAM | No Problem-management responsibility shown. | Problem access not specified |
 | HOD | Department academic management includes Problems; HOD Problems page is mapped. | Assigned College and Department |
 | MANAGER | Problems page is mapped; Manager operates within assigned Section. | Assigned College, Department, Section |
@@ -99,7 +99,7 @@ These are derived safeguards:
 - Student requests must not retrieve private Problem content or hidden TestCase data by manipulating identifiers.
 - Client-supplied collegeId, departmentId, createdById, or visibility values must not override server-side authorization.
 
-**TBD:** action-level rights for create, edit, publish, archive, delete, clone, TestCase management, and cross-department sharing.
+**Original question — resolved by PROB-D01, PROB-D19 and PROB-D23 (see Sections 16 and 25):** action-level rights for create, edit, publish, archive, delete, clone, TestCase management, and cross-department sharing.
 
 ## 5. Source-level functional requirements and original open questions
 
@@ -112,7 +112,7 @@ Problem fields:
 - collegeId
 - departmentId
 - createdById
-- academicBatch
+- academicBatch (source field; not used in v1 — OWN-7.5)
 - title
 - statement
 - difficulty
@@ -127,7 +127,7 @@ Problem fields:
 
 Problem is associated with a College, Department, and creator in the schema.
 
-**TBD:** whether College/Department association can be absent for global Problems, and whether SUPER_ADMIN may create tenant-independent Problems.
+**Original question — resolved by PROB-D23 and OWN-3.6:** whether College/Department association can be absent for global Problems, and whether SUPER_ADMIN may create tenant-independent Problems. Every Problem belongs to one College and owning Department; there is no GLOBAL Problem audience in v1.
 
 ### PROB-002 — Problem title and statement
 
@@ -135,7 +135,7 @@ Problem is associated with a College, Department, and creator in the schema.
 
 The Problem statement is the task content shown to users who have access.
 
-**TBD:**
+**Original questions — resolved by PROB-D06/PROB-D07 (statement ≤ 64 KiB per OWN-8.5):**
 - Required-field rules and title uniqueness.
 - Markdown, rich-text, or HTML support.
 - Sanitization and allowed markup.
@@ -151,13 +151,13 @@ No editorial/hint fields are shown in the schema reconstruction.
 
 Problem has a difficulty field.
 
-**TBD:** whether difficulty is mandatory, editable after publication, shown on every user-facing page, or used for scoring/recommendation.
+**Original question — resolved by PROB-D06 (difficulty required), PROB-D17 (changes only through a new version) and PROB-D15 (difficulty does not drive scoring):** whether difficulty is mandatory, editable after publication, shown on every user-facing page, or used for scoring/recommendation.
 
 ### PROB-004 — Tags
 
 **Source-confirmed schema:** tags is text[].
 
-**TBD:**
+**Original questions — resolved by PROB-D08 (≤ 10 tags of ≤ 32 characters per OWN-8.5) and PROB-D20:**
 - Free-form tags vs controlled catalogue.
 - Normalization, casing, and duplicate handling.
 - Whether tags are College-specific or platform-wide.
@@ -169,7 +169,7 @@ Problem has a difficulty field.
 
 **Derived consistency safeguard:** for tenant-specific Problems, the Department must belong to the specified College and the actor must have permission within that scope.
 
-**TBD:**
+**Original questions — resolved by PROB-D09 as amended by OWN-7.5 (no academicBatch in v1) and PROB-D16/PROB-D23 (no cross-College reuse):**
 - Whether academicBatch is optional and its format.
 - Whether a Problem targets one or multiple batches.
 - Whether academicBatch affects visibility or only filtering.
@@ -181,20 +181,20 @@ Problem has a difficulty field.
 
 Problem has a scope field.
 
-**TBD:** exact semantics:
+**Original questions — resolved by PROB-D05/PROB-D23 as amended by OWN-3.6 (no GLOBAL Problem audience in v1; no Problem → Group targeting — OWN-12.6):**
 - Does DEPT_WIDE mean visible to all eligible users in the Department?
 - Does SECTION_ONLY require a Section association or rely on creator/assignment context?
 - Does GLOBAL mean all Colleges, all Departments, or global within one College?
 - How does GLOBAL interact with collegeId and departmentId?
 - Can scope change after Problem has been linked to activities?
 
-Enum names are confirmed; complete access behavior is not.
+Enum names are confirmed; adopted access behavior is in Section 25.3.
 
 ### PROB-007 — Public/private visibility
 
 **Source-confirmed schema:** isPublic (boolean).
 
-**TBD:**
+**Original questions — resolved by PROB-D03, PROB-D04 and PROB-D21:**
 - Does true mean all platform users, College-wide visibility, or anonymous internet access?
 - Is isPublic subordinate to or overriding ContentScope?
 - Do public Problems automatically appear in Practice Problems?
@@ -209,7 +209,7 @@ Enum names are confirmed; complete access behavior is not.
 
 This field represents languages allowed for the Problem.
 
-**TBD:**
+**Original questions — resolved by PROB-D10 as amended by OWN-2.3 (Module 6 owns the v1 list: C++, Java, JavaScript, Python) and OWN-9.5 (no Lab/Assessment narrowing):**
 - Canonical language identifiers and display labels.
 - Whether the list must contain at least one language.
 - Whether empty/null means all supported languages, none, or unspecified.
@@ -225,7 +225,7 @@ Do not assume an empty language list means unrestricted access.
 
 These are Problem-level resource-limit fields.
 
-**TBD:**
+**Original questions — resolved by PROB-D11 as amended by OWN-2.7/OWN-8.6 (per-language time multipliers; memory 256000 KB) and OWN-12.9 (base ≤ 5 s; effective ≤ 15 s):**
 - Valid ranges and defaults.
 - Whether Judge0 consumes the values directly or requires conversion.
 - Whether limits vary by language.
@@ -238,7 +238,7 @@ Limit enforcement belongs to Modules 6–7.
 
 **Source gap:** no Problem status field is shown in the schema reconstruction. Other entities use PublishStatus, but Problem does not show it.
 
-**Decision required:**
+**Original questions — resolved by PROB-D02, PROB-D16, PROB-D19 and OWN-8.9:**
 - Does Problem have DRAFT/PUBLISHED/ARCHIVED status?
 - If the implementation has a status field absent from the source schema, what is canonical?
 - Are visibility rules based only on isPublic, scope, and activity associations?
@@ -265,7 +265,7 @@ Each TestCase belongs to a Problem through problemId.
 
 **Derived requirement:** TestCase must reference a valid Problem.
 
-**TBD:**
+**Original questions — resolved by PROB-D12/PROB-D17 as amended by OWN-2.5, OWN-8.5 and OWN-8.7:**
 - Required/optional input and expectedOutput.
 - Empty input/output behavior.
 - TestCase count and input/output size limits.
@@ -280,7 +280,7 @@ Each TestCase belongs to a Problem through problemId.
 
 **Derived requirement:** TestCases should be returned in deterministic order.
 
-**TBD:**
+**Original questions — resolved by PROB-D13:**
 - Whether orderIndex begins at zero or one.
 - Whether duplicate order values are allowed.
 - How ordering is changed.
@@ -293,7 +293,7 @@ Each TestCase belongs to a Problem through problemId.
 
 **Derived security safeguard:** Student-facing APIs must not expose hidden TestCase input or expectedOutput through page payloads, direct API calls, or error responses.
 
-**TBD:**
+**Original questions — resolved by PROB-D14/PROB-D15 and OWN-8.1:**
 - Whether visible cases are samples.
 - Whether visible and hidden cases are both evaluated.
 - Whether Students see hidden TestCase count or aggregate information.
@@ -308,7 +308,7 @@ Evaluation semantics belong to Module 7.
 
 **Derived requirement:** Problem identity must remain stable so activity records can reference it.
 
-**TBD:**
+**Original questions — resolved by PROB-D16–PROB-D19 and OWN-8.9:**
 - Reuse across multiple Courses/Labs/Assessments/Contests.
 - Whether edits affect all linked activities immediately.
 - Whether activities snapshot Problem statement or TestCases.
@@ -319,7 +319,7 @@ Evaluation semantics belong to Module 7.
 
 **Source-confirmed page mapping:** HOD Problems page maps Problem, TestCase, CodeSubmission, User, Department, and College.
 
-**TBD:** HOD actions (create/edit/publish/archive, TestCase management, search/filter, submission history visibility, and whether HOD can manage Problems created by other users within the Department).
+**Original question — resolved by PROB-D01 (see Section 16):** HOD actions (create/edit/publish/archive, TestCase management, search/filter, submission history visibility, and whether HOD can manage Problems created by other users within the Department).
 
 ### PROB-016 — Manager Problem Management page
 
@@ -329,7 +329,7 @@ Business Flow v2 states Manager manages only Students and activities within assi
 
 **Derived safeguard:** Manager Problem access must be restricted to authorized Section/activity scope.
 
-**TBD:** whether Manager can create/edit Problems, manage TestCases, publish/archive, or only access Problems assigned to activities.
+**Original question — resolved by PROB-D01 (see Section 16):** whether Manager can create/edit Problems, manage TestCases, publish/archive, or only access Problems assigned to activities.
 
 ### PROB-017 — Student Practice Problems
 
@@ -337,7 +337,7 @@ Business Flow v2 states Manager manages only Students and activities within assi
 
 **Derived safeguard:** only authorized Problem fields and non-hidden TestCase data may be sent to Student interfaces.
 
-**TBD:**
+**Original questions — resolved by PROB-D15, PROB-D20 and PROB-D21 (bookmark/report features are not defined by any adopted decision and are not part of v1 unless separately approved):**
 - Whether Practice Problems includes only isPublic=true.
 - Whether it also includes College/Department Problems assigned to the Student.
 - Search/filter/sort/pagination behavior.
@@ -348,11 +348,11 @@ Business Flow v2 states Manager manages only Students and activities within assi
 
 **Source gap:** Problem pages are mapped, but list behavior is not specified.
 
-Confirm:
+Original questions — resolved by PROB-D20:
 - Search by title/statement.
 - Difficulty and tag filters.
 - Language filter.
-- College/Department/Section/academicBatch filters.
+- College/Department/Section filters (academicBatch removed — OWN-7.5).
 - Public/private filter for staff.
 - Linked Course/Lab/Assessment/Contest filters.
 - Sorting and pagination.
@@ -362,7 +362,7 @@ Confirm:
 
 Problem has updatedAt; CodeSubmission references Problem and records verdict/runtime fields. The schema reconstruction does not show Problem version or TestCase snapshot.
 
-**TBD:**
+**Original questions — resolved by PROB-D17–PROB-D19 as amended by OWN-2.5 and OWN-8.9:**
 - Whether title, statement, limits, languages, and tags can change after publication.
 - Whether TestCases can change after submissions exist.
 - Whether past submissions are interpreted against current or historical TestCases.
@@ -376,7 +376,7 @@ Problem has updatedAt; CodeSubmission references Problem and records verdict/run
 
 **Derived requirement:** set creator attribution from authenticated server context, not from a client-provided ID.
 
-**TBD:** ownership transfer, editing after creator's role/department changes, creator retention after archive, and privileged editing/impersonation (coordinate with Module 1 and Audit Logging).
+**Original question — partly resolved by PROB-D01 (authority comes from role and scope, not creator) and PROB-D25 (audit); impersonation remains owned by Modules 1 and 15:** ownership transfer, editing after creator's role/department changes, creator retention after archive, and privileged editing/impersonation (coordinate with Module 1 and Audit Logging).
 
 ---
 
@@ -411,7 +411,7 @@ The detailed actions and status transitions in this outline are proposed/derived
 4. System validates the TestCase and its Problem association.
 5. TestCases are made available to evaluation workflow in Module 7.
 
-Detailed validation and execution behavior remain TBD.
+Adopted validation is in Section 25.6 (OWN-2.5, OWN-8.5, OWN-8.7); execution belongs to Modules 6–7.
 
 ---
 
@@ -425,16 +425,16 @@ Detailed validation and execution behavior remain TBD.
 | collegeId | varchar | College association |
 | departmentId | varchar | Department association |
 | createdById | varchar | Creator |
-| academicBatch | varchar | Academic batch |
+| academicBatch | varchar | Academic batch (source field; not used in v1 — OWN-7.5) |
 | title | varchar(255) | Problem title |
 | statement | text | Problem statement |
 | difficulty | ProblemDifficulty | EASY / MEDIUM / HARD |
 | tags | text[] | Problem tags |
 | timeLimitMs | int | Time limit in milliseconds |
-| memoryLimitMb | int | Memory limit in MB |
+| memoryLimitMb | int | Memory limit (source unit MB; v1 effective limit is 256000 KB = 250 MiB for all languages — OWN-2.7) |
 | allowedLanguages | text[] | Allowed languages |
-| isPublic | boolean | Public visibility flag; semantics TBD |
-| scope | ContentScope | DEPT_WIDE / SECTION_ONLY / GLOBAL |
+| isPublic | boolean | Public visibility flag; semantics adopted in Section 25.3 (PROB-D03) |
+| scope | ContentScope | DEPT_WIDE / SECTION_ONLY / GLOBAL (source enum; GLOBAL not accepted for Problems in v1 — OWN-3.6) |
 | createdAt, updatedAt | timestamp | Record timestamps |
 
 ### 7.2 TestCase
@@ -463,32 +463,32 @@ Their workflow details belong to their modules.
 ### 7.4 Relevant enums
 
 **ProblemDifficulty:** EASY, MEDIUM, HARD  
-**ContentScope:** DEPT_WIDE, SECTION_ONLY, GLOBAL
+**ContentScope:** DEPT_WIDE, SECTION_ONLY, GLOBAL (source enum; Problems use DEPT_WIDE and SECTION_ONLY only in v1 — OWN-3.6)
 
-PublishStatus exists in the shared schema, but Problem does not show a status field in the reconstruction.
+PublishStatus exists in the shared schema, but Problem does not show a status field in the reconstruction (adopted: PROB-D02).
 
 ---
 
 ## 8. Validation and consistency requirements
 
-These are derived safeguards; business-specific ranges/policies remain TBD.
+These are derived safeguards; adopted ranges/policies are in Section 25 and ADOPTED-DECISIONS.md.
 
 | Rule ID | Validation | Status |
 |---|---|---|
-| PROB-V01 | Problem must reference valid College/Department where tenant-scoped. | Derived; global/null behavior TBD |
+| PROB-V01 | Problem must reference valid College/Department where tenant-scoped. | Derived; College/Department always required (PROB-D23, OWN-3.6) |
 | PROB-V02 | Department must belong to Problem College when both are specified. | Derived |
 | PROB-V03 | createdById must come from authenticated actor context. | Derived |
 | PROB-V04 | difficulty must be EASY, MEDIUM, or HARD. | Source enum |
-| PROB-V05 | scope must be DEPT_WIDE, SECTION_ONLY, or GLOBAL. | Source enum |
-| PROB-V06 | timeLimitMs and memoryLimitMb must satisfy approved ranges. | Range TBD |
-| PROB-V07 | allowedLanguages must use approved platform language identifiers. | Catalogue TBD |
+| PROB-V05 | scope must be DEPT_WIDE or SECTION_ONLY for Problems (GLOBAL not accepted in v1). | Source enum; OWN-3.6 |
+| PROB-V06 | timeLimitMs and memoryLimitMb must satisfy approved ranges. | PROB-D11 (OWN-2.7, OWN-8.6, OWN-12.9: base 100–5000 ms; effective ≤ 15 s) |
+| PROB-V07 | allowedLanguages must use approved platform language identifiers. | PROB-D10; Module 6 v1 list (OWN-2.3) |
 | PROB-V08 | TestCase must reference an existing Problem. | Derived |
-| PROB-V09 | TestCase input/output size and format must satisfy approved limits. | Limits TBD |
+| PROB-V09 | TestCase input/output size and format must satisfy approved limits. | PROB-D12 (OWN-8.5, OWN-12.10) |
 | PROB-V10 | TestCases must have deterministic orderIndex ordering. | Derived |
 | PROB-V11 | Student-facing APIs must not expose hidden TestCase input/expectedOutput. | Security safeguard |
 | PROB-V12 | Problem retrieval must enforce College/Department/Section/scope/public rules server-side. | Derived |
-| PROB-V13 | Referenced Problems must not be hard-deleted unless approved retention/cascade rules permit it. | Policy TBD |
-| PROB-V14 | Problem/TestCase edits must preserve submission history under an approved versioning policy. | TBD |
+| PROB-V13 | Referenced Problems must not be hard-deleted unless approved retention/cascade rules permit it. | PROB-D19 (no hard delete) |
+| PROB-V14 | Problem/TestCase edits must preserve submission history under an approved versioning policy. | PROB-D17/PROB-D18 (OWN-2.5) |
 
 ---
 
@@ -516,7 +516,7 @@ isHidden exists but API behavior is unspecified.
 
 **Risk:** hidden inputs/expected outputs could leak through API payloads, client state, or errors.
 
-**Decision:** define Student vs staff response payloads and permissible evaluation feedback.
+**Adopted:** PROB-D14/PROB-D15 and OWN-8.1; see Section 25.6.
 
 ### 9.4 TestCase edits may invalidate historical results
 
@@ -524,13 +524,13 @@ CodeSubmission stores Problem reference and verdict/runtime fields, but no Probl
 
 **Risk:** old verdicts may not match the current Problem/TestCase set.
 
-**Decision:** choose versioning/snapshot strategy and determine whether rejudging is supported.
+**Adopted:** PROB-D17/PROB-D18 as amended by OWN-2.5; see Section 25.8.
 
 ### 9.5 Language identifiers and resource limits are incomplete
 
 allowedLanguages is text[]; canonical language identifiers are absent. timeLimitMs and memoryLimitMb have no defaults/ranges in source.
 
-**Decision:** coordinate language catalogue and resource-limit configuration with Module 6.
+**Adopted:** PROB-D10/PROB-D11 as amended by OWN-2.3, OWN-2.7 and OWN-8.6; see Section 25.5.
 
 ### 9.6 Problem deletion and reuse
 
@@ -538,13 +538,15 @@ Problems are referenced by multiple activity types.
 
 **Risk:** deletion or edits may disrupt Courses, Labs, Assessments, Contests, and submission history.
 
-**Decision:** define archive/delete and linked-activity behavior.
+**Adopted:** PROB-D16/PROB-D19; see Sections 25.4 and 25.7.
 
 ---
 
 ## 10. Adopted product decision register
 
 All PROB-D01–PROB-D25 are adopted as the v1 target product baseline. The complete rationale and implementation implications are recorded in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md). No PROB-D01–PROB-D25 remains an open product decision. Remaining work is schema migration, cross-module implementation, security verification and QA execution—not product-policy uncertainty.
+
+The 2026-11-16 Addendum amends PROB-D02, D03, D04, D05, D06, D08, D09, D10, D11, D12, D16, D17, D20, D21 and D23. The Session 12 follow-ups are resolved: OWN-12.6 (no Problem → Group targeting), OWN-12.7 (contest-only visibility of pinned versions until the contest is complete), OWN-12.9 (base time ≤ 5 s; effective = MIN(base × multiplier, 15 s)) and OWN-12.10 (Judge0 output-file limit ≥ 1024 KB; oversized output rejected, never truncated).
 
 ## 11. Acceptance checklist
 
@@ -553,7 +555,7 @@ All PROB-D01–PROB-D25 are adopted as the v1 target product baseline. The compl
 - [x] isPublic Practice discovery semantics; no anonymous/cross-College access.
 - [x] Problem ContentScope semantics and Section audience relationship.
 - [x] Problem DRAFT/PUBLISHED/ARCHIVED lifecycle.
-- [x] Required authoring fields, Markdown safety, title/tag/batch rules.
+- [x] Required authoring fields, Markdown safety, title/tag rules (academicBatch dropped — OWN-7.5).
 - [x] Language identifiers, empty-list behavior and resource-limit policy.
 - [x] TestCase create/edit/remove/order/visibility/evaluation contract.
 - [x] Reuse across Courses/Labs/Assessments/Contests under dual authorization.
@@ -569,7 +571,7 @@ All PROB-D01–PROB-D25 are adopted as the v1 target product baseline. The compl
 - [ ] Implement atomic TestCase bulk operations, stable order and hidden-field response DTOs.
 - [ ] Integrate activity-version binding in Modules 4/8/9/10/11.
 - [ ] Integrate Module 13 notification events and Module 15 audit.
-- [ ] Execute 200 QA cases, security review and release sign-off.
+- [ ] Execute 208 QA cases, security review and release sign-off.
 
 ## 12. Dependencies and interfaces
 
@@ -626,10 +628,10 @@ No implementation/API behavior is claimed to have been verified. Adopted product
 |---|---|---|
 | Problem | Coding task with metadata and statement, referenced by academic activities and submissions. | Schema/Business Flow |
 | TestCase | Input/expected-output record belonging to a Problem. | Schema |
-| Visible TestCase | TestCase with isHidden=false. Whether it is a sample or evaluated is TBD. | Schema flag |
+| Visible TestCase | TestCase with isHidden=false: a visible sample that is also evaluated (PROB-D15); at least one is required to publish (OWN-8.7). | Schema flag; adopted |
 | Hidden TestCase | TestCase with isHidden=true. Student payload confidentiality is a derived safeguard. | Schema flag |
-| Problem scope | ContentScope enum DEPT_WIDE, SECTION_ONLY, GLOBAL. | Enum confirmed; adopted semantics in Section 25 |
-| Public flag | Problem.isPublic boolean. Does not imply anonymous internet publication. | Schema; semantics TBD |
+| Problem scope | ContentScope enum DEPT_WIDE, SECTION_ONLY, GLOBAL; GLOBAL is not valid for Problems in v1 (OWN-3.6). | Enum confirmed; adopted semantics in Section 25 |
+| Public flag | Problem.isPublic boolean. Does not imply anonymous internet publication. | Schema; semantics adopted (PROB-D03) |
 | Activity reference | CourseProblem, LabAssignment, AssessmentProblem, ContestProblem, or GroupCourseProblem relationship. | Schema/page mapping |
 | Submission | CodeSubmission referencing a Problem and Student. Module 6 owns submission lifecycle; Module 7 owns evaluation. | Schema/module ownership |
 
@@ -645,8 +647,8 @@ This is the adopted v1 authorization baseline. Backend authorization is authorit
 | MANAGER | Assigned Section/activity scope | SECTION_ONLY own Section | Own Section Problems/TestCases | No | No | No | N/A |
 | STUDENT | Own authorized Practice/activity Problems | No | No | No | No | No | Solve; submission intake belongs to Module 6 |
 
-- HOD may create/manage SECTION_ONLY and DEPT_WIDE Problems only within assigned College + Department. HOD cannot widen to GLOBAL.
-- SUPER_ADMIN alone may create/change GLOBAL. GLOBAL means all eligible active Sections in the owning College, never cross-College or anonymous.
+- HOD may create/manage SECTION_ONLY and DEPT_WIDE Problems only within assigned College + Department.
+- No role may set GLOBAL on a Problem in v1: every Problem belongs to one College and there is no cross-College sharing (OWN-3.6). There is no Problem → Group targeting in v1 (OWN-12.6).
 - Manager Create/Update* is restricted to SECTION_ONLY Problems within the assigned Section. Manager may manage TestCases only for those Problems. Manager cannot publish, archive, restore, delete, or reparent.
 - Finance platform-level View conflicts with page/API matrices, which omit Problem access. Least-privilege Page/API policy is adopted: no Problem page/API access.
 - Student View/Solve does not expose hidden TestCase values or another Student's submissions.
@@ -660,7 +662,7 @@ This is the adopted v1 authorization baseline. Backend authorization is authorit
 | PROB-F001 | List/view Problem records | Authorized roles | Problems/Practice/activity | Read | Adopted |
 | PROB-F002 | Create Problem | SUPER_ADMIN/HOD; Manager scoped | Problems/Create | Create | Adopted |
 | PROB-F003 | Update Problem metadata | SUPER_ADMIN/HOD; Manager scoped | Problem edit | Update | Versioned after publish |
-| PROB-F004 | Set College/Department/batch | Authorized editor | Problem form | Configuration | Adopted |
+| PROB-F004 | Set College/Department (batch dropped — OWN-7.5) | Authorized editor | Problem form | Configuration | Adopted |
 | PROB-F005 | Set scope/public visibility | SUPER_ADMIN/HOD; Manager Section-limited | Problem access | Configuration | Adopted |
 | PROB-F006 | Publish/unpublish/lifecycle | SUPER_ADMIN/HOD | Problem action | Lifecycle | DRAFT/PUBLISHED/ARCHIVED |
 | PROB-F007 | Archive/restore Problem | SUPER_ADMIN/HOD | Problem action | Lifecycle | No hard delete |
@@ -690,26 +692,26 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 ### PROB-F001 — List and view Problem records
 **Status:** Source page/entity mapping + derived authorization. **Actors:** HOD, Manager, SUPER_ADMIN; Finance conditional; Student in academic/practice context.  
 **Purpose:** return only authorized Problems and fields. **Preconditions:** authenticated/active actor; mapped Problems/Practice Problems/Course/Lab/Assessment/Contest route.  
-**Inputs:** authenticated role/scope; optional Problem ID; activity context; query filters (contract TBD). Client role/scope are not trusted.  
+**Inputs:** authenticated role/scope; optional Problem ID; activity context; query filters (PROB-D20; pagination per OWN-7.14). Client role/scope are not trusted.  
 **UI:** render authorized list/detail; actions shown only if separately authorized; Student response excludes hidden TestCase input/output.  
 **Flow:** resolve actor → check role/action → apply College/Department/Section/group/activity scope → apply approved Problem visibility policy → query Problem → return safe fields.  
 **Rules/validation:** PROB-V01–V05, V17, V21; public/scope policy remains PROB-D03–PROB-D05.  
 **Backend/data:** read Problem and required associations; no mutation.  
-**Success/failure/edge:** permitted record returned; foreign/invalid ID denied/not-found without disclosure; empty list state wording TBD; archived/draft behavior TBD.  
+**Success/failure/edge:** permitted record returned; foreign/invalid ID denied/not-found without disclosure; empty list is a normal state (wording is UX copy); DRAFT/ARCHIVED behavior per Section 25.4.  
 **Audit/privacy:** read logging Module 15; no hidden test data or unnecessary Student data.  
 **Acceptance:** direct URL/API/list enforce same access; Student cannot fetch hidden TestCase values.  
 **QA:** PROB-QA-001–010. **Decisions:** PROB-D01, PROB-D03–PROB-D05, PROB-D20–PROB-D23.
 
 ### PROB-F002 — Create Problem
-**Status:** HOD/SUPER_ADMIN Full CRUD and Manager Create* source-confirmed; detailed form TBD.  
+**Status:** HOD/SUPER_ADMIN Full CRUD and Manager Create* source-confirmed; adopted fields in Section 25.2 (PROB-D06–PROB-D08).  
 **Actors:** HOD/SUPER_ADMIN; Manager conditional. **Entry:** Problems/Create. **Preconditions:** role and scope pass; parent organization valid.  
-**Inputs:** all Problem fields in Section 7; createdById is server-derived; requiredness/defaults TBD.  
-**UI:** Problem form; field presentation/defaults/cancel destination TBD.  
+**Inputs:** all Problem fields in Section 7; createdById is server-derived; requiredness/defaults per PROB-D06 and PROB-D11.  
+**UI:** Problem form; field presentation and cancel destination are UX detail; defaults per PROB-D11.  
 **Flow:** open form → submit fields → backend derives creator → check role/scope/College-Department hierarchy → validate schema/enums/approved rules → persist Problem/timestamps → return result.  
 **Rules:** no implicit publish, TestCase creation, activity association, or notification. Client cannot forge creator.  
 **Validation:** PROB-V03–V13 and role scope.  
 **Data:** insert Problem only; TestCase/association rows not implicitly created.  
-**Success/failure/edge:** saved record returned; invalid/out-of-scope values create no record; global/null tenant and repeated submit behavior TBD.  
+**Success/failure/edge:** saved record returned; invalid/out-of-scope values create no record; College/Department are always required (PROB-D23, OWN-3.6); duplicate titles are allowed (PROB-D07).  
 **Audit/privacy:** Module 15 Problem-create event; creator attribution server-side.  
 **Acceptance:** HOD stays within Department; Manager create only after permission/scope rule confirmed; no unapproved side effects.  
 **QA:** PROB-QA-011–020. **Decisions:** PROB-D01, PROB-D02, PROB-D06–PROB-D12, PROB-D23–PROB-D25.
@@ -717,10 +719,10 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 ### PROB-F003 — Update Problem metadata
 **Actors:** HOD/SUPER_ADMIN; Manager conditional. **Entry:** authorized Problem edit. **Preconditions:** Problem exists and is in scope.  
 **Inputs:** Problem ID and allowed fields from schema; id/createdAt/createdById are protected unless decision says otherwise. Scope/public/lifecycle fields use F005/F006.  
-**UI:** load current values, edit allowed fields, save/cancel; exact editable field list TBD.  
+**UI:** load current values, edit allowed fields, save/cancel; editable fields per Section 25.2; published content changes only through the draft and a new version (PROB-D17).  
 **Flow:** load → authorize parent Problem → submit changes → re-check scope → validate → update approved fields/updatedAt → return updated record.  
 **Rules:** no silent reparenting or widening visibility; edits after submissions follow F023; no implicit TestCase/association mutation.  
-**Validation:** field/enums/parent/limits; stale update and uniqueness policy TBD.  
+**Validation:** field/enums/parent/limits; no title uniqueness (PROB-D07); stale updates are rejected without partial mutation (PROB-F006 failure rule).  
 **Data:** update only allowlisted fields. **Failure:** foreign/missing record or invalid fields rejected without partial update.  
 **Edge:** concurrent edits, actor scope change, active activity/submissions.  
 **Audit/privacy:** Module 15 changed-field event; do not log full statement by default.  
@@ -728,27 +730,27 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **QA:** PROB-QA-021–028. **Decisions:** PROB-D01, PROB-D06–PROB-D11, PROB-D17–PROB-D19, PROB-D22, PROB-D25.
 
 ### PROB-F004 — Set College, Department, and academic batch
-**Status:** schema fields confirmed; requiredness/null/global semantics TBD. **Actors:** authorized editor. **Entry:** create/edit form.  
-**Inputs:** collegeId, departmentId, academicBatch.  
+**Status:** adopted — College and owning Department required (PROB-D23); no GLOBAL (OWN-3.6); academicBatch dropped (OWN-7.5). **Actors:** authorized editor. **Entry:** create/edit form.  
+**Inputs:** collegeId, departmentId (academicBatch is not accepted in v1 — OWN-7.5).  
 **Flow:** select values → validate actor authority and parent relationship → save fields → access policy consumes values only after PROB-D04/PROB-D05/PROB-D09.  
-**Rules:** Department must belong to College when both are set (derived); Manager cannot select foreign scope; batch is varchar, not an enum/multi-batch field in schema.  
-**Validation/failure:** invalid parent/out-of-scope actor rejects; nullable/global behavior unresolved.  
-**Data:** update organization/batch fields; downstream access impact uses F023.  
-**Success/edge:** saved consistent hierarchy; changing Department after assignments/submissions is decision-gated.  
-**Audit:** Module 15. **Acceptance:** no cross-tenant reparenting; batch is not treated as eligibility boundary absent approval.  
+**Rules:** Department must belong to College when both are set (derived); Manager cannot select foreign scope; academicBatch is not used in v1 (OWN-7.5).  
+**Validation/failure:** invalid parent/out-of-scope actor rejects; College/Department are never null (PROB-D23).  
+**Data:** update organization fields; downstream access impact uses F023.  
+**Success/edge:** saved consistent hierarchy; changing Department after assignments/submissions follows PROB-D17/PROB-D18: published versions are never changed in place and historical submissions stay pinned.  
+**Audit:** Module 15. **Acceptance:** no cross-tenant reparenting; academicBatch is not an eligibility boundary (OWN-7.5).  
 **QA:** PROB-QA-029–034. **Decisions:** PROB-D04, PROB-D05, PROB-D09, PROB-D23.
 
 ### PROB-F005 — Set scope and public visibility
 **Actors:** SUPER_ADMIN/HOD; Manager may create/update SECTION_ONLY only within assigned Section.
-**ContentScope:** SECTION_ONLY requires explicit ProblemSection links; DEPT_WIDE includes active Sections in owning Department; GLOBAL includes active Sections across Departments in owning College and is SUPER_ADMIN-only.
-**isPublic:** true means authenticated Student discovery in Practice Problems, only while PUBLISHED and only within the Problem's College/Department/Section/academicBatch scope. It never grants anonymous access, cross-College access or bypasses activity permissions. False excludes the Problem from Practice discovery but does not prevent an authorized activity link from exposing it to eligible participants.
+**ContentScope:** SECTION_ONLY requires explicit ProblemSection links; DEPT_WIDE includes active Sections in owning Department; GLOBAL is not accepted for Problems in v1 (OWN-3.6). No Problem → Group targeting (OWN-12.6).
+**isPublic:** true means authenticated Student discovery in Practice Problems, only while PUBLISHED and only within the Problem's College/Department/Section scope. It never grants anonymous access, cross-College access or bypasses activity permissions. False excludes the Problem from Practice discovery but does not prevent an authorized activity link from exposing it to eligible participants.
 **Flow:** authorize scope change → validate hierarchy/Section links → preview access impact → save draft/new published version → invalidate relevant cache/index → audit.
 **QA:** PROB-QA-035–043, 171–174, 199–200. **Decisions:** PROB-D03–PROB-D05, PROB-D21, PROB-D23, PROB-D25.
 
 ### PROB-F006 — Publish/unpublish/lifecycle transition
 **Actors:** SUPER_ADMIN/HOD within scope. Manager and Student cannot publish/unpublish.
 **Schema delta:** add Problem.status using shared PublishStatus values DRAFT/PUBLISHED/ARCHIVED; new Problems default DRAFT.
-**Publish gate:** valid title/statement/difficulty/College/Department/scope; non-empty allowedLanguages; at least one valid TestCase; valid SECTION_ONLY audience association; valid resource limits. Publish creates immutable ProblemVersion + TestCase snapshot, sets PUBLISHED and queues Module 13 events.
+**Publish gate:** valid title/statement/difficulty/College/Department/scope; non-empty allowedLanguages; at least one valid visible TestCase (OWN-8.7; hidden optional); TestCase limits per PROB-D12 (OWN-8.5); valid SECTION_ONLY audience association; valid resource limits. Publish creates an immutable ProblemVersion and copies the complete ordered draft TestCase set from the Problem into it (OWN-2.5), sets PUBLISHED and queues Module 13 events.
 **Unpublish:** PUBLISHED→DRAFT; keeps current and prior versions/history; removes new Student access while DRAFT. Republish creates a new immutable version.
 **Failure:** invalid checklist or stale update rejects without partial state mutation. Module 17 owns canonical transition implementation.
 **QA:** PROB-QA-044–049, 171–174, 195–198. **Decisions:** PROB-D02, PROB-D06, PROB-D10–PROB-D14, PROB-D17, PROB-D24–PROB-D25.
@@ -762,10 +764,10 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 
 ### PROB-F008 — Edit Problem statement/content
 **Actors:** HOD/SUPER_ADMIN; Manager conditional. **Entry:** Problem editor. **Input:** title and statement text.  
-**UI:** editor, preview, Markdown/HTML/rich text, autosave and sanitization are TBD.  
+**UI:** Markdown editor with safe preview (PROB-D06); editor layout is UX detail.  
 **Flow:** load → edit → server validates title/content policy → save → render safely to authorized viewers.  
-**Rules:** statement format is not specified; no structured constraints/sample/editorial fields are assumed. Changes after submission use F023.  
-**Validation:** title ≤ varchar(255); statement length/markup/sanitization rules TBD.  
+**Rules:** statement is sanitized Markdown (PROB-D06); no structured constraints/sample/editorial fields are assumed. Changes after submission use F023.  
+**Validation:** title 3–255 characters; statement ≤ 64 KiB (OWN-8.5), allowlisted Markdown (PROB-D06).  
 **Data:** update title/statement/updatedAt only.  
 **Failure/edge:** malicious markup, concurrent edits, active Assessment/Contest, old submissions.  
 **Audit/privacy:** Module 15; avoid logging full statement.  
@@ -775,8 +777,8 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 ### PROB-F009 — Manage difficulty and tags
 **Actors:** authorized Problem editor. **Inputs:** ProblemDifficulty enum, tags text[]. **Entry:** create/edit/list.  
 **Flow:** select difficulty/tags → validate enum and approved tag policy → persist → list/search uses values.  
-**Rules:** difficulty enum EASY/MEDIUM/HARD confirmed; tag catalogue/free-form/casing/duplicates/scope TBD. Difficulty does not imply score or TestCase count.  
-**Validation:** invalid difficulty rejected; tag constraints TBD.  
+**Rules:** difficulty enum EASY/MEDIUM/HARD confirmed; tags free-form, normalized and de-duplicated (PROB-D08), at most 10 tags of ≤ 32 characters (OWN-8.5). Difficulty does not imply score or TestCase count.  
+**Validation:** invalid difficulty rejected; tag rules per PROB-D08/OWN-8.5.  
 **Data:** update difficulty/tags only.  
 **Failure/edge:** duplicate/case variants, tag edits after publish, filter normalization.  
 **Acceptance:** enum enforced; tags conform to approved policy. **QA:** PROB-QA-063–068. **Decisions:** PROB-D07–PROB-D09/PROB-D20.
@@ -784,7 +786,7 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 ### PROB-F010 — Configure languages and resource limits
 **Actors:** authorized editors; Module 6/7 consumers. **Inputs:** allowedLanguages text[], timeLimitMs int, memoryLimitMb int.  
 **Flow:** choose canonical language IDs/limits → validate shared catalogue/ranges → save → Module 6 maps identifiers to Judge0; Module 7 uses evaluation configuration.  
-**Rules:** defaults, bounds, language identifiers, empty-list meaning, per-language limits, activity overrides are TBD. Do not rejudge old submissions automatically.  
+**Rules:** per PROB-D10/PROB-D11 as amended: keys from the Module 6 v1 list (OWN-2.3); effective time = base × per-language multiplier (OWN-8.6); memory 256000 KB for all languages (OWN-2.7); no Lab/Assessment narrowing (OWN-9.5); the base time limit is at most 5 s (range 100–5000 ms); effective limit = MIN(base × multiplier, 15 s); Judge0 `MAX_CPU_TIME_LIMIT` is configured accordingly and each run's wall-time limit is at least its effective CPU limit and within Judge0 `MAX_WALL_TIME_LIMIT` (OWN-12.9). Do not rejudge old submissions automatically.  
 **Validation:** only approved IDs/ranges accepted; empty list follows PROB-D10.  
 **Data:** update fields only.  
 **Failure/edge:** language removed after submissions, queued execution while limits change, Judge0 mapping unavailable.  
@@ -792,12 +794,12 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 
 ### PROB-F011 — Create TestCase
 **Actors:** HOD/SUPER_ADMIN; Manager conditional. **Entry:** Problem → TestCases. **Precondition:** parent Problem exists and is editable.  
-**Inputs:** problemId (required), input, expectedOutput, isHidden, orderIndex; requiredness/defaults/size limits TBD.  
-**UI:** TestCase editor and list; import/bulk behavior TBD.  
+**Inputs:** problemId (required), input, expectedOutput, isHidden, orderIndex; required text, empty allowed; ≤ 1 MiB each, ≤ 50 cases and ≤ 10 MiB per version (PROB-D12, OWN-8.5).  
+**UI:** TestCase editor and list; bulk import is a fully validated ZIP of paired `.in`/`.out` files (OWN-8.5).  
 **Flow:** choose Problem → enter input/output → set hidden/order if allowed → server checks parent scope/content/size/order → create TestCase with createdAt → refresh list.  
 **Rules:** no execution or submission occurs during authoring; hidden payload is confidential to Student.  
 **Validation:** valid parent, input/output size, boolean, ordering.  
-**Data:** insert TestCase only. **Failure:** invalid/foreign parent or invalid payload creates no row.  
+**Data:** insert a draft TestCase against the Problem (OWN-2.5). **Failure:** invalid/foreign parent or invalid payload creates no row.  
 **Audit/privacy:** Module 15 create event; protect hidden content.  
 **Acceptance:** valid TestCase attaches to correct Problem and hidden values never appear in Student payload.  
 **QA:** PROB-QA-077–084. **Decisions:** PROB-D01, PROB-D12–PROB-D15, PROB-D25.
@@ -812,39 +814,40 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **Acceptance:** scoped update and no implicit history mutation. **QA:** PROB-QA-085–090. **Decisions:** PROB-D12–PROB-D18.
 
 ### PROB-F013 — Delete TestCase
-**Status:** decision-blocked; TestCase delete semantics not described. **Actors:** HOD/SUPER_ADMIN; Manager delete not granted.  
-**Entry/input:** delete action and TestCase ID, confirmation TBD.  
+**Status:** adopted — removal only from the Problem's draft TestCase set; published version TestCases are never modified or deleted (PROB-D19, OWN-2.5). **Actors:** HOD/SUPER_ADMIN; Manager delete not granted.  
+**Entry/input:** delete action and TestCase ID; confirmation is UX detail.  
 **Flow:** authorize → inspect active/history references → apply approved delete/version policy → report outcome.  
 **Rules:** no cascade/rejudge or hard delete inferred; Module 7 owns evaluation dependency.  
-**Data:** deletion/retention blocked until PROB-D19.  
+**Data:** draft TestCase removed; published copies retained (PROB-D19).  
 **Failure/edge:** active evaluation, historical submission, deleting final TestCase, repeated delete.  
-**Acceptance:** no deletion before policy approval; Manager cannot delete by inference. **QA:** PROB-QA-091–095 blocked. **Decisions:** PROB-D01, PROB-D12, PROB-D18, PROB-D19.
+**Acceptance:** published TestCases cannot be deleted; Manager cannot delete by inference. **QA:** PROB-QA-091–095. **Decisions:** PROB-D01, PROB-D12, PROB-D18, PROB-D19.
 
 ### PROB-F014 — Reorder TestCases
-**Actors:** authorized staff. **Entry:** TestCase list. **Inputs:** TestCase IDs/orderIndex values; 0/1 origin and uniqueness TBD.  
-**UI:** reorder controls/drag behavior TBD. **Flow:** reorder → verify all IDs belong to same Problem → validate indices → save ordering → return deterministic list.  
-**Rules:** orderIndex exists; uniqueness/contiguity and failedTestCaseIndex relationship are TBD.  
-**Data:** update orderIndex for affected cases; atomicity policy TBD.  
+**Actors:** authorized staff. **Entry:** TestCase list. **Inputs:** TestCase IDs/orderIndex values; zero-based, unique and contiguous (PROB-D13).  
+**UI:** reorder control style is UX detail. **Flow:** reorder → verify all IDs belong to same Problem → validate indices → save ordering → return deterministic list.  
+**Rules:** orderIndex is zero-based, unique and contiguous; failed-case display ordinal is derived from pinned version order (PROB-D13, EVAL-D11).  
+**Data:** update orderIndex for affected cases atomically (PROB-D13).  
 **Failure/edge:** duplicate/negative indices, mixed Problem, partial update, concurrent reorder.  
 **Acceptance:** valid ordering is deterministic; invalid reorder leaves no partial mutation. **QA:** PROB-QA-096–100. **Decisions:** PROB-D13/PROB-D18/PROB-D25.
 
 ### PROB-F015 — Set hidden/visible classification
 **Actors:** authorized Problem/TestCase editors. **Input:** isHidden boolean. **Entry:** TestCase create/edit.  
 **Flow:** set flag → authorize → validate → save → Student-facing APIs apply approved response policy.  
-**Rules:** schema confirms boolean; whether visible means sample and whether visible cases are evaluated are Module 7 decisions. Hidden input/expectedOutput must not be sent in Student payloads, error details, or routine logs.  
+**Rules:** schema confirms boolean; visible means sample and both visible and hidden cases are evaluated (PROB-D15, EVAL-D05); at least one visible case is required to publish (OWN-8.7). Hidden input/expectedOutput must not be sent in Student payloads, error details, or routine logs.  
 **Data:** update isHidden only; no rejudge. **Failure/edge:** hidden→visible with submissions, active evaluation, direct API fetch.  
 **Acceptance:** Student cannot fetch hidden values; staff access follows RBAC. **QA:** PROB-QA-101–108. **Decisions:** PROB-D14/PROB-D15/PROB-D17/PROB-D18.
 
 ### PROB-F016 — Student Practice Problems discovery
 **Actor:** authenticated Student.
-**Eligibility:** list only Problems that are PUBLISHED, isPublic=true, within owning College and configured ContentScope/ProblemSection/academicBatch, and available to the Student's current active membership. Public false excludes Practice discovery. Activity-assigned Problems with isPublic=false may still be available through their explicit eligible activity route.
+**Eligibility:** list only Problems that are PUBLISHED, isPublic=true, within owning College and configured ContentScope/ProblemSection, and available to the Student's current active membership. Public false excludes Practice discovery. Activity-assigned Problems with isPublic=false may still be available through their explicit eligible activity route.
 **Security:** no anonymous catalog/detail access. No cross-College exposure. List and direct detail use identical policy; hidden TestCase values are excluded.
-**QA:** PROB-QA-109–116, 171–174, 192–194, 200. **Decisions:** PROB-D03–PROB-D05, PROB-D09, PROB-D20–PROB-D21, PROB-D23.
+Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
+**QA:** PROB-QA-109–116, 171–174, 192–194, 200, 207. **Decisions:** PROB-D03–PROB-D05, PROB-D09, PROB-D20–PROB-D21, PROB-D23.
 
 ### PROB-F017 — Access Problem through Course
 **Actors:** Student/staff permitted by Module 4. **Entry:** My Courses/Course. **Owner:** Module 4 association, Module 5 Problem access.  
 **Flow:** Module 4 authorizes Course → resolve CourseProblem → Module 5 checks Problem scope/visibility → return safe content → Module 6 handles submission.  
-**Rules:** CourseProblem does not bypass Problem access; Problem view does not grant enrollment/submission; GroupCourseProblem is separate.  
+**Rules:** CourseProblem does not bypass Problem access; Problem view does not grant enrollment/submission; GroupCourseProblem is separate. Course uses the latest published ProblemVersion; a Draft Problem may be attached to a Course but stays hidden from Students until published (OWN-8.9).  
 **Inputs:** Course ID/Problem ID/actor; association and eligibility validation.  
 **Failure/edge:** stale link, archived Problem, enrollment removed, scope mismatch, hidden testcase request.  
 **Acceptance:** Course route and direct Problem route enforce equivalent authorization. **QA:** PROB-QA-117–122. **Decisions:** PROB-D04/PROB-D05/PROB-D16/PROB-D17; Module 4.
@@ -852,29 +855,29 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 ### PROB-F018 — Access Problem through Lab
 **Actors:** Student/staff under Module 8. **Entry:** Lab assignment. **Inputs:** LabAssignment ID, Problem ID, actor.  
 **Flow:** authorize Lab → validate assignment/membership/time → resolve Problem → apply Problem visibility → return statement → submission/scoring remain Modules 6/8.  
-**Rules:** Lab assignment does not make Problem public; hidden testcase protection remains; edits/deletion use F023.  
+**Rules:** Lab assignment does not make Problem public; hidden testcase protection remains; the Lab uses its pinned ProblemVersion (OWN-8.9); edits/deletion use F023.  
 **Failure/edge:** expired assignment, nonmember, archived Problem, invalid relation.  
 **Acceptance:** both Lab and Problem permissions pass; no bypass via Problem ID. **QA:** PROB-QA-123–127. **Decisions:** PROB-D04/PROB-D05/PROB-D16–PROB-D18; Module 8.
 
 ### PROB-F019 — Access Problem through Assessment
 **Actors:** Student/staff under Module 9. **Entry:** Assessment. **Inputs:** Assessment ID, Problem ID, actor.  
 **Flow:** authorize Assessment/attempt → validate AssessmentProblem → apply Problem access → return content → Module 6/7 handle code/evaluation.  
-**Rules:** Assessment assignment does not bypass Problem scope; assessment timing/attempt rules remain Module 9; snapshot policy unresolved.  
+**Rules:** Assessment assignment does not bypass Problem scope; assessment timing/attempt rules remain Module 9; the Assessment uses its pinned ProblemVersion (PROB-D17, OWN-8.9).  
 **Failure/edge:** not in window, no attempt permission, Problem edit during attempt, stale link.  
 **Acceptance:** only eligible assessment actor receives Problem content. **QA:** PROB-QA-128–132. **Decisions:** PROB-D04/PROB-D05/PROB-D16–PROB-D18; Module 9.
 
 ### PROB-F020 — Access Problem through Contest
 **Actors:** participants/staff under Module 11. **Entry:** Contest problem page. **Inputs:** Contest ID, Problem ID, actor.  
 **Flow:** authorize Contest/participant → validate ContestProblem → apply Problem access/version policy → return statement → submission/scoring remains Modules 6/7/11.  
-**Rules:** contest access does not make Problem globally public; contest assignment does not grant edit permission; snapshot/version policy unresolved.  
+**Rules:** contest access does not make Problem globally public; contest assignment does not grant edit permission; the Contest uses its pinned ProblemVersion (OWN-8.9); contest Problems are reachable only through the authorised contest until it is complete (OWN-10.2, OWN-12.7).  
 **Failure/edge:** nonparticipant, ended contest, foreign College, archived/changed Problem.  
 **Acceptance:** contest and Problem authorization both pass; guessed Problem ID cannot bypass participation. **QA:** PROB-QA-133–137. **Decisions:** PROB-D04/PROB-D05/PROB-D16–PROB-D18; Module 11.
 
 ### PROB-F021 — Search/filter/sort/paginate
-**Actors:** staff/Student within allowed page. **Inputs:** search term, difficulty, tags, language, batch, organization/activity, sort/page/size; exact list TBD.  
+**Actors:** staff/Student within allowed page. **Inputs:** search term, difficulty, tags, language, organization/activity, sort/page/size; list per PROB-D20 (batch dropped — OWN-7.5).  
 **Flow:** authenticate → scope filter first → validate query → search only authorized content → return safe results/page metadata.  
 **Rules:** filters cannot widen scope; Student cannot use staff-only public/private or tenant filters; snippets must not disclose hidden/private statement content.  
-**Validation:** unsupported filters/sort, invalid page/size, oversized query → reject/normalize per API contract TBD.  
+**Validation:** unsupported filters/sort, invalid page/size, oversized query → reject per PROB-D20 and OWN-7.14 (default 20; choices 20/50/100; maximum 100).  
 **Data:** read only. **Acceptance:** all pages/search results retain scope; no foreign data leakage. **QA:** PROB-QA-138–145. **Decisions:** PROB-D20/PROB-D21/PROB-D23.
 
 ### PROB-F022 — View Problem-linked submission history
@@ -886,8 +889,8 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **Acceptance:** no submission/source-code/result disclosure outside permission. **QA:** PROB-QA-146–151. **Decisions:** PROB-D22/PROB-D25; Module 6.
 
 ### PROB-F023 — Preserve historical submission/evaluation meaning
-**Policy:** immutable ProblemVersion snapshot for every published revision. The snapshot includes Problem statement, difficulty, tags, language whitelist, time/memory limits, and the ordered complete TestCase set with hidden flags.
-**Submission contract:** Module 6 binds each accepted CodeSubmission to the ProblemVersion used at acceptance. Module 7 evaluates that immutable snapshot, not mutable draft/current pointer. Existing verdicts/results never silently change after edits or publication of a new version. Rejudge is an explicit Module 7 operation against a specified version with audit and downstream score reconciliation; Module 5 does not trigger it automatically.
+**Policy:** immutable ProblemVersion snapshot for every published revision. The snapshot includes Problem statement, difficulty, tags, language whitelist, time/memory limits, and the ordered complete TestCase set with hidden flags. Draft TestCases are stored against the Problem and copied into the version at publish (OWN-2.5). Practice/Course resolve the latest published version; Lab/Assessment/Contest use their pinned version (OWN-8.9).
+**Submission contract:** Module 6 binds each accepted CodeSubmission to the ProblemVersion used at acceptance (the client sends the loaded version and the backend validates it — OWN-8.4). Module 7 evaluates that immutable snapshot, not mutable draft/current pointer. Existing verdicts/results never silently change after edits or publication of a new version. Rejudge is an explicit Module 7 operation against a specified version with audit and downstream score reconciliation; Module 5 does not trigger it automatically.
 **Schema delta:** ProblemVersion and snapshot data; CodeSubmission.problemVersionId or equivalent immutable reference.
 **QA:** PROB-QA-152–158, 175–177, 198–199. **Decisions:** PROB-D17–PROB-D19.
 
@@ -901,8 +904,8 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 
 ### PROB-F025 — Enforce visibility across tenant/activity boundaries
 **Actor:** backend authorization layer; applies on every read/write.
-**Order:** authenticate → active identity/membership → role/action → College boundary → Department/Section/audience/batch → Problem status and isPublic where Practice discovery → activity eligibility → ownership → database operation.
-**Rules:** Problem.collegeId is a hard tenant boundary. GLOBAL is College-wide only and SUPER_ADMIN controlled. HOD is Department-bounded. Manager is assigned-Section bounded. Student receives only eligible content and own submissions. isPublic never bypasses ContentScope or activity authorization.
+**Order:** authenticate → active identity/membership → role/action → College boundary → Department/Section/audience → Problem status and isPublic where Practice discovery → activity eligibility → ownership → database operation.
+**Rules:** Problem.collegeId is a hard tenant boundary. GLOBAL is not a Problem audience in v1 (OWN-3.6). HOD is Department-bounded. Manager is assigned-Section bounded. Student receives only eligible content and own submissions. isPublic never bypasses ContentScope or activity authorization.
 **Failure:** deny before protected read/write; safe response without foreign record existence leakage; audit security-relevant denials per Module 15 policy.
 **QA:** PROB-QA-164–170, 171–174, 194, 200. **Decisions:** PROB-D01–PROB-D05, PROB-D09, PROB-D14, PROB-D21, PROB-D23, PROB-D25.
 
@@ -911,18 +914,18 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 | Rule ID | Rule | Evidence/status |
 |---|---|---|
 | PROB-R01 | difficulty ∈ EASY/MEDIUM/HARD | Schema enum |
-| PROB-R02 | scope ∈ DEPT_WIDE/SECTION_ONLY/GLOBAL | Schema enum; semantics TBD |
+| PROB-R02 | scope ∈ DEPT_WIDE/SECTION_ONLY/GLOBAL | Schema enum; semantics PROB-D05; GLOBAL not used for Problems (OWN-3.6) |
 | PROB-R03 | Problem references College/Department/creator | Schema |
 | PROB-R04 | Department belongs to College when both are assigned | Derived |
 | PROB-R05 | createdById is server-derived on create | Derived |
 | PROB-R06 | Backend enforces role, scope, ownership | RBAC |
 | PROB-R07 | Student Problem visibility requires approved practice/activity eligibility | Source gap |
-| PROB-R08 | isPublic does not automatically mean anonymous Internet access | Semantics TBD |
+| PROB-R08 | isPublic does not automatically mean anonymous Internet access | PROB-D03 |
 | PROB-R09 | scope/public flags do not bypass tenant boundaries | Derived security |
 | PROB-R10 | Hidden TestCase input/expectedOutput are withheld from Student payloads | Derived security |
 | PROB-R11 | Problem view does not grant Course/Lab/Assessment/Contest/submission permissions | Cross-module |
 | PROB-R12 | CourseProblem/LabAssignment/AssessmentProblem/ContestProblem/GroupCourseProblem are distinct links | Schema |
-| PROB-R13 | Problem/TestCase edits do not automatically rejudge old submissions | TBD |
+| PROB-R13 | Problem/TestCase edits do not automatically rejudge old submissions | PROB-D18 |
 | PROB-R14 | No cascade deletion without approved policy | Derived |
 | PROB-R15 | Manager create/update are scoped; delete not explicitly granted | RBAC |
 | PROB-R16 | Finance Team Problem View is conflicting across matrices | Source conflict |
@@ -932,23 +935,23 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 | Validation ID | Condition | Expected behavior | Decision |
 |---|---|---|---|
 | PROB-V01 | No action permission | Deny | PROB-D01 |
-| PROB-V02 | Missing/invalid Problem ID | Safe not-found | API policy TBD |
+| PROB-V02 | Missing/invalid Problem ID | Safe not-found | PROB-F025 |
 | PROB-V03 | College/Department mismatch | Reject | Derived |
 | PROB-V04 | Actor supplies foreign organization/Section | Deny | RBAC |
 | PROB-V05 | title >255 chars | Reject | Schema |
 | PROB-V06 | invalid difficulty | Reject | Schema |
 | PROB-V07 | invalid scope | Reject | Schema |
 | PROB-V08 | isPublic not boolean | Reject | Schema |
-| PROB-V09 | invalid academicBatch | Apply approved format | PROB-D09 |
+| PROB-V09 | academicBatch supplied | Not a v1 field; not persisted or used for eligibility | PROB-D09 (OWN-7.5) |
 | PROB-V10 | invalid/duplicate tag | Apply approved tag policy | PROB-D08 |
-| PROB-V11 | unsupported language | Reject after catalogue is approved | PROB-D10 |
-| PROB-V12 | empty allowedLanguages | Apply approved empty-list semantics | PROB-D10 |
+| PROB-V11 | unsupported language | Reject; only keys from the Module 6 v1 list | PROB-D10 (OWN-2.3) |
+| PROB-V12 | empty allowedLanguages | Reject publish; empty never means all languages | PROB-D10 |
 | PROB-V13 | resource limit outside range | Reject | PROB-D11 |
 | PROB-V14 | TestCase missing/foreign Problem | Reject | Derived |
-| PROB-V15 | input/output exceeds limit | Reject | PROB-D12 |
+| PROB-V15 | input/output exceeds limit | Reject | PROB-D12 (OWN-8.5) |
 | PROB-V16 | invalid orderIndex | Reject/normalize per approved policy | PROB-D13 |
 | PROB-V17 | Student requests hidden TestCase | Deny/omit hidden values | PROB-D14 |
-| PROB-V18 | lifecycle unknown | Block pending decision | PROB-D02 |
+| PROB-V18 | lifecycle value outside DRAFT/PUBLISHED/ARCHIVED | Reject | PROB-D02 |
 | PROB-V19 | deletion with history/references | Apply retention decision; no cascade assumption | PROB-D19 |
 | PROB-V20 | edit after submissions | Apply version/history policy | PROB-D17/PROB-D18 |
 | PROB-V21 | search/direct URL widens scope | Filter/deny server-side | RBAC |
@@ -956,6 +959,9 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 | PROB-V23 | Finance Problem access | Follow resolved matrix | PROB-D01 |
 | PROB-V24 | activity membership invalid | Deny | Modules 4/8/9/11 |
 | PROB-V25 | audit/notification failure | Follow Modules 13/15/18 | PROB-D24/PROB-D25 |
+| PROB-V26 | Publish with no valid visible TestCase | Reject; hidden-only sets cannot be published | PROB-D02/PROB-D12 (OWN-8.7) |
+| PROB-V27 | ZIP import has unpaired/misnamed/wrong-extension/oversized files or exceeds totals | Reject the whole import before acceptance | PROB-D12 (OWN-8.5) |
+| PROB-V28 | scope=GLOBAL requested for a Problem | Reject | PROB-D05/PROB-D23 (OWN-3.6) |
 
 ## 20. Data and state reference
 
@@ -963,32 +969,32 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 
 | Field | Type | Meaning | Status |
 |---|---|---|---|
-| id | varchar | Problem ID | generation TBD |
-| collegeId | varchar | College association | nullability/global TBD |
-| departmentId | varchar | Department association | nullability/global TBD |
+| id | varchar | Problem ID | system-generated (engineering detail) |
+| collegeId | varchar | College association | required (PROB-D23; no GLOBAL — OWN-3.6) |
+| departmentId | varchar | Department association | required (PROB-D23) |
 | createdById | varchar | creator | server-derived at create |
-| academicBatch | varchar | academic batch | format/requiredness TBD |
-| title | varchar(255) | title | requiredness/uniqueness TBD |
-| statement | text | content | editor/sanitization TBD |
+| academicBatch | varchar | academic batch | not used in v1 (OWN-7.5) |
+| title | varchar(255) | title | required, 3–255, duplicates allowed (PROB-D06/PROB-D07) |
+| statement | text | content | required Markdown ≤ 64 KiB, sanitized (PROB-D06, OWN-8.5) |
 | difficulty | ProblemDifficulty | EASY/MEDIUM/HARD | enum confirmed |
-| tags | text[] | tags | catalogue/normalization TBD |
-| timeLimitMs | int | time limit milliseconds | default/range TBD |
-| memoryLimitMb | int | memory limit MB | default/range TBD |
-| allowedLanguages | text[] | language IDs | catalogue/empty semantics TBD |
-| isPublic | boolean | public flag | meaning/default TBD |
-| scope | ContentScope | DEPT_WIDE/SECTION_ONLY/GLOBAL | semantics TBD |
+| tags | text[] | tags | free-form, normalized; ≤ 10 tags of ≤ 32 characters (PROB-D08, OWN-8.5) |
+| timeLimitMs | int | base time limit milliseconds | default 2000, minimum 100; maximum 5000; effective = MIN(base × language multiplier, 15 s) (OWN-8.6, OWN-12.9) |
+| memoryLimitMb | int | memory limit (source unit MB) | v1 effective 256000 KB = 250 MiB for all languages (OWN-2.7, OWN-8.6) |
+| allowedLanguages | text[] | language keys | Module 6 v1 keys; non-empty to publish (PROB-D10, OWN-2.3) |
+| isPublic | boolean | public flag | Practice discovery only (PROB-D03) |
+| scope | ContentScope | DEPT_WIDE/SECTION_ONLY/GLOBAL | PROB-D05; GLOBAL not accepted for Problems (OWN-3.6) |
 | createdAt/updatedAt | timestamp | timestamps | system |
 
 ### TestCase schema
 
 | Field | Type | Meaning | Status |
 |---|---|---|---|
-| id | varchar | TestCase ID | generation TBD |
-| problemId | varchar | parent Problem | required relation |
-| input | text | input | size/empty rules TBD |
-| expectedOutput | text | expected result | size/empty rules TBD |
-| isHidden | boolean | hidden classification | default/semantics TBD |
-| orderIndex | int | order | uniqueness/origin TBD |
+| id | varchar | TestCase ID | system-generated; stable identity (PROB-D13) |
+| problemId | varchar | parent Problem | required relation; draft set on the Problem, copied into the ProblemVersion at publish (OWN-2.5) |
+| input | text | input | ≤ 1 MiB; empty allowed (PROB-D12, OWN-8.5) |
+| expectedOutput | text | expected result | ≤ 1 MiB; empty allowed (PROB-D12, OWN-8.5); Judge0 output-file limit ≥ 1024 KB, never truncated (OWN-12.10) |
+| isHidden | boolean | hidden classification | PROB-D14/PROB-D15; ≥ 1 visible case to publish (OWN-8.7) |
+| orderIndex | int | order | zero-based, unique, contiguous (PROB-D13) |
 | createdAt | timestamp | creation time | system; no updatedAt shown |
 
 ### Related entities and ownership
@@ -1007,12 +1013,12 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 
 | Entity | Source state | Transition | Status |
 |---|---|---|---|
-| Problem | isPublic + ContentScope; no lifecycle status shown | publish/archive/delete | TBD; no canonical state machine |
-| TestCase | isHidden; no lifecycle status | add/edit/delete/reorder | TBD |
+| Problem | isPublic + ContentScope; no lifecycle status shown | publish/archive/delete | DRAFT/PUBLISHED/ARCHIVED adopted (PROB-D02); Module 17 owns canonical transitions |
+| TestCase | isHidden; no lifecycle status | add/edit/delete/reorder | draft set editable; published copies immutable (PROB-D17, OWN-2.5) |
 | CodeSubmission | verdict fields | submit/evaluate | Modules 6–7 |
 | activity association | association record | attach/detach | respective module |
 
-PublishStatus exists in the schema for other entities; do not assume it applies to Problem without a decision.
+Adopted: Problem.status uses the PublishStatus values DRAFT/PUBLISHED/ARCHIVED (PROB-D02).
 
 ## 21. Audit, notifications, privacy, and integration
 
@@ -1043,7 +1049,7 @@ PublishStatus exists in the schema for other entities; do not assume it applies 
 
 ## 23. Decision log status
 
-**PROB-D01–PROB-D25 are adopted.** There are no open product decisions in this module. The full register is ADOPTED-DECISIONS.md.
+**PROB-D01–PROB-D25 are adopted** (several amended by the 2026-11-16 Addendum). The full register is ADOPTED-DECISIONS.md. The Session 12 resolutions (OWN-12.6, 12.7, 12.9, 12.10) are listed in Section 10.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1052,7 +1058,7 @@ PublishStatus exists in the schema for other entities; do not assume it applies 
 | RBAC | Target policy adopted | Canonical matrix/API updates |
 | Runtime behavior | Specified | Implementation |
 | Cross-module contracts | Defined | Integration with Modules 2, 4, 6–11, 13, 15, 17 and 18 |
-| QA | 200 cases authored | Execute and attach evidence |
+| QA | 208 cases authored | Execute and attach evidence |
 
 ## 24. Review and readiness checklist
 
@@ -1073,11 +1079,11 @@ PublishStatus exists in the schema for other entities; do not assume it applies 
 - [ ] Language catalogue/Judge0 mapping and resource ceilings verified.
 - [ ] Activity version binding and Module 7 evaluation verified.
 - [ ] Notification/audit/concurrency/failure integrations implemented.
-- [ ] All 200 QA cases executed with evidence; security review and release sign-off complete.
+- [ ] All 208 QA cases executed with evidence; security review and release sign-off complete.
 
 **Review gate:** Module 5 product baseline adopted; implementation readiness depends on Section 27 engineering gates.
 
-**Review gate:** Module 5 only. GitHub inclusion versions this detailed draft; it does not approve target behavior or authorize implementation of unresolved decisions.
+**Review gate:** Module 5 only. Adopted behavior is in ADOPTED-DECISIONS.md and the 2026-11-16 Addendum; the Session 12 follow-ups are resolved by OWN-12.x.
 
 
 ## 25. Adopted target behavior — normative v1 baseline
@@ -1085,8 +1091,8 @@ PublishStatus exists in the schema for other entities; do not assume it applies 
 This section supersedes earlier source-gap/TBD wording where the two differ. Existing schema fields remain as documented in Section 20; additions are in Section 26.
 
 ### 25.1 Roles and ownership
-- SUPER_ADMIN: platform-wide Problem administration; may set GLOBAL within the owning College boundary.
-- HOD: full Problem authoring/maintenance within assigned College + Department; may create SECTION_ONLY and DEPT_WIDE, not GLOBAL.
+- SUPER_ADMIN: platform-wide Problem administration; no GLOBAL Problem audience exists in v1 (OWN-3.6).
+- HOD: full Problem authoring/maintenance within assigned College + Department; may create SECTION_ONLY and DEPT_WIDE.
 - MANAGER: view/create/update Problems and TestCases only for SECTION_ONLY within assigned Section. No publish, archive, restore, delete or reparent.
 - STUDENT: view/solve Problems after Practice/activity access checks; own submission data only.
 - FINANCE_TEAM: no Problem page/API access in v1 because Page/API matrices omit it despite platform-level View.
@@ -1094,10 +1100,10 @@ This section supersedes earlier source-gap/TBD wording where the two differ. Exi
 
 ### 25.2 Required fields and statement format
 - title is required, trimmed, non-empty, 3–255 characters. Duplicate titles are allowed; no title uniqueness or slug is introduced.
-- statement is required non-empty Markdown text. Render through an allowlisted/sanitized Markdown renderer; strip/reject executable HTML, scripts, event handlers, unsafe links and active content. No separate inputFormat/outputFormat/constraints/editorial/hint/solution columns are assumed in v1.
+- statement is required non-empty Markdown text, at most 64 KiB (OWN-8.5). Render through an allowlisted/sanitized Markdown renderer; strip/reject executable HTML, scripts, event handlers, unsafe links and active content. No separate inputFormat/outputFormat/constraints/editorial/hint/solution columns are assumed in v1.
 - difficulty is required and must be EASY, MEDIUM or HARD.
-- tags are free-form strings, trimmed, normalized to lowercase and de-duplicated case-insensitively within the Problem; empty tags are rejected. No global tag catalogue is required in v1.
-- academicBatch is optional single text identifier. If present, Student batch must match; null means no batch restriction within other access scope. Multi-batch targeting needs a future relation.
+- tags are free-form strings, trimmed, normalized to lowercase and de-duplicated case-insensitively within the Problem; empty tags are rejected; at most 10 tags, each ≤ 32 characters (OWN-8.5). No global tag catalogue is required in v1.
+- academicBatch is not used in v1: no field, filter or eligibility rule (PROB-D09 as amended by OWN-7.5). Audience uses College → Department → Section.
 - College and owning Department are required; Department must belong to College. createdById and timestamps are server-controlled.
 
 ### 25.3 ContentScope, ProblemSection and isPublic
@@ -1105,11 +1111,11 @@ This section supersedes earlier source-gap/TBD wording where the two differ. Exi
 |---|---|---|
 | SECTION_ONLY | Explicit Section audience | Active Students in linked ProblemSection rows only |
 | DEPT_WIDE | Department-wide | Active Sections in owning Department |
-| GLOBAL | College-wide across Departments | Active Sections in owning College; SUPER_ADMIN may set/change |
+| GLOBAL | Not available for Problems in v1 (OWN-3.6) | — |
 
-GLOBAL is never platform-public, anonymous or cross-College. SECTION_ONLY requires at least one valid ProblemSection link before publication. DEPT_WIDE/GLOBAL audience derives from the active Section hierarchy. Scope changes require HOD within Department or SUPER_ADMIN, impact preview and audit; HOD cannot widen to GLOBAL.
+Every Problem belongs to one College and owning Department; there is no cross-College sharing in v1 and the model stays extensible (OWN-3.6). SECTION_ONLY requires at least one valid ProblemSection link (one or more Sections of the owning College that also belong to the owning Department, Section 26.2) before publication. DEPT_WIDE audience derives from the active Section hierarchy. Scope changes require HOD within Department or SUPER_ADMIN, impact preview and audit. No Problem → Group targeting in v1 (OWN-12.6).
 
-isPublic=true means **authenticated Student discovery in Practice Problems**, and only for PUBLISHED Problems whose College, ContentScope, ProblemSection (where relevant), academicBatch and membership rules match the Student. It does not grant anonymous internet access, cross-College sharing or an override of ContentScope. isPublic=false excludes the Problem from Practice discovery but an explicit Course/Lab/Assessment/Contest link may expose it to a participant who independently satisfies activity and Problem access. All routes use the same authorization policy.
+isPublic=true means **authenticated Student discovery in Practice Problems**, and only for PUBLISHED Problems whose College, ContentScope, ProblemSection (where relevant) and membership rules match the Student. It does not grant anonymous internet access, cross-College sharing or an override of ContentScope. isPublic=false excludes the Problem from Practice discovery but an explicit Course/Lab/Assessment/Contest link may expose it to a participant who independently satisfies activity and Problem access. All routes use the same authorization policy.
 
 ### 25.4 Lifecycle and visibility
 Problem uses DRAFT/PUBLISHED/ARCHIVED lifecycle (shared PublishStatus values). New Problems default to DRAFT.
@@ -1120,13 +1126,14 @@ Problem uses DRAFT/PUBLISHED/ARCHIVED lifecycle (shared PublishStatus values). N
 | PUBLISHED | Authorized scoped staff | In-scope Practice or explicitly assigned activity participants | Immutable published version; eligible submissions allowed |
 | ARCHIVED | Authorized staff | Existing history only | No discovery, new assignments or submissions |
 
-Allowed transitions: create→DRAFT; DRAFT→PUBLISHED; PUBLISHED→DRAFT (unpublish); DRAFT/PUBLISHED→ARCHIVED; ARCHIVED→DRAFT (restore). Only SUPER_ADMIN/HOD within scope. Restore does not auto-publish. Publish requires complete metadata, at least one valid TestCase, at least one allowed language, valid resource limits and valid SECTION_ONLY links. Archive is soft retirement; no hard delete. Existing history remains available under owning-module access policy.
+Allowed transitions: create→DRAFT; DRAFT→PUBLISHED; PUBLISHED→DRAFT (unpublish); DRAFT/PUBLISHED→ARCHIVED; ARCHIVED→DRAFT (restore). Only SUPER_ADMIN/HOD within scope. Restore does not auto-publish. Publish requires complete metadata, at least one valid visible TestCase (OWN-8.7), at least one allowed language, valid resource limits and valid SECTION_ONLY links. Archive is soft retirement; no hard delete. Existing history remains available under owning-module access policy. A DRAFT Problem may be attached to a Course but stays hidden from Students until published (OWN-8.9).
 
 ### 25.5 Language and resource-limit contract
-- allowedLanguages contains one or more stable canonical DEZOLVER language keys; Judge0 IDs/versions are mapped server-side by Module 6.
+- allowedLanguages contains one or more stable canonical DEZOLVER language keys from the Module 6-owned v1 list: C++, Java, JavaScript, Python (OWN-2.3); Judge0 IDs/versions are mapped server-side by Module 6.
 - Empty allowedLanguages does not mean unrestricted. DRAFT may be incomplete; publication requires at least one supported key.
-- Activity modules may narrow the allowed language set but cannot expand beyond Problem.allowedLanguages.
-- Suggested defaults: timeLimitMs = 2000 and memoryLimitMb = 256. Adopt configurable validation bounds of 100–60,000 ms and 8–512 MB, subject to stricter deployed Judge0/worker ceilings. Legacy values are reference only, not proof of target defaults.
+- No Lab- or Assessment-level language narrowing in v1 (OWN-9.5); no activity may expand beyond Problem.allowedLanguages.
+- Time: Problem base timeLimitMs, suggested default 2000 ms, minimum 100 ms. Effective time = base × per-language multiplier on the Module 6 language configuration (C++ ×1, Java ×2, JavaScript ×1, Python ×3), the same for all cases of a run, enforced by the Judge0 adapter and not Student-changeable (OWN-8.6). Bounds (OWN-12.9): the base time limit is at most 5 s (range 100–5000 ms); effective limit = MIN(base × multiplier, 15 s); Judge0 `MAX_CPU_TIME_LIMIT` is configured accordingly and each run's wall-time limit is at least its effective CPU limit and within Judge0 `MAX_WALL_TIME_LIMIT` (OWN-12.9). The earlier 60,000 ms upper bound is withdrawn. The 120-second processing deadline and 15-minute dispatch cap (OWN-8.2) are separate operational deadlines, not CPU time.
+- Memory: 256000 KB (250 MiB) per submission for all languages, no memory multipliers, compatible with Judge0 `MAX_MEMORY_LIMIT` (OWN-2.7, OWN-8.6). The earlier 8–512 MB configurable range is withdrawn. Units are written as MiB/KiB in this specification; Judge0 receives KB. Legacy values are reference only, not proof of target defaults.
 - Limits are captured in each published ProblemVersion. Edits do not rewrite queued or historical submissions.
 
 ### 25.6 TestCase authoring, ordering and visibility
@@ -1134,23 +1141,28 @@ Allowed transitions: create→DRAFT; DRAFT→PUBLISHED; PUBLISHED→DRAFT (unpub
 - isHidden=false is the visible/sample classification. isHidden=true is hidden evaluation material. Student payloads include visible sample input/output only; omit hidden inputs, expected outputs, identifiers, exact count and order metadata. Full hidden values are available only to authorized authoring staff and server-side evaluation.
 - Both visible and hidden cases are included in formal evaluation. Module 7 owns verdict aggregation, scoring, comparison and any score weights. Target TestCase has no weight field; no legacy weight is imported.
 - orderIndex is zero-based, non-negative, unique and contiguous within a ProblemVersion (0..N-1). Reorders are atomic. Stable TestCase IDs plus ProblemVersion are canonical; failed-case index is derived from pinned version order.
-- TestCase create/edit/remove/reorder and bulk import operate only on DRAFT revisions. Bulk import is transactional; partial success is not silently reported as complete. A Problem requires at least one TestCase to publish.
+- Draft TestCases are stored against the Problem (the Problem's draft TestCase set). Create/edit/remove/reorder and bulk import change only this draft set. Publishing copies the complete ordered set into the new immutable ProblemVersion; published cases are never modified or deleted; changes go through the draft and a new version (OWN-2.5).
+- Limits per ProblemVersion: ≤ 50 TestCases; input ≤ 1 MiB and expectedOutput ≤ 1 MiB per case; ≤ 10 MiB combined. The same limits apply to manual edit, publish and import (OWN-8.5). Judge0's output-file limit (`max_file_size` per submission, `MAX_MAX_FILE_SIZE` on the server) is configured to at least 1024 KB aligned to the exact 1 MiB byte limit (e.g. 2048 KB); oversized output is rejected safely and never silently truncated and treated as valid (OWN-12.10).
+- Bulk import is a ZIP of paired `.in`/`.out` files, fully validated (pairs, names, extensions, sizes, totals) before acceptance; it is transactional and partial success is not silently reported as complete (OWN-8.5).
+- Publishing requires at least one valid visible (isHidden=false) TestCase; hidden TestCases are optional (OWN-8.7).
 - Hidden-test content must not appear in Student API payloads, browser state, logs, errors, analytics or notification content. Student responses do not expose exact hidden TestCase count.
 
 ### 25.7 Reuse and activity access
 Problem IDs may be reused in same-College Courses, Labs, Assessments and Contests when each owning module authorizes the relationship and Problem audience permits it. No default cross-College sharing. Activity assignment does not change isPublic or ContentScope. Activity routes require both activity eligibility and Problem status/scope checks. GroupCourseProblem remains Module 10-owned; group-only association is not a CourseProblem.
 
+**Contest Problems (OWN-10.2):** a Problem used in a Contest is not exposed in any other activity (Practice, Course, Lab, Assessment) until the contest ends. Afterwards the HOD may publish it for Practice or other activities; the contest's pinned version is unaffected. This is backend-enforced; exceptions need a new Product Owner decision. Mechanism (OWN-12.7): contest Problems use immutable pinned ProblemVersions reachable only through the authorised contest until it is complete, enforced by backend APIs; afterwards the HOD may publish the same immutable version for Practice, and historical contest submissions keep their original version (OWN-12.7).
+
 ### 25.8 Versioning and historical result integrity
 - Every publish produces immutable ProblemVersion containing Problem statement/metadata/evaluation configuration and the complete ordered TestCase set, including hidden flags.
-- CodeSubmission is bound to the exact ProblemVersion at submission time. Module 7 evaluates that pinned version even when a new draft/current pointer exists.
-- Published version content is never edited in place. Change requires a new draft revision and publish transition. Active Course/Lab/Assessment/Contest references keep the version they selected; they change only through an explicit action by the owning module.
+- CodeSubmission is bound to the exact ProblemVersion at submission time; the client sends the version it loaded and Module 6 validates it (OWN-8.4). Module 7 evaluates that pinned version even when a new draft/current pointer exists.
+- Published version content is never edited in place. Change requires a new draft revision and publish transition. Practice and Course use the latest published ProblemVersion; Lab, Assessment and Contest use the version pinned by their owning module and change only through an explicit action by that module; republishing never changes a pinned activity (OWN-8.9). History and version references are preserved.
 - Old verdicts/scores are not recalculated automatically. Rejudge is a separate Module 7 operation, bound to an explicit version and audited. No implicit rejudge on Problem/TestCase edits.
 - Draft TestCases may be removed/reordered; published version snapshots remain preserved.
 
 ### 25.9 Search and submission visibility
-- Search is scope-first. Staff may search title/statement and filter difficulty, tags, language, status, College/Department/Section, academicBatch and isPublic.
+- Search is scope-first. Staff may search title/statement and filter difficulty, tags, language, status, College/Department/Section and isPublic (academicBatch dropped — OWN-7.5).
 - Students search only PUBLISHED Practice-eligible Problems or Problems in a currently authorized activity. Never expose hidden test data.
-- Default sort createdAt descending then stable Problem ID; page size 20 default, 100 max. Invalid filters/sort/page values are rejected.
+- Default sort createdAt descending then stable Problem ID; page size 20 default, choices 20/50/100, 100 max (OWN-7.14). Invalid filters/sort/page values are rejected.
 - Student sees own submissions only. HOD sees authorized Department records; Manager sees assigned Section; SUPER_ADMIN platform-wide. FINANCE_TEAM has no Problem submission access. Source code, raw stdout/stderr, compiler diagnostics and raw Judge0 artifacts remain Module 6 field-level permissions.
 
 ### 25.10 Notifications and audit
@@ -1165,37 +1177,39 @@ These fields/relations are not present in the reconstructed schema as fetched. T
 ### 26.1 Problem
 - Add Problem.status using shared PublishStatus, NOT NULL DEFAULT DRAFT.
 - Add publishedAt timestamp and currentPublishedVersionId reference.
-- Keep College and owning Department required, including GLOBAL records.
+- Keep College and owning Department required. The `GLOBAL` ContentScope value is not accepted for Problems in v1 (OWN-3.6).
+- Do not carry academicBatch into the target Problem or ProblemVersion (OWN-7.5).
+- Draft TestCase rows belong to the Problem (problemId) as its draft working set (OWN-2.5).
 - Keep existing isPublic, scope, content and resource fields.
 
 ### 26.2 ProblemSection
-Add ProblemSection(problemId, sectionId, createdAt), with unique(problemId, sectionId). Required for SECTION_ONLY audiences; validate Section belongs to owning College and Department. Global/Department-wide scope is derived from hierarchy and need not materialize one link per Section in v1.
+Add ProblemSection(problemId, sectionId, createdAt), with unique(problemId, sectionId). Required for SECTION_ONLY audiences (one or more Sections of the owning College — OWN-3.6); validate Section belongs to owning College and Department. Department-wide scope is derived from hierarchy and need not materialize one link per Section in v1.
 
 ### 26.3 ProblemVersion
 Add immutable version entity or equivalent immutable snapshot:
-- id, problemId, versionNumber, publishedAt, title, statement, difficulty, tags, academicBatch, scope, isPublic, allowedLanguages, timeLimitMs, memoryLimitMb, createdAt, createdById.
-- Version-owned TestCase snapshot rows with stable testCaseId, input, expectedOutput, isHidden, orderIndex.
+- id, problemId, versionNumber, publishedAt, title, statement, difficulty, tags, scope, isPublic, allowedLanguages, timeLimitMs, memoryLimitMb, createdAt, createdById.
+- Version-owned TestCase rows copied from the Problem's draft TestCase set at publish (OWN-2.5), with stable testCaseId, input, expectedOutput, isHidden, orderIndex.
 - Unique(problemId, versionNumber); unique(problemVersionId, orderIndex); immutable after publish.
 - Problem.currentPublishedVersionId points to latest published version; older versions remain addressable by existing submissions/activity bindings.
 
 ### 26.4 CodeSubmission and activity binding
 - Add CodeSubmission.problemVersionId or equivalent FK to immutable ProblemVersion.
-- Modules 4/8/9/10/11 bind their activity Problem relation to selected published ProblemVersion. Latest pointer must not mutate active attempt content.
+- Lab, Assessment and Contest relations (Modules 8/9/11) bind to a selected published ProblemVersion; Practice and Course resolve the latest published version (OWN-8.9). The latest pointer must not mutate a pinned activity or an in-flight submission.
 - Module 7 consumes immutable snapshot and correlates results by TestCase ID/version.
 
 ### 26.5 Language and limit configuration
-A platform language catalogue/identifier map is required in Module 6. Deployment-specific maximum time/memory ceilings are configuration, not free-form client values. Activity modules may narrow but not expand Problem configuration.
+The v1 language list (C++, Java, JavaScript, Python), per-language time multipliers and starter-code templates are owned by Module 6's language configuration (OWN-2.3, OWN-8.6, OWN-8.8). Deployment-specific maximum time/memory ceilings are configuration, not free-form client values. No Lab/Assessment narrowing in v1 (OWN-9.5); no activity may expand Problem configuration.
 
 ## 27. Engineering implementation gates (not product decisions)
 1. Add Problem.status/publishedAt/currentPublishedVersionId and migrate existing records to a safe initial status; review per-row, do not assume all existing Problems are published.
-2. Add ProblemSection and scope resolver for SECTION_ONLY, DEPT_WIDE and College-bounded GLOBAL; integrate Module 2 active Section/membership authority.
-3. Add immutable ProblemVersion/TestCase snapshot persistence and CodeSubmission version reference; settle version FK placement in activity association models.
-4. Update canonical RBAC/page/API matrices for Finance denial, Manager SECTION_ONLY Create/Update only, HOD Department scope and SUPER_ADMIN GLOBAL authority.
-5. Align canonical language keys/Judge0 mapping with Module 6; confirm deployment ceilings and TestCase size/count limits.
+2. Add ProblemSection and scope resolver for SECTION_ONLY and DEPT_WIDE (no GLOBAL — OWN-3.6); integrate Module 2 active Section/membership authority.
+3. Store draft TestCases against the Problem and copy them into immutable ProblemVersion TestCase rows at publish (OWN-2.5); add CodeSubmission version reference; settle version FK placement in activity association models.
+4. Update canonical RBAC/page/API matrices for Finance denial, Manager SECTION_ONLY Create/Update only, HOD Department scope (no GLOBAL authority — OWN-3.6).
+5. Align canonical language keys/Judge0 mapping with Module 6; apply the OWN-8.5 TestCase limits, the OWN-12.9 time bounds and the OWN-12.10 Judge0 output-file setting.
 6. Implement safe Markdown rendering and Student response allowlists; verify hidden fields cannot leak through direct ID/search/errors/logs/client state.
 7. Integrate Module 7 evaluation against pinned versions/stable TestCase IDs/order; no automatic rejudge.
 8. Integrate activity version selection with Modules 4/8/9/10/11; preserve history on archive and relationship removal.
 9. Integrate Module 13 notifications, Module 15 audit, Module 17 transitions and Module 18 concurrency/retry.
-10. Execute 200 QA cases, security review, migration backfill validation and release sign-off.
+10. Execute 208 QA cases, security review, migration backfill validation and release sign-off.
 
 **Legacy boundary:** legacy Module 05 documentation describes a platform-wide catalog, separate content schema, slug/Markdown-specific columns, isSample and weight TestCase fields, old resource defaults/ranges, publish requiring a TestCase, and no update/delete endpoints. These are historical observations only. The target schema uses College/Department ownership, isPublic, ContentScope, isHidden and orderIndex; no legacy field/API contract is silently imported.

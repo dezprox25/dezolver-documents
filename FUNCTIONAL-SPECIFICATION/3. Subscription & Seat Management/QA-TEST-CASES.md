@@ -2,8 +2,8 @@
 ## Detailed QA Test Cases
 
 **Document ID:** DEZ-SUB-QA-003  
-**Version:** 0.2 — Adopted SaaS subscription and seat baseline  
-**Status:** Aligned to adopted SUB-D01–SUB-D40; engineering prerequisites and execution evidence pending  
+**Version:** 0.3 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.2, OWN-7.1, OWN-7.2, OWN-12.5)  
+**Status:** Aligned to adopted SUB-D01–SUB-D42; engineering prerequisites and execution evidence pending  
 **Specification:** [Module 3 README](./README.md)
 
 | Test ID | Scenario | Preconditions / data | Steps | Expected result | Trace |
@@ -75,14 +75,14 @@
 | SUB-QA-065 | View College/Subscription seat values | Plan and subscription seats exist | Open seat panel | Show included seats, purchased capacity, College used/total and Department allocations/usage/unallocated seats. | SUB-F014; ADOPTED-DECISIONS.md |
 | SUB-QA-066 | Seat counter reconciliation | Ledger and counters intentionally differ | Run reconciliation | Detect mismatch and reconcile from auditable seat ledger. | SUB-F014; ADOPTED-DECISIONS.md |
 | SUB-QA-067 | Finance Team seat view scope | College A/B | Query seats | Only assigned College data | SUB-F014 |
-| SUB-QA-068 | Multiple subscription seat totals | Multiple subscriptions allowed/disallowed decision | View aggregate | Result follows approved canonical capacity model | SUB-F014; ADOPTED-DECISIONS.md |
-| SUB-QA-069 | Allocate Department seats | Finance assigned College; free capacity exists | Set Department allocation | Save within College capacity; remainder stays unallocated at College level. | SUB-F015; ADOPTED-DECISIONS.md |
+| SUB-QA-068 | Multiple subscription seat totals | College has one current and several historical subscriptions | View aggregate | Capacity equals the current effective subscription's purchasedSeats only; historical subscriptions add nothing (SUB-D05/D20) | SUB-F014; ADOPTED-DECISIONS.md |
+| SUB-QA-069 | Allocate Department seats | Finance assigned College; free capacity exists | Set Department allocation | Save as an optional cap within College capacity; remainder stays unallocated at College level (SUB-D21, amended by OWN-7.1). | SUB-F015; ADOPTED-DECISIONS.md |
 | SUB-QA-070 | Allocate above College capacity | Requested allocation exceeds College total | Submit allocation | Reject; Department allocation sum cannot exceed College capacity. | SUB-F015; ADOPTED-DECISIONS.md |
 | SUB-QA-071 | Reduce allocation below current usage | Department usage exceeds proposed allocation | Reduce allocation | Reject; no student is silently removed or moved. | SUB-F015; ADOPTED-DECISIONS.md |
 | SUB-QA-072 | Finance/HOD allocation permission | Finance and HOD assigned Department | Finance updates; HOD attempts update | Finance may allocate within College; HOD has read-only Department seat summary. | SUB-F015; ADOPTED-DECISIONS.md |
-| SUB-QA-073 | Seat usage event increments | Student membership pending then active | Activate membership | Consume one College seat and one Department used seat when membership becomes ACTIVE. | SUB-F016; ADOPTED-DECISIONS.md |
+| SUB-QA-073 | Seat usage event increments | Student invited (reservation held) then activated | Activate membership | Reservation converts to one consumed College seat and one Department used seat when the membership becomes ACTIVE; nothing is counted twice. | SUB-F016; ADOPTED-DECISIONS.md |
 | SUB-QA-074 | Duplicate seat usage event | Same activation event replayed | Process twice | One active User+College seat assignment only; no double count. | SUB-F016; ADOPTED-DECISIONS.md |
-| SUB-QA-075 | User/Student deactivation seat release | Active Student has seat assignment | Deactivate/archive membership | Release seat exactly once; preserve ledger history. | SUB-F016; ADOPTED-DECISIONS.md |
+| SUB-QA-075 | User/Student deactivation seat release | Active Student has seat assignment | Deactivate, archive, or end (ENDED) the membership; repeat the event | Release seat exactly once; preserve ledger history. | SUB-F016; ADOPTED-DECISIONS.md |
 | SUB-QA-076 | Student transfers Department/College | Active seat assignment exists | Transfer within and across Colleges | Same-College transfer moves Department usage only; cross-College transfer consumes destination and releases source transactionally. | SUB-F016; ADOPTED-DECISIONS.md |
 | SUB-QA-077 | Concurrent seat usage | Multiple activations at capacity boundary | Process in parallel | Transaction/locking prevents usedSeats exceeding capacity or Department allocation. | SUB-F016; ADOPTED-DECISIONS.md |
 | SUB-QA-078 | Reconciliation detects seat drift | Counter mismatch | Run reconciliation | Drift detected; correction follows approved policy | SUB-F016 |
@@ -121,7 +121,7 @@
 | SUB-QA-111 | GRACE_PERIOD entitlement | Subscription in grace | Use existing feature; attempt new seat/expansion | Existing entitlements remain; deny new seat activation/add-ons/feature expansion. | SUB-F023; ADOPTED-DECISIONS.md |
 | SUB-QA-112 | SUSPENDED subscription entitlement | Subscription SUSPENDED | Request academic feature and billing portal | Block paid academic features; retain limited Finance billing settlement/support. | SUB-F023; ADOPTED-DECISIONS.md |
 | SUB-QA-113 | CANCELLED subscription entitlement | Subscription CANCELLED at effective time | Request feature/history | Block paid academic features; retain authorized financial history. | SUB-F023; ADOPTED-DECISIONS.md |
-| SUB-QA-114 | Seat limit enforcement | College/Department at capacity | Activate another Student; attempt override | Block normal activation; only reasoned audited SUPER_ADMIN override; existing students remain active. | SUB-F023; ADOPTED-DECISIONS.md |
+| SUB-QA-114 | Seat limit enforcement | College capacity, or an explicit Department allocation, is full counting active seats plus pending reservations | Invite another Student; attempt override | Block the invitation (capacity is checked at invitation time); only a reasoned audited SUPER_ADMIN override; existing Students and valid invitations remain. | SUB-F023; ADOPTED-DECISIONS.md |
 | SUB-QA-115 | Audit subscription change | Plan/subscription term or status changes | Perform action | Record actor, College, target, changed fields, effective time and reason per Module 15. | SUB-F024; ADOPTED-DECISIONS.md |
 | SUB-QA-116 | Audit payment/refund action | Payment/refund operation | Process action | Audit initiation/confirmation/refund amount/reason without credential secrets. | SUB-F024; ADOPTED-DECISIONS.md |
 | SUB-QA-117 | Audit write failure | Audit service unavailable; critical financial event | Execute action | Preserve financial operation and ensure durable audit retry/outbox recovery per Module 18; surface operational failure. | SUB-F024; ADOPTED-DECISIONS.md |
@@ -146,9 +146,20 @@
 | SUB-QA-131 | Public storage URL cannot bypass invoice scope | Invoice PDF exists; foreign College user has raw URL | Attempt direct access | Storage remains private; require authorized short-lived signed URL and same-College check. | SUB-F018; ADOPTED-DECISIONS.md |
 | SUB-QA-132 | Disabled Plan remains visible in history | Historical subscription uses deactivated Plan | Open catalogue and subscription history | Disabled Plan cannot be newly purchased; historical contract shows exact accepted version/terms. | SUB-F001/F003; ADOPTED-DECISIONS.md |
 
+## DEMO/TRIAL entitlement and seat reservation tests (added 2026-11-16)
+
+| Test ID | Scenario | Preconditions / data | Steps | Expected result | Trace |
+|---|---|---|---|---|---|
+| SUB-QA-133 | SUPER_ADMIN activates DEMO entitlement | New College; no subscription, invoice or payment | SUPER_ADMIN activates DEMO with seat limit 50 and a duration; FINANCE_TEAM attempts the same | DEMO active without payment; College capacity = 50 for the configured duration; activation audited (fail-closed); FINANCE_TEAM attempt denied | SUB-F004/F023; SUB-D41 (OWN-2.2) |
+| SUB-QA-134 | TRIAL after DEMO | College on DEMO | SUPER_ADMIN activates a 30-day TRIAL | TRIAL active and time-limited; no invoice or payment required | SUB-F004; SUB-D41 (OWN-2.2) |
+| SUB-QA-135 | Conversion to paid preserves data | College on TRIAL with Departments, Sections, Students and work | Finance selects a Plan → invoice → verified payment → seat allocation | Paid subscription ACTIVE; all College data and configuration preserved; no Student deactivated by the conversion | SUB-F004; SUB-D11/D41 (OWN-2.2) |
+| SUB-QA-136 | No Department allocation set | College capacity 10; Department A has no explicit allocation | Invite and activate a Student in Department A | Allowed against College capacity; Department A used seats tracked | SUB-F016; ADOPTED-DECISIONS.md; SUB-D21 (OWN-7.1) |
+| SUB-QA-137 | Invitation-time check counts reservations | College capacity 2: 1 active Student, 1 pending invitation | Invite a third Student | Rejected (active + reserved = capacity); reservations are not shown in usedSeats | SUB-F016; ADOPTED-DECISIONS.md; SUB-D24/D42 (OWN-7.2) |
+| SUB-QA-138 | Reservation release | Pending invitations that expire (7 days), are cancelled, and are revoked | Process each; replay each event | Each reservation released exactly once; capacity available again | SUB-F016; ADOPTED-DECISIONS.md; SUB-D42 (OWN-7.2) |
+| SUB-QA-139 | Suspension, reactivation and capacity change | Active Student at full capacity | Suspend, reactivate, then SUPER_ADMIN lowers capacity / Finance attempts allocation below active usage | Seat kept while suspended; reactivation consumes no extra seat; capacity change deactivates no Student and revokes no valid invitation; allocation below active usage rejected | SUB-F016; ADOPTED-DECISIONS.md; SUB-D19/D21/D24 (OWN-7.1/7.2) |
+| SUB-QA-140 | Concurrent invitations at the boundary | One free seat; two HODs invite simultaneously | Submit both invitations in parallel | Exactly one succeeds; the other is rejected; no over-reservation | SUB-F016; ADOPTED-DECISIONS.md; SUB-D40/D42 (OWN-7.2) |
+| SUB-QA-141 | Finance sees no Student-level data | FINANCE_TEAM of College A | Open seat panel; request Student list/detail behind the counts | College-level allocation/utilisation shown; Student-level detail denied | SUB-F014/F022; OWN-12.5 |
+
 ## QA execution note
 
-Cases blocked by open pricing, permission, lifecycle, gateway, seat-counting, or audit decisions must be marked blocked until the relevant decision is approved. The test suite does not select an option for the product owner.
-
-
-SUB-D01–SUB-D40 are adopted; tests are no longer blocked waiting for product pricing decisions. Block a test only when its required schema migration, canonical RBAC change, gateway configuration or dependent-module contract is not implemented. QA execution and sign-off have not yet occurred. Decision references in the Trace column point to the current function IDs and the adopted decision register; obsolete pre-adoption SUB-D numbering has been removed.
+SUB-D01–SUB-D42 are adopted; tests are no longer blocked waiting for product pricing decisions. Block a test only when its required schema migration, canonical RBAC change, gateway configuration or dependent-module contract is not implemented. QA execution and sign-off have not yet occurred. Decision references in the Trace column point to the current function IDs and the adopted decision register; obsolete pre-adoption SUB-D numbering has been removed.

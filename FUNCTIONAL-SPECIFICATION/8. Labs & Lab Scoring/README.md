@@ -2,11 +2,11 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.1 — Module 15 AUD-D06 audit metadata cross-reference aligned  
-**Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D38); engineering and QA execution pending  
+**Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D39; amended 2026-11-16); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Labs  
 **Related modules:** Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Groups, Assessments, Notifications, Audit Logging
 
-> **Adopted target baseline:** Source findings and legacy audit observations remain traceable. All 38 Module 8 decisions are now adopted. Sections 37–42 and ADOPTED-DECISIONS.md are normative and supersede earlier recommendation/TBD annotations. Engineering implementation and QA execution remain pending.
+> **Adopted target baseline:** Source findings and legacy audit observations remain traceable. All 39 Module 8 decisions are now adopted (LAB-D39 added and several amended 2026-11-16). Sections 37–42 and ADOPTED-DECISIONS.md are normative and supersede earlier recommendation/TBD annotations. Engineering implementation and QA execution remain pending.
 
 ---
 
@@ -573,7 +573,7 @@ These are proposed criteria for review.
 
 ## 20. Adopted Module 8 product defaults
 
-All product, architecture and security questions from the original draft are resolved by LAB-D01–LAB-D38. The complete register is in ADOPTED-DECISIONS.md.
+All product, architecture and security questions from the original draft are resolved by LAB-D01–LAB-D39 (amended by the [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md): OWN-2.9, OWN-8.3, OWN-9.5, OWN-9.6, OWN-12.11, OWN-12.12). The complete register is in ADOPTED-DECISIONS.md.
 
 | Area | Adopted v1 target |
 |---|---|
@@ -641,7 +641,7 @@ Remaining work is engineering: schema migration, server-side RBAC/scope checks, 
 | AUDIT—LEGACY | Forensic report referenced in the existing Module 8 draft, outside the six primary source files | Kept separate; does not establish target behavior |
 | DERIVED | Required to apply source constraints securely/consistently | Server-side scope checks, ownership checks, hidden-test protection |
 | RECOMMENDATION | Suggested target behavior | Not approved |
-| TBD / OPEN DECISION | Source omission/conflict | Carry forward to later cross-module review |
+| TBD / OPEN DECISION (historical label) | Source omission/conflict at drafting time | Resolved by LAB-D01–LAB-D39; Sections 37–42 are normative |
 
 ### 23.1 Source coverage and discrepancies
 
@@ -681,7 +681,7 @@ These are page/entity associations, not proof of exact routes, UI controls, APIs
 | GroupLab | Group ↔ LabAssignment junction | Schema |
 | Lab scope | ContentScope: DEPT_WIDE, SECTION_ONLY, GLOBAL | Schema |
 | PublishStatus | DRAFT, PUBLISHED, ARCHIVED | Schema enum; LabAssignment does not list a status field |
-| Student eligibility | Permitted Course/Section/Group/academic relationship plus RBAC | Derived; precedence TBD |
+| Student eligibility | Permitted Course/Section/Group/academic relationship plus RBAC | Adopted precedence LAB-D14 |
 | Lab score | LabSubmission.score, decimal(5,2) | Schema |
 | Lab feedback | LabSubmission.feedback, text | Schema |
 | Attempt | CodeSubmission/LabSubmission occurrence; no attempt number or limit field shown | Schema gap |
@@ -698,7 +698,7 @@ These are page/entity associations, not proof of exact routes, UI controls, APIs
 | MANAGER | Full CRUD* | V/C/U* | Full CRUD* | Assigned College + Department + assigned Section/permitted Group |
 | STUDENT | View/Submit | V/SUBMIT | V/SUBMIT | Own records + permitted academic resources |
 
-**Conflict:** the broad role/module matrix grants Manager Full CRUD* for Labs; the page and API matrices show V/C/U* (no explicit Delete). Do not silently grant Delete. Decision LAB-D06 remains open.
+**Conflict:** the broad role/module matrix grants Manager Full CRUD* for Labs; the page and API matrices show V/C/U* (no explicit Delete). Do not silently grant Delete. Resolved by LAB-D06: Manager has no Delete, and no role has a hard-delete API.
 
 ### 25.2 Authorization requirements
 
@@ -708,7 +708,7 @@ These are page/entity associations, not proof of exact routes, UI controls, APIs
 4. Student-owned LabSubmission/result access is restricted to the authenticated Student.
 5. Backend must validate role, permission, scope and ownership for every protected operation; UI visibility is not security.
 6. Student eligibility must be checked server-side for list, detail and submit operations.
-7. Finance Team has View in the RBAC source; exact Lab content, student submission, score and feedback visibility remains unresolved.
+7. Finance Team has View in the RBAC source; resolved by LAB-D36: College-scoped metadata-only View, no Student-level data.
 8. “Lab Staff” appears in page mapping, but Faculty/Lab Staff is not one of the five roles in the RBAC role list. Do not create a new role implicitly.
 
 ### 25.3 Action-level access
@@ -718,15 +718,15 @@ These are page/entity associations, not proof of exact routes, UI controls, APIs
 | Staff Lab list | View | College/Department/Section/Group |
 | Create Lab | Create | Course and Problem within staff scope |
 | Edit Lab | Update | Existing Lab and relations within scope |
-| Delete Lab | Delete only if permission resolved | Manager Delete discrepancy |
-| Publish/archive | Update/lifecycle action | Scoped Lab; exact lifecycle permission TBD |
+| Delete Lab | No hard-delete API; archive only (LAB-D06/D11) | Manager has no Delete |
+| Publish/archive | Update/lifecycle action | HOD/SUPER_ADMIN only (LAB-D11) |
 | Assign Group | Create/update relation | Group within staff scope |
 | Student My Labs/detail | View | Course/Section/Group eligibility |
 | Student submit | Submit/Create | Student identity + permitted Lab/Problem |
 | Student result/feedback | View own | LabSubmission.studentId = authenticated Student |
 | Staff review | View | HOD/Manager authorized academic scope |
 | Manual grade override | Explicit grading permission | Not granted explicitly by source RBAC |
-| Rejudge | Module 6/7 permission | Scoped submission; target permission TBD |
+| Rejudge | Module 6/7 permission | SUPER_ADMIN only, reason required (LAB-D20) |
 
 ## 26. Pages and entry points
 
@@ -763,17 +763,17 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-F013 | Staff review Lab submissions | HOD/Manager | Student Performance/Courses & Labs | Read | Mapping/RBAC |
 | LAB-F014 | Record/display feedback | Staff/Student | Result review | Update/read | Schema feedback field |
 | LAB-F015 | Manual score adjustment | Authorized staff | Grading view | Update | Recommendation only |
-| LAB-F016 | Enforce dueDate/late policy | System/Student | Submit | Validation/workflow | dueDate source; policy TBD |
+| LAB-F016 | Enforce dueDate/late policy | System/Student | Submit | Validation/workflow | Adopted (LAB-D09/D29–D31) |
 | LAB-F017 | Resolve Course/Section/Group eligibility | System | List/detail/submit | Authorization | Schema/RBAC |
-| LAB-F018 | Track Lab progress/completion | Student/staff/system | Dashboard/My Labs | Read/update | Page mapping; completion TBD |
-| LAB-F019 | Rejudge/re-evaluate and update score | Staff/system | Rerun | Workflow | Modules 6/7; Lab policy TBD |
+| LAB-F018 | Track Lab progress/completion | Student/staff/system | Dashboard/My Labs | Read/update | Adopted (LAB-D17/D33) |
+| LAB-F019 | Rejudge/re-evaluate and update score | Staff/system | Rerun | Workflow | Adopted (LAB-D20/D21) |
 | LAB-F020 | Preserve history and integrate audit/events | System | Lifecycle/submission/grading | System | Modules 13/15 |
 
 ## 28. Detailed function specifications
 
 ### LAB-F001 — List and filter Labs for staff
 
-**Requirement status:** SOURCE—PAGE MAPPING + SOURCE—RBAC. **Specification status:** Ready for review; UI details TBD. **Priority:** TBD.
+**Requirement status:** SOURCE—PAGE MAPPING + SOURCE—RBAC. **Specification status:** Adopted (LAB-D01); exact UI copy/layout is UX detail (LAB-D38). **Priority:** set by build planning.
 
 **Purpose/outcome:** Display Lab assignments within the authenticated staff member’s academic scope.
 
@@ -783,7 +783,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Preconditions/entry:** Authenticated account with View permission; HOD/Manager Courses & Labs page. Page Mapping lists related Course, LabAssignment, LabSubmission, CodeSubmission, Problem and enrollment/group entities.
 
-**UI behavior:** Display scoped Labs. Exact columns, search, sort, filters, pagination, empty/loading/error states and UI labels are not defined by source (TBD). Do not expose student result data in list rows unless authorized.
+**UI behavior:** Display scoped Labs. Exact columns, search, sort, filters, pagination, empty/loading/error states and UI labels are not defined by source; adopted columns/filters/sort/page size are in LAB-D01 (page size per OWN-7.14). Do not expose student result data in list rows unless authorized.
 
 **Inputs:** authenticated identity; system-derived scope; optional query/filter/sort/page parameters (not source-defined).
 
@@ -793,23 +793,23 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Backend/data:** Read LabAssignment and related entities; no mutation. Page mapping is not API specification.
 
-**Success/failure/edge:** Scoped list; empty list is a normal state. Out-of-scope filter must not reveal record existence. Missing scope context → deny or safe empty result (TBD). Large lists/pagination TBD.
+**Success/failure/edge:** Scoped list; empty list is a normal state. Out-of-scope filter must not reveal record existence. Missing scope context → deny without existence leak. Pagination per LAB-D01/OWN-7.14 (default 20; maximum 100).
 
 **Audit/privacy:** Read audit requirements belong to Module 15. Student/private results must not leak.
 
 **Acceptance:** HOD/Manager only see scoped Labs; Finance Team only approved view; Students cannot use staff page. **QA:** LAB-QA-001–006.
 
-**Unresolved:** LAB-D01, D06, D36.
+**Decisions (adopted; see Sections 37–42):** LAB-D01, D06, D36.
 
 ### LAB-F002 — Create LabAssignment
 
-**Requirement status:** SOURCE—SCHEMA + SOURCE—RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + SOURCE—RBAC. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose/outcome:** Create LabAssignment linked to a Course and Problem.
 
 **Actors/permissions:** SUPER_ADMIN Full CRUD; HOD Full CRUD within College/Department; Manager scoped Create/Update in page/API matrices (role matrix also says Full CRUD*); Finance View; Student no create.
 
-**Preconditions/entry:** Authenticated actor with Create permission; Courses & Labs create action (exact UI control TBD); valid Course and Problem in scope.
+**Preconditions/entry:** Authenticated actor with Create permission; Courses & Labs create action (exact UI control is UX detail — LAB-D38); valid Course and Problem in scope.
 
 **UI/inputs:**
 
@@ -817,39 +817,39 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 |---|---|---|---|
 | courseId | varchar | Required relation | Existing Course in scope |
 | problemId | varchar | Required relation | Existing Problem in scope |
-| title | varchar(255) | Requiredness not explicitly specified | Max length 255 |
-| description | text | Nullable/requiredness TBD | Text limits TBD |
-| scope | ContentScope | Requiredness TBD | DEPT_WIDE / SECTION_ONLY / GLOBAL |
-| maxScore | int | Score configuration | Range/positive requirement TBD |
-| dueDate | timestamp | Nullable status TBD | Timezone/late semantics TBD |
+| title | varchar(255) | Required (LAB-D02) | Trimmed, 3–255 characters |
+| description | text | Optional (LAB-D02) | Plain text, ≤ 10,000 characters (OWN-9.6) |
+| scope | ContentScope | Required (LAB-D32) | DEPT_WIDE / SECTION_ONLY / GLOBAL per LAB-D32 |
+| maxScore | int | Required (LAB-D04) | Positive integer ≤ 1,000 (OWN-9.6) |
+| dueDate | timestamp | Optional (LAB-D09) | UTC, inclusive; late policy per LAB-D09/D29 |
 | id/createdAt/updatedAt | System | System-generated | Not user-editable |
-| Group assignment | GroupLab relation | Optionality TBD | Separate/inline workflow TBD |
+| Group assignment | GroupLab relation | Optional (LAB-D05) | GroupLab writes owned by Module 10 |
 
 **Main flow:** Open create form → select Course and Problem → enter fields → submit → server validates permission/scope/relations/enum/types → persist LabAssignment → create GroupLab links if selected and valid → show saved Lab.
 
 **Rules:** LAB-R04–R06. Do not assume multi-Problem Labs: schema has one problemId. Do not assume group assignment is mandatory.
 
-**Validation:** LAB-V002–V007. Invalid relation/scope/length/date must block save. maxScore range remains TBD; do not silently clamp.
+**Validation:** LAB-V002–V007. Invalid relation/scope/length/date must block save. maxScore is a positive integer ≤ 1,000 (LAB-D04, OWN-9.6); do not silently clamp.
 
 **Backend/data:** Create schema fields exactly: id, courseId, problemId, title, description, scope, maxScore, dueDate, createdAt, updatedAt. Creator/status/publishedAt/late-policy fields are not listed in LabAssignment schema.
 
-**Success/failure/edge:** Success creates record. Cross-scope relation denied. Duplicate request/idempotency policy TBD. Course/Problem state changing during save must be revalidated. Group link failure after create requires transaction/reconciliation policy.
+**Success/failure/edge:** Success creates record. Cross-scope relation denied. Duplicate requests must not create duplicate Labs (idempotent handling per Module 18). Course/Problem state changing during save must be revalidated. Group link failure after create requires transaction/reconciliation policy.
 
 **Audit/privacy:** Module 15 audit policy; Course schema has createdById but LabAssignment does not.
 
 **Acceptance:** valid scoped record saved; invalid Course/Problem/scope denied; server-side validation; no unsupported fields assumed. **QA:** LAB-QA-007–015.
 
-**Unresolved:** LAB-D02–D05, D07, D10, D24.
+**Decisions (adopted; see Sections 37–42):** LAB-D02–D05, D07, D10, D24.
 
 ### LAB-F003 — Edit LabAssignment
 
-**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Update permitted Lab fields without corrupting prior submissions/results.
 
 **Permissions/preconditions:** Update permission and scope to Lab/Course/Problem. Entry from scoped Lab detail/edit. Student/Finance Team cannot update.
 
-**UI/inputs:** Existing source fields courseId, problemId, title, description, scope, maxScore, dueDate. Whether Course/Problem are immutable after submission is TBD. id/createdAt immutable; updatedAt changes after successful update.
+**UI/inputs:** Existing source fields courseId, problemId, title, description, scope, maxScore, dueDate. Published changes create a new LabAssignmentRevision (LAB-D12). id/createdAt immutable; updatedAt changes after successful update.
 
 **Main flow:** Load scoped Lab → display existing values → actor edits → server validates changes and relation scope → check dependent submissions → apply approved edit policy → update updatedAt → show result.
 
@@ -865,51 +865,51 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** authorized staff update only scoped Lab; invalid edits rejected; historic submissions preserved. **QA:** LAB-QA-016–023.
 
-**Unresolved:** LAB-D06, D08, D11–D13.
+**Decisions (adopted; see Sections 37–42):** LAB-D06, D08, D11–D13.
 
 ### LAB-F004 — Publish/archive Lab
 
-**Requirement status:** SOURCE—SCHEMA enum; operation details TBD.
+**Requirement status:** SOURCE—SCHEMA enum; operation details adopted (LAB-D10/D11).
 
 **Purpose:** Control availability through Draft/Published/Archived concepts.
 
-**Permissions/preconditions:** Scoped staff lifecycle permission; Student cannot change lifecycle. Exact action permission TBD.
+**Permissions/preconditions:** Scoped staff lifecycle permission; Student cannot change lifecycle. HOD/SUPER_ADMIN only (LAB-D11).
 
 **Inputs:** Lab ID, requested lifecycle value; enum source is DRAFT/PUBLISHED/ARCHIVED. LabAssignment does not list a status field, while Course has status: PublishStatus.
 
 **Main flow:** Actor requests lifecycle action → backend checks role/scope → validate current lifecycle and dependencies → validate requested enum/transition → persist in approved target model → update visibility/submit eligibility.
 
-**Rules:** LAB-R09–R11. “Closed” is not a source enum; it remains recommendation only. Archive does not mean delete submission history.
+**Rules:** LAB-R09–R11. “Closed” is not a source enum; it is adopted as an operational state extension (LAB-D10). Archive does not mean delete submission history.
 
-**Validation:** LAB-V011–V013. Invalid status/unauthorized Student action denied; publishing incomplete Lab behavior TBD.
+**Validation:** LAB-V011–V013. Invalid status/unauthorized Student action denied; publishing an incomplete Lab is blocked (Section 42).
 
 **Backend/data:** Status field/location must be confirmed; do not assume it exists on LabAssignment.
 
-**Success/failure/edge:** Publish, unpublish, archive, reopen, delete, archive after grading, and active submission behavior remain TBD.
+**Success/failure/edge:** Publish, close, reopen, archive and restore follow LAB-D10/D11 (Section 38); no hard delete; history preserved.
 
 **Audit/privacy:** Lifecycle change event to Module 15; notifications to Module 13 if approved.
 
 **Acceptance:** only authorized lifecycle change; enum enforced; historical submissions retained per policy. **QA:** LAB-QA-024–030.
 
-**Unresolved:** LAB-D10, D11; Module 17.
+**Decisions (adopted; see Sections 37–42):** LAB-D10, D11; Module 17.
 
 ### LAB-F005 — Configure Lab scope and GroupLab assignment
 
-**Requirement status:** SOURCE—SCHEMA + BUSINESS FLOW. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + BUSINESS FLOW. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Associate a Lab with a Group through GroupLab and enforce ContentScope.
 
 **Actors/permissions:** HOD/Manager scoped create/update; Super Admin global; Student cannot change assignment. Both Lab and Group must be within actor scope.
 
-**Preconditions/entry:** Existing LabAssignment and Group; entry from Lab configuration or Groups page (exact UI TBD).
+**Preconditions/entry:** Existing LabAssignment and Group; entry from Lab configuration or Groups page (exact UI is UX detail — LAB-D38).
 
-**Inputs:** LabAssignment ID; Group ID(s); scope enum; system createdAt. Number of groups/required assignment TBD.
+**Inputs:** LabAssignment ID; Group ID(s); scope enum; system createdAt. Group assignment is optional and may reference multiple Groups (LAB-D05).
 
 **Main flow:** Load Lab and permitted Groups → actor selects target(s) → server checks College/Department/Section/Group scope → create/remove GroupLab relation → recalculate eligibility under approved membership policy.
 
 **Rules:** LAB-R12/R13. GroupLab is assignment relation, not evidence of shared group submission or score ownership.
 
-**Validation:** LAB-V014–V016. Foreign Group denied; duplicate relation behavior TBD; Group/Lab scope mismatch rejected or exception decision.
+**Validation:** LAB-V014–V016. Foreign Group denied; duplicate GroupLab rows are not created (unique relation; Module 10 owns writes); Group/Lab scope mismatch rejected or exception decision.
 
 **Backend/data:** GroupLab fields groupId, labAssignmentId, createdAt. No unique constraint shown.
 
@@ -919,11 +919,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** valid scoped links; membership is checked separately; no automatic collaborative grading. **QA:** LAB-QA-031–038.
 
-**Unresolved:** LAB-D05, D14–D16; Module 10.
+**Decisions (adopted; see Sections 37–42):** LAB-D05, D14–D16; Module 10.
 
 ### LAB-F006 — List eligible Labs for Student
 
-**Requirement status:** SOURCE—PAGE MAPPING + RBAC. **Specification status:** Ready for review; eligibility precedence TBD.
+**Requirement status:** SOURCE—PAGE MAPPING + RBAC. **Specification status:** Adopted — eligibility precedence LAB-D14/D15.
 
 **Purpose:** Show permitted Labs in My Labs/Assignments/Dashboard.
 
@@ -941,11 +941,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Backend/data:** Read CourseEnrollment, CourseSection, GroupMember, GroupLab, LabAssignment, Course, Problem, LabSubmission. No mutation.
 
-**Success/failure/edge:** Empty state; join Group after publish; change Section; enrollment revoked; group membership removed. Eligibility timing TBD.
+**Success/failure/edge:** Empty state; join Group after publish; change Section; enrollment revoked; group membership removed. Eligibility is rechecked on every list/detail/submit request (LAB-D15).
 
 **Privacy/acceptance:** Student sees own submissions only. QA LAB-QA-039–046.
 
-**Unresolved:** LAB-D14–D18.
+**Decisions (adopted; see Sections 37–42):** LAB-D14–D18.
 
 ### LAB-F007 — View Lab details and associated Problem
 
@@ -965,15 +965,15 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Backend/data:** Read LabAssignment/Course/Problem and assignment relations.
 
-**Failure/edge:** archived Problem, Lab archived, Problem changed after publication; historical snapshot policy TBD.
+**Failure/edge:** archived Problem, Lab archived, Problem changed after publication; existing submissions stay pinned to their revision and ProblemVersion (LAB-D12/D13).
 
 **Acceptance:** correct Problem relation; only eligible actor; hidden test data protected. QA LAB-QA-047–052.
 
-**Unresolved:** LAB-D11, D13, D20, D23.
+**Decisions (adopted; see Sections 37–42):** LAB-D11, D13, D20, D23.
 
 ### LAB-F008 — Submit code for Lab Problem
 
-**Requirement status:** SOURCE—BUSINESS FLOW + RBAC. **Specification status:** Ready for review; detailed policies TBD.
+**Requirement status:** SOURCE—BUSINESS FLOW + RBAC. **Specification status:** Adopted — deadline LAB-D09/D29, attempts LAB-D18 (OWN-8.3, OWN-9.6), language LAB-D39.
 
 **Purpose:** Submit code for Lab’s associated Problem through Modules 6/7.
 
@@ -989,7 +989,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Validation:** LAB-V021–V025; inaccessible Lab/Problem, closed/deadline policy, unsupported language, duplicate submit, attempt cap.
 
-**Backend/data:** CodeSubmission belongs to Module 6; Lab context must be retained for linkage. Atomicity/idempotency between CodeSubmission and LabSubmission TBD.
+**Backend/data:** CodeSubmission belongs to Module 6; Lab context must be retained for linkage. Atomicity/idempotency between CodeSubmission and LabSubmission per LAB-D19.
 
 **Failure/edge:** Judge0 unavailable, client retry, deadline race, duplicate click, eligibility revoked during request. Operational error is not code failure.
 
@@ -997,11 +997,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** correct Student/Lab/Problem linkage; unauthorized request produces no CodeSubmission/Judge0 work; no ID spoofing. QA LAB-QA-053–064.
 
-**Unresolved:** LAB-D14–D20, D22–D23.
+**Decisions (adopted; see Sections 37–42):** LAB-D14–D20, D22–D23.
 
 ### LAB-F009 — Create/link LabSubmission
 
-**Requirement status:** SOURCE—SCHEMA. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Persist Lab-specific submission linkage.
 
@@ -1015,7 +1015,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Rules:** LAB-R22–R24. studentId from auth; LabSubmission must match CodeSubmission/Lab/Student.
 
-**Validation:** LAB-V026–V028; invalid relation rejected; duplicate callback idempotency/reconciliation required; score initial state TBD.
+**Validation:** LAB-V026–V028; invalid relation rejected; duplicate callback idempotency/reconciliation required; score is null until final evaluation (Section 39).
 
 **Backend/data:** Create LabSubmission using source fields; do not invent status or attempt fields.
 
@@ -1025,7 +1025,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** correct relationships, no foreign linkage, no unintended duplicate row. QA LAB-QA-065–071.
 
-**Unresolved:** LAB-D19, D22, D23, D25.
+**Decisions (adopted; see Sections 37–42):** LAB-D19, D22, D23, D25.
 
 ### LAB-F010 — Evaluate Lab submission via Judge0
 
@@ -1051,11 +1051,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** correct execution/testcase context; result correctly correlated; infrastructure errors distinct. QA LAB-QA-072–079.
 
-**Unresolved:** LAB-D20–D23; Modules 6/7/18.
+**Decisions (adopted; see Sections 37–42):** LAB-D20–D23; Modules 6/7/18.
 
 ### LAB-F011 — Convert evaluation to Lab score
 
-**Requirement status:** SOURCE—SCHEMA confirms score field; Business Flow confirms Evaluation → Lab Score. Formula is not source-confirmed. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms score field; Business Flow confirms Evaluation → Lab Score. Formula is not source-confirmed. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Calculate/persist Lab score from evaluation and maximum score.
 
@@ -1079,17 +1079,17 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** formula, precision and max-score rules approved and followed; incomplete evaluation cannot award unintended score. QA LAB-QA-080–090.
 
-**Unresolved:** LAB-D07, D08, D21, D22, D26, D27.
+**Decisions (adopted; see Sections 37–42):** LAB-D07, D08, D21, D22, D26, D27.
 
 ### LAB-F012 — Student view of submission history/result
 
-**Requirement status:** SOURCE—PAGE MAPPING + RBAC + schema. **Specification status:** Ready for review; attempt history TBD.
+**Requirement status:** SOURCE—PAGE MAPPING + RBAC + schema. **Specification status:** Adopted — attempt history per LAB-D18/D33.
 
 **Purpose:** Student views own LabSubmission, evaluation state, score and permitted feedback.
 
 **Permissions/preconditions:** View own; enforce LabSubmission.studentId = authenticated Student. Entry from My Labs/Lab result.
 
-**UI/input:** Lab/LabSubmission ID. Display timestamp, current status, score and feedback if available; history ordering/attempt selector TBD.
+**UI/input:** Lab/LabSubmission ID. Display timestamp, current status, score and feedback if available; best and latest attempt shown separately (LAB-D33); selector layout is UX detail.
 
 **Main flow:** Student opens result → backend checks owner → loads LabAssignment/CodeSubmission/evaluation → masks hidden/raw fields → returns safe DTO → UI renders.
 
@@ -1103,7 +1103,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** own record only, safe DTO, hidden details masked. QA LAB-QA-091–097.
 
-**Unresolved:** LAB-D14, D17, D18, D20, D21, D23.
+**Decisions (adopted; see Sections 37–42):** LAB-D14, D17, D18, D20, D21, D23.
 
 ### LAB-F013 — Staff review Lab submissions/performance
 
@@ -1111,7 +1111,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Purpose:** HOD/Manager inspect scoped LabSubmission/CodeSubmission and student performance.
 
-**Permissions:** HOD College+Department; Manager assigned Section/permitted Group; Super Admin global. Finance Team View field-level scope TBD. Student cannot access staff review.
+**Permissions:** HOD College+Department; Manager assigned Section/permitted Group; Super Admin global. Finance Team has metadata-only View and no LabSubmission access (LAB-D36). Student cannot access staff review.
 
 **Entry/input:** HOD/Manager Courses & Labs or Manager Student Performance. Possible filters (Course, Section, Group, Student, Lab, status) are inferred, not source-defined.
 
@@ -1129,11 +1129,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** correct scope for HOD/Manager; no raw result access without permission. QA LAB-QA-098–105.
 
-**Unresolved:** LAB-D06, D14, D17, D23, D36.
+**Decisions (adopted; see Sections 37–42):** LAB-D06, D14, D17, D23, D36.
 
 ### LAB-F014 — Record/display feedback
 
-**Requirement status:** SOURCE—SCHEMA confirms LabSubmission.feedback text; workflow not specified. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms LabSubmission.feedback text; workflow not specified. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Store staff feedback associated with a LabSubmission and display it to authorized Student.
 
@@ -1141,13 +1141,13 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Preconditions/entry:** Staff opens scoped submission; Student opens own result.
 
-**Inputs:** LabSubmission ID; feedback text; actor identity. Length, formatting, nullability and empty/clear behavior TBD.
+**Inputs:** LabSubmission ID; feedback text; actor identity. Plain text ≤ 10,000 characters after trimming; blank clears feedback (LAB-D28).
 
 **Main flow:** authorize target → enter feedback → validate → update LabSubmission.feedback → return saved value → Student reads own feedback.
 
 **Rules:** LAB-R38/R39. Feedback cannot be attached to wrong Student/Lab or exposed cross-owner.
 
-**Validation:** LAB-V039–V041; foreign target denied; text limit TBD; blank semantics TBD.
+**Validation:** LAB-V039–V041; foreign target denied; text limit 10,000 characters; blank clears (LAB-D28).
 
 **Backend/data:** Update feedback field. LabSubmission schema has no updatedAt; audit timestamp/history must be handled centrally or added by decision.
 
@@ -1157,11 +1157,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** authorized staff can save feedback; only Student owner can read; change traceable per policy. QA LAB-QA-106–111.
 
-**Unresolved:** LAB-D24, D28.
+**Decisions (adopted; see Sections 37–42):** LAB-D24, D28.
 
 ### LAB-F015 — Manual score adjustment
 
-**Requirement status:** RECOMMENDATION only; no explicit source requirement. **Specification status:** Decision required; not assumed enabled.
+**Requirement status:** RECOMMENDATION only; no explicit source requirement. **Specification status:** Adopted — disabled in v1 (LAB-D22).
 
 **Purpose:** Permit staff score override only if Product approves.
 
@@ -1175,7 +1175,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Validation:** LAB-V042–V044; no permission denied; required reason missing rejected; concurrent update conflict surfaced.
 
-**Backend/data:** Schema has score/feedback but no score history, reason, actor, override timestamp. AuditLog/dedicated history design TBD.
+**Backend/data:** Schema has score/feedback but no score history, reason, actor, override timestamp. Manual override is disabled in v1 (LAB-D22); score changes use LabScoreHistory (LAB-D26).
 
 **Failure/edge:** multiple graders, rejudge after override, maxScore changed, revert, second approval, Student notification.
 
@@ -1183,11 +1183,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** not enabled until approved; if enabled, explicit permission/reason/history enforced. QA LAB-QA-112–118.
 
-**Unresolved:** LAB-D22, D28, D34.
+**Decisions (adopted; see Sections 37–42):** LAB-D22, D28, D34.
 
 ### LAB-F016 — Enforce dueDate and late policy
 
-**Requirement status:** SOURCE—SCHEMA confirms dueDate timestamp; late policy absent. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA confirms dueDate timestamp; late policy absent. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Use dueDate for submission eligibility/late classification once policy is approved.
 
@@ -1199,7 +1199,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Rules:** LAB-R42–R44. dueDate does not imply hard closure or penalty. Submission time differs from Judge0 completion time.
 
-**Validation:** LAB-V045–V047. Invalid date rejected; post-deadline behavior TBD; dueDate edits must not silently rewrite historical late status.
+**Validation:** LAB-V045–V047. Invalid date rejected; post-deadline behavior per LAB-D09 (hard cutoff by default); dueDate edits must not silently rewrite historical late status.
 
 **Backend/data:** dueDate on LabAssignment; submittedAt on LabSubmission. No isLate, grace, penalty or extension field shown.
 
@@ -1207,11 +1207,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** approved deadline policy enforced; grading completion time does not determine lateness unless explicitly decided. QA LAB-QA-119–126.
 
-**Unresolved:** LAB-D09, D29–D31.
+**Decisions (adopted; see Sections 37–42):** LAB-D09, D29–D31.
 
 ### LAB-F017 — Resolve Course/Section/Group eligibility
 
-**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Decision required.
+**Requirement status:** SOURCE—SCHEMA + RBAC. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Determine Student access using CourseEnrollment, CourseSection, GroupMember, GroupLab and Lab scope.
 
@@ -1231,11 +1231,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** server rechecks eligibility for all requests; client IDs do not bypass. QA LAB-QA-127–137.
 
-**Unresolved:** LAB-D14–D18, D32.
+**Decisions (adopted; see Sections 37–42):** LAB-D14–D18, D32.
 
 ### LAB-F018 — Track Lab progress/completion
 
-**Requirement status:** SOURCE—PAGE MAPPING indicates Student Dashboard/LabSubmission; completion semantics absent. **Specification status:** Decision required.
+**Requirement status:** SOURCE—PAGE MAPPING indicates Student Dashboard/LabSubmission; completion semantics absent. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Display progress while distinguishing submission, evaluation and completion.
 
@@ -1255,11 +1255,11 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** distinct states and no unapproved completion threshold. QA LAB-QA-138–144.
 
-**Unresolved:** LAB-D17, D18, D33.
+**Decisions (adopted; see Sections 37–42):** LAB-D17, D18, D33.
 
 ### LAB-F019 — Rejudge/re-evaluate and refresh Lab score
 
-**Requirement status:** Cross-module Modules 6/7; Lab-specific policy not specified. **Specification status:** Decision required.
+**Requirement status:** Cross-module Modules 6/7; Lab-specific policy not specified. **Specification status:** Adopted — see Sections 37–42 and the decisions listed for this function.
 
 **Purpose:** Re-evaluate a Lab CodeSubmission and reconcile score.
 
@@ -1271,13 +1271,13 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Validation:** LAB-V054–V056. Unauthorized rerun denied; active run serialized/rejected; incomplete result not final.
 
-**Backend/data:** CodeSubmission/evaluation history owned by Modules 6/7; LabSubmission.score may be updated. Score history/event/notification TBD.
+**Backend/data:** CodeSubmission/evaluation history owned by Modules 6/7; LabSubmission.score may be updated. Score history LAB-D21/D26; events/notifications LAB-D24/D35.
 
 **Failure/edge:** old result arrives late, multiple rejudge requests, manual override, changed Problem/testcases, infrastructure failure.
 
 **Acceptance:** explicit permission, correct association, preserved history, no duplicate attempt. QA LAB-QA-145–151.
 
-**Unresolved:** LAB-D20–D21, D26, D34; Modules 6/7/13/15/17/18.
+**Decisions (adopted; see Sections 37–42):** LAB-D20–D21, D26, D34; Modules 6/7/13/15/17/18.
 
 ### LAB-F020 — Preserve history and integrate audit/notifications
 
@@ -1301,7 +1301,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 
 **Acceptance:** event contract is centrally defined; sensitive payloads filtered; duplicate processing safe. QA LAB-QA-152–158.
 
-**Unresolved:** LAB-D24, D35; Modules 13/15/18.
+**Decisions (adopted; see Sections 37–42):** LAB-D24, D35; Modules 13/15/18.
 
 ## 29. Business rules and validation catalogue
 
@@ -1316,7 +1316,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R05 | ContentScope values are DEPT_WIDE, SECTION_ONLY, GLOBAL | Schema |
 | LAB-R06 | maxScore is int in conceptual schema | Schema |
 | LAB-R07 | Course/Problem changes require scope validation | Derived |
-| LAB-R08 | Changes after submissions require historic-score policy | Derived/TBD |
+| LAB-R08 | Changes after submissions require historic-score policy | LAB-D12/D27 |
 | LAB-R09 | PublishStatus enum is DRAFT/PUBLISHED/ARCHIVED | Schema |
 | LAB-R10 | Closed is not a source enum | Source comparison |
 | LAB-R11 | Archive does not mean delete submissions | Derived |
@@ -1324,9 +1324,9 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R13 | GroupLab and ContentScope are separate | Schema |
 | LAB-R14 | Student access requires permitted academic relationship | RBAC |
 | LAB-R15 | CourseEnrollment is course enrollment, not necessarily Lab assignment | Schema |
-| LAB-R16 | Group membership may inform eligibility; precedence TBD | Derived/TBD |
+| LAB-R16 | Group membership may inform eligibility; precedence per LAB-D14 | LAB-D14 |
 | LAB-R17 | Lab references Problem via problemId | Schema |
-| LAB-R18 | Lab/Problem visibility follows approved lifecycle/assignment policy | TBD |
+| LAB-R18 | Lab/Problem visibility follows approved lifecycle/assignment policy | LAB-D10/D11/D14 |
 | LAB-R19 | Submitted Problem must match Lab problemId | Derived |
 | LAB-R20 | Unauthorized submit must not create CodeSubmission/Judge0 work | RBAC |
 | LAB-R21 | Lab must not silently inherit Assessment/Contest policies | Derived |
@@ -1336,7 +1336,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R25 | Lab reuses Modules 6/7; no second Judge0 implementation | Cross-module |
 | LAB-R26 | Testcase verdict/score is owned by Module 7 | Cross-module |
 | LAB-R27 | Infrastructure failure is not automatically Student failure | Cross-module |
-| LAB-R28 | Lab score respects approved max-score policy | TBD |
+| LAB-R28 | Lab score respects approved max-score policy | LAB-D04 (≤ 1,000 — OWN-9.6) |
 | LAB-R29 | Score calculation is deterministic | Derived |
 | LAB-R30 | Incomplete evaluation is not silently final | Derived |
 | LAB-R31 | LabSubmission.score is decimal(5,2) | Schema |
@@ -1354,19 +1354,21 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R43 | Submission time differs from grading completion time | Derived |
 | LAB-R44 | Late penalty is not applied without approval | Derived |
 | LAB-R45 | CourseEnrollment and GroupMember are distinct | Schema |
-| LAB-R46 | ContentScope semantics/inheritance require definition | Schema/TBD |
+| LAB-R46 | ContentScope semantics/inheritance require definition | LAB-D32 |
 | LAB-R47 | GroupLab does not grant access to all College students | RBAC-derived |
 | LAB-R48 | CourseEnrollment.completedAt is not Lab completion | Schema |
-| LAB-R49 | Submission and completion are distinct unless approved | TBD |
+| LAB-R49 | Submission and completion are distinct unless approved | LAB-D17 |
 | LAB-R50 | Pending evaluation is not completion | Derived |
 | LAB-R51 | Rejudge is not automatically a new attempt | Derived |
 | LAB-R52 | Stale rejudge result cannot overwrite newer run | Derived |
-| LAB-R53 | Rejudge/manual override precedence is TBD | TBD |
+| LAB-R53 | Rejudge/manual override precedence | LAB-D34 (override disabled) |
 | LAB-R54 | Notifications belong to Module 13 | Module ownership |
 | LAB-R55 | Audit policy belongs to Module 15 | Module ownership |
 | LAB-R56 | Hidden-test/source/token data is not exposed in normal events | Security-derived |
 
 ### 29.2 Validation matrix
+
+Where a Feedback cell below says TBD, the adopted rule is in Sections 37–42 and the wording is UX copy (LAB-D38).
 
 | Validation ID | Condition | Validation point | Expected behavior | Feedback |
 |---|---|---|---|---|
@@ -1494,6 +1496,8 @@ Candidate audit actions (not approved): create/update/publish/archive, GroupLab 
 
 ## 32. Edge cases and failure handling
 
+Where a row below says TBD, the adopted treatment is in Sections 37–42 (LAB-D01–LAB-D39); the TBD wording is the original draft question.
+
 | ID | Scenario | Required treatment / unresolved behavior |
 |---|---|---|
 | LAB-E01 | Student removed from Group | Recheck current access; preserve historical submission; access policy TBD |
@@ -1529,7 +1533,7 @@ Candidate audit actions (not approved): create/update/publish/archive, GroupLab 
 
 ## 33. Decision log status
 
-**LAB-D01–LAB-D38 are adopted.** No Module 8 product/architecture/security decision remains open. The complete decision register is ADOPTED-DECISIONS.md.
+**LAB-D01–LAB-D39 are adopted** (amended 2026-11-16). No Module 8 product/architecture/security decision remains open. The complete decision register is ADOPTED-DECISIONS.md.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1612,8 +1616,9 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 ### Submission and attempts
 - Lab submission is a Module 6 CodeSubmission with context=LAB and contextId=LabAssignment ID. Module 6 owns source, attempt intake, idempotency, SubmissionRun and JudgeRun; Module 8 owns the LabSubmission link and Lab score.
 - One accepted CodeSubmission links to one LabSubmission (`codeSubmissionId` unique). Each Student attempt is a new CodeSubmission/LabSubmission pair. This resolves the conceptual ERD's CodeSubmission→many LabSubmission relation in favor of Module 6's one-context-per-CodeSubmission contract.
-- Attempt numbers are allocated atomically per Student+LabAssignment. Attempts are unlimited by default; an optional positive maxAttempts applies to a published revision. Only accepted CodeSubmissions count. Same Idempotency-Key replay does not create a new attempt. Only one in-flight attempt per Student+Lab is allowed.
+- Attempt numbers are allocated atomically per Student+LabAssignment. Attempts are unlimited by default; an optional positive maxAttempts applies to a published revision. maxAttempts is at most 10 (OWN-9.6). Only accepted CodeSubmissions count; operational failures never count toward the attempt limit — after the one automatic recovery run fails the Student may resubmit without consuming an attempt (OWN-8.3). Same Idempotency-Key replay does not create a new attempt. Only one in-flight attempt per Student+Lab is allowed.
 - Rejudge creates a new SubmissionRun only; it is not a Student attempt and does not create a new LabSubmission.
+- No Lab-level language narrowing in v1: the Lab offers the Problem's allowed languages (LAB-D39, OWN-9.5).
 
 ### Lifecycle transitions
 
@@ -1632,7 +1637,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 
 \`LabScore = roundHalfUp(EvaluationScorePercent × Revision.maxScore / 100, 2)\`
 
-- EvaluationScorePercent and verdict come only from a complete Module 7 result. Module 8 does not re-run Judge0 or re-interpret verdicts.
+- EvaluationScorePercent (the stored 2-decimal official value — OWN-2.9, OWN-12.11) and verdict come only from a complete Module 7 result. Module 8 does not re-run Judge0 or re-interpret verdicts.
 - LabSubmission.score is nullable until final evaluation completes. A complete evaluation with 0% is a valid final score of 0. Infrastructure/unknown/incomplete evaluation has no Lab score and is not treated as zero.
 - Persist the current attempt score in LabSubmission.score (DECIMAL(12,2)); append score changes to LabScoreHistory. Derive best/final Student score from finalized attempts.
 - Highest valid finalized attempt is the best score. A tie selects the latest accepted attempt. Keep latest attempt and best attempt separately visible to authorized Student/staff.
@@ -1648,6 +1653,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 - Derive NOT_STARTED, SUBMITTED, EVALUATION_PENDING, COMPLETED and EVALUATION_FAILED from LabSubmission/CodeSubmission/SubmissionRun. Do not create a Lab progress percentage or infer Lab completion from CourseEnrollment.completedAt.
 - COMPLETED means at least one accepted attempt has a complete Module 7 evaluation, regardless of percentage. There is no passing threshold or manual completion override in v1.
 - A pending or infrastructure-failed evaluation is not completion and has no final Lab score. A completed 0% result is still evaluated/completed.
+- While evaluation is pending, a run unresolved for more than 5 minutes is shown as stale — an operational display indicator calculated from timestamps, not a stored status; not failed, not cancelled, still recoverable (OWN-9.6, OWN-12.12).
 
 ## 40. Normative roles, feedback and privacy
 
@@ -1698,6 +1704,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 - GroupLab remains a Module 10-owned junction; LabAssignmentRevision changes must not mutate prior LabSubmission revision references.
 
 ### Core validation rules
+- Reject description over 10,000 characters, maxScore over 1,000 and maxAttempts over 10 (OWN-9.6).
 - Reject invalid/missing Course, Problem, title, positive maxScore, ContentScope, Group/Section or published ProblemVersion before Lab publish.
 - Reject Student requests with foreign Student/Lab IDs, foreign College/Department/Section/Group, inactive Group, inactive/non-enrolled CourseEnrollment, unpublished Lab or ProblemVersion mismatch.
 - Reject submission before availableFrom, after hard dueDate cutoff, after CLOSED/ARCHIVED, when maxAttempts reached, or while another attempt for the same Student/Lab is in flight.
@@ -1706,7 +1713,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 - Scope changes, Group removal, Course withdrawal and archive preserve historical submission/score records; they do not confer new submission eligibility.
 
 ### Release checklist
-- [x] Source review and LAB-D01–LAB-D38 adoption complete.
+- [x] Source review and LAB-D01–LAB-D39 adoption complete.
 - [x] 20 function IDs retained and aligned to the normative contract.
 - [x] 188 target QA cases defined and uniquely identified.
 - [ ] Schema migrations and indexes implemented.

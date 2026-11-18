@@ -2,7 +2,8 @@
 
 **Review ID:** DEZ-CMR-001 / Readiness workstream  
 **Overall status:** NOT IMPLEMENTATION-READY  
-**Basis:** Module 1–18 documents, target schema, RBAC, Page–DB Mapping, Business Flow and specification standard. This is not an application-code or deployment audit.
+**Basis:** Module 1–18 documents, target schema, RBAC, Page–DB Mapping, Business Flow, specification standard and the Product Decision Baselines ([2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md), [2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md)). This is not an application-code or deployment audit. See also [BUILD-READINESS](../../BUILD-READINESS/README.md).  
+**Updated:** 16 November 2026 — Module 10–18 rows, P0 statuses and identifier-migration status corrected (R-C03, R-C12). All product decisions, including the Session 12 follow-ups (OWN-12.x), are recorded; the platform is still **NOT IMPLEMENTATION-READY**.
 
 ## 1. Readiness categories
 
@@ -17,22 +18,22 @@
 |---|---|---|---|
 | 1 — Authentication | AUTH-D01–D25 approved | FINANCE_TEAM, UserMembership, INVITED status and membership-scoped sessions | Adopted baseline / schema-blocked |
 | 2 — Organization | ORG-D01–D42 adopted | Onboarding status/link, Department/Section lifecycle and unique constraints, canonical Section RBAC | Adopted baseline / schema-blocked |
-| 3 — Subscription & Seats | SUB-D01–D40 adopted | Plan/version, Subscription.PENDING/snapshot, quote/invoice terms, WebhookEvent, PaymentRefund and seat ledger | Adopted baseline / schema-blocked |
+| 3 — Subscription & Seats | SUB-D01–D42 adopted | Plan/version, Subscription.PENDING/snapshot, quote/invoice terms, WebhookEvent, PaymentRefund and seat ledger | Adopted baseline / schema-blocked |
 | 4 — Course & Enrollment | COURSE-D01–D40 adopted | Enrollment state/history, audience, idempotent automatic enrollment events | Adopted baseline / integration-blocked |
 | 5 — Problem Management | PROB-D01–D25 adopted | Problem status, ProblemSection, immutable ProblemVersion and TestCase snapshots | Adopted baseline / schema-blocked |
-| 6 — Code Submission | SUB-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts and outbox; SUBMIT identifier namespace migrated in repository docs | Adopted baseline / schema + runtime blocked |
+| 6 — Code Submission | SUBMIT-D01–D28 adopted | Option B entities, ProcessingStatus, context/contextId, attempts and outbox; SUBMIT identifier namespace migrated in repository docs | Adopted baseline / schema + runtime blocked |
 | 7 — Evaluation | EVAL-D01–D27 adopted | Result/run persistence, hidden-data projections, Module 5/6 integration | Adopted baseline / integration-blocked |
 | 8 — Labs | LAB-D01–D38 adopted | LabAssignmentRevision, LabSection, attempt/version linkage and score history | Adopted baseline / schema-blocked |
 | 9 — Assessments | ASMT-D01–D36 adopted | AssessmentRevision/Attempt, section, score/history/integrity and Module 6/7 integration | Adopted baseline / schema-blocked |
-| 10 — Groups | 17 adopted in Product Decision Baseline 2026-11-11 | Manager-to-Group scope, membership lifecycle/history, Finance visibility | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 11 — Contests | 28 adopted in Product Decision Baseline 2026-11-11 | Scope, registration, group participation, submission linkage, scoring/penalty/ranking/tie and paid entry | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 12 — Certificates | 28 adopted in Product Decision Baseline 2026-11-11 | Eligibility, issue/reissue, template lifecycle, PDF/QR, verification and retention | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 13 — Notifications | 28 adopted in Product Decision Baseline 2026-11-11 | Event trigger/recipient/channel, delivery/retry, dedupe and event envelope | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 14 — Support Tickets | 23 adopted in Product Decision Baseline 2026-11-11 | Lifecycle, actor rights, assignment, internal comments, SLA and retention | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 15 — Audit Logging | AUD-D01–D21 adopted | Canonical fields, coverage governance, classified failures, actor/subject/target attribution, target-resource visibility and strict per-event metadata allowlist/default-deny policy adopted; exact event metadata manifests, numeric size limits, key/envelope encoding, scope persistence/history, outcome representation, durability, viewer masking and retention remain | Decision-blocked; platform-critical | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 16 — Student Analytics | 23 adopted in Product Decision Baseline 2026-11-11 | Metrics, progress/roadmap model, rating, privacy and aggregation | Decision-blocked | Decision adopted; owner-spec synchronization, schema and implementation remain 
-| 17 — State Machines | FSM-D01–D25 open | Transition catalogues, target fields, history, reversal and owner side effects | Decision-blocked; cross-cutting |
-| 18 — Edge Cases | 32 adopted in Product Decision Baseline 2026-11-11 | Error, idempotency, Redis, quotas, fairness, outbox/DLQ, provider and frontend retry contracts | Decision-blocked; cross-cutting | Decision adopted; owner-spec synchronization, schema and implementation remain 
+| 10 — Groups | GRP-D01–D17 adopted (Baseline 2026-11-11); OWN-10.13/10.14 | GroupManager, GroupMember history, optional Group Section, invite code schema | Decisions adopted; module-document synchronization in progress (R-D01); schema and implementation pending |
+| 11 — Contests | CON-D01–D28 adopted; OWN-2.10, OWN-10.1–10.4, OWN-12.7 | Status enum migration, audience relations, per-problem result, resultsFinalisedAt, contest-only problem visibility | Decisions adopted; module-document synchronization in progress (R-D01); schema and implementation pending |
+| 12 — Certificates | CERT-D01–D28 adopted; OWN-3.2/3.3/10.5–10.7 | Certificate status/history, Department-scoped templates, PDF/verification pipeline | Decisions adopted; module-document synchronization in progress (R-D01); schema and implementation pending |
+| 13 — Notifications | NOTIF-D01–D28 adopted; OWN-10.8–10.10, OWN-12.3/12.3a | NotificationDelivery and Announcement schema; notification catalogue to be drafted (OWN-10.9) | Decisions adopted; module-document synchronization in progress (R-D01); schema and implementation pending |
+| 14 — Support Tickets | TICKET-D01–D23 adopted; OWN-10.11/10.12 | Status/priority/category enum migration (MIG-21), history, SLA calendar, attachments | Decisions adopted; module-document synchronization in progress (R-D01); schema and implementation pending |
+| 15 — Audit Logging | AUD-D01–D21 adopted; OWN-3.1 (selective fail-closed), OWN-3.5/12.13 (production gate: Dinesh, before the first paid College), OWN-11.3 (limits) | Central audit event manifest (OWN-11.3, not yet drafted), AuditLog schema with outcome/eventId, AuditOutbox | Decisions adopted and module documents synchronized (16 Nov 2026); manifest, schema and implementation pending; platform-critical |
+| 16 — Student Analytics | ANA-D01–D23 adopted; OWN-7.5, OWN-11.1/11.2 | Analytics definitions catalogue (OWN-11.5; candidates not adopted until approved), Roadmap schema | Decisions adopted and module documents synchronized (16 Nov 2026); catalogue, schema and implementation pending |
+| 17 — State Machines | FSM-D01–D25 adopted (Baseline 2026-11-11); OWN-2.1/3.2/7.4/7.10/10.1/10.4/12.12 | Central state-transition catalogue (OWN-11.4, not yet drafted; unresolved transitions OPEN), state-history and status schema | Decisions adopted and module documents synchronized (16 Nov 2026); cross-cutting; catalogue, schema and implementation pending |
+| 18 — Edge Cases | ERR-D01–D32 adopted; OWN-1.9/3.4/8.2/8.3/11.6/12.15 | Error envelope, idempotency, PostgreSQL rate limiting, round-robin queue, outbox/DLQ engineering design | Decisions adopted and module documents synchronized (16 Nov 2026); cross-cutting; implementation pending |
 
 ## 3. Suggested dependency order
 
@@ -49,9 +50,9 @@ Reason: all modules depend on trusted identity, role and organizational scope.
 
 ### Gate B — Financial and shared event foundations
 1. Apply Module 3 Plan/Subscription/Invoice/Payment/Refund/Webhook/seat schema.
-2. Approve the shared transactional outbox and consumer idempotency architecture.
-3. Define a common event envelope, correlation, producer transaction, consumer dedupe and acknowledgment.
-4. Close audit durability/identity/scope for privileged operations.
+2. Implement the adopted transactional outbox and consumer idempotency (PostgreSQL; OWN-1.4).
+3. Design the physical event envelope, correlation, producer transaction, consumer dedupe and acknowledgment from the adopted decisions.
+4. Implement audit durability per AUD-D07/OWN-3.1 and draft the central audit event manifest (OWN-11.3).
 5. Reconcile the committed Module 3/6 identifier mapping with any external test-management systems.
 
 Reason: billing/seat enforcement and durable events are prerequisites to enrollment, submission, notification and audit workflows.
@@ -67,20 +68,20 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 ### Gate D — Activity owners
 1. Implement Lab revisions, audience, attempts and score history.
 2. Implement Assessment revisions, attempts, finalization and result release.
-3. Resolve Group Manager scope and membership lifecycle before Group-backed activity access.
-4. Resolve Contest permissions/scope/participation/submission/scoring/penalty/tie model.
+3. Implement the adopted Group Manager scope and membership lifecycle (GRP-D03/D17, OWN-10.13/10.14) before Group-backed activity access.
+4. Implement the adopted Contest permissions, audience, participation, scoring and tie model (CON-D01–D28, OWN-2.10, OWN-10.1).
 5. Ensure activity-specific rules call Modules 6/7 rather than duplicating evaluator logic.
 
 ### Gate E — Platform output and governance modules
-1. Resolve Certificate eligibility, issue/reissue, template and verification.
-2. Resolve Notifications event/recipient/channel/delivery semantics.
-3. Resolve Support Ticket workflow and internal-comment visibility.
-4. Resolve Audit Logging scope relationships, event catalogue, access and retention; the canonical target field names were adopted under AUD-D01, while migration/runtime schema work remains unapproved.
-5. Resolve Analytics metrics and build projections from owner-module data only.
+1. Implement adopted Certificate eligibility, lifecycle (OWN-3.2), templates and verification.
+2. Draft the notification catalogue (OWN-10.9) and implement delivery.
+3. Implement the adopted Support Ticket workflow and internal-comment visibility.
+4. Draft the central audit event manifest (OWN-11.3); implement AuditLog with AUD-D21 outcome.
+5. Approve the analytics definitions catalogue (OWN-11.5) and build projections from owner-module data only.
 
 ### Gate F — State, recovery and QA
-1. Approve Module 17 transitions in their owning-module context.
-2. Approve Module 18 retry/idempotency/failure/health/readiness/DLQ/retention matrix.
+1. Draft and approve the central state-transition catalogue (OWN-11.4).
+2. Implement the adopted Module 18 retry/idempotency/failure/health/readiness/DLQ/retention rules.
 3. Add concurrency, duplicate/out-of-order event, partial-commit, provider timeout and recovery QA.
 4. Execute module and cross-module suites; attach migration, security and test-run evidence.
 
@@ -90,24 +91,18 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 |---|---|---|---|
 | CMR-P0-01 | UserMembership, FINANCE_TEAM and User INVITED status contract | M1/M2 | Approved schema/migration, membership auth integration tests and canonical RBAC |
 | CMR-P0-02 | Canonical RBAC and missing Section/Manager scopes | M1/M2/M4/M10/M11/M14/M15 | One consistent role-action-scope matrix reflected in backend policies and tests |
-| CMR-P0-03 | Shared durable event/outbox/consumer contract absent from target schema | M3/M6–M9/M13/M15/M17/M18 | Approved event envelope, transactional producer, consumer dedupe, acknowledgment and DLQ/replay design |
-| CMR-P0-04 | Audit schema/durability/scope open while modules depend on audit | M8/M15/M18 and all owners | Canonical DTO/schema, event catalogue and operation-class failure policy |
-| CMR-P0-05 | Module 3/6 decision and QA namespace collision | M3/M6 and cross-referencing modules | Repository documentation migration committed; external test-management reconciliation remains |
+| CMR-P0-03 | Shared durable event/outbox/consumer physical model absent from target schema (policy adopted) | M3/M6–M9/M13/M15/M17/M18 | Physical envelope and outbox/DLQ tables designed from the adopted decisions; transactional producer, consumer dedupe and replay implemented and tested |
+| CMR-P0-04 | Audit schema and event manifest not yet produced (policy adopted, incl. OWN-3.1) | M8/M15/M18 and all owners | AuditLog schema with outcome, central audit event manifest (OWN-11.3) |
+| CMR-P0-05 | Module 3/6 decision and QA namespace collision | M3/M6 and cross-referencing modules | Owner files migrated 11 Nov 2026; residual stale references corrected 16 Nov 2026 (R-C03); external test-management reconciliation remains |
 | CMR-P0-06 | Adopted academic version/attempt/Option B schema absent from conceptual schema | M5–M9 | Approved ERD/migrations and cross-module FK/index constraints |
 
 ## 5. Decision blockers
 
-- GRP-D01–D17: Groups and membership.
-- CON-D01–D28: Contest lifecycle, participation, scoring and ranking.
-- CERT-D01–D28: Certificate lifecycle and eligibility.
-- NOTIF-D01–D28: Notification events and channel contract.
-- TICKET-D01–D23: Ticket workflow, assignment and escalation.
-- AUD-D01–D21 are adopted; physical schema, event manifests, security implementation and QA evidence remain open. AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
-- ANA-D01–D23: Analytics metrics, progress and rating.
-- FSM-D01–D25: State transition and history contracts.
-- ERR-D01–D32: Shared failure and recovery contract.
+All product decisions are now recorded: GRP-D01–D17, CON-D01–D28, CERT-D01–D28, NOTIF-D01–D28, TICKET-D01–D23, ANA-D01–D23, FSM-D01–D25 and ERR-D01–D32 in the Baseline 2026-11-11; OWN-1.1 … OWN-12.16 (including all Session 12 follow-ups) in the addendum of 2026-11-16. The remaining blockers are drafts to be produced and approved — central audit event manifest (OWN-11.3), central state-transition catalogue (OWN-11.4), analytics definitions catalogue (OWN-11.5), notification catalogue (OWN-10.9), OpenAPI contract (OWN-5.2), engineering standards (OWN-5.3), test fixture plan (OWN-5.6) — plus schema, implementation and QA evidence.
 
-This review does not approve options in those registers.
+- AUD-D12 (cursor pagination, default 50) vs OWN-7.14 (default 20, offset metadata): conflict recorded in Module 15 AUD-F005 for Product Owner clarification.
+- AUD-D01–D21 are adopted (AUD-D07 amended by OWN-3.1); physical schema, the central audit event manifest, security implementation and QA evidence remain open. Historical note (pre-16 Nov): AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
+This review does not itself approve options; it reports decisions recorded in the Baselines.
 
 ## 6. Release-readiness exit criteria
 
@@ -147,9 +142,9 @@ These are documentation inventory measures only. They do not indicate implementa
 |---|---|---|
 | CMR-P0-01 — Identity/membership | Target rules consolidated in Entity Schema Alignment §7 | Owner-approved relational model, membership status lifecycle, legacy data migration/backfill, active-context/session model, indexes/FKs and implementation tests |
 | CMR-P0-02 — Canonical RBAC | Authorization rules consolidated in RBAC/Page/DB Alignment §7 | Complete resource/action/scope/field-projection matrix, owner reconciliation for open modules, API policy implementation and security tests |
-| CMR-P0-03 — Shared events/outbox | Proposed architecture documented in Event/State/Resilience §6 | Product/architecture approval, final envelope/schema, producer atomicity, consumer dedupe/ack, M18 recovery policy, migrations and cross-module tests |
-| CMR-P0-04 — Audit contract | AUD-D01–D21 adopted, including outcome and durability defaults | Owner event manifests, schema migration, scope-history implementation, immutable storage/KMS, privacy enforcement and QA |
-| CMR-P0-05 — M3/M6 ID collision | Collision and safe migration proposal documented in QA traceability review | Owner-approved full namespace mapping; update every reference atomically and verify no duplicate identifiers |
+| CMR-P0-03 — Shared events/outbox | Adopted (Baseline platform rules; Event/State/Resilience §6 updated 16 Nov 2026) | Final envelope/schema, migrations, implementation and cross-module tests |
+| CMR-P0-04 — Audit contract | AUD-D01–D21 adopted, including outcome; durability amended by OWN-3.1; immutable storage gate OWN-3.5/12.13 | Central audit event manifest (OWN-11.3), schema migration, scope-history implementation, privacy enforcement and QA |
+| CMR-P0-05 — M3/M6 ID collision | Owner files migrated 11 Nov 2026; residual Module 6-meaning `SUB-D` references in Modules 17/18 and cross-module reviews corrected 16 Nov 2026 | External test-management reconciliation |
 | CMR-P0-06 — Academic schema | Missing adopted target entities/fields inventoried | Approved ERD, field/cardinality/constraint decisions, migrations/backfill and integration tests |
 
 ### 7.3 Completed documentation batches and next execution phase
@@ -202,12 +197,12 @@ The Module 3/6 collision scan is complete across the repository documentation se
 | Verified external Module 6 decision cross-reference owners | Module 17 FSM-F004; Module 18 ERR-F003/F004/F005/F009/F012 |
 | Confirmed Module 3 references that must remain unchanged | Module 15 audit docs; Module 17 FSM-F001/F007/F015; Module 18 ERR-F003/F009/F012 |
 | External QA-ID references found in scanned repository | None outside Module 3/6 QA owners and trace inventory |
-| Identifier renames performed | **0** — pending explicit approval |
-| Required next action | Owner approval, then atomic rename and full old-ID scan |
+| Identifier renames performed | At the time of Batch 4: 0. Later performed (owner files 11 Nov 2026; residual references 16 Nov 2026) — see QA-AND-ID-TRACEABILITY §7 |
+| Required next action | External test-management reconciliation only |
 
 The module QA inventory remains 2,523 cases. An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
 
-**Batch 4 status:** Mapping and internal repository reference scan complete. ID migration itself is not approved or executed; external test-management links remain to be reconciled.
+**Batch 4 status (historical):** Mapping and internal repository reference scan complete at the time. The migration was later executed; external test-management links remain to be reconciled.
 
 
 ### 7.7 Batch 5 — Groups and Contests source reconciliation completed
@@ -283,6 +278,10 @@ The cross-module review index now links the source alignment registers, target s
 **What this completion means:** the cross-module documentation baseline has been consolidated and the principal ownership/dependency boundaries are visible in one place.
 
 **What it does not mean:** product decisions are not all adopted; schema/DDL and migration are not approved or executed; APIs/events are not fully specified; no application code, UI, worker, database or runtime behavior was changed; no QA case was executed or marked passed.
+
+### 7.12a Status after the Product Decision Baseline addendum (16 November 2026)
+
+The statements in §7.7–§7.11 that Module 10–18 decisions are "open" are historical. All Module 10–18 decisions are adopted (Baseline 2026-11-11) and the Product Owner decisions OWN-1.1 … OWN-12.16 are recorded in the [addendum](./PRODUCT-DECISION-BASELINE-2026-11-16.md), including all Session 12 follow-ups. Document precedence is OWN-1.12. Modules 15–18 and the cross-module reviews were synchronized on 16 November 2026. Overall status remains **NOT IMPLEMENTATION-READY**: drafts (OWN-5.2/5.3/5.6/10.9/11.3/11.4/11.5), schema, implementation and QA evidence are outstanding. See [BUILD-READINESS](../../BUILD-READINESS/README.md).
 
 ### 7.13 Immediate next execution phase
 

@@ -1,6 +1,6 @@
 # Module 16 — Student Analytics QA Test Cases
 
-**Document ID:** STUDENT-ANALYTICS-QA-001 | **Version:** 0.2 | **Status:** QA draft; decision-dependent tests blocked  
+**Document ID:** STUDENT-ANALYTICS-QA-001 | **Version:** 0.3 | **Status:** QA draft; ANA-D01–D23 expected results applied where they decide the outcome; KPI-formula tests blocked on OWN-11.5  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Tests depending on open decisions are policy-dependent until decisions are approved. Security/scope isolation tests remain mandatory. The prior forensic reconstruction is legacy evidence, not target behavior.
@@ -19,6 +19,7 @@
 ## Cases
 
 | Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
+|---|---|---|---|---|---|
 | ANA-QA-001 | ANA-F001 | Student opens personal progress list | Authenticated student with paths → Open My Progress | Only own authorized paths shown | F001 |
 | ANA-QA-002 | ANA-F001 | Attempt to query another user’s progress | Student A authenticated → Change user ID in request | Server ignores client identity or denies; Student B data never returned | F001 |
 | ANA-QA-003 | ANA-F001 | Student has no paths | Authenticated student with no progress → Open My Progress | Approved empty state; not a server error | F001 |
@@ -39,7 +40,7 @@
 | ANA-QA-018 | ANA-F003 | Step content missing | Next step references deleted content → Continue | Defined recovery/error; no invalid navigation | F003 |
 | ANA-QA-019 | ANA-F004 | Start room | Student authorized for room → Start | State becomes in_progress per approved transition | F004 |
 | ANA-QA-020 | ANA-F004 | Complete room | Student authorized; state eligible → Complete | State/timestamp stored; progress event emitted as required | F004 |
-| ANA-QA-021 | ANA-F004 | Skip room | Student authorized → Skip | Skipped state recorded; path completion and certificate eligibility follow approved ANA-D04/D05 and FSM-D07 rules; skip is not silently treated as academic completion | F004 |
+| ANA-QA-021 | ANA-F004 | Skip room | Student authorized → Skip | SKIPPED state recorded; SKIPPED never counts toward completion and never grants a Certificate | F004/ANA-D04/D05/FSM-D07 |
 | ANA-QA-022 | ANA-F004 | Room belongs to another tenant | Student in tenant A; room tenant B → Attempt complete | Denied; no progress mutation | F004 |
 | ANA-QA-023 | ANA-F004 | Room not in enrolled path | Room exists but no eligible path membership → Attempt skip/complete | Denied; no progress mutation | F004 |
 | ANA-QA-024 | ANA-F004 | Client forges user ID | Authenticated student A → Submit payload userId=B | Actor remains A; request cannot mutate B’s progress | F004 |
@@ -50,9 +51,9 @@
 | ANA-QA-029 | ANA-F005 | Aggregate ordinary progress | Room states include complete and in-progress → Trigger aggregator | Path aggregate matches approved counting rules | F005 |
 | ANA-QA-030 | ANA-F005 | Duplicate event replay | Same RoomProgressUpdated delivered twice → Consume twice | Idempotent aggregate; no double counting | F005 |
 | ANA-QA-031 | ANA-F005 | Out-of-order progress events | Old/new room states/events → Consume in reverse order | Final aggregate reconciles with canonical room states | F005 |
-| ANA-QA-032 | ANA-F005 | Skipped room in aggregation | Room state skipped → Aggregate | Skip semantics follow approved policy; no unauthorized certificate eligibility | F005 |
+| ANA-QA-032 | ANA-F005 | Skipped room in aggregation | Room state skipped → Aggregate | SKIPPED steps never count; no certificate eligibility | F005/ANA-D04/D05 |
 | ANA-QA-033 | ANA-F005 | Optional/non-room path step | Path contains optional/non-room steps → Aggregate | Denominator/count rules follow approved decision | F005 |
-| ANA-QA-034 | ANA-F005 | Zero-step path | Path has zero eligible steps → Aggregate | Defined zero-step behavior; no stale completion silently retained | F005 |
+| ANA-QA-034 | ANA-F005 | Zero-step path | Path has zero eligible steps → Aggregate | Zero-required-step Roadmap cannot be published; a draft shows "Not configured", never 100% | F005/ANA-D06 |
 | ANA-QA-035 | ANA-F005 | Path changes after learner progress | Step added/removed/reordered → Reaggregate | Approved recalculation and historical semantics applied | F005 |
 | ANA-QA-036 | ANA-F005 | Room row missing | Step has no room-progress row → Aggregate | Missing room state handled as defined incomplete/unknown | F005 |
 | ANA-QA-037 | ANA-F005 | Consumer database failure | DB temporarily unavailable → Consume event | Retry/backoff and error visibility follow Module 18 | F005 |
@@ -70,7 +71,7 @@
 | ANA-QA-049 | ANA-F007 | Staff queries out-of-scope assessment | HOD/Manager scope mismatch → Request analytics | Denied or no unauthorized data | F007 |
 | ANA-QA-050 | ANA-F007 | Multiple attempts per learner | Learners have retakes → Aggregate assessment | Attempt inclusion follows approved attempt policy | F007 |
 | ANA-QA-051 | ANA-F007 | Pass-rate boundary | Scores at pass threshold → Aggregate | Pass/fail calculation matches approved threshold semantics | F007 |
-| ANA-QA-052 | ANA-F007 | Small cohort data | Cohort below privacy threshold → Open analytics | Mask/aggregate according to privacy decision | F007 |
+| ANA-QA-052 | ANA-F007 | Small cohort data | Cohort below privacy threshold → Open analytics | Cohort comparison suppressed below 10 Students | F007/ANA-D16 |
 | ANA-QA-053 | ANA-F007 | Assessment analytics source failure | Data service fails → Open analytics | Defined error; no client fabricated metric | F007 |
 | ANA-QA-054 | ANA-F008 | Event analytics authorized | Event has registrations and results → Open analytics | Counts and summaries match canonical event records | F008 |
 | ANA-QA-055 | ANA-F008 | Cross-tenant event analytics | Viewer outside event tenant → Request analytics | Access denied/no disclosure | F008 |
@@ -90,9 +91,9 @@
 | ANA-QA-069 | ANA-F010 | Manager cohort analytics | Manager assigned section → Open cohort dashboard | Only permitted section/group data returned | F010 |
 | ANA-QA-070 | ANA-F010 | HOD attempts another department | Department B cohort → Query | No cross-department data | F010 |
 | ANA-QA-071 | ANA-F010 | Manager attempts another section | Section B cohort outside scope → Query | No cross-section data | F010 |
-| ANA-QA-072 | ANA-F010 | Faculty role not mapped | User with undefined faculty role → Request analytics | Denied until explicit role permission exists | F010 |
+| ANA-QA-072 | ANA-F010 | Faculty role not mapped | User with undefined faculty role → Request analytics | Denied; no Faculty/Instructor role exists in v1 | F010/ANA-D03 |
 | ANA-QA-073 | ANA-F010 | Student drill-down access | Staff opens learner detail → View student | Detail exposed only if explicit permission approved | F010 |
-| ANA-QA-074 | ANA-F010 | Small cohort privacy | Cohort below threshold → Open cohort metrics | Mask/suppress per approved threshold | F010 |
+| ANA-QA-074 | ANA-F010 | Small cohort privacy | Cohort below threshold → Open cohort metrics | Suppressed below 10 Students | F010/ANA-D16 |
 | ANA-QA-075 | ANA-F010 | Cohort membership changes | Learner moved between sections → Query historical/current cohort | Membership time semantics follow approved definition | F010 |
 | ANA-QA-076 | ANA-F011 | Mapped contest leaderboard | Contest has ContestScoreRank records → Open Student Leaderboard | Authorized contest ranking records are shown under approved scope; do not substitute platform ELO | F011/ANA-D12/D23 |
 | ANA-QA-077 | ANA-F011 | Contest leaderboard empty | Contest has no eligible ContestScoreRank rows → Open Student Leaderboard | Approved empty state, not API error | F011 |
@@ -107,7 +108,7 @@
 | ANA-QA-086 | ANA-F012 | Unknown person | Invalid person ID → Query standing | Not-found distinct from no-rating/forbidden | F012 |
 | ANA-QA-087 | ANA-F012 | Standing differs from contest leaderboard | If individual standing is approved, compare its source with ContestScoreRank leaderboard | Any individual standing must use its own approved metric and must not be silently equated with platform rating | F012/ANA-D12/D13/D23 |
 | ANA-QA-088 | ANA-F012 | Standing privacy | User profile includes private attributes → View standing | Only allowed fields returned | F012 |
-| ANA-QA-089 | ANA-F013 | Event completion rating update | Eligible event finalized → Run rating consumer | Rating updated using approved algorithm/config | F013 |
+| ANA-QA-089 | ANA-F013 | Event completion rating update | Eligible event finalized → Run rating consumer | No rating is calculated in v1; no rating consumer runs | F013/ANA-D13/D14 |
 | ANA-QA-090 | ANA-F013 | Duplicate completion event | EventCompleted replayed → Process twice | Rating not double-applied | F013 |
 | ANA-QA-091 | ANA-F013 | Tie rank event | Final ranks include tie → Update ratings | Tie scoring follows approved policy | F013 |
 | ANA-QA-092 | ANA-F013 | Event not rating-eligible | Practice/non-platform event → Process completion | Rating unchanged or adjusted per eligibility policy | F013 |
@@ -116,7 +117,7 @@
 | ANA-QA-095 | ANA-F013 | Redis/cache update failure | Rating DB write succeeds; cache fails → Update rating | Cache rebuild/invalidation behavior works; DB remains source of truth | F013 |
 | ANA-QA-096 | ANA-F013 | Rating config/version change | Algorithm config updated → Process event | Algorithm version and historical behavior are traceable | F013 |
 | ANA-QA-097 | ANA-F014 | Authorized export | Role has export permission → Request scoped export | Only permitted rows/fields exported | F014 |
-| ANA-QA-098 | ANA-F014 | Export without permission | User lacks export permission → Request export | Denied; no artifact generated | F014 |
+| ANA-QA-098 | ANA-F014 | Export without permission | User lacks export permission → Request export | Denied for every role in v1 (no CSV/XLSX export); no artifact generated | F014/ANA-D17 |
 | ANA-QA-099 | ANA-F014 | Export cross-tenant attempt | Scoped user supplies foreign tenant filter → Export | Server scope prevents foreign records | F014 |
 | ANA-QA-100 | ANA-F014 | Sensitive metadata in export | Fixture includes PII/secrets → Export | Fields masked/excluded per approved privacy policy | F014 |
 | ANA-QA-101 | ANA-F014 | Export exceeds row/file limit | Large data set → Request export | Limit/async job behavior applied | F014 |
@@ -159,5 +160,5 @@
 ## Coverage and gating
 - **Total cases:** 129 (ANA-QA-001 through ANA-QA-129; sequential).
 - Covers personal progress, path detail/next step, room mutations, aggregation, dashboards, assessment/event/platform/cohort analytics, leaderboard/standing, ELO rating, export/privacy/retention.
-- ANA-D01–D23 and dependent Module 11/12/17/18 decisions must be reflected in expected outcomes before implementation acceptance.
+- ANA-D01–D23 are adopted (Baseline 2026-11-11); expected results above that cite them reflect the adopted rule. Cases about export (ANA-QA-097–104) and rating (ANA-QA-089–096) now test that the capability is **absent** in v1 (ANA-D13/D17). KPI formula cases (e.g. ANA-QA-046) remain blocked until the OWN-11.5 analytics definitions catalogue is approved; its candidate definitions are not adopted.
 - Tests for cross-tenant, cross-department, cross-section, student self-only access, and secret/PII protection are mandatory regardless of unresolved metric definitions.

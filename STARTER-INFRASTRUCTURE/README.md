@@ -3,15 +3,15 @@
 **Document set:** Demo and First-College Infrastructure Specification  
 **Target cloud:** Amazon Web Services (AWS)  
 **Primary region:** Asia Pacific (Mumbai) — `ap-south-1`  
-**Architecture:** Modular monolith + ECS workers + managed PostgreSQL + private object storage  
+**Architecture:** Modular monolith + ECS workers + managed PostgreSQL 17 (including the job queue) + private object storage + self-hosted Judge0 CE on EC2  
 **Status:** Recommended starter baseline — validate prices, quotas and service availability in the AWS account before provisioning  
-**Reviewed:** 11 November 2026
+**Reviewed:** 11 November 2026; realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), which takes precedence over this folder (OWN-1.12). Session 12 follow-ups resolved by OWN-12.1–OWN-12.16 and OWN-12.3a (Baseline §11).
 
 ## 1. Purpose
 
 This folder defines the exact recommended starter infrastructure for the DEZOLVER demo and first controlled college pilot. It covers the AWS account, region, network, frontend, API, workers, database, cache, queue, file storage, Judge0 integration, security, backups, cost controls and growth path.
 
-It is deliberately a **small starting profile**, not a fixed capacity limit. The initial planning scenario may be one college and one or two departments, but there is no application-level maximum of 300 students. Cloud task counts, database capacity and storage thresholds are operational safeguards that can be increased independently of enrollment policy.
+It is deliberately a **small starting profile**, not a fixed capacity limit. The pilot engineering targets are 1–3 Colleges, up to 2,000 Students per College and up to 300 concurrent Students in one live contest (OWN-5.4), but there is no application-level student maximum. Cloud task counts, database capacity and storage thresholds are operational safeguards that can be increased independently of enrollment policy.
 
 ## 2. Read in order
 
@@ -22,36 +22,38 @@ It is deliberately a **small starting profile**, not a fixed capacity limit. The
 | 3 | [03 — Frontend, API and Compute](./03-FRONTEND-API-AND-COMPUTE.md) | S3/CloudFront, ECS Fargate, ALB, ECR, task sizing and deployment |
 | 4 | [04 — PostgreSQL Database](./04-POSTGRESQL-DATABASE.md) | RDS settings, PostgreSQL configuration, access, backups and migration |
 | 5 | [05 — File and Object Storage](./05-FILE-AND-OBJECT-STORAGE.md) | S3 buckets, student documents, certificates, uploads and access |
-| 6 | [06 — Cache, Queues and Judge0](./06-CACHE-QUEUES-AND-JUDGE0.md) | ElastiCache, SQS/DLQ, worker flow and isolated code execution |
+| 6 | [06 — Cache, Queues and Judge0](./06-CACHE-QUEUES-AND-JUDGE0.md) | Optional ElastiCache, PostgreSQL queue, worker flow and the Judge0 EC2 host design |
 | 7 | [07 — Security, Backup and Monitoring](./07-SECURITY-BACKUP-AND-MONITORING.md) | IAM, secrets, encryption, audit, alerts and recovery |
 | 8 | [08 — Provisioning Checklist](./08-PROVISIONING-CHECKLIST.md) | Console-by-console build order and verification |
 | 9 | [09 — Cost, Scaling and Operations](./09-COST-SCALING-AND-OPERATIONS.md) | Cost controls, capacity growth and operational runbooks |
-| 10 | [10 — Official AWS References](./10-OFFICIAL-REFERENCES.md) | Official product documentation and pricing links |
+| 10 | [10 — Official References](./10-OFFICIAL-REFERENCES.md) | Official AWS, PostgreSQL and Judge0 documentation and pricing links |
 
 ## 3. Executive recommendation
 
 | Layer | Starter selection |
 |---|---|
 | AWS region | `ap-south-1` (Mumbai) |
-| Frontend | Private S3 origin + CloudFront + Origin Access Control |
-| API | Amazon ECS on AWS Fargate; Linux container |
+| Frontend | React + Vite + TypeScript SPA (Tailwind CSS + shadcn/ui) on private S3 origin + CloudFront + Origin Access Control (OWN-1.11) |
+| API | NestJS on Amazon ECS on AWS Fargate; Linux container (OWN-1.2) |
 | API task | 0.5 vCPU / 1 GiB memory; desired count 1 |
 | Load balancer | Application Load Balancer; HTTPS listener |
-| Workers | Separate ECS Fargate services for submissions and platform/notifications |
+| Workers | Two ECS Fargate services: submission worker; platform worker (notifications, files, certificates) (OWN-1.7) |
 | Submission worker task | 0.5 vCPU / 1 GiB; desired count 1 |
-| Platform worker task | 0.25 vCPU / 0.5 GiB; desired count 1 |
-| Database | Amazon RDS for PostgreSQL 15, `db.t4g.small`, 20 GiB gp3 |
+| Platform worker task | 0.25 vCPU / 0.5 GiB; desired count 1 (likely insufficient for ClamAV/PDF work — validate in the load test; see 01 §3) |
+| Database | Amazon RDS for PostgreSQL 17 (latest minor), `db.t4g.small`, 20 GiB gp3 (OWN-1.10) |
 | Database availability | Single-AZ for disposable demo; Multi-AZ before real-data production |
 | Database storage autoscaling | Enabled; 100 GiB maximum threshold |
-| Cache | Amazon ElastiCache for Valkey, `cache.t4g.micro`, cluster mode disabled, one node |
-| Job queue | Amazon SQS Standard queues with DLQs |
+| Cache | None initially; rate limiting is PostgreSQL-backed and atomic. Amazon ElastiCache for Valkey optional/later (OWN-1.9) |
+| Job queue | PostgreSQL-backed queue in RDS (`FOR UPDATE SKIP LOCKED`, renewable lease), round-robin per College (OWN-1.4, OWN-3.4) |
+| Realtime | None; REST polling only (OWN-1.8) |
+| Email | Amazon SES in `ap-south-1`, sender `no-reply@dezprox.com` (OWN-10.8) |
 | File storage | Private Amazon S3 buckets |
 | Secrets | AWS Secrets Manager |
 | Encryption keys | AWS KMS / AWS-managed encryption keys as appropriate |
 | Monitoring | CloudWatch Logs, metrics and alarms |
-| Code execution | Existing Judge0 endpoint for non-sensitive demo testing only; dedicated/contracted execution for real student work |
+| Code execution | Public Judge0 CE for dummy, non-sensitive data only during early development; official Judge0 CE self-hosted on an EC2 instance in a private subnet before any real College data (OWN-1.5, OWN-2.8, OWN-12.2) |
 
-These sizes are a starter profile, not a load-test guarantee. AWS Fargate CPU/memory combinations and RDS/cache node availability must be confirmed in the selected account/region at provisioning time.
+These sizes are a starter profile, not a load-test guarantee. AWS Fargate CPU/memory combinations, RDS instance and EC2 instance availability must be confirmed in the selected account/region at provisioning time.
 
 ## 4. Critical scope and capacity rules
 
@@ -62,21 +64,21 @@ These sizes are a starter profile, not a load-test guarantee. AWS Fargate CPU/me
 - RDS storage autoscaling has a configured maximum threshold; this protects the bill and requires an alert, not an enrollment limit.
 - S3 grows as objects are stored; lifecycle and retention policies still need explicit governance.
 - Capacity must be adjusted from observed CPU, memory, database connections, queue age, Judge0 latency and storage growth.
+- Pilot engineering targets (OWN-5.4, not contractual SLAs): submission result within 15 s (p95); API under 500 ms (p95); 99.5% uptime in term time; RPO 24 h; RTO 8 h. Load and stress test before the first live College and report p50/p95/p99.
 
-## 5. Important current-state compatibility note
+## 5. Build basis
 
-The current [Dezolver application repository](https://github.com/dezprox25/Dezolver) documents Express 4 + TypeScript, TypeORM, PostgreSQL, Redis/ioredis, React/Vite, Socket.IO and a Judge0 endpoint. This starter blueprint preserves PostgreSQL and plans for Redis-compatible cache behavior. It does not assume that NestJS, Prisma, SQS workers, ECS or the target M1–M18 schema have already been implemented.
+DEZOLVER is a **new build** from these documents (OWN-1.1). The legacy [Dezolver application repository](https://github.com/dezprox25/Dezolver) (Express 4, TypeORM, Redis/ioredis, Socket.IO, Render hosting) is not evolved or reused; this blueprint does not plan for its stack. The new build uses NestJS (OWN-1.2), hand-written SQL migrations with the Kysely typed query layer (OWN-1.3, OWN-12.1), PostgreSQL 17 (OWN-1.10), a PostgreSQL-backed queue (OWN-1.4) and REST polling (OWN-1.8). Nothing here asserts that it has been implemented.
 
 Before production deployment:
-1. Inspect the actual application code and environment-variable requirements.
-2. Implement the worker and SQS integration in a controlled branch.
-3. Validate ioredis TLS and Valkey compatibility.
-4. Confirm TypeORM migrations against PostgreSQL 15.
-5. Validate the existing Socket.IO deployment when API replicas exceed one.
+1. Confirm the new application's container builds and environment-variable requirements.
+2. Implement the PostgreSQL queue workers (claim, lease renewal, per-College round-robin) and test lease recovery.
+3. Run the SQL migrations against RDS PostgreSQL 17 through the controlled migration task.
+4. Provision the self-hosted Judge0 EC2 host (06 §4) before any real College data.
 
 ## 6. Demo versus real student-data pilot
 
-The disposable demo can use single-AZ RDS/cache, one API task and one worker task. Do not mistake this for a production availability posture.
+The disposable demo can use single-AZ RDS, one API task and one task per worker. Do not mistake this for a production availability posture.
 
 Before storing real student identity documents, academic records or production assessment data, complete the security, backup, privacy, retention, vendor and incident-readiness checklist in this folder. Enable the pilot upgrades documented in the relevant sections, including Multi-AZ database availability, private app networking, proper Judge0 isolation, managed secrets, file scanning and operational alerts.
 

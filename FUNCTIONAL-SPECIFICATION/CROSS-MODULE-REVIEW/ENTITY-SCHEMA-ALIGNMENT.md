@@ -40,25 +40,25 @@
 | P0 | Problem lifecycle/audience | No Problem.status, ProblemSection or ProblemVersion | PROB-D02/D05/D17 require DRAFT/PUBLISHED/ARCHIVED, explicit audience and immutable published snapshots | M4–M7 | Blocking |
 | P0 | TestCase version binding | TestCase belongs only to Problem | PROB-D12/D13/D17 and EVAL-D09/D20 require ordered TestCase snapshots pinned to ProblemVersion | M5–M7 | Blocking |
 | P0 | CodeSubmission Option B | Existing CodeSubmission has judge0Token/verdict; no SubmissionRun/JudgeRun or ProcessingStatus | M6 adopts parent + SubmissionRun + JudgeRun, separate processing status, context and attempt data | M5–M9, M11 | Blocking |
-| P0 | Submission idempotency/outbox | No canonical submission idempotency/attempt/outbox model | SUB-D05/D10/D24/D28 require atomic creation, Student/context key, durable events and replay without extra attempt | M6, M9, M18 | Blocking |
+| P0 | Submission idempotency/outbox | No canonical submission idempotency/attempt/outbox model | SUBMIT-D05/D10/D24/D28 and OWN-3.7 require atomic creation, Student/context key, durable events and replay without extra attempt | M6, M9, M18 | Blocking |
 | P1 | Lab revision/history | LabAssignment/LabSubmission lack revision and score history | LAB-D25–D34 require LabAssignmentRevision, pinned ProblemVersion, accepted timestamps, score history and one-to-one CodeSubmission relationship | M4–M8, M10 | Required |
 | P1 | Lab audience | No LabSection relation | LAB-D32 requires explicit Section targeting where SECTION_ONLY is used | M2, M4, M5, M8 | Required |
 | P0 | Assessment revisions/attempts | Only Assessment and AssessmentProblem | ASMT-D11–D24/D33–D35 require revision, attempt, section, result/history and integrity models | M6, M7, M9, M10, M17 | Blocking |
 | P1 | Assessment submission context | CodeSubmission lacks target context/contextId fields | ASMT-D34 requires context=ASSESSMENT and contextId=AssessmentAttempt.id | M6, M9 | Required |
-| P0 | Contest scope/participation | Contest has collegeId/createdById; participant has joinedAt only | CON-D01/D07–D13/D23/D26 remain open on scope, status, submission, capacity and paid entry | M2, M6, M10, M11 | Decision + schema blocked |
-| P1 | Group Manager/member lifecycle | No Section/Manager Group relation; GroupMember has no status/history | GRP-D03/D06/D17 remain open on assignment scope, multiple membership and history | M1, M2, M10 | Decision + schema blocked |
+| P0 | Contest scope/participation | Contest has collegeId/createdById; participant has joinedAt only | CON-D01/D04/D07–D13/D23/D26 adopted (audience relations, status enum, self-registration, no capacity, free-only); OWN-2.10 per-problem result; OWN-10.1 resultsFinalisedAt | M2, M6, M10, M11 | Schema blocked |
+| P1 | Group Manager/member lifecycle | No Section/Manager Group relation; GroupMember has no status/history | GRP-D03/D06/D17 adopted (GroupManager assignment, multiple Groups per Student, ACTIVE/LEFT/REMOVED history); OWN-10.13 optional Section | M1, M2, M10 | Schema blocked |
 
 ## 4. Platform outputs and governance
 
 | Priority | Entity / concept | Supplied schema | Target requirement / discrepancy | Owner(s) | Readiness |
 |---|---|---|---|---|---|
-| P1 | CertificateTemplate lifecycle | No status/active field | CERT-D27 asks whether template lifecycle exists and which roles can transition it | M12, M17 | Decision blocked |
-| P1 | Certificate lifecycle | No status/revocation/expiry lineage | CERT-D13/D15–D18/D26/D28 leave issue/reissue, verification, revocation and failure recovery open | M12, M15, M17, M18 | Decision + schema blocked |
-| P1 | Notification delivery | Notification is recipient inbox only; no delivery channel/status/history | NOTIF-D13/D16/D24–D28 leave delivery, dedupe, event envelope and attempt history open | M3–M15, M18 | Decision + schema blocked |
-| P1 | Ticket history/operations | Current status/assignee/timestamps; no history, assignment history, SLA or attachment model | TICKET-D01/D06/D09/D12/D15/D18–D23 remain open | M1, M2, M13–M15, M17, M18 | Decision + schema blocked |
+| P1 | CertificateTemplate lifecycle | No status/active field | CERT-D27 adopts DRAFT/PUBLISHED/ARCHIVED; OWN-3.3 Department-scoped templates | M12, M17 | Schema blocked |
+| P1 | Certificate lifecycle | No status/revocation/expiry lineage | OWN-3.2 adopts PENDING/ISSUED/REVOKED/EXPIRED/FAILED; CERT-D13/D15–D17/D26/D28 adopted | M12, M15, M17, M18 | Schema blocked |
+| P1 | Notification delivery | Notification is recipient inbox only; no delivery channel/status/history | NOTIF-D13/D16/D19/D24–D28 adopt NotificationDelivery, dedupe and envelope; OWN-10.10 announcements with sender/audience | M3–M15, M18 | Schema blocked |
+| P1 | Ticket history/operations | Current status/assignee/timestamps; no history, assignment history, SLA or attachment model | TICKET-D01/D06/D09/D12/D15/D18–D23 adopted; OWN-10.11/10.12 (resolution targets, escalation flag) | M1, M2, M13–M15, M17, M18 | Schema blocked |
 | P0 | AuditLog contract | Canonical actor/target/action/metadata/time fields and target-resource visibility policy adopted; source schema has no tenantId, subjectId, eventId, outcome or correlation columns | AUD-D03–D06 and AUD-D07–D20 adopt failure coverage, actor/subject/target semantics, target-scope visibility, strict metadata allowlists, durability, dedupe, append-only/tamper evidence, retention, UI/filter, taxonomy, event envelope, outcome access, IP/user-agent, logging separation, impersonation linkage and sensitive-access auditing. AUD-D21 adds required outcome enum. Owner manifests and physical migration remain. | M1–M18, especially M15 | Blocking |
-| P0 | Roadmap/progress/rating | Page map names Roadmap; schema has no Roadmap/Path/PathStep/PathProgress/RoomProgress/platform rating | ANA-D23 requires reconciliation; ANA-D01–D22 leave metrics, rating, aggregation and privacy open | M4, M8, M9, M12, M16–M18 | Decision + schema blocked |
-| P0 | Outbox/consumer/DLQ | No target OutboxEvent, ConsumedEvent, OutboxFailed or WebhookEvent | Modules 6–9/13/15/17/18 rely on durable events, dedupe, retry/replay and audit | M3, M6–M9, M13, M15, M17, M18 | Blocking |
+| P0 | Roadmap/progress/rating | Page map names Roadmap; schema has no Roadmap/Path/PathStep/PathProgress/RoomProgress/platform rating | ANA-D23 adds Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress; ANA-D13 no platform rating in v1; KPI formulas pending OWN-11.5 catalogue | M4, M8, M9, M12, M16–M18 | Schema blocked |
+| P0 | Outbox/consumer/DLQ | No target OutboxEvent, ConsumedEvent, OutboxFailed or WebhookEvent | Transactional outbox adopted (Baseline platform rules; FSM-D14; ERR-D13/D14/D29); PostgreSQL storage (OWN-1.4) | M3, M6–M9, M13, M15, M17, M18 | Blocking |
 | P0 | General idempotency/dedupe | Payment has idempotencyKey, but no shared operation/event dedupe contract | M3 payments, M6 submissions, M7 eventId/runId, M9 starts, M13 recipient/channel dedupe need coordinated rules | M3, M6, M7, M9, M13, M18 | Blocking |
 
 ## 5. LabSubmission cardinality discrepancy
@@ -79,15 +79,15 @@ For every adopted gap, the owner module must provide an approved field/entity de
 1. **One global User per person.** A User has one globally unique, normalized email identity and one credential identity for the demo. Duplicate per-College User records are not the target model.
 2. **Global account status is separate from membership status.** User.status is the authoritative account lifecycle field: `INVITED`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ARCHIVED`. Only `ACTIVE` Users may authenticate. The redundant `User.isActive` field is not authoritative and is to be removed from the target model.
 3. **Membership owns tenant role and scope.** A conceptual `UserMembership` relation connects a global User to an organizational workspace and carries that membership's role, organizational scope, and membership status. A User may hold multiple memberships, including across Colleges, and activates one workspace context at a time. `SUPER_ADMIN` is platform-wide rather than tenant-scoped.
-4. **Membership status is independently enforced.** A globally ACTIVE User does not gain access through a suspended, removed, or otherwise inactive membership. The owner decisions require separate membership status, but do not define its complete enum or every transition; do not invent those values in the schema.
+4. **Membership status is independently enforced.** A globally ACTIVE User does not gain access through a suspended or ended membership. OWN-7.4 adopts UserMembership.status PENDING/ACTIVE/SUSPENDED/ENDED; ENDED is terminal; transitions per OWN-7.10.
 5. **Organizational status is a third layer.** Effective access requires the relevant College, Department, and Section ancestors to be ACTIVE. Their statuses are independent; a parent status does not rewrite child status. A non-ACTIVE College blocks protected requests and new logins for memberships in that College, without disabling the global User or unrelated memberships.
 
 ### 7.2 Scope and relationship rules
 
 - The membership model must represent the authorized College and, where applicable, Department, Section, and permitted Group context. The exact table/column layout and whether Group scope is represented directly or through a separate membership relation remain schema-design questions.
-- A Manager may have multiple Section memberships only when each is explicitly provisioned. Each active context remains bounded to that membership. A Student's Section membership is optional at initial identity provisioning, but required before Section-scoped courses, Groups, or activities.
+- A Manager is created at College + Department level and the HOD assigns one or more Sections (OWN-7.11). Each active context remains bounded to that membership. A Student may have no Section at provisioning; once assigned, exactly one active Department + Section per College (OWN-7.7); without a Section, no Section-restricted resources.
 - A Department has one HOD reference. The HOD candidate must be an ACTIVE User with an HOD membership for the same College and target Department. The adopted decision retains the `Department.hodId` concept; this review does not silently change its foreign-key target.
-- `academicBatch` meaning and eligibility remain owned by Module 4. Module 2 and membership resolution must not infer it from Section.
+- `academicBatch` is dropped in v1 (OWN-7.5); no field or entity, and no eligibility rule depends on it.
 - Parent-child organization writes require foreign-key integrity and transaction boundaries. Department/Section parent changes are controlled migrations, not ordinary edits; see ORG-D22, ORG-D27, and ORG-D38.
 
 ### 7.3 Session and membership lifecycle rules
@@ -111,7 +111,7 @@ For every adopted gap, the owner module must provide an approved field/entity de
 ### 7.5 Identity/membership exit checklist
 
 - [ ] Finalize the `UserMembership` entity and its cardinalities without duplicating the canonical User.
-- [ ] Approve membership status values/transitions and the handling of expired, suspended, removed, and reassigned memberships.
+- [x] Membership status values and transitions adopted (OWN-7.4, OWN-7.10; Finance has no Student membership management, OWN-12.5).
 - [ ] Define the migration/backfill for legacy User role and organization columns, including conflict detection where one legacy User row implies multiple memberships.
 - [ ] Define how the active membership is selected, switched, validated server-side, and bound to each session/request.
 - [ ] Define membership-scoped session revocation and prove unrelated memberships remain usable.

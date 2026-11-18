@@ -1,10 +1,10 @@
 # Module 13 — Notifications: Function-Level Specifications
 
-**Document ID:** NOTIF-FS-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Detailed draft; decisions open  
+**Document ID:** NOTIF-FS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Detailed draft; NOTIF-D01–D28 adopted (Baseline 2026-11-11) with OWN-1.8, 2.1, 7.12, 10.8, 10.9, 10.10, 12.3/12.3a (2026-11-16) applied  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
-> Notification behavior not explicitly documented in the sources is labeled as candidate/decision-required behavior. No recommendation below is approved target behavior.
+> Function behavior below follows the adopted decisions in the [Decision log](#decision-log). The notification **catalogue** itself is not defined here: it is to be drafted for Product Owner approval before implementation (OWN-10.9).
 
 ## Shared actor and permission context
 
@@ -16,7 +16,7 @@
 | MANAGER | V/C/U* | College + Department + permitted Section/Group |
 | STUDENT | V OWN | Own records |
 
-RBAC resource-level C/U permissions do not define whether staff can send, author, edit, or manage recipient notifications. Student access is own-only. Backend authorization must enforce role, scope, and ownership independently of UI visibility.
+RBAC resource-level C/U permissions are settled as: every role reads only its own inbox (NOTIF-D05); HOD and MANAGER create scoped in-app announcements and edit only their own unsent drafts (NOTIF-D04; OWN-10.10); no unrestricted broadcast (NOTIF-D20). Student access is own-only. Backend authorization must enforce role, scope, and ownership independently of UI visibility.
 
 ## Historical function/channel crosswalk — legacy implementation is not target behavior
 
@@ -24,17 +24,19 @@ RBAC resource-level C/U permissions do not define whether staff can send, author
 
 | Target function / concern | Legacy routes or implementation reported | Target boundary |
 |---|---|---|
-| NOTIF-F001 List | No backend notification list endpoint; Zustand store held only frames received in current browser memory. | Target schema provides persistent per-recipient Notification data. API/list behavior remains recommendation; do not retain the memory-only design or 50-item cap by assumption. |
-| NOTIF-F002 Detail | No backend notification detail endpoint was reported. | Target detail read must recheck recipient/role/scope. The route and projection are not sourced. |
-| NOTIF-F003 Read state | Legacy client used `read` in RAM, mark-one/all-read and cleared the list; no persisted read API. | Target field is `isRead`; initial value, mark-all, auto-read, unread and history behavior remain decisions. Do not map client-only `read` directly into a new schema field. |
-| NOTIF-F004 Create | No Notification REST create endpoint/table was reported. WebSocket frames could be pushed by backend producers; email jobs were separate. | Target RBAC grants C to Super Admin/Finance/HOD/Manager but does not define whether this means announcements, recipient-record creation, or system event creation. Do not invent a broadcast model. |
-| NOTIF-F005 Update | No persisted Notification update API was reported; client read changes were transient only. | Target update permission ambiguity remains NOTIF-D04/D06/D07; recipientId and createdAt are not client-authoritative. |
-| NOTIF-F006 Delete | Client `clearAll` removed items from Zustand memory; no backend delete endpoint or retention mechanism was reported. | Client clear is not equivalent to Super Admin D permission or target deletion. Hard delete/archive/dismiss/retention remain NOTIF-D17/D19. |
+| NOTIF-F001 List | No backend notification list endpoint; Zustand store held only frames received in current browser memory. | Target schema provides persistent per-recipient Notification data. Adopted list behavior NOTIF-D05/D08/D22; do not retain the memory-only design or 50-item cap. |
+| NOTIF-F002 Detail | No backend notification detail endpoint was reported. | Target detail read must recheck recipient/role/scope. Recipient-only; opening marks read (NOTIF-D05/D09/D10). |
+| NOTIF-F003 Read state | Legacy client used `read` in RAM, mark-one/all-read and cleared the list; no persisted read API. | Target field is `isRead`; default false, auto-read on open, recipient may mark unread, readAt stored (NOTIF-D10/D19). Do not map client-only `read` directly into a new schema field. |
+| NOTIF-F004 Create | No Notification REST create endpoint/table was reported. WebSocket frames could be pushed by backend producers; email jobs were separate. | Target RBAC grants C to Super Admin/Finance/HOD/Manager ; adopted meaning: event-generated rows plus scoped in-app announcements by HOD/Manager (NOTIF-D04/D07; OWN-10.10); no unrestricted broadcast (NOTIF-D20). |
+| NOTIF-F005 Update | No persisted Notification update API was reported; client read changes were transient only. | Adopted: only own unsent drafts editable; delivered rows immutable (NOTIF-D04); recipientId and createdAt are not client-authoritative. |
+| NOTIF-F006 Delete | Client `clearAll` removed items from Zustand memory; no backend delete endpoint or retention mechanism was reported. | Client clear is not equivalent to Super Admin D permission or target deletion. Adopted: recipient dismiss; retention 365 days inbox / 90 days delivery detail (NOTIF-D06/D17). |
 | NOTIF-F007 Link | Old transient payload used optional `link`; target schema uses `linkUrl`. | These fields are not interchangeable contracts. Validate scheme/host and require destination module to reauthorize access. |
-| NOTIF-F008 Dashboard | Old UI report describes a header Bell popover, unread badge, 320px popover, empty state and Sonner toasts; not a target Dashboard API. | Target Student Dashboard Notification entity mapping exists in v2 but not original Page–DB Mapping. Widget/list/count/realtime behavior remains NOTIF-D14/D22. |
+| NOTIF-F008 Dashboard | Old UI report describes a header Bell popover, unread badge, 320px popover, empty state and Sonner toasts; not a target Dashboard API. | Target Student Dashboard Notification entity mapping exists in v2 but not original Page–DB Mapping. Adopted: five latest unread plus inbox link; REST polling (NOTIF-D14/D22). |
 | NOTIF-F009 Event/Email/WebSocket | Legacy event labels included `UserCreated`, `UserInvitationAccepted`, `PasswordResetRequested`, `SubmissionGraded`, `CertificateIssued`, Event reminder, and dunning. Socket frames included `notification`, `certificate:issued`, `submission:graded`, `event:started/ended/extended/reminder`. | Use current owner-module event contracts only. Do not import legacy schedules, event payloads, severity, channels or source modules as the target catalogue. |
 
 ### Historical email delivery details reported
+
+**Target design (not legacy):** email jobs use the PostgreSQL outbox and the platform worker (OWN-1.4, OWN-1.7) — no BullMQ or SQS — and deliver through Amazon SES ap-south-1 via the SES API or SMTP endpoint with sender `no-reply@dezprox.com` (OWN-10.8; OWN-12.3; OWN-12.3a). The bullets below are legacy evidence only.
 
 - BullMQ queue `email`, job name `send`, worker `EmailConsumer`, and AWS SES delivery were reported. The worker supported managed SES templates when `SES_USE_TEMPLATES === 'true'` and inline text fallback otherwise; non-production mock mode logged job payload variables.
 - Reported inline template keys included `welcome`, `password-reset`, `invitation`, `submission-graded`, `certificate-issued`, plus event reminder and `payment_recovery` templates in source-specific paths. These names/content are not approved target template identifiers.
@@ -44,387 +46,370 @@ RBAC resource-level C/U permissions do not define whether staff can send, author
 
 ## NOTIF-F001 — List/view notifications
 
-**Requirement status:** Notifications page/entity source-confirmed; list behavior derived  
-**Specification status:** Detailed draft; decisions open  
-**Actors:** All five roles per RBAC; page mapping identifies Finance Team, HOD, Manager, Student pages  
+**Requirement status:** Notifications page/entity source-confirmed; list behavior adopted (NOTIF-D05/D08/D22)  
+**Specification status:** Detailed draft; governing decisions adopted  
+**Actors:** All five roles, each for their **own** inbox only (NOTIF-D05)  
 **Entry:** Notifications page/API
 
 ### Purpose
-Display notification records available to authenticated actor.
+Display the authenticated user's own notifications.
 
 ### Preconditions
-- Authenticated account allowed by Module 1.
+- Authenticated account allowed by Module 1; active User and membership (NOTIF-D23).
 - Notification view permission.
-- Role scope resolved through Module 2.
 
 ### Inputs
 | Input | Source/type | Required | Validation |
 |---|---|---|---|
-| actor identity | Session | System | Server-derived |
-| recipientId | Query/context | Not trusted | Student must be derived from authenticated user |
-| pagination/filter/sort | Query | TBD | Shared API contract |
-| notificationId | Route for detail | Required for detail | Exists and is in permitted scope |
+| actor identity | Session | System | Server-derived; recipient = authenticated user |
+| recipientId | Query/context | Not accepted | Never used for authorization (NOTIF-D05) |
+| cursor / page size | Query | Optional | Cursor pagination, default 20, max 100 (NOTIF-D08) |
+| filters | Query | Optional | unread, type (NOTIF-D08) |
+| notificationId | Route for detail | Required for detail | Exists and belongs to the recipient |
 
 ### Main flow
 1. Actor opens Notifications.
-2. Server resolves identity, role, and scope.
+2. Server resolves identity.
 3. Server checks view permission.
-4. Server queries only records within approved recipient/scope model.
-5. Server returns permitted Notification fields.
-6. UI displays the list; ordering, filters, pagination, loading/empty states are TBD.
+4. Server queries only the actor's own Notification rows, newest first with stable ordering (NOTIF-D08).
+5. Server returns permitted fields.
+6. UI displays the list with explicit loading/empty/error states; inbox and unread count refresh by REST polling every 30 seconds while active; no WebSocket (NOTIF-D22; OWN-1.8).
 
 ### Data
-Read: id, recipientId, title, message, type, linkUrl, isRead, createdAt.
+Read: id, recipientId, title, message, type, linkUrl, isRead, readAt, senderId (announcements), createdAt (NOTIF-D19).
 
 ### Rules
-- Student list is own-only.
+- Every role's inbox is recipient-owned; staff never get cross-user inbox access from Department/Section authority (NOTIF-D05).
 - Client recipientId cannot broaden access.
-- Staff scope applies server-side; staff inbox vs recipient-wide visibility is NOTIF-D05.
-- Super Admin global access follows RBAC.
+- No standalone Super Admin notification page (NOTIF-D20).
 
 ### Failure/alternate
 - Expired session: Module 1.
-- Unauthorized role: deny.
-- Foreign recipient/resource: deny or safe not-found under shared policy.
-- Empty list: show approved empty state.
-- Invalid query: shared API validation.
+- Foreign recipient/resource: safe not-found (ERR-D02).
+- Empty list: empty state.
+- Invalid query: HTTP 400.
 - Backend error: Module 18.
 
 ### Acceptance
-- Student cannot list another user’s notifications.
-- Role/scope checks are server-enforced.
+- No user can list another user's notifications.
 - Forged recipient/scope input does not reveal data.
-- Empty, forbidden, and failure responses are distinguishable.
+- Empty, forbidden and failure responses are distinguishable.
 
 ### QA
 NOTIF-QA-001–009.
 
 ## NOTIF-F002 — View notification detail
 
-**Status:** Derived candidate; detailed view is not expressly defined  
-**Actor:** Recipient; staff detail scope TBD  
+**Status:** Adopted (NOTIF-D05, D09, D10)  
+**Actor:** Recipient only  
 **Entry:** Select notification or direct API request
 
 ### Purpose
-Show notification details if the product supports a detail view.
+Show notification details to the recipient.
 
 ### Preconditions and inputs
-Authenticated actor with view permission; notificationId required; recipientId cannot serve as authorization proof.
+Authenticated recipient; notificationId required; recipientId cannot serve as authorization proof.
 
-### Candidate flow
-1. Actor selects notification.
-2. Server retrieves record.
-3. Server repeats role/scope/recipient authorization.
-4. Server returns permitted detail fields.
-5. UI displays title, message, type, creation time, read state, and link if approved.
+### Flow
+1. Recipient selects notification.
+2. Server retrieves record and checks ownership.
+3. Server sets isRead=true and readAt (opening marks read — NOTIF-D09/D10).
+4. Server returns detail fields.
+5. UI displays title, message, type, creation time, read state, sender (announcements) and link.
 
-### Rules / gaps
-- Student owner check is required.
-- Staff detail scope is NOTIF-D05.
-- Whether opening marks read is NOTIF-D10; do not mutate automatically by assumption.
-- Exact page, modal, and field projection are TBD.
+### Rules
+- Recipient-only (NOTIF-D05). Opening/detail marks read; list display or hover does not (NOTIF-D10).
 
 ### Failure
-Missing record: safe not-found. Foreign/out-of-scope: deny/safe not-found. Expired session: Module 1. Backend failure: Module 18.
+Missing or foreign record: safe not-found. Expired session: Module 1. Backend failure: Module 18.
 
 ### Acceptance
-Direct/guessed IDs cannot bypass scope. Opening does not mutate isRead unless approved.
+Direct/guessed IDs cannot bypass ownership; opening detail marks read; list does not.
 
 ### QA
 NOTIF-QA-010–014.
 
 ## NOTIF-F003 — Mark notification read/unread
 
-**Status:** isRead field source-confirmed; action derived candidate  
-**Actor:** Recipient; staff mutation policy TBD  
-**Entry:** Notification read-state action or auto-read candidate
+**Status:** Adopted (NOTIF-D06, D10)  
+**Actor:** Recipient only  
+**Entry:** Read/unread action; automatic read on open (F002)
 
 ### Purpose
-Change a Notification’s isRead boolean if product approves this action.
+Change a Notification's read state.
 
 ### Inputs
 - notificationId: required.
-- isRead: boolean, required for explicit state update.
+- isRead: boolean, required for explicit update.
 - actor identity: server-derived.
 
-### Candidate flow
-1. Actor requests read/unread change.
-2. Server loads notification and checks access.
-3. Server validates boolean and action permission.
-4. Server updates isRead.
+### Flow
+1. Recipient requests read/unread change.
+2. Server loads notification and checks ownership.
+3. Server validates boolean.
+4. Server updates isRead and readAt (cleared on unread).
 5. Server returns persisted state.
 6. UI reflects server result.
 
 ### Rules / validation
-- Schema defines isRead boolean; default is not specified.
-- Student own read-state permissions, staff mutation rights, mark-unread support, and auto-read behavior are NOTIF-D06/D10.
-- No readAt timestamp exists in schema.
+- isRead defaults to false (NOTIF-D10). Only the recipient may mark read/unread/dismiss; admins cannot change another user's read state (NOTIF-D06). Recipient may mark unread (NOTIF-D10).
+- Routine read/unread is not audited by default (NOTIF-D21).
 
 ### Failure
-Unauthorized owner: deny and leave state unchanged. Invalid boolean: reject. Repeated state request: idempotency TBD. Concurrent update: Module 18.
+Non-owner: safe not-found, state unchanged. Invalid boolean: reject. Repeated same-state request: idempotent no-op. Concurrent update: last persisted state returned (Module 18).
 
 ### Acceptance
-Only authorized state transitions occur; failed requests do not change the record; UI does not show unpersisted state as success.
+Only the recipient changes state; failed requests do not change the record; UI never shows unpersisted state as success.
 
 ### QA
 NOTIF-QA-015–022.
 
 ## NOTIF-F004 — Create notification record
 
-**Status:** RBAC Create for SUPER_ADMIN/FINANCE_TEAM/HOD/MANAGER source-confirmed; workflow decision-required  
-**Actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER  
-**Entry:** UI/API/system event TBD
+**Status:** Adopted (NOTIF-D01–D04, D07, D19, D24, D25; OWN-7.12, OWN-10.9, OWN-10.10)  
+**Actors:** System (event-generated) and, for scoped in-app announcements, HOD and MANAGER (OWN-10.10). No anonymous creation (NOTIF-D07); no unrestricted broadcast UI (NOTIF-D20).  
+**Entry:** Committed source-module outbox event (F009) or staff "Announcement" form
 
 ### Purpose
-Create a Notification for an approved recipient.
+Create Notification rows for resolved recipients.
 
 ### Preconditions
-Authenticated actor/system; create permission; recipient and target scope valid; creation policy approved.
+Event-generated: approved catalogue event committed by the owning module (NOTIF-D01/D25). Announcement: authenticated HOD/Manager, audience within scope (OWN-10.10).
 
-### Inputs
+### Inputs (announcement)
 | Field | Type | Required | Validation |
 |---|---|---|---|
-| recipientId | varchar | Required by recipient relation | User exists and target permitted |
-| title | varchar(255) | TBD | Length <= 255; blank policy TBD |
-| message | text | TBD | format/size/security TBD |
-| type | NotificationType | TBD | SYSTEM, ASSIGNMENT, GRADE, CONTEST, BILLING, TICKET |
-| linkUrl | varchar(1024) | TBD | URL policy TBD |
-| isRead | boolean | System value TBD | Do not trust client default |
-| createdAt | timestamp | System | Timestamp policy TBD |
+| audience | individuals / Groups / Sections / Department | Required | HOD: individuals, Groups, Sections or whole Department. MANAGER: individuals, assigned Sections and permitted Groups only (OWN-10.10). Recipients validated and resolved from active memberships (NOTIF-D02, D23) |
+| title | varchar(255) | Required | Length cap per versioned template rules (NOTIF-D12) |
+| message | text | Required | Plain text; length cap; escaped (NOTIF-D12) |
+| type | NotificationType | System | Mapped to existing values (NOTIF-D03) |
+| linkUrl | varchar(1024) | Optional | Relative same-origin path only (NOTIF-D18) |
+| senderId | System | System | Authenticated actor (NOTIF-D19; OWN-10.10) |
+| isRead / createdAt | System | System | false / server time (NOTIF-D10) |
 
-### Candidate flow (not approved)
-1. Actor or system event requests creation.
-2. Server checks permission/scope.
-3. Server validates recipient eligibility.
-4. Server validates title/message/type/link.
-5. System sets id, createdAt, and isRead according to approved policy.
-6. Notification record is created.
-7. Creation result returned. External delivery is separate and not implied by row creation.
+### Flow
+1. Staff submits an announcement, or a source module's committed outbox event arrives.
+2. Server checks permission and scope (announcement) or event validity (event).
+3. Server resolves recipients from the authoritative target and active memberships (NOTIF-D02); no College-wide broadcast by default.
+4. Server builds content from the versioned template (events) or validated text (announcement).
+5. Server creates one Notification per recipient and NotificationDelivery rows per channel in one transaction (NOTIF-D19/D25); dedupe on eventId+recipientId+channel (NOTIF-D16).
+6. Content, sender, audience, time and delivery are stored and the announcement is audited (OWN-10.10; NOTIF-D21).
 
-### Rules / gaps
-- C permission does not establish announcements or staff-to-student sending.
-- Schema has no sender/creator field.
-- Recipient target granularity (user/section/department/College/group) is unknown.
-- Trigger/type mapping, initial isRead value, and delivery are TBD.
+### Rules
+- Staff announcements are **in-app only** in v1 (OWN-10.10). One targeted scoped message per Create; drafts may be edited only before sending (NOTIF-D04).
+- HOD/Manager assignment changes create **in-app** notices only, never email; delivery failure does not roll back the assignment (OWN-7.12).
+- Optional announcements may be muted by recipient preference; essential security/account/billing/assignment messages cannot be disabled (NOTIF-D15).
 
 ### Failure
-Unauthorized target: reject. Invalid input/type: reject. Duplicate event/retry: NOTIF-D16. Persist failure: no false success (Module 18).
+Out-of-scope audience: reject. Invalid input/type: reject. Duplicate event: existing rows replayed; changed payload conflicts/alerts (NOTIF-D16). Persist failure: no false success.
 
 ### Acceptance
-Only permitted recipient targeting; server validates role/scope; invalid type rejected; row creation is distinguished from delivery.
+Only permitted recipient targeting; Manager cannot reach outside assigned Sections/permitted Groups; row creation distinguished from delivery.
 
 ### QA
 NOTIF-QA-023–032.
 
 ## NOTIF-F005 — Update notification
 
-**Status:** RBAC Update for Super Admin/Finance/HOD/Manager source-confirmed; update semantics TBD  
-**Actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER  
-**Entry:** UI/API action TBD
+**Status:** Adopted (NOTIF-D04)  
+**Actors:** Sender of an unsent announcement draft  
+**Entry:** Announcement draft edit
 
 ### Inputs
-notificationId; editable field set TBD among title/message/type/linkUrl/isRead. id, recipientId, and createdAt are system/identity fields unless explicitly approved otherwise.
+Draft announcement id; title, message, audience, linkUrl. id, recipientId and createdAt of delivered rows are immutable.
 
-### Candidate flow
-1. Actor selects edit.
-2. Server checks Update permission and scope.
-3. UI submits approved fields.
-4. Server validates and updates.
-5. Server returns updated record.
+### Flow
+1. Sender opens own unsent draft.
+2. Server checks ownership, scope and unsent state.
+3. Server validates and saves.
+4. Server returns updated draft.
 
 ### Rules
-- RBAC does not define editing a notification after recipient delivery.
-- No creator field exists for creator-based editing.
-- Whether staff may alter read state is NOTIF-D06; editable content is NOTIF-D04/D07.
+- Only the sender's own unsent draft is editable; a delivered inbox row is never edited (NOTIF-D04). Read state changes belong to the recipient only (NOTIF-D06).
 
 ### Failure
-Unauthorized/out-of-scope: deny. Invalid field: reject. Stale update: Module 18. Missing record: safe not-found.
+Not own draft or already sent: reject. Invalid field: reject. Stale update: HTTP 409. Missing record: safe not-found.
 
 ### Acceptance
-Server authorization; only approved fields editable; failure leaves data unchanged.
+Delivered rows unchanged; only own unsent drafts editable.
 
 ### QA
 NOTIF-QA-033–039.
 
 ## NOTIF-F006 — Delete notification
 
-**Status:** RBAC Delete source-confirmed only for SUPER_ADMIN; semantics TBD  
-**Actor:** SUPER_ADMIN  
-**Entry:** UI/API action not mapped
+**Status:** Adopted (NOTIF-D06, D17, D20)  
+**Actor:** Recipient (dismiss own); SUPER_ADMIN support only through audited operations  
+**Entry:** Dismiss action
 
-### Candidate flow
-1. Super Admin requests delete.
-2. Server verifies global permission and target.
-3. Approved deletion semantics applied.
-4. Result returned.
+### Flow
+1. Recipient dismisses a notification (NOTIF-D06).
+2. Server verifies ownership and records the dismissal.
+3. Result returned.
 
-### Rules / gaps
-- Hard delete vs soft delete/archive is unspecified.
-- Schema has no deletedAt/archive field.
-- Effects on recipient history/delivery and retention are NOTIF-D17.
+### Rules
+- No hard delete as a user action; inbox rows are retained 365 days and delivery attempt detail 90 days, extendable by legal hold or source policy (NOTIF-D17; OWN-11.2).
+- No standalone Super Admin notification page (NOTIF-D20).
 
 ### Failure
-Other roles denied; missing target safe not-found; concurrency per Module 18.
+Other users denied (safe not-found); missing target safe not-found.
 
 ### Acceptance
-Non-Super Admin cannot delete; no invented archive fields/cascade behavior; retention/audit rules applied only when approved.
+Dismiss affects only the recipient's view; retention rules applied; no cascade to delivery history.
 
 ### QA
 NOTIF-QA-040–044.
 
 ## NOTIF-F007 — Open notification link
 
-**Status:** linkUrl schema field source-confirmed; click-through behavior derived  
-**Actor:** Authorized notification viewer  
-**Entry:** linkUrl link/action
+**Status:** Adopted (NOTIF-D09, D18)  
+**Actor:** Recipient  
+**Entry:** linkUrl action
 
-### Candidate flow
-1. Actor selects link.
-2. System validates URL against approved policy.
-3. Browser/app navigates.
-4. Target module rechecks its own authorization.
+### Flow
+1. Recipient selects link.
+2. linkUrl is a server-generated relative same-origin route (NOTIF-D09/D18).
+3. App navigates; the notification is marked read.
+4. Destination module rechecks its own authorization.
 
 ### Security
-Notification link is not an access token. Destination authorization remains authoritative. Open redirect and unsafe schemes need explicit policy. Internal-only vs external links is NOTIF-D18.
+Notification link is not an access token. javascript/data schemes, untrusted hosts and open redirects are rejected at creation (NOTIF-D18).
 
 ### Failure
-Missing/invalid link: controlled behavior/message TBD. Target denied/unavailable: destination/shared policy.
+Missing/invalid link: no navigation, controlled message. Destination denied/unavailable: destination policy.
 
 ### Acceptance
-No unsafe URL execution; destination permission is enforced; linkUrl cannot bypass auth.
+No unsafe URL; destination permission enforced; linkUrl cannot bypass auth.
 
 ### QA
 NOTIF-QA-045–050.
 
 ## NOTIF-F008 — Student Dashboard notification area
 
-**Status:** Notification entity mapping in v2 source-confirmed; Dashboard UX decision-required  
+**Status:** Adopted (NOTIF-D14, D22)  
 **Actor:** STUDENT  
 **Entry:** Student Dashboard
 
-### Candidate flow
+### Flow
 1. Student opens Dashboard.
-2. Dashboard loads approved sources.
-3. If notification preview/count is approved, query own records only.
-4. Display approved notification summary.
-5. Link opens approved notification route/detail.
-
-### Gaps
-- v2 mapping lists Notification on Student Dashboard; original mapping omits it.
-- Whether dashboard shows list, unread count, badge, or preview is unknown.
-- Refresh/polling/realtime behavior unknown.
+2. Dashboard queries the Student's own five latest unread notifications.
+3. Display them with a link to the inbox (NOTIF-D14).
+4. Refresh by REST polling (30 seconds while active); no WebSocket (NOTIF-D22; OWN-1.8).
 
 ### Acceptance
-Do not treat entity mapping as proof of widget UI. If approved, dashboard data is Student-own only.
+Dashboard data is Student-own only; five latest unread plus inbox link.
 
 ### QA
 NOTIF-QA-051–055.
 
 ## NOTIF-F009 — Event-driven notification creation/delivery
 
-**Status:** Not source-confirmed; candidate system capability  
-**Actor:** System / event-producing module  
-**Entry:** Event trigger not documented
+**Status:** Adopted (NOTIF-D01–D03, D11–D13, D16, D24–D28; OWN-1.4, OWN-1.8, OWN-2.1, OWN-10.8, OWN-10.9, OWN-12.3)  
+**Actor:** System / owning source module  
+**Entry:** Committed outbox event
 
 ### Source facts
 NotificationType enum contains SYSTEM, ASSIGNMENT, GRADE, CONTEST, BILLING, TICKET. Business Flow documents do not define notification events.
 
-### Candidate flow (not approved)
-1. Approved source event occurs.
-2. Approved event catalog resolves type and recipient.
-3. Approved content template produces title/message/link.
-4. Notification record created.
-5. External channel delivery, if approved, occurs separately.
-6. Delivery/retry/dedup outcomes follow approved shared rules.
+### Flow
+1. Owning module commits its change and a versioned outbox event in one transaction (NOTIF-D25; PostgreSQL outbox, OWN-1.4/OWN-2.6). No BullMQ or SQS queue is used.
+2. Module 13 (platform worker, OWN-1.7) consumes the event idempotently.
+3. The approved catalogue resolves type, recipients and channels (NOTIF-D01–D03, D24).
+4. Versioned template produces title/message/link with escaped variables (NOTIF-D12).
+5. Notification and NotificationDelivery rows are created in one transaction (NOTIF-D19/D25).
+6. Email, where the channel matrix requires it, is sent through **Amazon SES (ap-south-1)** via the SES API or SES SMTP endpoint, sender `no-reply@dezprox.com` (OWN-10.8; OWN-12.3; OWN-12.3a). Status PENDING → SENT only after provider acceptance; RETRYING/FAILED with bounded retries; bounce and complaint handling (NOTIF-D13).
+7. Delivery failure never alters the source domain result (NOTIF-D25; OWN-7.12).
 
-### Gaps
-Trigger catalog, recipient selection, type mapping, channels, templates, status/retry, preference, idempotency, event durability, email security, WebSocket authorization and per-channel delivery persistence are NOTIF-D01–D03, D11–D16 and D24–D28.
+### Catalogue
+The notification catalogue (event, trigger, recipient, channel, English title/message, variables, priority, retry/failure) is **to be drafted by the agent for Product Owner approval before implementation** (OWN-10.9). It is not defined in this document. Initial reminders already decided: **contest starts in 1 hour**; **assessment due in 24 hours**; no reminders for cancelled or inapplicable events; no duplicates (OWN-10.9).
 
 ### Acceptance
-No trigger or recipient guessed; row creation is not treated as delivery success; delivery rules must be approved before enabling.
+No trigger or recipient outside the approved catalogue; row creation is not treated as delivery success; SENT only after SES acceptance; no production email before SES domain DNS verification (OWN-10.8).
 
 ### QA
 NOTIF-QA-056–065.
 
-## Proposed target handling and cross-module event contracts
+## Adopted target handling and cross-module event contracts
 
-**Status: RECOMMENDATION ONLY.** The following defaults are proposed to make the target design coherent. They are not approved and must remain blocked by their linked NOTIF decisions.
+**Status:** The former "recommendation only" proposals are superseded by the adopted decisions above (Baseline 2026-11-11; OWN addendum 2026-11-16).
 
-| Target function | Proposed direction | Decision gate |
+| Target function | Adopted direction | Decisions |
 |---|---|---|
-| NOTIF-F001 / F002 | Persist and query a recipient's own inbox by default; derive recipient identity from the authenticated principal. Staff views of other recipients' records require a separately defined scoped-management purpose and permission. Use pagination and server-side scope before filters. | D05/D08/D19 |
-| NOTIF-F003 | Only the recipient can mark their own record read/unread; server persists `isRead`; repeated same-state requests are idempotent. Initial state recommendation: `false`. Mark-all-read is a batch operation scoped to the authenticated recipient. Opening detail does not auto-read unless approved. | D06/D10/D16 |
-| NOTIF-F004 | System producers create one Notification record per resolved recipient after the owning domain transaction commits. Do not accept client-set `createdAt`, `isRead`, or arbitrary `recipientId`. Staff broadcast/announcement creation should be a separately modeled workflow because the current Notification schema has no sender or audience fields. | D01–D04/D07/D19 |
-| NOTIF-F005 | Treat recipientId and createdAt as immutable. Do not edit content after it is visible to a recipient; use a correction/new record if approved. Staff C/U scope needs an explicit model before implementation. | D04/D05/D07/D19 |
-| NOTIF-F006 | Do not make user-facing clear/dismiss equivalent to hard delete. Preserve history by default; define a separate dismissal/retention state if required. Keep Super Admin delete permission distinct from recipient read/dismiss behavior. | D17/D19/D20 |
-| NOTIF-F007 | Prefer internal relative paths for product navigation. If external HTTPS links are allowed, use an explicit allowlist and safe-open behavior; never allow javascript/data schemes or rely on linkUrl for authorization. | D09/D18 |
-| NOTIF-F008 | If the Dashboard widget is approved, query only the Student's own persisted notifications. Widget preview, unread count, badge, refresh and sorting remain separate UX decisions. | D14/D22 |
-| NOTIF-F009 | Treat each owner module's committed durable event as the source trigger. Resolve recipient(s) from trusted event/relationship data, map to NotificationType, produce a minimal content projection, persist the in-app record, and dispatch approved email/realtime channels independently. Dedupe by stable event/recipient/channel identity; never let delivery failure alter the source domain result. | D01–D03/D11–D16/D24–D28 |
+| NOTIF-F001 / F002 | Recipient-owned inbox; newest first; cursor pagination 20/100; REST polling 30 s | D05/D08/D22 |
+| NOTIF-F003 | Recipient-only read/unread; default unread; opening marks read; readAt stored | D06/D10 |
+| NOTIF-F004 | Event-generated rows plus scoped in-app announcements by HOD/Manager with sender/audience | D01–D04/D07/D19; OWN-10.10 |
+| NOTIF-F005 | Only own unsent drafts editable; delivered rows immutable | D04 |
+| NOTIF-F006 | Recipient dismiss; retention 365/90 days | D06/D17 |
+| NOTIF-F007 | Relative same-origin links only; destination reauthorizes | D09/D18 |
+| NOTIF-F008 | Five latest unread plus inbox link on Student Dashboard | D14/D22 |
+| NOTIF-F009 | PostgreSQL outbox → idempotent Notification/Delivery → SES email where required | D11–D13/D16/D24–D28; OWN-1.4; OWN-10.8; OWN-12.3 |
 
-### Candidate owner-module trigger domains (not a final event catalogue)
+### Owner-module trigger domains (catalogue pending Product Owner approval — OWN-10.9)
 
-| Producer / module | Current main-document evidence | Target notification treatment proposed |
+| Producer / module | Adopted trigger position | Notification treatment |
 |---|---|---|
-| Module 1 — Identity | Approved AUTH decisions: email verification/recovery; security email on password changed/reset and email changed. Reset token is single-use and expires after 15 minutes. MFA toggle, role/scope change, suspension/deactivation and new-device emails are explicitly not selected in current target decisions. | Module 13 delivers only the security-email triggers approved by Module 1; reset token stays in the secure email workflow and never in an inbox Notification or log. |
-| Module 3 — Billing | SUB baseline owns configurable renewal reminders, invoice/payment and failure events. | Module 3 owns event/recipient business facts; Module 13 applies approved College contact, channel and template rules. Do not copy legacy dunning cron/address behavior. |
-| Module 4 — Course & Enrollment | Adopted target workflow has automatic Section enrollment, staff withdrawal and HOD-confirmed Course completion; it emits Module 13/15 events. | Consume safe committed events; Course completion remains HOD-verified and must not be inferred from solving Problems/Labs/Assessments/Contests. |
-| Modules 6–7 — Submission/Evaluation | Module 7 publishes SubmissionGraded only after final result persistence; Module 6/7 contracts define safe result summaries and owner modules. | Notify only after committed final result; no code, Judge0 token, hidden testcase details or infrastructure-only outcome leak. |
-| Module 8 — Labs | Adopted LAB contract emits safe committed Lab events; Module 13 owns recipient, channel, reminder and delivery configuration. | Consume only configured events; Student-specific Lab scores/feedback require recipient and privacy checks. |
-| Module 9 — Assessments | Module 9 documents safe committed events and assigns notification delivery to Module 13, but its decisions were prematurely marked adopted before the whole-module review. | Treat Assessment triggers as pending cross-module validation; do not use them as approved target event contracts yet. |
-| Module 11 — Contests | CON-D22 leaves notification and audit events/recipients/retention open. | No fixed 24h/1h reminders, event state push or Contest result notification until Module 11 decisions are reconciled. |
-| Module 12 — Certificates | CERT-D21 keeps audit/notification requirements open; no target issuance trigger is approved. | No automatic CertificateIssued notification until Module 12 eligibility/issuance and Module 13 delivery decisions are approved. |
-| Module 14 — Support Tickets | NotificationType.TICKET exists, but no Ticket event/recipient/channel mapping is source-defined. | No automatic ticket create/comment/assignment/status notification until Module 14 and NOTIF rules are approved. |
+| Module 1 — Identity | Security emails approved by Module 1; invitation/activation emails permitted (OWN-2.1); accepting the invitation counts as email verification (OWN-12.4). General role/permission change notices remain prohibited (AUTH-D22). | Tokens stay in the secure email workflow and never appear in inbox rows or logs. |
+| Module 2 — Organisation | HOD assigned/replaced/removed for a Department; Manager for a Section (OWN-7.12). | In-app only; no email; failure does not roll back the assignment. |
+| Module 3 — Billing | Renewal reminders, invoice/payment events (SUB-D12, Module 3 owner). | In-app + email to Finance/authorised contact (NOTIF-D24). |
+| Module 4 — Course & Enrollment | Committed enrollment/completion events. | In-app (NOTIF-D24). |
+| Modules 6–7 — Submission/Evaluation | Final result persisted. | In-app; no code, token or hidden-test data. |
+| Module 8 — Labs / Module 9 — Assessments | Assigned academic work events; reminder "assessment due in 24 hours" (OWN-10.9). | In-app. |
+| Module 10 — Groups | Group domain events; scoped Group announcements (GRP-D14; OWN-10.10). | In-app. |
+| Module 11 — Contests | Registration/start/cancellation/finalisation/correction events (CON-D22); reminder "contest starts in 1 hour" (OWN-10.9). | In-app; REST polling, no WebSocket (CON-D28). |
+| Module 12 — Certificates | Issue and revoke (CERT-D21). | In-app. |
+| Module 14 — Support Tickets | Created/assigned/public-reply/more-info/resolved/reopened/SLA-breached/closed events (TICKET-D16) and manual escalation (OWN-10.12). | In-app; no comment body or internal note in payload. |
 
-### Proposed type mapping for review (not approved)
+### Type mapping
 
-| NotificationType enum | Candidate event family | Evidence status |
+| NotificationType enum | Event family | Status |
 |---|---|---|
-| SYSTEM | Approved identity/security and platform notices | Recommendation; AUTH restricts which security emails are selected |
-| ASSIGNMENT | Approved Lab/assignment publication or assignment to recipient | Recommendation; event semantics and recipients need Module 8/NOTIF decisions |
-| GRADE | Committed SubmissionGraded or approved score change | Recommendation aligned to Module 7 result contract |
-| CONTEST | Approved Contest registration/state/result event | Open under CON-D22 and NOTIF-D01–D03 |
-| BILLING | Invoice, renewal, payment success/failure | Module 3 owns business triggers; Module 13 channel/template remains open |
-| TICKET | Ticket event | Not source-defined; Module 14 + NOTIF decisions required |
+| SYSTEM | Identity/security, platform and assignment-change notices | Adopted (NOTIF-D03) |
+| ASSIGNMENT | Lab/Assessment/assigned academic work and reminders | Adopted (NOTIF-D03) |
+| GRADE | Committed final results | Adopted (NOTIF-D03) |
+| CONTEST | Contest events and reminders | Adopted (NOTIF-D03; CON-D22) |
+| BILLING | Invoice, renewal, payment events | Adopted (NOTIF-D03) |
+| TICKET | Ticket events | Adopted (NOTIF-D03; TICKET-D16) |
+
+Announcements and certificate notices use an existing value per the catalogue (OWN-10.9); a new enum value needs a migration (NOTIF-D03).
 
 ### Channel and delivery boundary
 
-- **In-app record:** `Notification` is the target durable recipient record; the source schema supplies only id, recipientId, title, message, type, linkUrl, isRead and createdAt.
-- **Email:** separate transactional delivery channel. Do not infer an EmailDelivery model, SES provider, BullMQ queue, template names, retries or send status from old code. Module 1 security rules and Module 3 billing recipient sources remain authoritative.
-- **Real-time:** optional delivery/presentation channel. A WebSocket frame is not the persisted notification and must not be the only way for a Student to discover an event. Realtime authorization and reconnect behavior remain decision-bound.
-- **Durability:** proposed sequence is domain transaction → durable outbox event → idempotent Notification creation → independently retriable channel delivery. Module 18 owns retry/replay; Module 15 owns audit. Exact transaction/outbox and event envelope remain technical decisions.
+- **In-app record:** `Notification` is the durable recipient record (NOTIF-D19).
+- **Email:** Amazon SES ap-south-1 via API or SMTP endpoint; sender `no-reply@dezprox.com`; SPF/DKIM/DMARC; bounce/complaint handling; secrets-managed credentials; separate dev/prod (OWN-10.8; OWN-12.3; OWN-12.3a). Email timeout 10 s with async retry (ERR-D15).
+- **Real-time:** none in v1; REST polling only (OWN-1.8; NOTIF-D22/D27).
+- **Durability:** domain transaction → PostgreSQL outbox event → idempotent Notification/Delivery creation → independently retried channel delivery (NOTIF-D25; OWN-1.4; ERR-D13).
 - **Privacy:** notification title/message/link and email variables must use allowlisted summary data; no reset tokens, access/refresh tokens, code submissions, Judge0 tokens, hidden testcase inputs/outputs, or unredacted billing/payment payloads.
 
 ## Decision log
-## Decision log
 
-| ID | Question / conflict | Impact | Status |
+| ID | Question / conflict | Impact | Status / adopted v1 decision |
 |---|---|---|---|
-| NOTIF-D01 | Which business events trigger notifications? | No event automation | Open |
-| NOTIF-D02 | Recipient rules by event/type (student, staff, group, section, College, etc.) | Privacy/targeting | Open |
-| NOTIF-D03 | Event-to-NotificationType mapping | Inconsistent types | Open |
-| NOTIF-D04 | Meaning of staff C/U: create/send, edit, manage own inbox, or other? | RBAC ambiguity | Open |
-| NOTIF-D05 | Staff list/detail scope: own inbox, scoped users' notifications, or created items? | Visibility | Open |
-| NOTIF-D06 | Who may mark read/unread? Can staff mutate recipient read state? | State permission | Open |
-| NOTIF-D07 | Who creates notifications: user, event service, or both? | Workflow | Open |
-| NOTIF-D08 | List/detail UX, filters, ordering, pagination, empty states | UX/API | Open |
-| NOTIF-D09 | Row-click vs linkUrl navigation contract | Navigation | Open |
-| NOTIF-D10 | Auto-read on open, mark unread, and initial isRead default | Read state | Open |
-| NOTIF-D11 | Delivery channels: in-app, email, SMS, push, etc. | Architecture | Open |
-| NOTIF-D12 | Templates, localization, content format, message/title rules | Content | Open |
-| NOTIF-D13 | Delivery status, retry, failure tracking, partial delivery | Operations | Open |
-| NOTIF-D14 | Student Dashboard notification widget; v2 mapping differs from original | Scope conflict | Open |
-| NOTIF-D15 | Preferences, opt-out, digest/channel settings | Product/data model | Open |
-| NOTIF-D16 | Duplicate events, idempotency, deduplication | Data/UX | Open |
-| NOTIF-D17 | Retention, archive, deletion, dismiss/read history | Lifecycle | Open |
-| NOTIF-D18 | URL allowlist, internal/external links, open redirect prevention | Security | Open |
-| NOTIF-D19 | Need sender/creator, delivery status, readAt, channel, deletedAt fields? | Schema | Open |
-| NOTIF-D20 | Super Admin page vs API/resource permission | Navigation mismatch | Open |
-| NOTIF-D21 | Audit events for create/update/delete/read/delivery | Module 15 | Open |
-| NOTIF-D22 | Real-time vs polling/manual refresh/unread count | UX/technical | Open |
-| NOTIF-D23 | Access after User/College/Section deactivation | Lifecycle | Open |
-| NOTIF-D24 | Does each approved source event create an in-app Notification, send email, emit realtime, or fan out to several channels? Define per-event channel policy and precedence when a recipient/channel is unavailable. | Channel architecture and duplicate/missing notices | Open |
-| NOTIF-D25 | What is the canonical event envelope and durability boundary between source-module transaction, outbox, Notification creation, and external delivery? Define event identity/version and producer ownership with Modules 15/18. | Lost/duplicate notices, cross-module coupling and recovery | Open |
-| NOTIF-D26 | Define the transactional email contract: trusted recipient address source, template identifier/version, variable allowlist, locale, sender/reply-to, secret handling, and security-email separation under Module 1. | Account security, deliverability, privacy and support | Open |
-| NOTIF-D27 | If realtime delivery is selected, define authenticated private-channel identity, tenant/group/event scope, payload minimization, reconnect/replay behavior and authoritative fallback to persisted inbox. | Cross-user data leakage and missed events | Open |
-| NOTIF-D28 | Should per-channel delivery attempts/status/retry history be stored in a separate model, embedded in Notification, or omitted? Define retention and correlation without overloading the recipient inbox record. | Schema, observability, partial delivery and retention | Open |
+| NOTIF-D01 | Which business events trigger notifications? | No event automation | **Adopted** — Notify approved security/account, billing/payment/seat, enrollment, assigned academic work, Contest, ticket and certificate events; source module owns trigger (Baseline 2026-11-11). Also in-app notices for HOD/Manager assignment changes (OWN-7.12) and invitation emails (OWN-2.1). The full catalogue is to be drafted by the agent for Product Owner approval before implementation (OWN-10.9); initial reminders: contest starts in 1 hour; assessment due in 24 hours. |
+| NOTIF-D02 | Recipient rules by event/type (student, staff, group, section, College, etc.) | Privacy/targeting | **Adopted** — Recipients derive from authoritative target and active memberships; no broad College broadcast by default (Baseline 2026-11-11). Scoped announcements: HOD to individuals, Groups, Sections or the Department; Manager to individuals, assigned Sections and permitted Groups (OWN-10.10). |
+| NOTIF-D03 | Event-to-NotificationType mapping | Inconsistent types | **Adopted** — Map events to existing NotificationType; new values require migration; human text comes from versioned templates (Baseline 2026-11-11). |
+| NOTIF-D04 | Meaning of staff C/U: create/send, edit, manage own inbox, or other? | RBAC ambiguity | **Adopted** — Staff Create sends one targeted scoped in-app message; Update edits own unsent draft only; no editing delivered inbox row (Baseline 2026-11-11). Content, sender, audience, time and delivery stored; audited; recipients validated (OWN-10.10). |
+| NOTIF-D05 | Staff list/detail scope: own inbox, scoped users' notifications, or created items? | Visibility | **Adopted** — Inbox/detail recipient-owned only; staff do not get cross-user inbox access from Department/Section authority (Baseline 2026-11-11). |
+| NOTIF-D06 | Who may mark read/unread? Can staff mutate recipient read state? | State permission | **Adopted** — Only recipient marks read/unread/dismiss; admins cannot mutate another user's read state (Baseline 2026-11-11). |
+| NOTIF-D07 | Who creates notifications: user, event service, or both? | Workflow | **Adopted** — Event-generated notifications plus scoped targeted staff messages; no anonymous creation (Baseline 2026-11-11). |
+| NOTIF-D08 | List/detail UX, filters, ordering, pagination, empty states | UX/API | **Adopted** — Newest-first stable ordering; cursor pagination default 20/max 100; unread/type filters and explicit loading/empty/error states (Baseline 2026-11-11; consistent with OWN-7.14 sizes). |
+| NOTIF-D09 | Row-click vs linkUrl navigation contract | Navigation | **Adopted** — Opening marks read; linkUrl is server-generated same-origin route and destination reauthorizes (Baseline 2026-11-11). |
+| NOTIF-D10 | Auto-read on open, mark unread, and initial isRead default | Read state | **Adopted** — isRead false by default; opening/detail sets readAt; recipient may mark unread; list/hover do not mutate (Baseline 2026-11-11). |
+| NOTIF-D11 | Delivery channels: in-app, email, SMS, push, etc. | Architecture | **Adopted** — In-app default; security/critical billing also email; no SMS/browser push in v1 (Baseline 2026-11-11). Invitation/activation emails permitted (OWN-2.1); HOD/Manager assignment changes in-app only (OWN-7.12); announcements in-app only (OWN-10.10). Email provider: Amazon SES ap-south-1 (OWN-10.8; OWN-12.3). |
+| NOTIF-D12 | Templates, localization, content format, message/title rules | Content | **Adopted** — Versioned server templates, English v1, plain-text fallback, escaped variables and length caps (Baseline 2026-11-11). |
+| NOTIF-D13 | Delivery status, retry, failure tracking, partial delivery | Operations | **Adopted** — Persist per-channel PENDING/SENT/RETRYING/FAILED and attempt history; bounded retries; SENT only after provider acceptance (Baseline 2026-11-11). SES bounce and complaint handling (OWN-10.8; OWN-12.3). |
+| NOTIF-D14 | Student Dashboard notification widget; v2 mapping differs from original | Scope conflict | **Adopted** — Student Dashboard shows five latest unread plus inbox link per Page–DB v2; no standalone Super Admin notification page (Baseline 2026-11-11). |
+| NOTIF-D15 | Preferences, opt-out, digest/channel settings | Product/data model | **Adopted** — Preferences can mute optional announcements only; essential security/account/billing/assignment messages cannot be disabled (Baseline 2026-11-11). |
+| NOTIF-D16 | Duplicate events, idempotency, deduplication | Data/UX | **Adopted** — Dedupe on eventId+recipientId+channel; same payload replays existing, changed payload conflicts/alerts (Baseline 2026-11-11). No duplicate reminders; none for cancelled/inapplicable events (OWN-10.9). |
+| NOTIF-D17 | Retention, archive, deletion, dismiss/read history | Lifecycle | **Adopted** — Inbox retention 365 days; delivery attempt detail 90 days; legal hold/source policy may extend (Baseline 2026-11-11; OWN-11.2 category rules and legal holds apply first). |
+| NOTIF-D18 | URL allowlist, internal/external links, open redirect prevention | Security | **Adopted** — linkUrl permits relative same-origin paths only; reject javascript/data, untrusted hosts and open redirects (Baseline 2026-11-11). |
+| NOTIF-D19 | Need sender/creator, delivery status, readAt, channel, deletedAt fields? | Schema | **Adopted** — Notification remains inbox row; add NotificationDelivery for channel/status/attempt/provider/safe error/times; add senderId/readAt as required (Baseline 2026-11-11). Announcement sender and audience stored (OWN-10.10). |
+| NOTIF-D20 | Super Admin page vs API/resource permission | Navigation mismatch | **Adopted** — No standalone Super Admin page or unrestricted broadcast UI in v1 (Baseline 2026-11-11). |
+| NOTIF-D21 | Audit events for create/update/delete/read/delivery | Module 15 | **Adopted** — Audit privileged sends, recipient/template/policy changes; routine read/unread is not audited by default (Baseline 2026-11-11). Announcements audited (OWN-10.10). |
+| NOTIF-D22 | Real-time vs polling/manual refresh/unread count | UX/technical | **Adopted** — REST inbox/unread polling every 30 seconds while active; no WebSocket in v1 (Baseline 2026-11-11; OWN-1.8 2026-11-16). |
+| NOTIF-D23 | Access after User/College/Section deactivation | Lifecycle | **Adopted** — Inactive users receive no new delivery; preserve history; restore only with active User and membership (Baseline 2026-11-11). |
+| NOTIF-D24 | Does each approved source event create an in-app Notification, send email, emit realtime, or fan out to several channels? Define per-event channel policy and precedence when a recipient/channel is unavailable. | Channel architecture and duplicate/missing notices | **Adopted** — Channel matrix: academic/product in-app; security in-app+email; billing in-app+email to Finance/authorized contact; optional announcements in-app (Baseline 2026-11-11). HOD/Manager assignment notices in-app only (OWN-7.12). |
+| NOTIF-D25 | What is the canonical event envelope and durability boundary between source-module transaction, outbox, Notification creation, and external delivery? Define event identity/version and producer ownership with Modules 15/18. | Lost/duplicate notices, cross-module coupling and recovery | **Adopted** — Source transaction commits versioned outbox event; Module 13 consumes idempotently and creates Notification/Delivery transactionally (Baseline 2026-11-11; PostgreSQL outbox OWN-1.4/OWN-2.6). Delivery failure never rolls back the source action (OWN-7.12). |
+| NOTIF-D26 | Define the transactional email contract: trusted recipient address source, template identifier/version, variable allowlist, locale, sender/reply-to, secret handling, and security-email separation under Module 1. | Account security, deliverability, privacy and support | **Adopted** — Email recipient from verified User/contact; allowlisted versioned template, approved sender/reply-to and escaped variables; no arbitrary producer HTML/secrets (Baseline 2026-11-11). Provider Amazon SES ap-south-1 via the SES API or SES SMTP endpoint; sender `no-reply@dezprox.com`; SPF/DKIM/DMARC; credentials in secrets management; separate dev/prod; no production email before DNS verification (OWN-10.8; OWN-12.3; OWN-12.3a). |
+| NOTIF-D27 | If realtime delivery is selected, define authenticated private-channel identity, tenant/group/event scope, payload minimization, reconnect/replay behavior and authoritative fallback to persisted inbox. | Cross-user data leakage and missed events | **Adopted** — No real-time channel in v1; future channel private/authenticated per recipient and recoverable from persisted inbox (Baseline 2026-11-11; OWN-1.8). |
+| NOTIF-D28 | Should per-channel delivery attempts/status/retry history be stored in a separate model, embedded in Notification, or omitted? Define retention and correlation without overloading the recipient inbox record. | Schema, observability, partial delivery and retention | **Adopted** — NotificationDelivery stores channel/provider reference/status/attempt count/nextRetryAt/sentAt/safe error code (Baseline 2026-11-11). |
 

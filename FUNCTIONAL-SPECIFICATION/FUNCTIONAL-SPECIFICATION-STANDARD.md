@@ -1,7 +1,7 @@
 # DEZOLVER — Functional Specification Standard
 
 **Document type:** Functional Specification Authoring Standard  
-**Version:** 1.0  
+**Version:** 1.1 — precedence rule (OWN-1.12) and "Adopted" status added (16 November 2026)  
 **Status:** Working standard for Modules 1–18  
 **Applies to:** All module-level functional specifications in `FUNCTIONAL-SPECIFICATION/`
 
@@ -39,6 +39,10 @@ For every user-facing or system function, the specification must make clear:
 12. How can the behavior be verified through acceptance criteria and QA tests?
 
 If a source does not answer a question, mark it as **TBD / Decision Required**. Do not invent an answer.
+
+## 2a. Document precedence (OWN-1.12)
+
+When documents disagree, the higher one wins: (1) Product Decision Baselines, newest first ([2026-11-16 addendum](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), then [2026-11-11](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)); (2) module `ADOPTED-DECISIONS.md`; (3) `CROSS-MODULE-REVIEW/TARGET-SCHEMA-BLUEPRINT.md`; (4) module `README.md` / `FUNCTION-SPECIFICATIONS.md` / `QA-TEST-CASES.md`; (5) `IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md` and demo SQL; (6) `ARCHITECTURE/`; (7) `STARTER-INFRASTRUCTURE/`; (8) `docs/source-text/` (read-only source evidence). Do not silently change approved decisions or schema definitions; record unresolved conflicts for Product Owner clarification.
 
 ## 3. Evidence and requirement labels
 
@@ -376,6 +380,7 @@ Decision status should be one of:
 - Open
 - Recommendation pending review
 - Approved
+- Adopted — equivalent to Approved; used when the Product Owner decision is recorded in a module `ADOPTED-DECISIONS.md` or a Product Decision Baseline (cite the date and, where relevant, the amending OWN ID)
 - Rejected
 - Deferred
 - Superseded
@@ -391,6 +396,8 @@ Use one of the following document statuses:
 - **Ready for product review:** function-level specifications and traceability are complete; unresolved decisions are clearly presented.
 - **Approved functional specification:** product owner has explicitly approved the target behavior. Any deferred decisions remain clearly identified and cannot be implemented as settled behavior.
 - **Superseded:** replaced by a newer approved version.
+
+Modules may also use **Source-first draft** (a source-based or detailed draft built source-first from evidence) and **Adopted target baseline** (decisions adopted; document not yet approved as a whole). Neither status means implementation-ready.
 
 “Committed to GitHub” or “approved for repository inclusion” means the document is stored/versioned. It does **not** mean the functional behavior is approved.
 

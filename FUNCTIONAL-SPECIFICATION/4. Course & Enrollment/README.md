@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (COURSE-D01–COURSE-D40); engineering implementation gates remain  
+**Status:** Product decisions adopted (COURSE-D01–COURSE-D41; COURSE-D19/D34 amended by OWN-8.9 and COURSE-D41 added for OWN-7.5 on 2026-11-16); engineering implementation gates remain  
 **Scope:** Course creation and management, course scope, section assignment, student enrollment, course visibility, course-problem association, and course completion data
 
 > **Specification principle:** This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, target schema, and reviewed legacy Module 04 documentation. Sections 24–26 and ADOPTED-DECISIONS.md are normative where earlier draft passages retain TBD wording.
@@ -253,7 +253,7 @@ The Student-facing course list must respect approved enrollment and scope rules.
 - Whether My Courses lists only CourseEnrollment records or also Section-assigned Courses.
 - Whether published but not enrolled Courses can appear as discoverable Courses.
 - Whether Students can self-enroll.
-- Whether Courses are filtered by academic batch, Section, or Department.
+- Whether Courses are filtered by Section or Department. (Academic batch filtering is dropped in v1 — COURSE-D41, OWN-7.5.)
 - Whether Students retain access to archived Courses.
 
 ### COURSE-010 — Maintain CourseEnrollment records
@@ -291,7 +291,7 @@ Potential eligibility factors that need approval:
 - Course scope
 - Course status
 - Subscription/seat availability
-- Academic batch or term
+- Term (academic batch is dropped in v1 — COURSE-D41, OWN-7.5)
 - Course start/end dates (not shown in the Course schema)
 
 No enrollment eligibility rule should be inferred beyond source-confirmed role and organization scope until approved.
@@ -597,7 +597,7 @@ Course enrollment may consume seats, but the canonical seat-counting trigger is 
 
 ## 10. Adopted product decision register
 
-All product decisions COURSE-D01–COURSE-D40 are adopted for Module 4 v1. Full rationale, source reconciliation, and implementation implications are recorded in ADOPTED-DECISIONS.md. No COURSE-D01–D40 remains an open product decision. Remaining work is engineering/schema/RBAC integration and QA execution, listed in Sections 25–26.
+All product decisions COURSE-D01–COURSE-D41 are adopted for Module 4 v1 (COURSE-D19/D34 amended and COURSE-D41 added from the Product Decision Baseline addendum of 2026-11-16). Full rationale, source reconciliation, and implementation implications are recorded in ADOPTED-DECISIONS.md. No COURSE-D01–D41 remains an open product decision. Remaining work is engineering/schema/RBAC integration and QA execution, listed in Sections 25–26.
 
 ## 11. Acceptance checklist
 
@@ -620,7 +620,7 @@ All product decisions COURSE-D01–COURSE-D40 are adopted for Module 4 v1. Full 
 - [ ] Module 2 Section/roster events and audience reconciliation implemented.
 - [ ] Enrollment outbox/retry/idempotency and Module 3 entitlement integrated.
 - [ ] Modules 5–10, 13, 15, 17, and 18 contracts integrated.
-- [ ] 180 QA cases executed with evidence; security review and release sign-off complete.
+- [ ] 181 QA cases executed with evidence; security review and release sign-off complete.
 
 ## 12. Dependencies and interfaces
 
@@ -821,19 +821,19 @@ Manager Create/Update* is constrained to SECTION_ONLY Courses and the Manager's 
 **Actors:** HOD/Manager/SUPER_ADMIN; Student only within permitted context. **Entry:** Course detail. **Input:** Course ID. **Flow:** authorize Course → read CourseSection and Section → scope-filter → return approved Section fields. **Rules:** Manager sees assigned Section(s) only; student roster is not exposed by this view. **Data:** read only. **Failure:** unauthorized Course/Section → deny/filter. **Acceptance:** all results satisfy scope. **QA:** COURSE-QA-058–060. **Decisions:** D07–D10/D24.
 
 ### COURSE-F010 — Attach Problem to Course
-**Evidence/status:** CourseProblem relation and Page Mapping v2 source-confirmed; Manager Create* in RBAC. **Actor:** HOD/SUPER_ADMIN, Manager if permitted. **Inputs:** courseId, problemId; createdAt system. **Entry:** Course → Problems → Add. **Flow:** authorize Course → verify Problem exists and is visible under Module 5 → validate scope → create CourseProblem → refresh list. **Rules:** no ordering, weighting, requiredness, schedule or due-date behavior inferred; no Problem copy created. **Failure:** invalid IDs, foreign Problem, duplicate, unavailable Problem → reject/decision-gated. **Data:** CourseProblem insert. **Acceptance:** no cross-scope linking. **QA:** COURSE-QA-061–067. **Decisions:** D19/D20/D34.
+**Evidence/status:** CourseProblem relation and Page Mapping v2 source-confirmed; Manager Create* in RBAC. **Actor:** HOD/SUPER_ADMIN, Manager if permitted. **Inputs:** courseId, problemId; createdAt system. **Entry:** Course → Problems → Add. **Flow:** authorize Course → verify Problem exists and is visible under Module 5 → validate scope → create CourseProblem → refresh list. **Rules:** no ordering, weighting, requiredness, schedule or due-date behavior inferred; no Problem copy created. **Failure:** invalid IDs, foreign Problem or duplicate → reject. A draft Problem may be attached but stays hidden from Students until published (COURSE-D34, amended by OWN-8.9). **Data:** CourseProblem insert. **Acceptance:** no cross-scope linking. **QA:** COURSE-QA-061–067. **Decisions:** D19/D20/D34.
 
 ### COURSE-F011 — Remove Problem from Course
-**Actor:** HOD/SUPER_ADMIN; Manager update permission conditional. **Input:** courseId/problemId. **Flow:** authorize → verify association → unlink → refresh. **Rules:** removing CourseProblem does not delete Problem or historical submissions; effect on existing progress remains TBD. **Data:** association removal only, if approved. **Failure:** missing link, active dependency, stale data or no permission → reject/decision required. **Acceptance:** Problem and historical records remain. **QA:** COURSE-QA-068–071. **Decisions:** D19/D20/D33.
+**Actor:** HOD/SUPER_ADMIN; Manager update permission conditional. **Input:** courseId/problemId. **Flow:** authorize → verify association → unlink → refresh. **Rules:** removing CourseProblem does not delete Problem or historical submissions and does not change enrollment status or completion; Courses have no progress percentage (COURSE-D17/D20/D37). **Data:** association removal only. **Failure:** missing link, stale data or no permission → reject with no change. **Acceptance:** Problem and historical records remain. **QA:** COURSE-QA-068–071. **Decisions:** D19/D20/D33.
 
 ### COURSE-F012 — View Course Problems
-**Actors:** HOD/Manager/Student/SUPER_ADMIN as permitted. **Entry:** Course detail/My Courses. **Flow:** authorize Course → query CourseProblem → resolve Problem through Module 5 access rules → filter visibility → return metadata. **Rules:** Course membership does not override Problem status/scope; GroupCourseProblem is distinct. **Data:** read CourseProblem/Problem. **Failure:** inaccessible Problem omitted/denied according to approved policy. **Acceptance:** only allowed Problems appear. **QA:** COURSE-QA-072–076. **Decisions:** D19/D20/D21/D34.
+**Actors:** HOD/Manager/Student/SUPER_ADMIN as permitted. **Entry:** Course detail/My Courses. **Flow:** authorize Course → query CourseProblem → resolve Problem through Module 5 access rules → filter visibility → return metadata. **Rules:** Course membership does not override Problem status/scope; GroupCourseProblem is distinct. Students see the latest published ProblemVersion; attached draft Problems are hidden until published (COURSE-D19/D34, amended by OWN-8.9). **Data:** read CourseProblem/Problem. **Failure:** inaccessible Problem omitted/denied according to approved policy. **Acceptance:** only allowed Problems appear. **QA:** COURSE-QA-072–076. **Decisions:** D19/D20/D21/D34.
 
 ### COURSE-F013 — Student My Courses
-**Actor:** Student. **Entry:** My Courses/Dashboard. **Input:** authenticated Student ID; optional filters TBD. **Preconditions:** authenticated and active under Module 1 rules. **Flow:** derive studentId from auth → apply approved enrolled/Section/discovery policy → query CourseEnrollment/Course/CourseSection/Section → return Courses and allowed enrollment data. **Rules:** client cannot specify another studentId; enrolled-only vs assigned/discoverable Course model unresolved. **Data:** read only. **Failure:** no Courses, archived Course, subscription restriction → policy-dependent. **Acceptance:** only own and permitted academic records. **QA:** COURSE-QA-077–084. **Decisions:** D13/D21/D22/D25/D35.
+**Actor:** Student. **Entry:** My Courses/Dashboard. **Input:** authenticated Student ID; optional filters TBD. **Preconditions:** authenticated and active under Module 1 rules. **Flow:** derive studentId from auth → apply approved enrolled/Section/discovery policy → query CourseEnrollment/Course/CourseSection/Section → return Courses and allowed enrollment data. **Rules:** client cannot specify another studentId; My Courses is enrolled-only with no discoverable catalogue (COURSE-D21). **Data:** read only. **Failure:** no Courses → empty state; ARCHIVED → read-only history (COURSE-D22); subscription restriction → no active access (COURSE-D25). **Acceptance:** only own and permitted academic records. **QA:** COURSE-QA-077–084. **Decisions:** D13/D21/D22/D25/D35.
 
 ### COURSE-F014 — Open Course details/content
-**Actors:** Student/staff. **Input:** Course ID; direct URL and UI both supported subject to permission. **Flow:** resolve actor → authorize Course/scope → apply status, enrollment/Section/group and Module 3 entitlement rules → return metadata/content. **Rules:** Course view does not grant submission/Lab/Assessment permissions; Modules 5–9 own those. **Failure:** DRAFT/ARCHIVED, missing enrollment, changed Section, suspended subscription → TBD until policy approval. **Acceptance:** API/direct route enforce same access as UI. **QA:** COURSE-QA-085–091. **Decisions:** D07/D08/D21/D22/D25.
+**Actors:** Student/staff. **Input:** Course ID; direct URL and UI both supported subject to permission. **Flow:** resolve actor → authorize Course/scope → apply status, enrollment/Section/group and Module 3 entitlement rules → return metadata/content. **Rules:** Course view does not grant submission/Lab/Assessment permissions; Modules 5–9 own those. **Failure:** DRAFT → hidden from Students; ARCHIVED → read-only history; missing enrollment → denied; changed Section → history-only access; suspended subscription → no active access (COURSE-D22/D25/D32). **Acceptance:** API/direct route enforce same access as UI. **QA:** COURSE-QA-085–091. **Decisions:** D07/D08/D21/D22/D25.
 
 ### COURSE-F015 — View Course enrollment list/details
 **Actors:** HOD/Manager/SUPER_ADMIN; Student own enrollment. **Scope:** HOD College+Department; Manager assigned Section; Student own record. **Entry:** Students/Course enrollment view. **Input:** Course ID and Student ID only if allowed. **Flow:** authorize Course → query CourseEnrollment/User → apply scope/ownership → return permitted fields. **Rules:** Manager cannot see other Section students; Student cannot access another studentId; Finance Team enrollment access not mapped. **Failure:** foreign Course/Student → deny/no data leak. **Acceptance:** scope and ownership enforced. **QA:** COURSE-QA-092–097. **Decisions:** D01/D03/D13/D24/D36.
@@ -915,7 +915,7 @@ Manager Create/Update* is constrained to SECTION_ONLY Courses and the Manager's 
 | COURSE-R03 | HOD Course operations are College+Department scoped. | RBAC |
 | COURSE-R04 | Manager operations are College+Department+Section/Group scoped. | RBAC |
 | COURSE-R05 | Student resources require enrollment, assignment, or permission. | RBAC |
-| COURSE-R06 | CourseSection is not automatically CourseEnrollment. | Derived; D11 open |
+| COURSE-R06 | CourseSection is audience, not itself CourseEnrollment; a PUBLISHED Course's Section link triggers automatic enrollment of eligible Students (Option A). | Adopted — COURSE-D09/D11 |
 | COURSE-R07 | CourseProblem and GroupCourseProblem are distinct. | Schema |
 | COURSE-R08 | ContentScope labels do not define access. | Source gap |
 | COURSE-R09 | PublishStatus labels do not define transitions. | Source gap |
@@ -924,7 +924,9 @@ Manager Create/Update* is constrained to SECTION_ONLY Courses and the Manager's 
 | COURSE-R12 | Frontend hiding is not backend authorization. | RBAC |
 | COURSE-R13 | Course changes must not silently destroy student history. | Derived |
 | COURSE-R14 | Student enrollment/progress is ownership-scoped. | RBAC |
-| COURSE-R15 | Manager action and Student self-enroll conflicts remain unresolved. | Source conflict |
+| COURSE-R15 | Manager actions are limited to own SECTION_ONLY scope; Student self-enrollment is disabled. | Adopted — COURSE-D03/D12/D35 |
+| COURSE-R16 | Courses show the latest published ProblemVersion; draft Problems attached to a Course stay hidden until published. | Adopted — COURSE-D19/D34 (amended by OWN-8.9) |
+| COURSE-R17 | No academic batch field, filter or eligibility rule in v1. | Adopted — COURSE-D41 (OWN-7.5) |
 
 | Validation ID | Condition | Expected behavior |
 |---|---|---|
@@ -958,18 +960,18 @@ Manager Create/Update* is constrained to SECTION_ONLY Courses and the Manager's 
 ### Course
 | Field | Type | Business meaning / unresolved |
 |---|---|---|
-| id | varchar | ID generation TBD |
-| collegeId | varchar | College scope |
-| departmentId | varchar | Department scope; null/global behavior TBD |
+| id | varchar | ID generation is engineering design |
+| collegeId | varchar | College scope; hard tenant boundary |
+| departmentId | varchar | Owning Department; required even for GLOBAL (COURSE-D07, §25.1) |
 | createdById | varchar | Creator; server-derived |
-| title | varchar(255) | Requiredness/format TBD |
-| description | text | Requiredness/format TBD |
-| code | varchar(50) | uniqueness/case/format TBD |
-| scope | ContentScope | DEPT_WIDE/SECTION_ONLY/GLOBAL; semantics TBD |
-| status | PublishStatus | DRAFT/PUBLISHED/ARCHIVED; default/transitions TBD |
+| title | varchar(255) | Required, trimmed, non-empty, max 255 (COURSE-D05) |
+| description | text | Optional (COURSE-D05) |
+| code | varchar(50) | Required, trimmed, uppercase, max 50, unique case-insensitively within College; archived codes reserved (COURSE-D05/D06) |
+| scope | ContentScope | DEPT_WIDE/SECTION_ONLY/GLOBAL per COURSE-D07 |
+| status | PublishStatus | Created as DRAFT; transitions per COURSE-D28 |
 | createdAt/updatedAt | timestamp | System timestamps |
 
-CourseSection fields: courseId, sectionId, createdAt. Composite uniqueness/unlink behavior TBD; no status/removedAt shown.
+CourseSection fields: courseId, sectionId, createdAt. Unique (courseId, sectionId); unlink stops future enrollment and preserves history (COURSE-D20, §25.2); no status/removedAt shown.
 
 CourseEnrollment fields: id, courseId, studentId, enrolledAt, completedAt. No enrollment status, withdrawal timestamp, repeat identifier, or progress field is shown.
 
@@ -977,13 +979,13 @@ CourseProblem fields: courseId, problemId, createdAt. No order, requiredness, we
 
 GroupCourseProblem fields: groupId, courseId, problemId, createdAt. Module 10 owns write behavior.
 
-### Draft state model (not approved)
+### State model (adopted)
 | Entity | Source state/fields | Trigger | Next state | Status |
 |---|---|---|---|---|
-| Course | DRAFT/PUBLISHED/ARCHIVED | create/publish/archive/restore | Transition matrix TBD | enum only |
-| CourseEnrollment | enrolledAt/completedAt | enroll/complete/withdraw/repeat | No status enum | Decision required |
-| CourseSection | association present/absent | assign/remove | link create/delete | side effects TBD |
-| CourseProblem | association present/absent | attach/remove | link create/delete | historical effects TBD |
+| Course | DRAFT/PUBLISHED/ARCHIVED | create/publish/unpublish/archive/restore | create→DRAFT; DRAFT→PUBLISHED; PUBLISHED→DRAFT; DRAFT/PUBLISHED→ARCHIVED; ARCHIVED→DRAFT (HOD/SUPER_ADMIN) | Adopted — COURSE-D28 |
+| CourseEnrollment | enrolledAt/completedAt (+ status schema delta) | auto-enroll/complete/withdraw | ENROLLED → COMPLETED or WITHDRAWN; no repeat | Adopted — COURSE-D11/D14–D16/D18/D38 |
+| CourseSection | association present/absent | assign/remove | link create/delete; removal stops future enrollment, keeps history | Adopted — COURSE-D10/D20 |
+| CourseProblem | association present/absent | attach/remove | link create/delete; removal keeps Problem and submissions; draft Problems hidden until published | Adopted — COURSE-D19/D20/D34 (amended by OWN-8.9) |
 
 Module 17 owns canonical state transitions.
 
@@ -1015,7 +1017,7 @@ Module 17 owns canonical state transitions.
 
 ## 22. Decision log supplement
 
-The complete adopted decision set is COURSE-D01–COURSE-D40 in ADOPTED-DECISIONS.md. Historical open/TBD wording retained in source-reconciliation passages is superseded by the normative baseline in Section 24 and does not represent pending product choices.
+The complete adopted decision set is COURSE-D01–COURSE-D41 in ADOPTED-DECISIONS.md. Historical open/TBD wording retained in source-reconciliation passages is superseded by the normative baseline in Section 24 and does not represent pending product choices.
 
 ## 23. Review checklist
 
@@ -1030,7 +1032,7 @@ The complete adopted decision set is COURSE-D01–COURSE-D40 in ADOPTED-DECISION
 - [x] Enrollment lifecycle, repeat prohibition, and HOD-verified completion are explicit.
 - [x] Module 3 seat trigger remains active Student membership only.
 - [x] Module 13 notification and Module 15 audit integration are assigned.
-- [x] QA suite has 180 unique target cases; execution remains pending.
+- [x] QA suite has 181 unique target cases; execution remains pending.
 - [ ] Schema migration and canonical RBAC changes implemented.
 - [ ] Module 2 Section/roster events and audience reconciliation implemented.
 - [ ] Enrollment outbox/retry/idempotency and Module 3 entitlement integrated.
@@ -1078,7 +1080,7 @@ v1 statuses: ENROLLED, COMPLETED, WITHDRAWN. One row per Student + Course; repea
 Transitions: create as DRAFT; DRAFT→PUBLISHED; PUBLISHED→DRAFT; DRAFT/PUBLISHED→ARCHIVED; ARCHIVED→DRAFT. Only HOD/SUPER_ADMIN. Publish reconciles enrollment; unpublish retains enrollment but removes active content access; archive retains history and blocks new enrollment/activity; restore returns to DRAFT and does not auto-publish. No hard delete or cascade.
 
 ### 24.7 CourseProblem and GroupCourseProblem
-CourseProblem is unordered; no order, weight, required/optional, due date, schedule or completion contribution in v1. Attach requires same-College Problem and Module 5 scope/status permission. Unlink removes association only and preserves Problem/submissions. Module 10 owns GroupCourseProblem writes and Group permission; Module 4 reads only after Module 10 authorization. Group-only links are not CourseProblem and do not create CourseEnrollment.
+CourseProblem is unordered; no order, weight, required/optional, due date, schedule or completion contribution in v1. Attach requires same-College Problem and Module 5 scope permission; a draft Problem may be attached but stays hidden from Students until published. Courses always use the latest published ProblemVersion; republishing changes what Course Students see, while Lab, Assessment and Contest keep their pinned versions (COURSE-D19/D34, amended by OWN-8.9). Unlink removes association only and preserves Problem/submissions. Module 10 owns GroupCourseProblem writes and Group permission; Module 4 reads only after Module 10 authorization. Group-only links are not CourseProblem and do not create CourseEnrollment.
 
 ### 24.8 Completion and progress
 HOD manually verifies completion; SUPER_ADMIN corrects with reason/audit; Manager and Student cannot mark completion. Confirmation sets status COMPLETED and server completedAt. Duplicate confirmation is idempotent. No automatic all-Problems/Labs/Assessments/Contests formula. Display statuses and timestamps only; never fabricate percentage progress.
@@ -1126,6 +1128,6 @@ Module 2 provides Section and roster lifecycle events/reconciliation hook. Modul
 4. Implement Option A worker, outbox, idempotent retry/reconciliation and Module 3 entitlement.
 5. Implement Course lifecycle/history-only visibility, CourseProblem rules, and Modules 5–10 permissions.
 6. Integrate Module 13 notifications, Module 15 audit, Module 17 transitions and Module 18 concurrency/failure handling.
-7. Execute 180 QA cases, migration validation and security review before release.
+7. Execute 181 QA cases, migration validation and security review before release.
 
 **Legacy boundary:** reviewed legacy Module 04 documents describe CourseRoom/ordered Rooms, Syllabus/overlays, Learning Paths/PathProgress and no CourseEnrollment. Those are historical only; they are not imported into the target module.

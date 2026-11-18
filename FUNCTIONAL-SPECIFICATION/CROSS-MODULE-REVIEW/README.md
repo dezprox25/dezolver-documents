@@ -4,6 +4,8 @@
 **Version:** 1.0  
 **Baseline:** main at d56196203f91be5c07fcc9cd7b47051ff2fc573d  
 **Review status:** Document-level review completed; implementation readiness blocked  
+**Updated:** 16 November 2026 — Product Decision Baselines applied to the review registers.  
+**Decision baselines:** [2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and [addendum 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.1 … OWN-12.16). **Precedence (OWN-1.12):** Baselines (newest first) > module ADOPTED-DECISIONS > TARGET-SCHEMA-BLUEPRINT > module README/FUNCTION-SPECIFICATIONS/QA > Demo Implementation Pack and SQL > ARCHITECTURE > STARTER-INFRASTRUCTURE > `docs/source-text/`.  
 **Scope:** Modules 1–18, target schema, RBAC, Page–DB Mapping v2, Business Flow v2 and Functional Specification Standard.
 
 > This is a review of repository documents, not an implementation audit. It does not establish that target migrations, APIs, UI, workers or production behavior have shipped. No application code was changed and no QA case was executed during this review.
@@ -16,16 +18,16 @@ The 18 module specifications are present, but their target contracts do not yet 
 |---|---:|
 | Modules reviewed | 18 |
 | Main module-level function IDs | 305 |
-| QA cases documented | 2,523 |
+| QA cases documented | 2,634 (recounted 18 Nov 2026) |
 | Adopted decision rows in Modules 1–9 | 301 |
-| Open/deferred decision rows in Modules 10–18 | 218 |
-| Original Module 3 / Module 6 decision ID collision | SUB-D01–SUB-D28 | Resolved: Module 6 now uses SUBMIT-D |
-| Original Module 3 / Module 6 QA ID collision | SUB-QA-001–SUB-QA-132 | Resolved: Module 6 now uses SUBMIT-QA |
-| Distinct QA ID strings after that collision | 2,391 |
+| Decision rows in Modules 10–18 (all adopted in the Baseline 2026-11-11, plus AUD-D21) | 218 + 1 |
+| Original Module 3 / Module 6 decision ID collision (SUB-D01–SUB-D28) | Resolved: Module 6 uses SUBMIT-D; residual references corrected 16 Nov 2026 |
+| Original Module 3 / Module 6 QA ID collision (SUB-QA-001–SUB-QA-132) | Resolved: Module 6 uses SUBMIT-QA |
+| Distinct QA ID strings before the migration | 2,391 (historical) |
 | Application code changed | 0 |
 | QA execution performed | No |
 
-The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,523 distinct QA identifiers. External test-management references remain to be reconciled.
+The 2,634 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,634 distinct QA identifiers (no duplicates; verified 18 Nov 2026). External test-management references remain to be reconciled.
 
 ## 2. Highest-priority findings
 
@@ -34,7 +36,7 @@ The 2,523 QA total is the sum of the 18 module QA inventories. Module 3 retains 
 | P0 | Module 3/6 identifier collision | Resolved in repository documentation; external test-management mapping remains | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
 | P0 | Target identity/membership contract is missing from supplied schema | Role and organizational scope cannot be resolved from the schema alone | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md) |
 | P0 | Canonical RBAC conflicts with adopted owner-module rules | The same role/resource may yield different action permissions depending on the matrix or module consulted | [RBAC/page/DB alignment](./RBAC-PAGE-DB-ALIGNMENT.md) |
-| P0 | A shared durable event/outbox/audit contract is assumed but absent from target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
+| P0 | The shared durable event/outbox/audit contract is adopted but has no physical model in the target schema | Modules 3, 6–9, 13, 15, 17 and 18 depend on durable events, dedupe, retry, replay or audit linkage | [Event/state/resilience review](./EVENT-STATE-RESILIENCE.md) |
 | P1 | Adopted target behavior requires substantial schema deltas | Modules 3–9 cannot be implemented only from the current conceptual ERD | [Entity/schema alignment](./ENTITY-SCHEMA-ALIGNMENT.md), [target schema blueprint](./TARGET-SCHEMA-BLUEPRINT.md), [migration/backfill register](./SCHEMA-MIGRATION-REGISTER.md) |
 | P1 | Modules 10–18 decision baseline adopted | Owner specs, field/API synchronization and implementation remain | [Implementation readiness](./IMPLEMENTATION-READINESS.md) |
 | P1 | Module 10 and Module 11 QA coverage figures in the index/README are stale | Published coverage summaries do not match their QA files | [QA and ID traceability](./QA-AND-ID-TRACEABILITY.md) |
@@ -90,7 +92,7 @@ Modules 1–9 retain 301 adopted decision rows. All 218 decision items previousl
 5. [Implementation readiness and dependency report](./IMPLEMENTATION-READINESS.md)
 6. [Canonical target schema blueprint — design draft](./TARGET-SCHEMA-BLUEPRINT.md)
 7. [Schema migration and backfill register — planning only](./SCHEMA-MIGRATION-REGISTER.md)
-9. [Platform Integration Matrix — all 18 module ownership and flows](./PLATFORM-INTEGRATION-MATRIX.md)
+8. [Platform Integration Matrix — all 18 module ownership and flows](./PLATFORM-INTEGRATION-MATRIX.md)
 
 10. [Groups owner-contract reconciliation](../10.%20Groups/README.md#16-cross-module-reconciliation-after-modules-19-adoption)
 11. [Contests owner-contract reconciliation](../11.%20Contests/README.md#13-cross-module-reconciliation-after-modules-19-adoption)
@@ -111,4 +113,4 @@ Modules 1–9 retain 301 adopted decision rows. All 218 decision items previousl
 
 The adopted direction in Modules 1–18 is a product baseline. Implementation still needs identity/membership and RBAC contracts, domain schema deltas, durable event/outbox/audit design, owner-spec synchronization, migrations, security review and executed QA evidence.
 
-The immediate next step is to synchronize owner function/API/QA specifications to the adopted baseline and then complete schema migrations and implementation in dependency order.
+The immediate next step is to finish synchronizing owner function/API/QA specifications to both baselines (Modules 15–18 and these review registers were synchronized on 16 November 2026), produce the agent drafts the addendum requires (OWN-5.2, 5.3, 5.6, 10.9, 11.3, 11.4, 11.5), and then complete schema migrations and implementation in dependency order. See [BUILD-READINESS](../../BUILD-READINESS/README.md).

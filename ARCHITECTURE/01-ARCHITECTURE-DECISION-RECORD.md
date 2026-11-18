@@ -2,8 +2,25 @@
 
 **ID:** DEZ-ADR-001  
 **Decision:** Modular Monolith + Isolated Workers + Judge0 Execution Boundary  
-**Status:** PROPOSED — approval required  
-**Review date:** 10 November 2026
+**Status:** PROPOSED — architecture shape awaits final sign-off (owners in [11-OPEN-DECISIONS §7](./11-OPEN-DECISIONS.md#7-approval-record), OWN-5.5). Technology choices are **closed** by the Product Owner (OWN-1.1–OWN-1.11).  
+**Review date:** 10 November 2026; realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), which wins over this document where they differ (OWN-1.12).
+
+## Product Owner decisions applied (16 November 2026)
+
+| Concern | Decision | ID |
+|---|---|---|
+| Build approach | New build from these documents; the existing application repository is not evolved or reused. HR/payroll features of the old app are out of scope (OWN-12.16) | OWN-1.1, OWN-12.16 |
+| Backend | NestJS + TypeScript | OWN-1.2 |
+| Database access | Hand-written SQL migration files are the source of truth, with the **Kysely** typed query layer (not TypeORM, not Prisma) | OWN-1.3, OWN-12.1 |
+| Queue | PostgreSQL-backed submission queue (`FOR UPDATE SKIP LOCKED`, renewable lease); no SQS, no BullMQ for jobs | OWN-1.4 |
+| Judge0 | Public Judge0 CE during early development with dummy, non-sensitive data only; official upstream Judge0 CE self-hosted on AWS EC2 before any real College, real student submission or real hidden test case. No separate VPS path; the earlier "managed cloud / VPS" wording is superseded | OWN-1.5, OWN-2.8, OWN-12.2 |
+| Hosting | AWS `ap-south-1` (Mumbai). Render is not a target (it hosts the legacy app only) | OWN-1.6 |
+| Workers | Two workers for the pilot: submission worker; platform worker (notifications, files, certificates) | OWN-1.7 |
+| Realtime | REST polling only in v1; no WebSocket or Socket.IO | OWN-1.8 |
+| Cache / rate limiting | Redis deferred; rate limiting and OTP/request tracking are PostgreSQL-backed and atomic; architecture stays Redis-ready; PostgreSQL is the only durable store | OWN-1.9 |
+| Database version | PostgreSQL 17, latest minor release | OWN-1.10 |
+| Frontend | React + Vite + TypeScript SPA, Tailwind CSS + shadcn/ui, static hosting, calling the NestJS API | OWN-1.11 |
+| Events/outbox | Transactional outbox in PostgreSQL is **adopted** (FSM-D15, AUD-D07, NOTIF-D25, ERR-D13/D14/D20/D21; demo persistence OWN-2.6) | Baseline 2026-11-11, OWN-2.6 |
 
 ## Executive decision
 
@@ -21,17 +38,17 @@ The documentation also identifies unresolved target design work: schema reconcil
 
 ## 2. Current application facts versus target proposal
 
-The separate [Dezolver application repository](https://github.com/dezprox25/Dezolver) currently documents Express 4 + TypeScript, TypeORM, PostgreSQL, Redis/ioredis, Judge0, React 18 + Vite, Socket.IO and Render deployment. Its current architecture document is route/controller/service oriented.
+The separate legacy [Dezolver application repository](https://github.com/dezprox25/Dezolver) documents Express 4 + TypeScript, TypeORM, PostgreSQL, Redis/ioredis, Judge0, React 18 + Vite, Socket.IO and Render deployment. Its architecture document is route/controller/service oriented. Under OWN-1.1 it is **not** evolved or reused; it is background evidence only.
 
-The [dezolver-documents repository](https://github.com/dezprox25/dezolver-documents) contains the broader 18-module functional specifications, source schema/RBAC/business flows and cross-module reviews.
+The [dezolver-documents repository](https://github.com/dezprox25/dezolver-documents) contains the broader 18-module functional specifications, source schema/RBAC/business flows and cross-module reviews, and is the specification for the new build (OWN-1.1).
 
 Therefore:
-- This ADR recommends a target architecture; it does not assert it is implemented.
-- NestJS and Prisma are not current-state facts in the inspected app documentation.
-- Keeping Express and TypeORM initially is a lower-disruption option. NestJS can be assessed separately; framework choice alone does not produce modularity.
-- PostgreSQL is already the documented relational database. This ADR does not recommend a database replacement.
+- This ADR describes the target architecture; it does not assert it is implemented.
+- The backend is NestJS + TypeScript (OWN-1.2); framework choice alone does not produce modularity, so the boundary rules below still apply.
+- Database access uses hand-written SQL migration files as the source of truth with the Kysely typed query layer (OWN-1.3, OWN-12.1). TypeORM and Prisma are not used.
+- PostgreSQL 17 is the relational database (OWN-1.10). This ADR does not recommend a database replacement.
 - The schema blueprint and migration register are planning documents. No migration is authorized here.
-- The shared event/outbox model is proposed, not a globally adopted policy.
+- The transactional outbox is adopted (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6). Exact envelope, catalogue and replay details follow M13/M15/M17/M18 decisions.
 
 ## 3. Options considered
 
@@ -69,14 +86,17 @@ Once a module has stable interfaces, data ownership, tests, monitoring and an in
 |---|---|---|
 | Core backend | One modular backend deployment | PROPOSED |
 | Domain structure | M1–M18 as logical modules with explicit owners | Ownership partly adopted; code enforcement proposed |
-| Runtime isolation | Separate workers for submissions/evaluation, notifications and platform jobs | PROPOSED |
-| Code execution | Worker-mediated Judge0 boundary; never run code in API process | Source flow places backend between client and Judge0; worker isolation proposed |
-| Database | One authoritative relational DB initially | Source/application docs describe relational model |
-| ORM | Preserve TypeORM initially unless separate migration is justified | Current app repo documents TypeORM |
-| Framework | Keep Express or evaluate NestJS in a separate ADR | OPEN |
-| Queue | Validate current Redis implementation; BullMQ is a candidate | OPEN |
-| Events/outbox | Versioned events, durable intent and idempotent consumers after approval | PROPOSED |
-| Deployment | API and worker processes independently deployable | PROPOSED |
+| Runtime isolation | Two workers: submission worker (submissions/evaluation) and platform worker (notifications, files, certificates, scheduled jobs) | DECIDED (OWN-1.7) |
+| Code execution | Worker-mediated Judge0 boundary; never run code in API process; public Judge0 CE for dummy data only, then official Judge0 CE self-hosted on AWS EC2 before real data | DECIDED (OWN-1.5, OWN-2.8, OWN-12.2) |
+| Database | One authoritative PostgreSQL 17 database | DECIDED (OWN-1.10) |
+| Data access | Hand-written SQL migrations as source of truth + Kysely typed query layer; not TypeORM/Prisma | DECIDED (OWN-1.3, OWN-12.1) |
+| Framework | NestJS + TypeScript | DECIDED (OWN-1.2) |
+| Queue | PostgreSQL-backed queue (`FOR UPDATE SKIP LOCKED`, renewable lease), round-robin per College when claiming | DECIDED (OWN-1.4, OWN-3.4) |
+| Cache / rate limiting | No Redis initially; PostgreSQL-backed atomic rate limiting; Redis-ready adapters | DECIDED (OWN-1.9) |
+| Realtime | REST polling only in v1 | DECIDED (OWN-1.8) |
+| Frontend | React + Vite + TypeScript SPA, Tailwind CSS + shadcn/ui, static hosting | DECIDED (OWN-1.11) |
+| Events/outbox | Versioned events, transactional outbox in PostgreSQL and idempotent consumers | ADOPTED (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) |
+| Deployment | API and worker processes independently deployable on AWS `ap-south-1` | DECIDED (OWN-1.6) |
 | Microservices | Extract only when measurable criteria are met | Future option |
 
 ## 6. Consequences
@@ -108,9 +128,9 @@ Reassess a specific module for extraction when evidence shows:
 
 - [ ] Product approves the target architecture.
 - [ ] Engineering approves module boundaries and dependency rules.
-- [ ] Database owner approves initial database and ORM continuity.
+- [ ] Database owner approves the PostgreSQL 17 schema and migration approach (OWN-1.3, OWN-1.10, OWN-12.1: Kysely + hand-written SQL migrations).
 - [ ] Security owner approves tenant authorization and Judge0 boundary.
-- [ ] Platform owner approves worker runtime and queue selection.
+- [x] Worker runtime and queue selection decided by the Product Owner (OWN-1.4, OWN-1.7); platform owner approves the implementation.
 - [ ] M13/M15/M17/M18 owners approve event, audit and recovery contracts.
 - [ ] Target schema and migration gates are reconciled before migration work.
 

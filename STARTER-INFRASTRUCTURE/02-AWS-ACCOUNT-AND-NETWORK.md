@@ -35,7 +35,7 @@ Asia Pacific (Mumbai)
 ap-south-1
 ```
 
-AWS lists Mumbai as an India region with three Availability Zones. The core services used in this starter architecture—ECS, Fargate, RDS, ElastiCache, S3, SQS, VPC, IAM, KMS, Secrets Manager and CloudWatch—are available in AWS regions, but confirm the specific instance class/engine/feature in the Mumbai console at creation time.
+AWS `ap-south-1` is the decided hosting region (OWN-1.6). AWS lists Mumbai as an India region with three Availability Zones. The core services used in this starter architecture—ECS, Fargate, EC2 (Judge0 host), RDS, S3, SES, VPC, IAM, KMS, Secrets Manager and CloudWatch (ElastiCache only if added later, OWN-1.9)—are available in AWS regions, but confirm the specific instance class/engine/feature in the Mumbai console at creation time.
 
 CloudFront and Route 53 are global services. ACM certificates for CloudFront are a special case and must be requested in `us-east-1`.
 
@@ -67,8 +67,9 @@ Choose the actual AZ identifiers shown in the AWS account; AZ letters can map di
 | Private App B | AZ-2 | `10.20.11.0/24` | NAT Gateway |
 | Private Data A | AZ-1 | `10.20.20.0/24` | No public route |
 | Private Data B | AZ-2 | `10.20.21.0/24` | No public route |
+| Private Execution A | AZ-1 | `10.20.30.0/24` | NAT Gateway (host image pulls and OS patching only; executed code has networking disabled by Judge0 configuration) |
 
-Public subnets host the internet-facing ALB and demo NAT Gateway. Private application subnets host ECS tasks. Private data subnets host RDS and ElastiCache. Do not put the database/cache into public subnets.
+Public subnets host the internet-facing ALB and demo NAT Gateway. Private application subnets host ECS tasks. Private data subnets host RDS (and ElastiCache, if added later). The private execution subnet hosts the self-hosted Judge0 EC2 instance (see 06 §4). Do not put the database, cache or Judge0 host into public subnets.
 
 ### Route tables
 
@@ -85,10 +86,12 @@ Create separate security groups; never use one broad group for every service.
 | Security group | Inbound allowed | Outbound |
 |---|---|---|
 | `sg-dezolver-alb` | 443 from approved public ranges; 80 for redirect | To API SG on port 3000 |
-| `sg-dezolver-api` | 3000 from ALB SG only | PostgreSQL 5432, Redis 6379, HTTPS 443 and required AWS endpoints |
-| `sg-dezolver-workers` | No public inbound; management via ECS | PostgreSQL, Redis if needed, HTTPS to Judge0/providers/AWS |
-| `sg-dezolver-db` | 5432 from API SG and worker SG only | Default/required RDS behavior; no public ingress |
-| `sg-dezolver-cache` | 6379 from API SG and worker SG only | Default/required ElastiCache behavior |
+| `sg-dezolver-api` | 3000 from ALB SG only | PostgreSQL 5432, HTTPS 443 and required AWS endpoints (Redis 6379 only if ElastiCache is added later) |
+| `sg-dezolver-workers` (platform worker) | No public inbound; management via ECS | PostgreSQL, HTTPS to SES/providers/AWS |
+| `sg-dezolver-submission-worker` | No public inbound; management via ECS | PostgreSQL, Judge0 API port (default 2358) to `sg-dezolver-judge0`, HTTPS to AWS endpoints (and to public Judge0 CE during dummy-data development only) |
+| `sg-dezolver-judge0` | Judge0 API port (default 2358) from `sg-dezolver-submission-worker` only; no SSH from the internet (use SSM Session Manager) | HTTPS 443 for image pulls/patching and SSM; no route to RDS, Secrets Manager or internal admin endpoints |
+| `sg-dezolver-db` | 5432 from API SG and worker SGs only | Default/required RDS behavior; no public ingress |
+| `sg-dezolver-cache` (only if ElastiCache is added later, OWN-1.9) | 6379 from API SG and worker SGs only | Default/required ElastiCache behavior |
 
 Security groups are stateful. Keep source references to other security groups instead of hardcoding task IPs.
 
@@ -120,7 +123,8 @@ Use Route 53 only if Dezprox controls the domain's DNS zone there. Otherwise, cr
 Recommended records:
 - `app.<your-domain>` → CloudFront distribution alias.
 - `api.<your-domain>` → ALB alias.
-- Do not create public DNS names for RDS, Redis, SQS or private S3 objects.
+- Do not create public DNS names for RDS, the Judge0 host, a cache (if added later) or private S3 objects.
+- For email, publish the SES domain-verification, DKIM, SPF and DMARC records for `dezprox.com` (OWN-10.8; see 07 §2a).
 
 Request two ACM certificates:
 1. `app.<your-domain>` in `us-east-1` for CloudFront.
@@ -130,9 +134,9 @@ Use DNS validation and retain the validation records so ACM can renew certificat
 
 ## 7. Outbound network and VPC endpoints
 
-Private Fargate tasks need a route to retrieve container images and reach external Judge0/notification providers. The demo plan uses one NAT Gateway for general outbound access.
+Private Fargate tasks need a route to retrieve container images and reach Amazon SES (and the public Judge0 CE endpoint during dummy-data development only). The demo plan uses one NAT Gateway for general outbound access.
 
-Consider the S3 Gateway VPC Endpoint to keep S3 traffic on the AWS network without NAT data processing. SQS and Secrets Manager interface endpoints can be evaluated later against their hourly and data charges. Do not assume an endpoint exists until its route table/security group/policy configuration has been verified.
+Consider the S3 Gateway VPC Endpoint to keep S3 traffic on the AWS network without NAT data processing. Secrets Manager, SES and SSM interface endpoints can be evaluated later against their hourly and data charges. Do not assume an endpoint exists until its route table/security group/policy configuration has been verified.
 
 ## 8. Network exit checklist
 
@@ -143,7 +147,8 @@ Consider the S3 Gateway VPC Endpoint to keep S3 traffic on the AWS network witho
 - [ ] Data subnets have no public route.
 - [ ] ALB spans two public subnets.
 - [ ] API/worker tasks use private app subnets.
-- [ ] RDS/ElastiCache use private data subnet groups.
+- [ ] RDS uses the private data subnet group (ElastiCache too, if added later).
+- [ ] Judge0 EC2 host is in the private execution subnet; `sg-dezolver-judge0` accepts only the submission worker SG.
 - [ ] Security groups reference source security groups only.
 - [ ] DNS and both ACM certificates validate.
-- [ ] No public database/cache endpoints.
+- [ ] No public database, cache or Judge0 endpoints.

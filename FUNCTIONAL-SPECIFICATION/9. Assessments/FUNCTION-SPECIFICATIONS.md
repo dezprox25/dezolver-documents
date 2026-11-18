@@ -1,7 +1,7 @@
 # Module 9 — Assessments: Function-Level Specifications
 
 **Version:** 1.0 — adopted target baseline  
-**Status:** 22 functions retained; target decisions ASMT-D01–D36 adopted; engineering/QA execution pending  
+**Status:** 22 functions retained; target decisions ASMT-D01–D37 adopted (amended 2026-11-16); engineering/QA execution pending  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent module:** [Module 9 — Assessments](./README.md)
 
@@ -17,7 +17,7 @@
 - **[LEGACY-VERIFIED]**: behavior described in the user-provided Assessment forensic report. Legacy behavior is not automatically target behavior.
 - **[DERIVED]**: conclusion drawn from sources.
 - **[RECOMMENDATION]**: suggested behavior pending approval.
-- **[TBD]**: missing/conflicting decision.
+- **[TBD]** (historical label): a source gap at drafting time. Every such item is now resolved by ASMT-D01–ASMT-D37 and the adopted contract in Section 3 (normative); remaining layout/wording items are UX detail.
 
 ### 1.2 Common authorization rules
 - **[SOURCE—RBAC]** SUPER_ADMIN is global; FINANCE_TEAM is assigned-college and billing-oriented; HOD is College + Department; MANAGER is College + Department + assigned Section/permitted Group; STUDENT is own records + permitted academic resources.
@@ -36,7 +36,7 @@
 ### 1.4 Shared validation and response principles
 - Backend validates identity, role, scope, ownership, state, time, and entity relationships.
 - Client validation is for usability only.
-- Exact routes, button labels, error strings, API contracts, and response payloads are not supplied; they remain TBD.
+- Exact routes, button labels, error strings, API contracts, and response payloads are not supplied; they are UX/API-design detail (the planner designs the OpenAPI contract — OWN-5.2).
 - Unresolved behavior must not be silently decided during implementation.
 - Pending/operational Judge0 or evaluation failure must not be represented as a Student verdict/final zero without an approved policy.
 - Student-facing responses must not expose hidden testcase input/expected output, protected diagnostics, another Student’s records, or staff-only data.
@@ -50,23 +50,23 @@
 | ASMT-F003 | View/edit Assessment configuration | Authorized staff | Assessment record | Read/Update | Draft |
 | ASMT-F004 | Add/remove/order Problems | Authorized staff | Problem configuration | Workflow | Draft |
 | ASMT-F005 | Configure assignment and eligibility | Authorized staff | Assignment configuration | Workflow | Adopted target policy |
-| ASMT-F006 | Publish Assessment | Authorized staff | Publish action | Lifecycle | Decision required |
-| ASMT-F007 | Archive/cancel/reschedule Assessment | Authorized staff | Lifecycle actions | Lifecycle | Decision required |
+| ASMT-F006 | Publish Assessment | Authorized staff | Publish action | Lifecycle | Adopted (ASMT-D09–D11) |
+| ASMT-F007 | Archive/cancel/reschedule Assessment | Authorized staff | Lifecycle actions | Lifecycle | Adopted (ASMT-D09–D11) |
 | ASMT-F008 | Browse Student Assessments/details | STUDENT | Student Assessments page | Read | Draft |
 | ASMT-F009 | Start Assessment attempt | STUDENT | Start action | Workflow | Attempt policy defined in ASMT-D01–ASMT-D36 |
-| ASMT-F010 | Resume active workspace | STUDENT | Workspace | Workflow | Resume policy TBD |
+| ASMT-F010 | Resume active workspace | STUDENT | Workspace | Workflow | Adopted (ASMT-D18; OWN-9.2 autosave) |
 | ASMT-F011 | Submit code for Assessment Problem | STUDENT | Submit action | Submit | Modules 6/7 |
-| ASMT-F012 | Enforce deadline/expiry | System | Start/timer/submit | System | Timing TBD |
+| ASMT-F012 | Enforce deadline/expiry | System | Start/timer/submit | System | Adopted (ASMT-D14–D16) |
 | ASMT-F013 | Process evaluation result | System | Module 7 result | Integration | Draft |
-| ASMT-F014 | Aggregate score/pass status | System | Evaluation completion | Calculation | Formula TBD |
-| ASMT-F015 | Release/view Student results | Staff/STUDENT | Result view/release | Workflow/Read | Release TBD |
-| ASMT-F016 | Review roster/attempts/submissions | HOD/MANAGER/SUPER_ADMIN | Staff review page | Read | Permission TBD |
-| ASMT-F017 | Re-evaluate submission | Authorized staff/system | Re-evaluate action | Workflow | Permission TBD |
-| ASMT-F018 | Adjust Assessment score | Authorized staff | Score correction | Update | Feature TBD |
-| ASMT-F019 | Collect/review integrity signals | System/staff | Workspace/review | System/review | Telemetry TBD |
-| ASMT-F020 | Generate reports/export | Authorized staff | Report page/action | Read/export | Export TBD |
+| ASMT-F014 | Aggregate score/pass status | System | Evaluation completion | Calculation | Adopted (ASMT-D21–D23) |
+| ASMT-F015 | Release/view Student results | Staff/STUDENT | Result view/release | Workflow/Read | Adopted (ASMT-D24/D25; OWN-9.4, OWN-12.8) |
+| ASMT-F016 | Review roster/attempts/submissions | HOD/MANAGER/SUPER_ADMIN | Staff review page | Read | Adopted (ASMT-D26) |
+| ASMT-F017 | Re-evaluate submission | Authorized staff/system | Re-evaluate action | Workflow | Adopted (ASMT-D27) |
+| ASMT-F018 | Adjust Assessment score | Authorized staff | Score correction | Update | Disabled in v1 (ASMT-D28) |
+| ASMT-F019 | Collect/review integrity signals | System/staff | Workspace/review | System/review | Adopted (ASMT-D29) |
+| ASMT-F020 | Generate reports/export | Authorized staff | Report page/action | Read/export | Adopted; export disabled (ASMT-D26) |
 | ASMT-F021 | Emit Assessment notification events | System | Lifecycle/result event | Integration | Module 13 |
-| ASMT-F022 | Enforce attempt count/grant extra attempts | System/staff | Start/exception action | Workflow | Policy/schema TBD |
+| ASMT-F022 | Enforce attempt count/grant extra attempts | System/staff | Start/exception action | Workflow | Adopted (ASMT-D19; OWN-8.3, OWN-9.3, OWN-9.6) |
 
 ---
 
@@ -74,7 +74,7 @@
 
 ### ASMT-F001 — View Assessment management list
 **Requirement status:** [SOURCE—PAGE], [SOURCE—RBAC], [DERIVED]  
-**Specification status:** Draft / decision required | **Priority:** TBD  
+**Specification status:** Adopted — see Section 3 (normative) | **Priority:** set by build planning  
 **Actors:** SUPER_ADMIN, HOD, MANAGER | **System actor:** backend query/authorization service
 
 - **Purpose/outcome:** Display Assessments the actor is permitted to manage/review. Page-to-DB Mapping v2 identifies Assessments for HOD and Manager and maps Assessment, AssessmentProblem, Problem, CodeSubmission, User, Department, College.
@@ -89,7 +89,7 @@
 
 ### ASMT-F002 — Create Assessment draft
 **Requirement status:** [SOURCE—RBAC], [SOURCE—SCHEMA]; workflow details TBD  
-**Specification status:** Draft / decision required | **Priority:** TBD  
+**Specification status:** Adopted — see Section 3 (normative) | **Priority:** set by build planning  
 **Actors:** SUPER_ADMIN, HOD, MANAGER | **System actor:** backend
 
 - **Purpose:** Create a new Assessment record in the approved initial lifecycle state.
@@ -130,7 +130,7 @@
 
 ### ASMT-F005 — Configure assignment and eligibility
 **Requirement status:** [SOURCE—SCHEMA] collegeId/departmentId/groupId; [SOURCE—RBAC]; assignment behavior TBD  
-**Specification status:** Decision required | **Actors:** authorized staff
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** authorized staff
 
 - **Purpose:** Define who can view/start Assessment.
 - **Permissions/preconditions:** assignment permission approved; Assessment and target entities exist and are in staff scope.
@@ -143,7 +143,7 @@
 
 ### ASMT-F006 — Publish Assessment
 **Requirement status:** [SOURCE—SCHEMA] PUBLISHED enum; publish action detail TBD  
-**Specification status:** Decision required | **Actors:** staff with publish permission
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** staff with publish permission
 
 - **Purpose:** Make Assessment available under approved schedule/assignment.
 - **Preconditions:** record exists; publish permission explicitly granted; configuration/Problems/assignment/timing satisfy approved readiness checklist.
@@ -156,7 +156,7 @@
 
 ### ASMT-F007 — Archive, cancel, or reschedule Assessment
 **Requirement status:** [SOURCE—SCHEMA] ARCHIVED enum; cancellation/reschedule TBD  
-**Specification status:** Decision required | **Actors:** authorized staff
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** authorized staff
 
 - **Purpose:** Stop or change availability while preserving history per policy.
 - **Preconditions:** Assessment in scope; action permission approved; active attempt effects resolved.
@@ -182,7 +182,7 @@
 
 ### ASMT-F009 — Start Assessment attempt
 **Requirement status:** [SOURCE—RBAC] Student ATTEMPT; start mechanics TBD  
-**Specification status:** Decision required | **Actor:** STUDENT
+**Specification status:** Adopted — see Section 3 (normative) | **Actor:** STUDENT
 
 - **Purpose:** Establish an authorized Assessment session.
 - **Preconditions:** Student active/eligible; Assessment published; time window and attempt policy permit start; Problems configured.
@@ -195,7 +195,7 @@
 
 ### ASMT-F010 — Resume active workspace
 **Requirement status:** [LEGACY-VERIFIED] old client timer/localStorage; target resume TBD  
-**Specification status:** Decision required | **Actor:** STUDENT
+**Specification status:** Adopted — see Section 3 (normative) | **Actor:** STUDENT
 
 - **Purpose:** Return to an active attempt after refresh/navigation/reconnect if approved.
 - **Preconditions:** active attempt exists and belongs to authenticated Student; Assessment still accessible.
@@ -221,7 +221,7 @@
 
 ### ASMT-F012 — Enforce deadline and expiry
 **Requirement status:** [SOURCE—SCHEMA] startsAt/endsAt/durationMinutes; semantics TBD  
-**Specification status:** Decision required | **Actor:** system
+**Specification status:** Adopted — see Section 3 (normative) | **Actor:** system
 
 - **Purpose:** Enforce Assessment availability and submission deadline.
 - **Preconditions:** timing policy approved; source timestamps available; server clock available.
@@ -247,7 +247,7 @@
 
 ### ASMT-F014 — Aggregate Assessment score and pass status
 **Requirement status:** [SOURCE—SCHEMA] passingPercentage; formula TBD  
-**Specification status:** Decision required | **Actor:** system
+**Specification status:** Adopted — see Section 3 (normative) | **Actor:** system
 
 - **Purpose:** Calculate Assessment score/pass from approved Problem results.
 - **Preconditions:** aggregation and attempt-selection policy approved; required evaluations available; passingPercentage valid.
@@ -260,7 +260,7 @@
 
 ### ASMT-F015 — Release and view Student results
 **Requirement status:** [LEGACY-VERIFIED] immediate result delivery; target release TBD  
-**Specification status:** Decision required | **Actors:** staff releaser/STUDENT
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** staff releaser/STUDENT
 
 - **Purpose:** Control visibility of scores, verdicts, pass status, feedback, and permitted testcase details.
 - **Preconditions:** result associated to Student; release policy approved; staff release permission approved if manual release.
@@ -273,7 +273,7 @@
 
 ### ASMT-F016 — Review roster, attempts, and submissions
 **Requirement status:** [SOURCE—PAGE] HOD/Manager Assessments/Student Performance; review rights TBD  
-**Specification status:** Draft / permission decision required | **Actors:** HOD/MANAGER/SUPER_ADMIN
+**Specification status:** Adopted — see Section 3 (ASMT-D25/D26) | **Actors:** HOD/MANAGER/SUPER_ADMIN
 
 - **Purpose:** Monitor Assessment participation and inspect permitted student work/results.
 - **Preconditions:** actor has review/view permission; records in scope; source-code/raw execution rights separately approved.
@@ -286,7 +286,7 @@
 
 ### ASMT-F017 — Re-evaluate submission
 **Requirement status:** [LEGACY-VERIFIED] retry behavior; target re-evaluation action TBD  
-**Specification status:** Decision required | **Actors:** authorized staff/system
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** authorized staff/system
 
 - **Purpose:** Re-run evaluation under an approved reason/permission.
 - **Preconditions:** feature approved; actor/system authorized; submission in scope; state allows re-evaluation.
@@ -299,7 +299,7 @@
 
 ### ASMT-F018 — Adjust Assessment score
 **Requirement status:** [LEGACY-VERIFIED] legacy override absent; target feature TBD  
-**Specification status:** Decision required | **Actor:** staff with explicit score-adjust permission
+**Specification status:** Adopted — see Section 3 (normative) | **Actor:** staff with explicit score-adjust permission
 
 - **Purpose:** Apply manual score correction only if approved.
 - **Preconditions:** feature enabled/approved; actor authorized/in-scope; result exists; reason/history policy approved.
@@ -312,7 +312,7 @@
 
 ### ASMT-F019 — Collect/review integrity signals
 **Requirement status:** [LEGACY-VERIFIED] blur/paste telemetry and broken flagging; target policy TBD  
-**Specification status:** Decision required | **Actors:** system/reviewer
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** system/reviewer
 
 - **Purpose:** If approved, collect disclosed signals for review without treating them as automatic proof.
 - **Preconditions:** telemetry policy, Student notice, privacy/retention/appeal rules approved; reviewer permission exists.
@@ -325,7 +325,7 @@
 
 ### ASMT-F020 — Generate Assessment reports/export
 **Requirement status:** [SOURCE—PAGE] Assessment/Student Performance mappings; report details TBD  
-**Specification status:** Decision required | **Actors:** HOD/MANAGER/SUPER_ADMIN
+**Specification status:** Adopted — see Section 3 (normative) | **Actors:** HOD/MANAGER/SUPER_ADMIN
 
 - **Purpose:** Provide scoped Assessment participation/performance information and export only if approved.
 - **Preconditions:** report View permission; export separately permissioned; Assessment/records in scope.
@@ -350,15 +350,16 @@
 - **Acceptance:** [ ] approved event only; [ ] valid recipient scope; [ ] no sensitive payload; [ ] retry contract aligned.
 
 ### ASMT-F022 — Enforce attempt count and extra-attempt exceptions
-**Requirement status:** [LEGACY-VERIFIED] legacy maxAttempts; target field/policy TBD  
-**Specification status:** Decision required | **Actors:** system/staff if exception feature approved
+**Requirement status:** [LEGACY-VERIFIED] legacy maxAttempts; target adopted (ASMT-D19 as amended by OWN-8.3, OWN-9.3, OWN-9.6)  
+**Specification status:** Adopted | **Actors:** system; HOD (own Department) or SUPER_ADMIN for disruption grants
 
 - **Purpose:** Enforce approved attempt limit and grant exceptions only with explicit permission.
 - **Preconditions:** attempt policy/storage approved; Student eligible; exception permission approved.
 - **Entry/trigger:** Start attempt; completion/abandonment/expiry; optional staff grant action.
 - **Inputs:** Assessment ID; Student auth identity; attempt limit/count (legacy field only); extra count/reason/actor if enabled.
 - **Main flow:** load approved policy → calculate attempts consumed → authorize start or block → persist attempt state → optional authorized exception with reason/audit → display count if allowed.
-- **Rules/data:** legacy maxAttempts was checked at submission API invocation, not workspace open; maxAttempts is absent from conceptual Assessment schema. Counting at Start vs first submission, multiple submits, infra failure, abandonment, rejudge, and extra attempts remain TBD. Recommendation: rejudge should not count as Student attempt, pending approval.
+- **Adopted rules (ASMT-D18/D19, OWN-8.3, OWN-9.3, OWN-9.6):** an attempt is consumed by successful explicit Start; maxAttempts defaults to 1 and is at most 10; operational failures never count; rejudge never counts. Disruption remedy: an HOD (own Department) or SUPER_ADMIN may grant **one additional attempt** per disruption request to a named Student for a named Assessment with a mandatory reason; the grant is recorded separately from the normal allowance, audited and notified to the Student; earlier attempts are preserved; no individual time extensions in v1; Managers and Students cannot grant.
+- **Rules/data (legacy history):** legacy maxAttempts was checked at submission API invocation, not workspace open; maxAttempts is absent from conceptual Assessment schema. Counting at Start vs first submission, multiple submits, infra failure, abandonment, rejudge, and extra attempts remain TBD. Recommendation: rejudge should not count as Student attempt, pending approval.
 - **Failures:** limit reached blocks; client attempt count ignored; unauthorized exception denied; failed persistence cannot increment phantom attempt; duplicate start behavior TBD.
 - **Acceptance:** [ ] attempt count server-authoritative; [ ] counting rule approved; [ ] exceptions auditable; [ ] retry/rejudge not accidentally counted.
 
@@ -378,8 +379,8 @@
 | ASMT-R08 | Module 7 owns testcase evaluation/Problem score. | [CROSS-MODULE] | F011/F013/F014 |
 | ASMT-R09 | Pending/operational evaluation errors are not final grades absent policy. | [RECOMMENDATION] | F013–F015 |
 | ASMT-R10 | Hidden testcase data is not Student-visible. | [CROSS-MODULE security] | F008/F011/F015/F016/F020 |
-| ASMT-R11 | Published content mutation after attempt start needs explicit policy. | [TBD] | F003/F004/F005 |
-| ASMT-R12 | Score aggregation, attempt selection, threshold, rounding, release must be approved. | [TBD] | F014/F015 |
+| ASMT-R11 | Published content mutation after attempt start needs explicit policy. | [ADOPTED — ASMT-D11/D13] | F003/F004/F005 |
+| ASMT-R12 | Score aggregation, attempt selection, threshold, rounding, release must be approved. | [ADOPTED — ASMT-D21–D24] | F014/F015 |
 | ASMT-R13 | Legacy timer/attempt/scoring is historical, not target rule. | Functional Specification Standard | F009–F014 |
 | ASMT-R14 | View does not imply export, score adjustment, re-evaluation, or raw source access. | [DERIVED/RBAC] | F016–F020 |
 
@@ -410,20 +411,20 @@ These are gaps—not implicit additions to the target schema.
 | Failure/retry/recovery | Module 18 | Shared async/error handling |
 
 ## 7. Review readiness checklist
-- [ ] Assessment action permissions confirmed.
-- [ ] Assignment/eligibility model approved.
-- [ ] Attempt/session schema and attempt counting approved.
-- [ ] Timing/expiry policy approved.
-- [ ] Problem snapshot/version policy approved.
-- [ ] Score aggregation and official attempt selection approved.
-- [ ] Passing threshold and rounding approved.
-- [ ] Result release/feedback policy approved.
-- [ ] Re-evaluation/manual adjustment rights and history approved.
-- [ ] Integrity telemetry/privacy/appeal policy approved.
-- [ ] Reporting/export policy approved.
-- [ ] Module 6/7/13/15/17/18 contracts aligned.
+- [x] Assessment action permissions confirmed (ASMT-D01).
+- [x] Assignment/eligibility model approved (ASMT-D06–D08).
+- [x] Attempt/session schema and attempt counting approved (ASMT-D18/D19; OWN-8.3, OWN-9.3, OWN-9.6).
+- [x] Timing/expiry policy approved (ASMT-D14–D17; OWN-9.2).
+- [x] Problem snapshot/version policy approved (ASMT-D11/D12).
+- [x] Score aggregation and official attempt selection approved (ASMT-D20/D21/D23).
+- [x] Passing threshold and rounding approved (ASMT-D21/D22; OWN-2.9, OWN-12.11).
+- [x] Result release/feedback policy approved (ASMT-D24/D25; OWN-9.4, OWN-12.8).
+- [x] Re-evaluation/manual adjustment rights and history approved (ASMT-D27/D28).
+- [x] Integrity telemetry/privacy/appeal policy approved (ASMT-D29).
+- [x] Reporting/export policy approved (ASMT-D26).
+- [x] Module 6/7/13/15/17/18 contracts defined (Section 3.5); integration is engineering work.
 
-**Status:** Detailed function-level draft authored. Decisions intentionally remain open; this module is not implementation-ready.
+**Status:** Function-level specifications authored; decisions are adopted (ASMT-D01–ASMT-D37, amended 2026-11-16). Engineering implementation and QA execution remain pending.
 
 ## 3. Adopted v1 target contract
 
@@ -444,12 +445,15 @@ These rules are normative for ASMT-F001–ASMT-F022. Earlier function-level reco
 - Each AssessmentAttempt has one AssessmentAttemptProblem per revision Problem. Multiple CodeSubmissions per Problem are retained; best complete Module 7 result wins, latest accepted submission breaks ties.
 - CodeSubmission context=ASSESSMENT and contextId=AssessmentAttempt.id. Module 6 owns CodeSubmission/SubmissionRun/JudgeRun; Module 7 owns testcase evaluation.
 - Server clock is authoritative. Attempt deadline=min(startedAt+durationMinutes, endsAt when present); due boundary inclusive. No pause, individual extension or auto-submit of unsent browser code. Assessment duration is not a Judge0 CPU limit.
-- At Finish/expiry unanswered Problems contribute 0. Pending/infrastructure-failed submitted Problems block finalization; do not convert those outcomes to 0.
+- At Finish/expiry unanswered Problems contribute 0. Pending/infrastructure-failed submitted Problems block finalization; do not convert those outcomes to 0. One automatic recovery run follows an operational failure; if it fails the Student may resubmit without consuming an attempt (OWN-8.3). A run unresolved for more than 5 minutes is shown as stale — a display indicator from timestamps, not a stored status (OWN-9.6, OWN-12.12).
+- Server-side draft autosave about every 30 seconds per Student per Problem per attempt; separate from submissions; never graded or auto-submitted; restored on return; saved/failed indicator; does not extend deadlines or change attempt limits (OWN-9.2).
+- Limits: description ≤ 10,000 characters; durationMinutes 5–480; maxAttempts ≤ 10 (OWN-9.6). No Assessment-level language narrowing (OWN-9.5). Disruption remedy: one additional attempt per disruption request, granted by HOD (own Department) or SUPER_ADMIN with a mandatory reason, recorded separately and audited (OWN-9.3; ASMT-F022).
 
 ### 3.4 Scoring and release
-- AssessmentAttempt score is equal mean of all Problem percentages, unanswered=0; round half-up to two decimals. passingPercentage defaults 50.00 and range is 0–100; equality passes.
+- AssessmentAttempt score is equal mean of all Problem percentages (stored 2-decimal Module 7 values — OWN-2.9, OWN-12.11), unanswered=0; round half-up to two decimals. passingPercentage defaults 50.00 and range is 0–100; equality passes.
 - Official score is the highest finalized valid attempt; latest started attempt breaks ties. Preserve all prior attempts/results.
-- Result release defaults AFTER_CLOSE; optional IMMEDIATE_SAFE or STAFF_RELEASE. Student always sees receipt/pending, but score/pass only when release gate is satisfied. Hidden Module 7 data remains masked.
+- During the exam and until release, Students see only neutral statuses (submission received, queued, processing, evaluation completed) and compiler errors where the Assessment configuration permits; no Accepted/Wrong Answer, no visible- or hidden-case pass/fail, no score or percentage (OWN-12.8, revising OWN-9.1). After release: authorised verdict, score and visible-case feedback.
+- Result release defaults AFTER_CLOSE, released per Student once the Assessment has closed and that Student's evaluation is final; pending Students see "pending"; release time recorded per Student (OWN-9.4); optional IMMEDIATE_SAFE or STAFF_RELEASE. Student always sees receipt/pending, but score/pass only when release gate is satisfied. Hidden Module 7 data remains masked.
 - No manual score override in v1. Rejudge follows Modules 6/7: SUPER_ADMIN, reason required, new SubmissionRun on original ProblemVersion, no new AssessmentAttempt.
 
 ### 3.5 Integrity, privacy and integration

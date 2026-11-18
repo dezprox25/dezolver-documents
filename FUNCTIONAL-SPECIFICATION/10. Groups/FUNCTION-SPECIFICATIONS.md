@@ -1,13 +1,13 @@
 # DEZOLVER — Module 10: Groups & Membership — Function-Level Specifications
 
 **Document ID:** DEZ-GRP-FS-002  
-**Version:** 0.3  
-**Status:** Detailed draft aligned to Functional Specification Standard v1.0; product/security/technical decisions remain open  
-**Approval status:** Not approved for implementation  
+**Version:** 0.4  
+**Status:** Detailed draft aligned to Functional Specification Standard v1.0; GRP-D01–D17 adopted (Baseline 2026-11-11) with OWN-10.13, OWN-10.14, OWN-11.6 and OWN-12.6 (2026-11-16) applied  
+**Approval status:** Not approved for implementation (decision adoption is not implementation readiness)  
 **Parent:** [Module 10 README](./README.md)  
 **QA companion:** [QA Test Cases](./QA-TEST-CASES.md)
 
-> This document expands the source-grounded Module 10 draft into function-level detail. The schema and supplied documents establish entities, page mappings, role scope, and some high-level workflow context. They do not establish every proposed UI or lifecycle behavior. Recommendations remain proposals, not approved target requirements. A GitHub commit versions this draft only.
+> This document expands the source-grounded Module 10 draft into function-level detail. The schema and supplied documents establish entities, page mappings, role scope, and some high-level workflow context. They do not establish every proposed UI or lifecycle behavior. Recommendations remain proposals unless an adopted decision covers them. **Adopted decisions** (README Section 14: GRP-D01–D17, OWN-10.13, OWN-10.14, OWN-11.6, OWN-12.6) govern and are listed in each function's section 4.18; where a recommendation or "TBD" in a function body conflicts with them, the adopted decision wins. Remaining "TBD" items in function bodies are UI copy, field-length or similar details that no Baseline decides. A GitHub commit versions this draft only.
 
 ## 1. Source and evidence baseline
 
@@ -30,18 +30,18 @@ Evidence labels:
 
 ### 1.1 Legacy functional-specification cross-check — reported Cohort functions
 
-**Evidence status:** LEGACY-SPEC-REPORTED. The historical artifact at [module-10-groups/SPECIFICATION.md](../../functional-spec-from-old%20code/module-10-groups/SPECIFICATION.md) labels its reconstruction as completed/forensically verified. This pass reviewed that artifact, not the raw legacy application files it cites. Target Group functions must not be described as implemented merely because a legacy Cohort analogue exists.
+**Evidence status:** LEGACY-SPEC-REPORTED. The historical artifact (archived at commit `3b73b7c`: `functional-spec-from-old code/module-10-groups/SPECIFICATION.md`) labels its reconstruction as completed/forensically verified. This pass reviewed that artifact, not the raw legacy application files it cites. Target Group functions must not be described as implemented merely because a legacy Cohort analogue exists.
 
 | Target function | Historical details reported by the old specification | Required interpretation for this target spec |
 |---|---|---|
 | GRP-F001 List/filter | `GET /tenants/:id/cohorts`; `read:cohort`; `id=self` resolves to authenticated tenant; repository query filters by tenant. The frontend exposed a Cohort card list; no member count was populated by the repository. | Preserve the general scoped-list/security lesson. There is no legacy Group list route; Group listing remains a target function based on Group/GroupMember and page mappings. |
 | GRP-F002 Detail | No Cohort detail endpoint or student drill-down route was reported; Cohort cards had no detail interaction. | No legacy implementation. Details and field-level visibility are recommendations/TBD. |
 | GRP-F003 Create | `POST /tenants/:id/cohorts`; `manage:cohort`; `CreateCohortDto` name min 2/max 80, optional description, optional `academicYear` max 20; 201 response. | Create is a workflow analogue only. Target Group schema has collegeId, departmentId, createdById, name `varchar(255)`, description, inviteCode, isActive and timestamps; no academicYear. Do not import legacy DTO validation without a target decision. |
-| GRP-F004 Update | Old Cohort API had no PATCH/PUT endpoint. | No legacy Group/Cohort update analogue. Proposed Group metadata edit remains unapproved. |
-| GRP-F005 Lifecycle | Legacy Cohort had no status/`isActive` column and no archive/deactivate API; it was reported as create/read only. | The target Group `isActive` field is a conceptual-schema fact; transitions and effects remain recommendations and decision-bound. |
-| GRP-F006 Invite-code administration | Legacy invitation endpoint was `POST /tenants/:id/invitations` with email, role, optional cohortId. It was not a Group inviteCode workflow. | No legacy invite-code display/rotation equivalent. Keep inviteCode protected and define its lifecycle in GRP-D08. |
-| GRP-F007 Student join | Old invitation acceptance reportedly marked invitation.acceptedAt but did not update identity.users.cohortId. No Group invite-code join was reported. | Student Join is present in target RBAC, but the mechanism is a recommendation. A successful target join must persist GroupMember, not just invitation status. |
-| GRP-F008 Membership | Legacy used scalar nullable User.cohortId (0/1 Cohort); no membership join table or direct member add/remove API. Roster worker accepted cohortId, but controller did not pass it in the reported flow. | Do not map GroupMember to User.cohortId. Add/remove/leave, history, multiple Groups, and import are target questions/recommendations; retain GRP-D06/D07/D17 pending. |
+| GRP-F004 Update | Old Cohort API had no PATCH/PUT endpoint. | No legacy Group/Cohort update analogue. Target metadata edit per GRP-D01/D05. |
+| GRP-F005 Lifecycle | Legacy Cohort had no status/`isActive` column and no archive/deactivate API; it was reported as create/read only. | The target Group `isActive` field is a conceptual-schema fact; transitions and effects adopted as archive/deactivation (GRP-D02). |
+| GRP-F006 Invite-code administration | Legacy invitation endpoint was `POST /tenants/:id/invitations` with email, role, optional cohortId. It was not a Group inviteCode workflow. | No legacy invite-code display/rotation equivalent. Keep inviteCode protected; lifecycle adopted in GRP-D08 and OWN-10.14. |
+| GRP-F007 Student join | Old invitation acceptance reportedly marked invitation.acceptedAt but did not update identity.users.cohortId. No Group invite-code join was reported. | Student Join is present in target RBAC; the invite-code mechanism is adopted (GRP-D08). A successful target join must persist GroupMember, not just invitation status. |
+| GRP-F008 Membership | Legacy used scalar nullable User.cohortId (0/1 Cohort); no membership join table or direct member add/remove API. Roster worker accepted cohortId, but controller did not pass it in the reported flow. | Do not map GroupMember to User.cohortId. Add/remove/leave, history and multiple Groups are adopted (GRP-D06/D07/D17); bulk assignment from an authorised Section is adopted (OWN-10.14); CSV import is not in v1. |
 | GRP-F009 Lab/Contest association | The historical audit reported no Group, GroupLab, or GroupContest models/operations. | These are target conceptual relations. Use GroupLab/GroupContest and Module 8/11 contracts; no legacy function to copy. |
 | GRP-F010 Course Problem association | Legacy Cohort syllabus overlays used `(syllabusId, cohortId, nodeId)` to tailor syllabus nodes. No GroupCourseProblem was reported. | SyllabusOverlay is not GroupCourseProblem. Keep CourseProblem/enrollment eligibility with Module 4. |
 | GRP-F011 Activities/Assessment | Legacy Cohort overlays and WebSocket rooms were reported. Its JWT signer omitted `cohort_id`, causing principal cohortId to be undefined; old Assessment had no Group/Cohort scope. | Do not use cohortId claims/rooms as Group authorization. Target Group activity access comes from target Group relations and independent Module 8/9/11 checks. Assessment.groupId is target schema evidence; semantics stay with Module 9. |
@@ -70,51 +70,52 @@ Evidence labels:
 | Role | RBAC platform matrix | Page/API matrices | Draft handling |
 |---|---|---|---|
 | SUPER_ADMIN | Full CRUD | V/C/U/D or Full CRUD | Source supports global CRUD. |
-| FINANCE_TEAM | View | V; API V* | Read-only; Group field visibility remains TBD. |
+| FINANCE_TEAM | View | V; API V* | College-scoped Group metadata and counts only; no member list, invite code, academic detail or writes (GRP-D12). |
 | HOD | Full CRUD | V/C/U/D; API Full CRUD* | CRUD within College+Department scope. |
-| MANAGER | Full CRUD* | V/C/U* | Conflict: Delete appears only in platform matrix. Recommend V/C/U only pending decision GRP-D01. |
-| STUDENT | Join/View | V OWN; API V OWN/JOIN | Own/permitted Group view and Join capability; exact join mechanism is not source-confirmed. |
+| MANAGER | Full CRUD* | V/C/U* | Adopted: only in explicitly assigned Section/Group; no delete (GRP-D01/D02/D16; OWN-10.13). |
+| STUDENT | Join/View | V OWN; API V OWN/JOIN | Own active Groups only; join by invite code; leave own membership (GRP-D04/D07/D08). |
 
-### 2.3 Permission matrix (not final approval)
+### 2.3 Permission matrix (adopted: GRP-D01–D17; OWN-10.13/10.14/11.6)
 
 | Function/action | SUPER_ADMIN | FINANCE_TEAM | HOD | MANAGER | STUDENT |
 |---|---|---|---|---|---|
-| List/view Groups | Allow, global | Conditional read-only, College | Allow, Department | Conditional, explicit Group scope | Own/permitted Groups |
-| View Group details | Allow | TBD fields | Allow | Conditional | Member/permitted view |
-| Create Group | Allow | Deny | Allow | Conditional; GRP-D03/D16 | Deny |
-| Update Group metadata | Allow | Deny | Allow | Conditional; GRP-D03 | Deny |
-| Activate/deactivate | Allow | Deny | Allow | Conditional | Deny |
-| View/regenerate invite code | Allow (proposed) | Deny | Allow (proposed) | Conditional | Deny |
-| Join by code | Administrative support TBD | Deny | Staff join support TBD | Staff join support TBD | Allow per RBAC Join; workflow TBD |
-| Add/remove member | Allow | Deny | Allow within scope | Conditional | Deny other members |
-| Leave own Group | N/A | Deny | N/A | N/A | Recommendation; decision GRP-D07 |
-| Associate activities | Allow | Deny | Allow | Conditional | Deny |
-| Delete Group | Source says CRUD for some roles; exact delete meaning unresolved | Deny | Source says CRUD | Conflicting Manager matrix | Deny |
+| List/view Groups | Allow, global | Metadata and counts, College (GRP-D12) | Allow, Department | Explicitly assigned Section/Group (GRP-D01/D03) | Own active Groups (GRP-D04) |
+| View Group details | Allow | Metadata and counts only (GRP-D12) | Allow | Assigned Group | Member view of own active Group |
+| Create Group | Allow | Deny | Allow; optional Group Section (OWN-10.13) | Only in an assigned Section with active assignment (GRP-D16; OWN-10.13) | Deny |
+| Update Group metadata | Allow | Deny | Allow | Assigned Group (GRP-D01) | Deny |
+| Activate/deactivate (archive) | Allow | Deny | Allow | Assigned Group (GRP-D01) | Deny |
+| Assign Group Managers | Allow | Deny | Allow within Department (OWN-10.13) | Deny | Deny |
+| Generate/rotate/revoke invite code | Allow | Deny | Allow | Assigned Group | Deny |
+| Join by code | N/A | Deny | N/A | N/A | Allow; 10/hour per Student (GRP-D08; OWN-11.6) |
+| Add/remove member (direct or bulk from an authorised Section) | Allow | Deny | Allow within Department (OWN-10.14) | Assigned Group; Section Groups only that Section's Students (OWN-10.13/10.14) | Deny other members |
+| Leave own Group | N/A | Deny | N/A | N/A | Allow (GRP-D07) |
+| Associate activities | Allow | Deny | Allow | Assigned Group | Deny |
+| Delete Group | Archive/deactivate only (GRP-D02) | Deny | Archive/deactivate only (GRP-D02) | Deny (GRP-D01) | Deny |
 
 **Security requirement from RBAC:** Frontend page visibility is not authorization. Every operation must check authenticated role, permission, College/Department/Section/Group scope, and Student ownership/membership where relevant on the backend. Client-supplied IDs must not widen scope.
 
 ### 2.4 Cross-cutting assumptions / guardrails
 
 - Do not infer Manager access from creator identity, membership, or guessed section relation.
-- Group has Department but no Section field; Group-to-Manager authorization mapping is not represented in the supplied schema.
-- Group membership does not grant access to every related Lab, Contest, Course, Problem, Assessment, submission, or result.
+- Source Group has Department but no Section field; adopted target adds an optional Group Section and an explicit GroupManager assignment made by the HOD (GRP-D03; OWN-10.13).
+- Group membership does not grant access to every related Lab, Contest, Course, Problem, Assessment, submission, or result. No Problem → Group targeting in v1 (OWN-12.6).
 - Student private records are owner-scoped.
-- No Group deletion, membership leave/removal, invitation lifecycle, capacity, or Group-scoring behavior is considered approved by this document.
+- Adopted: deletion is archive/deactivation (GRP-D02); leave/removal with history (GRP-D07/D17); invite-code lifecycle (GRP-D08; OWN-10.14); no capacity (GRP-D13); no Group scoring (GRP-D11; CON-D09).
 
 ## 3. Functional inventory
 
 | Function ID | Function | Primary actor | Entry point | Type | Status |
 |---|---|---|---|---|---|
-| GRP-F001 | List and filter Groups | Staff / Student | HOD Groups, Manager Groups/Classes, Student My Groups | Read | Detailed draft; filters/UI TBD |
-| GRP-F002 | View Group details | Authorized actor | Group list/detail link | Read | Derived; field visibility TBD |
-| GRP-F003 | Create Group | SUPER_ADMIN/HOD/conditional Manager | Create Group action | Create | CRUD source-supported; form rules proposed |
-| GRP-F004 | Update Group metadata | SUPER_ADMIN/HOD/conditional Manager | Edit Group | Update | CRUD source-supported; editable fields proposed |
-| GRP-F005 | Activate/deactivate Group | SUPER_ADMIN/HOD/conditional Manager | Group status action | Lifecycle | Group.isActive source-supported; transitions proposed |
-| GRP-F006 | View/regenerate invite code | SUPER_ADMIN/HOD/conditional Manager | Group invite-code control | Security workflow | inviteCode field source-supported; lifecycle proposed |
-| GRP-F007 | Join Group by invite code | Student | My Groups → Join | Workflow | Student Join source-supported; mechanism proposed |
-| GRP-F008 | Manage members / leave Group | Staff / Student self | Group members / My Groups | Workflow | GroupMember source-supported; operation semantics TBD |
-| GRP-F009 | Associate Group with Lab / Contest | Staff | Group activities / owning module | Association | Relationship source-supported; workflow proposed |
-| GRP-F010 | Associate Course Problem with Group | Staff | Courses & Labs / Group context | Association | Schema source-supported; workflow proposed |
+| GRP-F001 | List and filter Groups | Staff / Student | HOD Groups, Manager Groups/Classes, Student My Groups | Read | Detailed draft; scope adopted (GRP-D01/D04/D12) |
+| GRP-F002 | View Group details | Authorized actor | Group list/detail link | Read | Derived; visibility adopted (GRP-D04/D12) |
+| GRP-F003 | Create Group | SUPER_ADMIN/HOD/Manager in assigned Section | Create Group action | Create | Adopted (GRP-D05/D16; OWN-10.13) |
+| GRP-F004 | Update Group metadata | SUPER_ADMIN/HOD/assigned Manager | Edit Group | Update | Adopted (GRP-D01/D05) |
+| GRP-F005 | Activate/deactivate Group | SUPER_ADMIN/HOD/assigned Manager | Group status action | Lifecycle | Archive/deactivation adopted (GRP-D02) |
+| GRP-F006 | View/regenerate invite code | SUPER_ADMIN/HOD/assigned Manager | Group invite-code control | Security workflow | Lifecycle adopted (GRP-D08; OWN-10.14) |
+| GRP-F007 | Join Group by invite code | Student | My Groups → Join | Workflow | Adopted (GRP-D08; OWN-11.6) |
+| GRP-F008 | Manage members / leave Group | Staff / Student self | Group members / My Groups | Workflow | Adopted (GRP-D07/D17; OWN-10.14) |
+| GRP-F009 | Associate Group with Lab / Contest | Staff | Group activities / owning module | Association | Adopted (GRP-D09) |
+| GRP-F010 | Associate Course Problem with Group | Staff | Courses & Labs / Group context | Association | Adopted (GRP-D10; OWN-12.6) |
 | GRP-F011 | View linked activities / Assessment reference | Staff / Student member | Group detail / My Groups | Read | Derived; visibility governed by owning modules |
 
 ---
@@ -124,7 +125,7 @@ Evidence labels:
 ## GRP-F001 — List and filter Groups
 
 **Requirement status:** Source-confirmed page mappings and RBAC scope; filter behavior is Recommendation/TBD.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Priority:** TBD.  
 **Primary actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT.  
 **Supporting actors:** Authentication/authorization services; Group data service.
@@ -134,7 +135,7 @@ Display Group records the actor is permitted to discover. The result must not di
 
 ### 4.2 Permissions and data scope
 - SUPER_ADMIN: global view.
-- FINANCE_TEAM: assigned College only; exact Group fields and page entry are TBD (GRP-D12).
+- FINANCE_TEAM: assigned College only; Group metadata and counts only — no member list, invite code, academic detail or writes (GRP-D12).
 - HOD: assigned College + Department.
 - MANAGER: assigned College + Department + explicitly permitted Section/Group. Deny until a Group-scope assignment is resolvable (GRP-D03).
 - STUDENT: own memberships / permitted academic resources. “My Groups” mapping supports a student Group page; an unrestricted directory is not source-confirmed.
@@ -151,7 +152,7 @@ Display Group records the actor is permitted to discover. The result must not di
 - MANAGER: Groups / Classes page.
 - STUDENT: My Groups page.
 - SUPER_ADMIN: administrative Group view (recommended; exact route TBD).
-- FINANCE_TEAM: entry point TBD; page mapping does not explicitly map a Finance Group page.
+- FINANCE_TEAM: metadata/count view only (GRP-D12); page mapping does not explicitly map a Finance Group page, so the screen follows the Figma reference (OWN-5.1; OWN-12.14).
 
 ### 4.5 User interface behavior
 **Source-confirmed:** Page mapping identifies the pages/entities; it does not prescribe layout.  
@@ -165,7 +166,7 @@ UI states: loading; populated list; no Groups; no matching filter; access denied
 | Search term | Proposed UI | String | No | Length/normalization TBD | Search only within authorized rows |
 | Status filter | Proposed UI | Enum/boolean | No | Active/inactive mapping to isActive | Validate supported values |
 | Department filter | Proposed staff UI | ID | No | Only Departments actor may access | Reject/ignore foreign scope |
-| Page / page size | Proposed UI | Integer | No | Limits TBD | Enforce bounded values if implemented |
+| Page / page size | Proposed UI | Integer | No | Default 20; 20/50/100; max 100 (OWN-7.14) | Enforce bounded values |
 | Sort field/order | Proposed UI | String/enum | No | Allowed fields TBD | Do not accept arbitrary sort expressions |
 | collegeId / departmentId / sectionId | Client or auth context | IDs | No (client filters optional) | Auth scope is authoritative | Never widen scope from client input |
 
@@ -184,7 +185,7 @@ UI states: loading; populated list; no Groups; no matching filter; access denied
 - **Source-confirmed:** HOD is Department-scoped; Manager is Section/permitted Group-scoped; Student sees own/permitted academic data.
 - **Recommendation:** Student “My Groups” lists memberships, not all Groups.
 - **Recommendation:** inactive Groups may be visible to authorized staff but should not be presented as joinable to Students.
-- **TBD:** Finance list/detail fields; Student directory/search; pagination/sort.
+- **Adopted:** Finance metadata/counts only (GRP-D12); no Student directory — Students see only own active Groups (GRP-D04); pagination per OWN-7.14 (newest first by default).
 
 ### 4.9 Validation rules and feedback
 
@@ -239,15 +240,15 @@ Authorized Group rows and permitted actions are displayed. The exact returned fi
 ### 4.17 QA test cases
 See [QA cases GRP-QA-001–005, 050–056](./QA-TEST-CASES.md).
 
-### 4.18 Unresolved items
-GRP-D03, GRP-D04, GRP-D12; list filters/pagination/sort and Finance visibility.
+### 4.18 Adopted decisions
+GRP-D01/D03 (explicit Manager assignment), GRP-D04 (own active Groups only; no directory), GRP-D12 (Finance metadata/counts only); pagination OWN-7.14. Search normalisation and sort fields remain UI details not set by the Baselines.
 
 ---
 
 ## GRP-F002 — View Group details
 
 **Requirement status:** Derived from page mapping/schema; UI fields and visibility are Recommendation/TBD.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Priority:** TBD.  
 **Primary actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, permitted Student member.  
 **Supporting actors:** Group service; owning Lab/Contest/Course/Assessment modules.
@@ -257,7 +258,7 @@ Show authorized Group metadata and allowed membership/activity summaries without
 
 ### 4.2 Permissions and data scope
 - Apply role/scope rules in Section 2.
-- Student detail requires a permitted Group relationship; whether former members retain detail access is TBD.
+- Student detail requires a permitted Group relationship; former members (LEFT/REMOVED) see only their own history, not the current Group detail (derived from GRP-D04: Students see only active Groups they belong to).
 - Finance visibility remains limited by GRP-D12.
 - Each linked activity must independently authorize its data and actions.
 - InviteCode must not be exposed in generic Group detail.
@@ -334,15 +335,15 @@ No source-defined detail-view audit event. Module 15 decides read audit. Do not 
 ### 4.17 QA
 See GRP-QA-006–009 and GRP-QA-057–061.
 
-### 4.18 Decisions
-GRP-D03, GRP-D12; member field visibility; inactive/former-member detail access; partial rendering.
+### 4.18 Adopted decisions
+GRP-D03, GRP-D04, GRP-D12. Member contact-field visibility and partial rendering are not set by the Baselines (recommendation: least-privilege).
 
 ---
 
 ## GRP-F003 — Create Group
 
 **Requirement status:** RBAC CRUD is source-supported for SUPER_ADMIN/HOD; Manager CRUD appears in platform matrix but scope conflict remains. Field form/defaults are Recommendation.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Primary actors:** SUPER_ADMIN, HOD; Manager conditional.  
 **Supporting actors:** College/Department scope service; ID/code generation.
 
@@ -372,10 +373,11 @@ Create Group action on authorized Groups page.
 | name | Group.name varchar(255) | Recommended required | Trim; nonblank; max 255 chars | Requiredness/trim behavior proposed |
 | description | Group.description text | No, proposed | Length limit not specified | TBD |
 | collegeId | Group.collegeId varchar | System | Must be authorized College | Never trust arbitrary client value |
-| departmentId | Group.departmentId varchar | System/authorized selection | Must be within HOD/Manager scope | Manager scope TBD |
+| departmentId | Group.departmentId varchar | System/authorized selection | Must be within HOD/Manager scope | Manager: own Department (GRP-D16) |
+| sectionId (target) | Optional Group Section | HOD optional; Manager required | Must be one of the Manager's assigned Sections for Manager-created Groups | OWN-10.13 |
 | createdById | Group.createdById varchar | System | Authenticated actor | Client must not set |
-| inviteCode | Group.inviteCode varchar(20) | System | ≤20 chars; code generation rules TBD | Do not accept client code |
-| isActive | Group.isActive boolean | System default | Default value TBD; active=true recommendation | Decision |
+| inviteCode | Group.inviteCode varchar(20) | System | Random 20 characters, stored as a hash only, 30-day expiry (GRP-D08) | Do not accept client code |
+| isActive | Group.isActive boolean | System default | New Group is active; archive/deactivate via F005 (GRP-D02) | Canonical state representation per OWN-11.4 catalogue |
 | id, createdAt, updatedAt | Schema fields | System | Generation/clock policy TBD | Technical contract |
 
 ### 4.7 Main flow
@@ -394,7 +396,7 @@ Create Group action on authorized Groups page.
 - Group schema has collegeId, departmentId, createdById, name, description, inviteCode, isActive, createdAt, updatedAt.
 - Group creation does not imply the creator becomes a member.
 - Unique name within Department is only a recommendation (GRP-D05).
-- Manager create permission is not implementation-ready pending GRP-D03/D16.
+- Manager create permission requires an active GroupManager/Section assignment and is limited to that Section (GRP-D16; OWN-10.13).
 - No capacity field or Group limit is source-confirmed (GRP-D13).
 
 ### 4.9 Validation
@@ -405,7 +407,7 @@ Create Group action on authorized Groups page.
 | GRP-F003-V03 | Name exceeds 255 chars | Reject based on schema limit | Field error |
 | GRP-F003-V04 | Department foreign/out of scope | Deny | Do not disclose foreign Department |
 | GRP-F003-V05 | Client sends collegeId/createdById/inviteCode | Ignore/reject client override | Security-safe response |
-| GRP-F003-V06 | Name duplicate | Apply GRP-D05 only after approval | Decision-blocked |
+| GRP-F003-V06 | Name duplicate | Reject active duplicate (case-insensitive, trimmed/normalised) in Department (GRP-D05) | Adopted |
 | GRP-F003-V07 | Invite-code collision | Retry generation if generation approach approved | Internal retry; no code leakage |
 
 ### 4.10 Backend/system
@@ -414,10 +416,10 @@ Create Group action on authorized Groups page.
 - Create Group record with server-controlled identifiers/creator/timestamps.
 - Generate inviteCode if required by approved join workflow.
 - Ensure record creation is atomic; no partial Group record if required creation step fails.
-- Idempotency/retry contract is TBD under Module 18.
+- Idempotency/retry follows ERR-D05/D07 (Idempotency-Key; replay returns the original outcome).
 
 ### 4.11 Data/state
-Create one Group row. Related GroupMember/GroupLab/GroupContest/GroupCourseProblem rows are not created by default. Field default values remain open.
+Create one Group row. Related GroupMember/GroupLab/GroupContest/GroupCourseProblem rows are not created by default. New Group is active (GRP-D02); invite code generated per GRP-D08.
 
 ### 4.12 Success
 Group is created in the permitted scope; the actor receives Group ID and authorized metadata.
@@ -427,8 +429,8 @@ Group is created in the permitted scope; the actor receives Group ID and authori
 - Department unavailable/deactivated: reject per Module 2 policy.
 - Duplicate name: behavior depends on GRP-D05.
 - Code generation failure: do not create incomplete record if code is mandatory; policy TBD.
-- Request retry after timeout: duplicate prevention/idempotency TBD.
-- Concurrent same-name creation: uniqueness/locking policy TBD.
+- Request retry after timeout: Idempotency-Key replay, no duplicate (ERR-D05/D07).
+- Concurrent same-name creation: unique active normalised name per Department; second request rejected (GRP-D05).
 
 ### 4.14 Edge cases
 HOD missing Department assignment; multi-Department HOD; Manager has Section assignment but no Group mapping; very long description; simultaneous creation; inactive Department.
@@ -442,20 +444,20 @@ Recommended event GROUP_CREATED; final event name/metadata/retention belongs to 
 - Foreign Department/College cannot be supplied to bypass scope.
 - Name validation follows approved rule and schema limit.
 - Create does not implicitly add members or activities.
-- Manager create remains blocked until scope decision is approved.
+- Manager create requires an active GroupManager/Section assignment and is limited to that Section (GRP-D16; OWN-10.13).
 
 ### 4.17 QA
 See GRP-QA-010–014 and GRP-QA-062–068.
 
-### 4.18 Decisions
-GRP-D03, D05, D13, D16; initial isActive; invite-code creation; idempotency.
+### 4.18 Adopted decisions
+GRP-D03, GRP-D05, GRP-D13, GRP-D16; OWN-10.13 (optional Group Section; Manager-created Groups in an assigned Section); new Group active (GRP-D02); invite code per GRP-D08; idempotency ERR-D05/D07.
 
 ---
 
 ## GRP-F004 — Update Group metadata
 
 **Requirement status:** CRUD source-supported for relevant roles; mutable field policy is Recommendation.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Primary actors:** SUPER_ADMIN, HOD; Manager conditional.
 
 ### 4.1 Purpose
@@ -496,7 +498,7 @@ Group detail/list → Edit.
 - General edit must not change collegeId, departmentId, createdById, inviteCode, or isActive unless separate approved workflow.
 - Department transfer requires a dedicated policy covering membership and activities.
 - Duplicate-name policy is GRP-D05.
-- Concurrency/stale-edit behavior is TBD.
+- Stale edit returns HTTP 409 (FSM-D16).
 
 ### 4.9 Validation
 | ID | Condition | Behavior |
@@ -504,8 +506,8 @@ Group detail/list → Edit.
 | GRP-F004-V01 | Group missing/out of scope | Deny safely |
 | GRP-F004-V02 | Name blank/too long | Reject |
 | GRP-F004-V03 | Foreign tenant fields supplied | Reject/ignore; scope unchanged |
-| GRP-F004-V04 | Duplicate name | Decision-blocked pending GRP-D05 |
-| GRP-F004-V05 | Concurrent edit/stale version | Apply Module 18 conflict policy; TBD |
+| GRP-F004-V04 | Duplicate name | Reject: active name unique case-insensitively in Department after trim/normalisation (GRP-D05) |
+| GRP-F004-V05 | Concurrent edit/stale version | HTTP 409; no overwrite (FSM-D16) |
 
 ### 4.10 Backend/system
 Read current Group, authorize, validate allowed fields, update fields and updatedAt. Do not update association or membership tables.
@@ -535,15 +537,15 @@ GROUP_UPDATED recommended with actor, Group, scope, changed field names. Avoid s
 ### 4.17 QA
 See GRP-QA-015–018 and GRP-QA-069–073.
 
-### 4.18 Decisions
-GRP-D03, D05; Department transfer; editable fields; concurrency policy.
+### 4.18 Adopted decisions
+GRP-D01/D03, GRP-D05; stale write HTTP 409 (FSM-D16). Department transfer is not decided by the Baselines (recommendation: not allowed).
 
 ---
 
 ## GRP-F005 — Activate/deactivate Group
 
 **Requirement status:** Group.isActive exists in schema; lifecycle behavior is Recommendation.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Primary actors:** SUPER_ADMIN, HOD; Manager conditional.
 
 ### 4.1 Purpose
@@ -583,8 +585,8 @@ Group detail/list → status action.
 | GRP-F005-V01 | Actor lacks lifecycle permission | Deny |
 | GRP-F005-V02 | Group out of scope | Deny |
 | GRP-F005-V03 | Invalid state value | Reject |
-| GRP-F005-V04 | Active activity restriction applies | Block/warn according to approved rule; TBD |
-| GRP-F005-V05 | Repeated same-state request | Recommended idempotent no-op; approval TBD |
+| GRP-F005-V04 | Group linked to started activity | Archive allowed; history, started attempts and submissions preserved; new joins/assignments blocked (GRP-D02/D07) |
+| GRP-F005-V05 | Repeated same-state request | Idempotent no-op (FSM-D16) |
 
 ### 4.10 Backend/system
 Re-check scope, current state, and active related activity constraints. Update Group.isActive/updatedAt only. Keep related rows intact under the recommendation.
@@ -614,15 +616,15 @@ GROUP_ACTIVATED/GROUP_DEACTIVATED recommended; event catalog/retention Module 15
 ### 4.17 QA
 See GRP-QA-019–022 and GRP-QA-074–079.
 
-### 4.18 Decisions
-GRP-D02, D07, D09, D11; inactive Group visibility and transition rules.
+### 4.18 Adopted decisions
+GRP-D02 (archive/deactivation; history kept; new joins/assignments blocked), GRP-D07, GRP-D09, GRP-D11. Transition definitions go into the central state-transition catalogue (OWN-11.4).
 
 ---
 
 ## GRP-F006 — View/regenerate invite code
 
-**Requirement status:** Group.inviteCode varchar(20) source-confirmed; code lifecycle and security controls are Recommendation/TBD.  
-**Specification status:** Detailed draft; security review required.  
+**Requirement status:** Group.inviteCode varchar(20) source-confirmed; lifecycle adopted: random 20-character code, 30-day expiry, hash-only storage, rotation invalidates the prior code, revocable (GRP-D08; OWN-10.14). Because only a hash is stored, the code is shown once at generation/rotation.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  
 **Primary actors:** SUPER_ADMIN, HOD; Manager conditional.  
 **Supporting actors:** Secure code generation; authorization; audit.
 
@@ -669,7 +671,7 @@ Dedicated invite-code action within Group management view.
 |---|---|---|
 | GRP-F006-V01 | Actor not authorized | Deny |
 | GRP-F006-V02 | Group foreign/out of scope | Deny without code disclosure |
-| GRP-F006-V03 | Group inactive | View/regenerate policy TBD; recommendation to block new rotation |
+| GRP-F006-V03 | Group inactive | Rotation blocked; joins blocked (GRP-D02) |
 | GRP-F006-V04 | Code exceeds 20 characters | Reject generated value; generate valid code |
 | GRP-F006-V05 | Collision | Retry or use approved uniqueness policy |
 | GRP-F006-V06 | Old code used after rotation | Reject under recommended immediate invalidation |
@@ -686,8 +688,8 @@ Authorized staff sees current code or the newly rotated code. Other roles receiv
 ### 4.13 Alternate/failure
 - Permission denied: no code returned.
 - Collision/generation failure: retry safely; no invalid/partial code stored.
-- Concurrent regenerate: final code must be coherent; policy/locking TBD.
-- Client timeout after rotation: current code may have changed; recovery/retrieval flow TBD.
+- Concurrent regenerate: one current code; the later rotation invalidates the earlier (GRP-D08); optimistic version, HTTP 409 on stale request (FSM-D16).
+- Client timeout after rotation: the code cannot be retrieved later (hash-only, GRP-D08); staff rotate again to obtain a new code.
 - Inactive Group: follow approved state policy.
 
 ### 4.14 Edge cases
@@ -706,15 +708,15 @@ GROUP_INVITE_CODE_REGENERATED recommended. Log actor, Group ID, scope, timestamp
 ### 4.17 QA
 See GRP-QA-023–026 and GRP-QA-080–085.
 
-### 4.18 Decisions
-GRP-D08, D12; code expiry/revoke/use limits, rate limiting, generation strategy, rotation semantics.
+### 4.18 Adopted decisions
+GRP-D08 (random 20 characters, 30-day expiry, hash-only, rotation invalidates prior code, join rate-limited/idempotent), GRP-D12 (Finance never sees codes), OWN-10.14 (unique, revocable, with expiry), OWN-11.6 (join 10/hour per Student). No use limit is set.
 
 ---
 
 ## GRP-F007 — Join Group by invite code
 
 **Requirement status:** Student Join permission source-confirmed; invite-code workflow is Recommendation.  
-**Specification status:** Detailed draft; eligibility/security decisions open.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  
 **Primary actor:** STUDENT.  
 **Supporting actors:** Group service; User/College/Department scope; secure invite-code validation.
 
@@ -760,7 +762,7 @@ Student My Groups → Join Group (recommended UI). Exact route/label is TBD.
 - GroupMember schema supports id, groupId, studentId, joinedAt.
 - Recommend duplicate membership prevention and multiple Groups per Student (GRP-D06).
 - Recommend inactive Group cannot be joined (GRP-D02/D08).
-- Code expiry, batch, section, enrollment, subscription/seat eligibility, and membership cap are TBD.
+- Adopted: code expires after 30 days (GRP-D08); no academic batch (OWN-7.5); Section Groups accept only that Section's Students (OWN-10.13); same College/Department only (GRP-D06); no membership cap (GRP-D13); join rate limit 10/hour per Student with HTTP 429 and Retry-After (OWN-11.6). Enrollment and subscription checks are not Group join rules.
 - A Group join must not automatically enroll Student in Course or Contest or grant access beyond owning module rules.
 
 ### 4.9 Validation
@@ -772,7 +774,7 @@ Student My Groups → Join Group (recommended UI). Exact route/label is TBD.
 | GRP-F007-V04 | Group inactive | Server | Reject if approved inactive policy |
 | GRP-F007-V05 | Student account inactive/suspended | Server | Deny under Module 1 account policy |
 | GRP-F007-V06 | Foreign College/Department | Server | Deny unless cross-scope membership explicitly approved |
-| GRP-F007-V07 | Already member | Server | No duplicate; response behavior TBD |
+| GRP-F007-V07 | Already member | Server | No duplicate; idempotent — existing ACTIVE membership returned (GRP-D08/D17) |
 | GRP-F007-V08 | Client-supplied studentId | Server | Ignore/reject; auth identity is authoritative |
 
 ### 4.10 Backend/system
@@ -809,15 +811,15 @@ GROUP_MEMBER_JOINED recommended. Do not log raw inviteCode. Record actor/Group/s
 ### 4.17 QA
 See GRP-QA-027–031 and GRP-QA-086–094.
 
-### 4.18 Decisions
-GRP-D04, D06, D08; eligibility, cross-department, code expiry, duplicate response, rate limit.
+### 4.18 Adopted decisions
+GRP-D04, GRP-D06 (same College/Department; no cross-College), GRP-D08 (30-day expiry; idempotent duplicate), OWN-10.13 (Section Groups), OWN-10.14 (source/actor/time recorded), OWN-11.6 (10 joins/hour per Student; HTTP 429 with Retry-After).
 
 ---
 
 ## GRP-F008 — Manage Group membership / leave Group
 
-**Requirement status:** GroupMember entity and page mappings source-confirmed; add/remove/leave semantics are Recommendation/TBD.  
-**Specification status:** Detailed draft; lifecycle/schema decisions open.  
+**Requirement status:** GroupMember entity and page mappings source-confirmed; add (direct or bulk from an authorised Section), remove and leave adopted (GRP-D07/D17; OWN-10.14).  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  
 **Primary actors:** SUPER_ADMIN, HOD, conditional Manager; Student self-leave only if approved.  
 **Supporting actors:** User/College/Department/Section authorization; Module 15 audit.
 
@@ -848,7 +850,8 @@ Staff Group detail → Members → Add/Remove; Student My Groups → Leave (prop
 | studentId | ID | Staff add/remove only | Must be in authorized Student scope |
 | action | Add/Remove/Leave | Yes | Supported action only |
 | actor identity | Auth context | System | Cannot be client overridden |
-| reason | Optional | TBD | May be required for staff removal if policy approved |
+| reason | Staff removal | Recorded with actor (GRP-D17) | Requiredness not set by the Baselines |
+| source | System | DIRECT, BULK or INVITE_CODE (names illustrative) | Recorded with actor and time (OWN-10.14) |
 
 ### 4.7 Main flow
 **Add:** staff opens member list → selects Student → backend authorizes Group and Student scope → checks eligibility/duplicate → creates GroupMember → refreshes member list.  
@@ -858,7 +861,7 @@ Staff Group detail → Members → Add/Remove; Student My Groups → Leave (prop
 ### 4.8 Business rules
 - GroupMember schema only has id, groupId, studentId, joinedAt.
 - No status/leftAt/removedAt/role is source-confirmed.
-- Hard delete vs soft end/history is unresolved.
+- No hard delete: membership ends as LEFT or REMOVED with endedAt, actor and reason; rejoin creates a new row; one active row per Student/Group (GRP-D17).
 - Membership removal must not delete Student-owned submissions, scores, Contest participation, Lab submissions, Assessment attempts/results.
 - Student may belong to multiple Groups is recommendation, not confirmed.
 - Ongoing contest/assessment access after leave/removal is owned by Modules 9/11 and decision GRP-D07.
@@ -873,7 +876,7 @@ Staff Group detail → Members → Add/Remove; Student My Groups → Leave (prop
 | GRP-F008-V05 | Remove nonmember | No mutation; feedback TBD |
 | GRP-F008-V06 | Student requests other Student removal | Deny |
 | GRP-F008-V07 | Student leaves foreign Group | Deny |
-| GRP-F008-V08 | Group inactive | Add policy TBD; recommend no new membership |
+| GRP-F008-V08 | Group inactive | No new membership (GRP-D02) |
 
 ### 4.10 Backend/system
 Authorize both Group and Student; apply membership operation using approved data model. If history is required, schema change or retained audit is needed. Use atomic behavior to avoid duplicate membership. Preserve related student records.
@@ -888,7 +891,7 @@ Authorize both Group and Student; apply membership operation using approved data
 Member list/My Groups reflects the approved membership state. Historical academic data remains accessible under owning-module policy.
 
 ### 4.13 Alternate/failure
-Unauthorized Group/Student; duplicate add; member not found; concurrent remove/leave; Group deactivated; Student changed scope; DB failure; member has active attempt/contest participation. Exact active-work behavior TBD.
+Unauthorized Group/Student; duplicate add; member not found; concurrent remove/leave; Group deactivated; Student changed scope; DB failure; member has active attempt/contest participation. Submissions, scores and started attempts are preserved; each activity owner applies its own eligibility rule (GRP-D07; LAB-D15; ASMT-D08; CON-D21).
 
 ### 4.14 Edge cases
 Remove then re-add; duplicate concurrent add; self-leave while activity is active; Student graduation/deactivation; historical access after removal; multiple Groups; group membership record needed for audit.
@@ -907,15 +910,15 @@ GROUP_MEMBER_ADDED, GROUP_MEMBER_REMOVED, GROUP_MEMBER_LEFT recommended. Include
 ### 4.17 QA
 See GRP-QA-032–037 and GRP-QA-095–105.
 
-### 4.18 Decisions
-GRP-D06, D07, D17; membership history, leave behavior, add/remove eligibility, active work.
+### 4.18 Adopted decisions
+GRP-D06, GRP-D07, GRP-D17 (historical ACTIVE/LEFT/REMOVED rows); OWN-10.13 (Section Groups only that Section's Students); OWN-10.14 (direct and bulk assignment from an authorised Section; removal preserves history).
 
 ---
 
 ## GRP-F009 — Associate Group with Labs and Contests
 
 **Requirement status:** GroupLab/GroupContest schema and Group-mediated collaborative flow source-confirmed; operation details Recommendation/TBD.  
-**Specification status:** Detailed draft; cross-module decisions open.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  
 **Primary actors:** SUPER_ADMIN, HOD, conditional Manager.  
 **Supporting actors:** Modules 8 (Labs), 11 (Contests), 2 (scope).
 
@@ -963,8 +966,8 @@ Group detail → Activities / Assign Lab or Contest; or an owning-module Group a
 - Recommend no duplicate association.
 - Recommend scope compatibility.
 - Association does not create LabSubmission, ContestParticipant, CodeSubmission, score, rank, or certificate.
-- Assignment/unassignment after activity begins/ends is TBD.
-- Whether Group association changes participation eligibility is governed by Modules 8/11 and remains unresolved.
+- Links are unique; no unlink after the activity starts except an audited SUPER_ADMIN correction preserving history (GRP-D09).
+- Eligibility effect is owned by Modules 8/11: GroupLab gates Lab eligibility (LAB-D14/D15); GroupContest is targeting only with a registration snapshot (CON-D09/D21).
 
 ### 4.9 Validation
 | ID | Condition | Behavior |
@@ -974,8 +977,8 @@ Group detail → Activities / Assign Lab or Contest; or an owning-module Group a
 | GRP-F009-V03 | Foreign College/Department activity | Deny |
 | GRP-F009-V04 | Duplicate link | Prevent duplicate; UX TBD |
 | GRP-F009-V05 | Group inactive | Block if approved inactive policy |
-| GRP-F009-V06 | Activity started/ended/archived | Apply owning-module lifecycle decision; TBD |
-| GRP-F009-V07 | Unassign after records exist | Block/warn/allow according to approved policy; TBD |
+| GRP-F009-V06 | Activity started/ended/archived | No new link changes after start except audited SUPER_ADMIN correction (GRP-D09) |
+| GRP-F009-V07 | Unassign after activity start | Rejected except audited SUPER_ADMIN correction preserving history (GRP-D09) |
 
 ### 4.10 Backend/system
 Validate both records and scope; create/delete association record only. Use transaction/unique constraints if approved. Do not alter owning activity configuration or generate participation/submissions/scores.
@@ -1005,15 +1008,15 @@ GROUP_LAB_ASSIGNED/UNASSIGNED and GROUP_CONTEST_ASSIGNED/UNASSIGNED recommended.
 ### 4.17 QA
 See GRP-QA-038–041 and GRP-QA-106–116.
 
-### 4.18 Decisions
-GRP-D03, D09; active/ended activity assignment, unassignment, member eligibility semantics.
+### 4.18 Adopted decisions
+GRP-D01/D03, GRP-D09 (unique links; no unlink after start except audited SUPER_ADMIN correction); CON-D09/D21; LAB-D14/D15.
 
 ---
 
 ## GRP-F010 — Associate Course Problems with Group
 
 **Requirement status:** GroupCourseProblem schema source-confirmed; page mapping v2 includes it in Courses & Labs; assignment workflow Recommendation/TBD.  
-**Specification status:** Detailed draft; decision required.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Primary actors:** SUPER_ADMIN, HOD, conditional Manager.
 
 ### 4.1 Purpose
@@ -1052,14 +1055,14 @@ Courses & Labs page (mapping v2) or Group detail → Course Problems (recommende
 - GroupCourseProblem schema: groupId, courseId, problemId, createdAt.
 - It must not silently modify CourseProblem or CourseEnrollment.
 - Recommended compatibility: Problem is permitted within the selected Course and scope.
-- Whether the association grants, narrows, or merely records visibility/assignment is TBD.
+- Association only: creates no CourseEnrollment and grants no extra Problem visibility (GRP-D10). No Problem → Group targeting in v1 (OWN-12.6).
 - Does not create CodeSubmission, LabSubmission, AssessmentAttempt, or score.
 
 ### 4.9 Validation
 | ID | Condition | Behavior |
 |---|---|---|
 | GRP-F010-V01 | Group/Course/Problem out of scope | Deny |
-| GRP-F010-V02 | Problem missing or not available to Course | Decision-blocked until compatibility rule approved |
+| GRP-F010-V02 | Problem missing or not available to Course | Rejected; the link must reference an existing CourseProblem and grants no extra visibility (GRP-D10) |
 | GRP-F010-V03 | Duplicate association | Prevent duplicate if approved |
 | GRP-F010-V04 | Group inactive | Apply approved inactive Group policy |
 | GRP-F010-V05 | Client changes tenant/scope IDs | Reject/ignore; backend scope authoritative |
@@ -1092,15 +1095,15 @@ Group Course Problem assignment/unassignment audit events recommended; Module 15
 ### 4.17 QA
 See GRP-QA-042–045 and GRP-QA-117–125.
 
-### 4.18 Decisions
-GRP-D10; relation semantics, compatibility rule, duplicate uniqueness, unassignment behavior.
+### 4.18 Adopted decisions
+GRP-D10 (association only; no CourseEnrollment; no extra Problem visibility), GRP-D09 (unique; no unlink after start except SUPER_ADMIN correction); OWN-12.6 (no Problem → Group targeting in v1).
 
 ---
 
 ## GRP-F011 — View Group-linked activities and Assessment reference
 
 **Requirement status:** Schema/page mappings source-confirmed; Group-level activity display and Assessment semantics derived/TBD.  
-**Specification status:** Detailed draft; cross-module decisions open.  
+**Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  
 **Primary actors:** SUPER_ADMIN, HOD, Manager in scope, Student member/permitted.  
 **Supporting actors:** Modules 4, 8, 9, 11, 17.
 
@@ -1144,7 +1147,7 @@ Group detail → Activities; Student My Groups → Group detail; owning module m
 - Assessment.groupId is only a relationship until Module 9 approves semantics.
 - Individual Student submissions, attempts, scores, and results remain protected by owning module and ownership rules.
 - Archived/ended activities follow owning-module rules.
-- Membership freeze/timing (e.g., after contest begins) is TBD.
+- Contest eligibility is snapshotted at registration (CON-D21); Assessment eligibility is rechecked at list/detail/start (ASMT-D08); Lab per LAB-D15.
 
 ### 4.9 Validation
 | ID | Condition | Behavior |
@@ -1183,8 +1186,8 @@ Read audit policy Module 15. No notification. Hide source code, hidden testcase 
 ### 4.17 QA
 See GRP-QA-046–049 and GRP-QA-126–132.
 
-### 4.18 Decisions
-GRP-D07, D09–D11; visibility, member timing, Assessment semantics, partial-load behavior.
+### 4.18 Adopted decisions
+GRP-D07, GRP-D09–D11; CON-D21 (Contest snapshot at registration); ASMT-D08. Partial-load behavior is a UI detail not set by the Baselines.
 
 ---
 
@@ -1196,12 +1199,12 @@ GRP-D07, D09–D11; visibility, member timing, Assessment semantics, partial-loa
 |---|---|---|---|
 | id | varchar | Group identifier | System-managed; generation TBD |
 | collegeId | varchar | College association | Scope-controlled |
-| departmentId | varchar | Department association | Scope-controlled; transfer workflow TBD |
+| departmentId | varchar | Department association | Scope-controlled; Department transfer not decided (recommendation: not allowed) |
 | createdById | varchar | Creator User ID | Auth-derived |
 | name | varchar(255) | Group name | Proposed editable |
 | description | text | Description | Proposed editable; limits TBD |
-| inviteCode | varchar(20) | Invite code | Dedicated F006; security lifecycle TBD |
-| isActive | boolean | Active flag | F005; transition policy TBD |
+| inviteCode | varchar(20) | Invite code | Dedicated F006; target stores a hash with expiry/revocation (GRP-D08; OWN-10.14) |
+| isActive | boolean | Active flag | F005; archive/deactivation (GRP-D02); canonical state per OWN-11.4 catalogue |
 | createdAt | timestamp | Created time | System-managed |
 | updatedAt | timestamp | Updated time | System-managed |
 
@@ -1215,15 +1218,15 @@ GRP-D07, D09–D11; visibility, member timing, Assessment semantics, partial-loa
 | GroupCourseProblem | groupId, courseId, problemId, createdAt | Group–Course–Problem relation |
 | Assessment | includes groupId | Group association; semantics owned by Module 9 |
 
-### 5.3 Schema gaps (do not silently fill)
-- Group has no sectionId.
-- No Group-to-Manager assignment relation is present.
-- GroupMember has no status, leftAt, removedAt, or member role.
-- No invite code expiry, revocation, usage limit, or generated-at field.
-- No capacity field.
-- No Group-specific submission, score, or ranking entity.
-- No source-defined uniqueness constraint for Group name, inviteCode, or GroupMember pair.
-- No explicit Group deletion field/state.
+### 5.3 Schema gaps (source) — resolved by adopted decisions (physical schema pending the Schema Migration Register)
+- Group has no sectionId → optional Group Section (OWN-10.13).
+- No Group-to-Manager assignment relation → GroupManager assignment with status/effective dates (GRP-D03).
+- GroupMember has no status, leftAt, removedAt, or member role → ACTIVE/LEFT/REMOVED, joinedAt/endedAt, actor, reason, source (GRP-D17; OWN-10.14).
+- No invite code expiry, revocation, usage limit, or generated-at field → hash, 30-day expiry, revocation, rotation (GRP-D08; OWN-10.14); no usage limit decided.
+- No capacity field → none in v1 (GRP-D13).
+- No Group-specific submission, score, or ranking entity → none needed (GRP-D11; CON-D09).
+- No source-defined uniqueness constraint → active normalised name per Department (GRP-D05); one active membership per Student/Group (GRP-D17); unique activity links (GRP-D09).
+- No explicit Group deletion field/state → no hard delete; archive/deactivation (GRP-D02).
 - Conceptual schema does not prove database constraints or deployed behavior.
 
 ## 6. Cross-module dependencies
@@ -1244,15 +1247,16 @@ GRP-D07, D09–D11; visibility, member timing, Assessment semantics, partial-loa
 
 ### 6.1 Cross-module reconciliation notes
 
-- **Module 2:** its organization specification explicitly delegates Group-to-Section/Manager scope to Module 10. The current Group schema has no sectionId or GroupManager relation; GRP-D03/D16 remain blocking recommendations, not inferred permissions.
+- **Module 2:** its organization specification explicitly delegates Group-to-Section/Manager scope to Module 10. The current Group schema has no sectionId or GroupManager relation; GRP-D03/D16 and OWN-10.13 now adopt an optional Group Section and an HOD-assigned GroupManager relation (Baseline 2026-11-11; 2026-11-16)..
 - **Module 4:** GroupCourseProblem appears in Course/Labs page mappings. Group links must not bypass CourseProblem, CourseSection, CourseEnrollment, student eligibility, or existing content-scope rules.
 - **Module 8:** its target baseline states that Module 10 owns GroupLab association writes. Group assignment is distinct from submission/score ownership; the Lab module retains its Student-level submission/scoring contract.
 - **Module 9:** Assessment.groupId exists in the current conceptual schema and Module 9 owns assessment eligibility/attempt/result behavior. Because Module 9 decisions were prematurely marked adopted before the whole-system review, its Group membership effects remain subject to the later cross-module decision pass. This Module 10 draft does not adopt assessment attempt/score semantics.
 - **Module 11:** Module 10 owns GroupContest association writes; Contest participation, scoring, penalties, ranking, and tie-breaking remain with the Contest module.
 - **Modules 13/15/17/18:** notifications, canonical audit events/retention, lifecycle transitions, and shared failure/retry/concurrency policy remain with their owning modules.
-## 7. Consolidated decisions## 7. Consolidated decisions
 
-Use the Module 10 README decision log as the canonical list: GRP-D01–D17. Function-specific references above do not create additional decisions unless added to that log.
+## 7. Consolidated decisions
+
+Use the Module 10 README decision log as the canonical list: GRP-D01–D17, all adopted (Baseline 2026-11-11), refined by OWN-10.13, OWN-10.14, OWN-11.6 and OWN-12.6 (2026-11-16). Function-specific references above do not create additional decisions unless added to that log.
 
 ## 8. Readiness checklist
 
@@ -1263,7 +1267,7 @@ Use the Module 10 README decision log as the canonical list: GRP-D01–D17. Func
 - [x] UI, inputs, validation, flows, backend/data changes, alternate paths, privacy, acceptance criteria, and QA links are present.
 - [x] Related schema entities and gaps are documented.
 - [x] Cross-module dependencies are listed.
-- [ ] Product/security/engineering decisions GRP-D01–D17 resolved.
+- [x] Product/security/engineering decisions GRP-D01–D17 resolved (Baseline 2026-11-11; OWN-10.13/10.14/11.6/12.6).
 - [ ] Target behavior approved; implementation readiness not claimed.
 
-**Review status:** Detailed draft ready for later product review after the remaining modules are authored. Do not resolve the open decisions during the current all-modules-first drafting pass.
+**Review status:** Version 0.4 applies the adopted decisions. Implementation readiness still requires the physical schema, API contract and QA execution.

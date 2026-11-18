@@ -4,7 +4,7 @@
 
 ## 1. Database strategy
 
-Use one authoritative relational database initially. PostgreSQL is documented in the application repository and the source schema reconstruction. Relational integrity and transactions are useful for organization, membership, billing, enrollment and assessment workflows.
+Use one authoritative relational database initially: **PostgreSQL 17, latest minor release** (OWN-1.10). PostgreSQL also holds the transactional outbox and the submission/job queue (OWN-1.4) and the atomic rate-limit and OTP/request-tracking state while Redis is deferred (OWN-1.9); it is the only durable store. Relational integrity and transactions are useful for organization, membership, billing, enrollment and assessment workflows.
 
 Do not create a database per module at the start. Physical splitting would introduce cross-service consistency and distributed transaction problems before module ownership and target schema are finalized.
 
@@ -105,15 +105,15 @@ Index based on observed SQL, query plans and cardinality, not guesses. Record ex
 
 Protect private source code, hidden testcases, payment records, audit data and personal data. Define retention and access policies. Encrypt traffic and backups, use least-privilege database credentials and prove backup restoration.
 
-## 9. ORM continuity
+## 9. Data access approach
 
-The current application docs identify TypeORM. Retain it initially unless a separate evaluation shows a measurable benefit from moving. Do not combine ORM, framework, schema and architecture changes into an uncontrolled rewrite.
+**Decided:** hand-written SQL migration files are the single source of truth for the schema, with the **Kysely** typed query layer in the NestJS backend; TypeORM and Prisma are not used (OWN-1.3, OWN-12.1). The legacy application's TypeORM setup is not carried over (OWN-1.1).
 
 ## 10. Data readiness checklist
 
 - [ ] Target schema decisions adopted by owners.
 - [ ] Blueprint and migration register reconciled.
-- [ ] RBAC/schema FINANCE_TEAM discrepancy resolved.
+- [x] RBAC/schema FINANCE_TEAM discrepancy resolved: FINANCE_TEAM is an adopted tenant role (Baseline 2026-11-11 RBAC, Target Schema Blueprint, demo schema `user_role`); only the enum migration remains.
 - [ ] Module table ownership enforced.
 - [ ] Cross-module writes removed or documented exceptions approved.
 - [ ] Backfills and migration recovery tested.

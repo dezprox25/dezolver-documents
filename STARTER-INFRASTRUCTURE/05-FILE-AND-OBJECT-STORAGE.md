@@ -26,7 +26,7 @@ For an early demo, use fewer buckets if managing all of these is excessive, but 
 - Object Ownership: Bucket owner enforced (ACLs disabled).
 - Default encryption: SSE-S3 for standard data; SSE-KMS with customer-managed key only where key-control/audit requirements justify it.
 - Versioning: ON for student documents, certificates and important learning content; choose separately for temporary execution objects.
-- Object Lock: OFF initially; turn ON only after a tested immutable retention policy is approved.
+- Object Lock: OFF for the pilot (OWN-3.5). The audit archive bucket must pass the **mandatory production-readiness gate** (Object Lock, KMS key, access restrictions and retention verified) before production onboarding. Absence of Object Lock never permits modifying or deleting audit records. Gate owner: Dinesh (CTO, Security); deadline: before the first paid (non-DEMO/TRIAL) College goes live (OWN-12.13). Note that Object Lock can be enabled on an existing bucket, but plan the audit archive bucket with versioning ON so the gate can be met without data migration.
 - Server access logging or CloudTrail S3 data events: selectively enable for sensitive buckets after cost review.
 - Lifecycle: define transitions/expiry only after retention approval.
 - CORS: allow only required app origin, methods and headers. CORS is not authorization.
@@ -113,7 +113,8 @@ When a template changes, preserve existing issued artifacts. Do not silently ove
 - Certificates: retain for the approved certificate lifetime; keep versioning.
 - Submission artifacts: retention must be decided by M6 and assessment/contest policies.
 - Support attachments: follow ticket retention.
-- Audit archive: M15 owns retention/legal hold decisions.
+- Audit archive: M15 owns retention/legal hold decisions; Object Lock/KMS per the OWN-3.5 production-readiness gate.
+- Retention defaults for source code, results, certificates and archived accounts follow OWN-11.2; legal holds and statutory retention apply first.
 
 Do not apply blanket expiry to the entire student bucket.
 

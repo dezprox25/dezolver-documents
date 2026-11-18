@@ -1,37 +1,38 @@
 # QA and Identifier Traceability Review
 
-**Review ID:** DEZ-CMR-001 / QA workstream
+**Review ID:** DEZ-CMR-001 / QA workstream  
+**Updated:** 16 November 2026 — identifier-migration status corrected (R-C03). QA counts in §1 were **not** recounted in this pass; Modules 15, 17 and 18 gained cases on 16 Nov 2026 (AUD-QA-128–131, FSM-QA-131–136, ERR-QA-133–137) and a separate step will recount all totals.
 
 ## 1. QA inventory
 
 | Module | QA range | Cases |
 |---|---|---:|
-| 1 — Authentication | AUTH-QA-001–068 | 68 |
-| 2 — Organization | ORG-QA-001–090 | 90 |
-| 3 — Subscription & Seats | SUB-QA-001–132 | 132 |
-| 4 — Course & Enrollment | COURSE-QA-001–180 | 180 |
-| 5 — Problem Management | PROB-QA-001–200 | 200 |
-| 6 — Code Submission | SUBMIT-QA-001–180 | 180 |
-| 7 — Evaluation | EVAL-QA-001–200 | 200 |
+| 1 — Authentication | AUTH-QA-001–075 | 75 |
+| 2 — Organization | ORG-QA-001–094 | 94 |
+| 3 — Subscription & Seats | SUB-QA-001–141 | 141 |
+| 4 — Course & Enrollment | COURSE-QA-001–181 | 181 |
+| 5 — Problem Management | PROB-QA-001–208 | 208 |
+| 6 — Code Submission | SUBMIT-QA-001–194 | 194 |
+| 7 — Evaluation | EVAL-QA-001–205 | 205 |
 | 8 — Labs | LAB-QA-001–188 | 188 |
 | 9 — Assessments | ASMT-QA-001–188 | 188 |
-| 10 — Groups | GRP-QA-001–140 | 140 |
-| 11 — Contests | CON-QA-001–148 | 148 |
-| 12 — Certificates | CERT-QA-001–088 | 88 |
-| 13 — Notifications | NOTIF-QA-001–090 | 90 |
-| 14 — Support Tickets | TICKET-QA-001–117 | 117 |
-| 15 — Audit Logging | AUD-QA-001–123 | 123 |
+| 10 — Groups | GRP-QA-001–149 | 149 |
+| 11 — Contests | CON-QA-001–157 | 157 |
+| 12 — Certificates | CERT-QA-001–098 | 98 |
+| 13 — Notifications | NOTIF-QA-001–099 | 99 |
+| 14 — Support Tickets | TICKET-QA-001–124 | 124 |
+| 15 — Audit Logging | AUD-QA-001–131 | 131 |
 | 16 — Student Analytics | ANA-QA-001–129 | 129 |
-| 17 — State Machines | FSM-QA-001–130 | 130 |
-| 18 — Edge Cases | ERR-QA-001–132 | 132 |
-| **Total** |  | **2,523** |
+| 17 — State Machines | FSM-QA-001–136 | 136 |
+| 18 — Edge Cases | ERR-QA-001–137 | 137 |
+| **Total** |  | **2,634** |
 
 The case count is the sum of distinct test identifiers in each module QA file. Each module's own sequence was checked for gaps.
 
 ## 2. P0 namespace collision: Modules 3 and 6
 
 Module 3 uses:
-- SUB-D01–SUB-D40
+- SUB-D01–SUB-D42
 - SUB-QA-001–SUB-QA-132
 
 Module 6 uses:
@@ -40,9 +41,9 @@ Module 6 uses:
 
 The original collision affected the first 28 decision IDs and first 132 QA IDs. The owner files now use distinct Module 3 SUB and Module 6 SUBMIT namespaces.
 
-There are 132 overlapping QA ID strings, so 2,523 module test cases reduce to 2,391 unique identifier strings across the repository until a migration is completed.
+Before the migration there were 132 overlapping QA ID strings (2,391 unique strings for 2,523 cases). After the Module 6 rename there are no overlapping QA IDs.
 
-**Repository documentation migration completed:** Module 3 retains SUB-D/SUB-QA; Module 6 now uses SUBMIT-D/SUBMIT-QA, matching its SUBMIT-F function namespace. Module 6 owner files and the verified Module 17/18 references were updated atomically in the documentation repository. External test-management systems were not connected or audited and remain a separate reconciliation step.
+**Repository documentation migration completed in two passes:** on 11 November 2026 Module 6 owner files moved to SUBMIT-D/SUBMIT-QA (Module 3 retains SUB-D/SUB-QA). The 11 November record overstated completeness: residual `SUB-D` references with Module 6 meaning remained in Module 17 (README §6.1, QA FSM-QA-104/126–128), Module 18 (README §6/§7/§12.2, FUNCTION-SPECIFICATIONS ERR-F003–F005, QA ERR-QA-097/100/125/129) and the cross-module reviews (RBAC-PAGE-DB-ALIGNMENT, TARGET-SCHEMA-BLUEPRINT, ENTITY-SCHEMA-ALIGNMENT, EVENT-STATE-RESILIENCE, IMPLEMENTATION-READINESS). These were corrected on 16 November 2026 (R-C03). External test-management systems were not connected or audited and remain a separate reconciliation step.
 
 ## 3. Stale QA references corrected
 
@@ -82,14 +83,14 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 ## 5. Additional traceability observations
 
-- Module 3's adopted decision table uses local D01–D40 labels; surrounding text references them as SUB-D01–SUB-D40. Normalize this during the shared SUB namespace migration.
+- Module 3's adopted decision table uses local D01–D42 labels; surrounding text references them as SUB-D01–SUB-D42.
 - Modules 10 and 11 QA files contain the higher counts listed above; their central index figures were stale.
 - Several modules explicitly mark tests as decision-gated, implementation-gated or unexecuted. No repository evidence shows that the QA cases across Modules 1–18 were executed in this review.
-- Until the Module 3/6 namespace is migrated, use the module path plus ID as the minimum trace key. Do not use bare SUB-QA-001 in global dashboards, defect reports or test-run records.
+- For external historical references created before the migration, use the module path plus ID as the minimum trace key.
 
 ## 6. QA sign-off gate
 
-1. Approve the identifier migration and update all cross-references in one change.
+1. Identifier migration done (11 and 16 Nov 2026); reconcile external test-management references.
 2. Confirm every QA test maps to a function and owner decision or source rule.
 3. Distinguish decision-blocked, implementation-blocked, not-run and executed states.
 4. Add cross-module runs for membership/seat/enrollment; ProblemVersion/submission/evaluation; Lab/Assessment/Contest submissions; outbox/audit/notification; and certificate/analytics eligibility.
@@ -98,13 +99,13 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 ## 7. Module 3 / Module 6 namespace migration map — verified proposal
 
-**Status:** Repository documentation migration completed on 11 November 2026. Module 6 decision and QA IDs now use SUBMIT-D/SUBMIT-QA. External test-management IDs and records were not available in this repository and still require a separate export/reconciliation.
+**Status:** Owner-file migration on 11 November 2026; residual cross-reference correction on 16 November 2026 (see §2). Module 6 decision and QA IDs use SUBMIT-D/SUBMIT-QA. External test-management IDs and records were not available in this repository and still require a separate export/reconciliation.
 
 ### 7.1 Canonical namespace proposal
 
 | Owner | Current decision namespace | Proposed decision namespace | Current QA namespace | Proposed QA namespace |
 |---|---|---|---|---|
-| Module 3 — Subscription & Seat Management | `SUB-D01–SUB-D40` | Retain `SUB-D01–SUB-D40` | `SUB-QA-001–SUB-QA-132` | Retain `SUB-QA-001–SUB-QA-132` |
+| Module 3 — Subscription & Seat Management | `SUB-D01–SUB-D42` | Retain `SUB-D01–SUB-D42` | `SUB-QA-001–SUB-QA-132` | Retain `SUB-QA-001–SUB-QA-132` |
 | Module 6 — Code Submission & Judge0 | `SUBMIT-D01–SUBMIT-D28` | `SUBMIT-D01–SUBMIT-D28` | `SUBMIT-QA-001–SUBMIT-QA-180` | `SUBMIT-QA-001–SUBMIT-QA-180` |
 
 **Namespace rationale:** Module 6 already owns the `SUBMIT-F001–SUBMIT-F025` function namespace. Using `SUBMIT-D` and `SUBMIT-QA` makes its decision and test identifiers consistent with its function identifiers, while preserving Module 3's existing Subscription `SUB` namespace.
@@ -113,7 +114,7 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 - Original decision collisions: 28; repository documentation collisions remaining: 0.
 - Original QA collisions: 132; repository documentation collisions remaining: 0.
-- Current module QA inventory: 2,523 test cases; current distinct QA identifiers in this repository: 2,523.
+- Current module QA inventory: 2,634 test cases (recounted 18 Nov 2026 after the 16 Nov decision application; previously 2,527); current distinct QA identifiers in this repository: 2,523.
 - The namespace change does not add, remove, pass or execute tests.
 - External test-management systems were not available for verification and still require a separate mapping/export.
 
@@ -137,6 +138,9 @@ Verified owner/cross-reference changes are listed below. The migration has been 
 | `15. Audit Logging/README.md` | `SUB-D31/SUB-D37` | Module 3 financial audit ownership | Keep as Module 3 `SUB-D`; do not rename |
 | `17. Functional State Machines/FUNCTION-SPECIFICATIONS.md`, FSM-F001/F007/F015 | `SUB-D15`, `SUB-D11–D18`, `SUB-D02–D06/D11/D16/D27/D28/D30–D40` | Module 3 College/subscription, invoice/payment, Plan/quote/refund lifecycle | Keep as Module 3 `SUB-D`; do not rename |
 | Functional Specification index | Module 3 and Module 6 each show their current `SUB-D` ranges | Module-level summaries | Module 6 index now uses `SUBMIT-D01–SUBMIT-D28`; Module 3 remains `SUB-D` |
+| `17. Functional State Machines/README.md` §6.1 and `QA-TEST-CASES.md` FSM-QA-104/126–128 | `SUB-D05/D13/D14/D20` | Module 6 submission state/rejudge | Corrected to `SUBMIT-D` on 16 Nov 2026 |
+| `18. Edge Cases & Failure Handling/` README §6/§7/§12.2, FUNCTION-SPECIFICATIONS ERR-F003–F005, QA ERR-QA-097/100/125/129 | `SUB-D10/D11/D12/D22/D28` | Module 6 idempotency/retry/deadline/rate | Corrected to `SUBMIT-D` on 16 Nov 2026; Module 3 `SUB-D30/D31/D34/D35/D38/D40` kept |
+| Cross-module reviews (RBAC, Blueprint, Entity alignment, Event/State, Readiness) | `SUB-D17`, `SUB-D01–D28`, `SUB-D03/D05/D10/D24/D28` | Module 6 | Corrected to `SUBMIT-D` on 16 Nov 2026 |
 
 ### 7.4 Repository scan result
 
@@ -157,7 +161,7 @@ Verified findings:
 2. The repository owner/cross-reference inventory is retained in §7.3.
 3. All 28 Module 6 decisions and 180 Module 6 QA cases are renamed; Module 3 identifiers are preserved.
 4. Module 17/18 cross-references and the Functional Specification index are updated.
-5. Repository scan confirmed no legacy Module 6 `SUB-D`/`SUB-QA` owner IDs remain.
+5. Repository scan confirmed no legacy Module 6 `SUB-D`/`SUB-QA` owner IDs remain in owner files; residual cross-references were corrected on 16 Nov 2026.
 6. All 2,523 QA case rows remain present; no test was executed or reclassified.
 7. External test-management IDs, dashboards and defect links still require export and matching old-to-new mapping.
 

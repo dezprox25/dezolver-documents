@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D36); engineering and QA execution pending  
+**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Assessments  
 **Related modules:** College / Department / Section Management, Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Labs & Lab Scoring, Groups, Contests, Notifications, Audit Logging, Student Analytics, Functional State Machines, Edge Cases & Failure Handling
 
@@ -14,7 +14,7 @@ Define how DEZOLVER creates, assigns, publishes, manages, takes, evaluates, scor
 
 An Assessment is a scheduled or otherwise available academic evaluation activity associated with an academic scope and one or more Problems. Students participate individually in the Assessment unless collaborative behavior is separately approved. Assessment submissions reuse the Code Submission and Test Case Evaluation capabilities rather than creating a separate execution/evaluation engine.
 
-This draft establishes source-grounded scope and proposed workflows. Decisions affecting target architecture, database design, scoring, timing, attempts, and Student workflow remain explicitly open.
+This document records source-grounded scope and the adopted target workflows. Decisions on architecture, database design, scoring, timing, attempts and Student workflow are adopted (ASMT-D01–ASMT-D37, amended by the [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md): OWN-2.9, OWN-8.3, OWN-9.2–OWN-9.6, OWN-11.2, OWN-12.8, OWN-12.11, OWN-12.12); Sections 26–31 are normative.
 
 ## 2. Source evidence and interpretation
 
@@ -353,7 +353,7 @@ Adopted by ASMT-D09/D10: DRAFT/PUBLISHED/ARCHIVED only, archive is history-only,
 
 ### 9.3 Editing after publication
 
-**[OPEN DECISION]** Choose:
+**[ORIGINAL QUESTION — resolved below]** Choose:
 - Allow all published fields to be edited
 - Lock after first attempt starts
 - Published Assessment immutable; clone to change
@@ -396,14 +396,14 @@ Hidden testcase details must follow Module 7 confidentiality rules.
 **[RECOMMENDATION]**
 - Display server-derived remaining time.
 - Allow navigation among Problems if the approved policy permits it.
-- Preserve code drafts safely if auto-save/resume is approved.
+- Preserve code drafts safely (adopted: server-side autosave about every 30 seconds — ASMT-D16, OWN-9.2).
 - Show submission state and evaluation progress.
 - Do not treat workspace open/refresh as an attempt unless product decision explicitly says so.
 - Provide clear behavior for browser refresh, disconnect, and reconnect.
 
 ### 10.4 Resume/reconnect
 
-**[OPEN DECISION]** Should Students resume an active attempt after closing the browser, disconnecting, or navigating away?
+**[ORIGINAL QUESTION — resolved by ASMT-D18 and OWN-9.2]** Should Students resume an active attempt after closing the browser, disconnecting, or navigating away? Adopted: resume the same attempt and deadline; autosaved drafts are restored.
 
 **[RECOMMENDATION]** Resume the same active attempt within the original deadline. Do not reset timer or create a new attempt due to refresh/reconnect.
 
@@ -440,7 +440,7 @@ Adopted by ASMT-D14–D16: server-authoritative deadline is min(server start + d
 
 ### 11.4 Expiry and autosubmit
 
-**[RECOMMENDATION]** If auto-submit is desired, save drafts server-side and define what is submitted at expiry. Do not assume the browser has the latest code. If auto-submit is not desired, lock submission at deadline and preserve the last accepted submission/draft according to approved policy.
+**Adopted (ASMT-D16, OWN-9.2):** drafts are autosaved server-side about every 30 seconds but are never graded or auto-submitted; at expiry the attempt locks. Original recommendation: If auto-submit is desired, save drafts server-side and define what is submitted at expiry. Do not assume the browser has the latest code. If auto-submit is not desired, lock submission at deadline and preserve the last accepted submission/draft according to approved policy.
 
 ## 12. Attempts and submission model
 
@@ -470,7 +470,7 @@ Suggested semantics:
 - Do not count re-evaluation as a new Student attempt.
 - Store attempt number and timestamps on the parent attempt.
 
-Adopted by ASMT-D18/D19/D33: one AssessmentAttempt represents a full session; maxAttempts defaults to 1 and is counted on successful Start.
+Adopted by ASMT-D18/D19/D33: one AssessmentAttempt represents a full session; maxAttempts defaults to 1 (at most 10 — OWN-9.6) and is counted on successful Start; operational failures never consume an attempt (OWN-8.3); HOD/SUPER_ADMIN may grant one additional attempt per disruption request with a reason (OWN-9.3).
 
 ## 13. Evaluation and scoring
 
@@ -490,7 +490,7 @@ Module 9 should use Module 7's approved Problem-level evaluation result. It shou
 
 The conceptual AssessmentProblem association has orderIndex but no source-confirmed Assessment Problem weight.
 
-**[OPEN DECISION]**
+**[ORIGINAL QUESTION — resolved below]**
 - Equal-weight average
 - Configurable per-Problem weights
 - Sum of Problem points
@@ -506,7 +506,7 @@ Adopted by ASMT-D17/D21/D22: score is normalized 0–100; unanswered Problems co
 
 ### 13.5 Final score across attempts
 
-**[OPEN DECISION]** Highest, latest, first, average, or another attempt score?
+**[ORIGINAL QUESTION — resolved below]** Highest, latest, first, average, or another attempt score?
 
 Adopted by ASMT-D23: highest finalized valid AssessmentAttempt is official; latest started attempt breaks ties. Preserve all attempt results.
 
@@ -516,7 +516,7 @@ Adopted by ASMT-D23: highest finalized valid AssessmentAttempt is official; late
 - Reuse Module 7 partial-credit policy.
 - Do not silently treat pending, incomplete, or infrastructure-error evaluation as zero or full credit.
 - Clearly distinguish student code failure from Judge0/worker/system failure.
-- Define whether terminal infrastructure failure allows retry without consuming an additional Assessment attempt.
+- Terminal infrastructure failure allows resubmission without consuming an Assessment attempt (adopted: OWN-8.3, ASMT-D17/D19).
 - Store grading provenance so a re-evaluation can be explained.
 
 ## 14. Result visibility and release
@@ -738,11 +738,11 @@ All previously open Assessment decisions are resolved in ASMT-D01–ASMT-D36. No
 | Assessment content | CODING only; multi-Problem ordered AssessmentProblem; equal weighting, no optional/duplicate Problems |
 | Audience | One College+Department Assessment; optional one Group and explicit Section targets; no individual assignments |
 | Lifecycle/versioning | DRAFT/PUBLISHED/ARCHIVED; immutable AssessmentRevision and pinned ProblemVersions |
-| Attempt | Full AssessmentAttempt session; created at explicit Start; maxAttempts default 1; resume does not consume another |
+| Attempt | Full AssessmentAttempt session; created at explicit Start; maxAttempts default 1, at most 10; resume does not consume another; one HOD/SUPER_ADMIN disruption extra attempt per request (OWN-9.3) |
 | Timer | Server starts timer; deadline=min(start+duration, endsAt); inclusive submission cutoff; no auto-submit unsent editor code |
 | Scoring | Per-Problem Module 7 percent; equal average; unanswered=0; infra/pending blocks finalization; round 2 decimals |
 | Official score | Highest completed valid attempt; latest attempt breaks ties |
-| Result release | AFTER_CLOSE default; IMMEDIATE_SAFE and STAFF_RELEASE optional |
+| Result release | AFTER_CLOSE default, released per Student once closed and final (OWN-9.4); IMMEDIATE_SAFE and STAFF_RELEASE optional; neutral statuses only during the exam (OWN-12.8) |
 | Integrity | Minimal telemetry off by default; disclosed review signal only; no automatic penalties or proctoring |
 | Grading | Manual score override disabled; SUPER_ADMIN-only Module 6/7 rejudge |
 
@@ -754,13 +754,18 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 2. Add AssessmentAttempt + AssessmentAttemptProblem to model one timed multi-Problem session per Student attempt.
 3. Keep CodeSubmission → SubmissionRun → JudgeRun canonical; Assessment CodeSubmission context=ASSESSMENT/contextId=AssessmentAttempt.id.
 4. Enforce server-authoritative deadlines; never map Assessment duration to Judge0 CPU/memory limits.
-5. Use Module 7 integer Problem percentage; Assessment applies equal-weight average and separate passingPercentage.
+5. Use the stored 2-decimal Module 7 Problem percentage (OWN-2.9, OWN-12.11); Assessment applies equal-weight average and separate passingPercentage.
 6. Preserve attempt, evaluation and score history; rejudge is not another Student attempt.
 7. Enforce HOD/Manager Section/Department scope, Group membership, Student ownership and release policy in backend APIs.
 8. Treat integrity signals as disclosed review evidence only.
 9. Integrate Modules 13/15/16/17/18 for notifications, audit, analytics, state and recovery.
 
-## 24. Function-level specification and QA companion\n\n- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.\n- [QA Test Cases](./QA-TEST-CASES.md) — 188 scenarios ASMT-QA-001–ASMT-QA-188.\n\n## 25. Source references
+## 24. Function-level specification and QA companion
+
+- [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.
+- [QA Test Cases](./QA-TEST-CASES.md) — 188 scenarios ASMT-QA-001–ASMT-QA-188.
+
+## 25. Source references
 
 ### Conceptual source documents
 - Business Flow v2: `docs/source-text/Business Flow v2.md`
@@ -777,11 +782,11 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 ### Legacy factual reference
 - User-provided Assessment forensic report: `Pasted text(1).txt` — completed Assessment code audit answering the earlier clarification questions.
 
-**Source interpretation:** conceptual source documents establish target concepts; forensic report establishes facts about the audited old code. Neither source alone resolves the outstanding business decisions.
+**Source interpretation:** conceptual source documents establish target concepts; forensic report establishes facts about the audited old code. The business decisions are resolved by ASMT-D01–ASMT-D37 and the 2026-11-16 Addendum.
 
 ---
 
-**Review checkpoint:** ASMT-D01–ASMT-D36 are adopted; 22 function specs and 188 QA target cases are defined. Engineering and QA execution remain pending.
+**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 188 QA target cases are defined. Engineering and QA execution remain pending.
 
 ## 26. Adopted target contract and authority
 
@@ -809,21 +814,24 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Session attempt
 - One AssessmentAttempt represents one Student's entire multi-Problem sitting. Attempt is created transactionally on successful explicit Start; opening details/workspace does not consume an attempt. maxAttempts defaults to 1 and may be configured as a positive integer per revision.
-- One active attempt per Student+Assessment. Refresh/reconnect resumes the same AssessmentAttempt and deadline; it never consumes a new attempt. Client-supplied attempt number/counter/time is never authoritative.
+- maxAttempts is at most 10 (OWN-9.6); operational failures never count toward it (OWN-8.3). Disruption remedy (OWN-9.3): an HOD (own Department) or SUPER_ADMIN may grant one additional attempt per disruption request to a named Student for a named Assessment with a mandatory reason; recorded separately from the normal allowance, audited and notified to the Student; earlier attempts preserved; Managers and Students cannot grant.
+- One active attempt per Student+Assessment. Refresh/reconnect resumes the same AssessmentAttempt and deadline and restores autosaved drafts; it never consumes a new attempt. Client-supplied attempt number/counter/time is never authoritative.
 - Each attempt contains one AssessmentAttemptProblem per revision Problem. A Student can submit a Problem multiple times during the active attempt, subject to Module 6 Idempotency-Key/rate limits. All CodeSubmissions remain in history.
 - For a Problem, select the highest complete Module 7 percentage among its submissions; latest accepted submission breaks ties. Rejudge does not create an AssessmentAttempt or change attempt count.
 
 ### Server-authoritative timing
 - startsAt and endsAt are optional UTC timestamps. Null startsAt means startable immediately after publish; null endsAt means no global close. If both exist, startsAt must precede endsAt.
 - Explicit Start is accepted at/after startsAt and strictly before endsAt. Server records startedAt and deadlineAt=min(startedAt+durationMinutes, endsAt when present). Submission acceptance is inclusive at deadlineAt.
-- Timer display uses server-derived remaining time; browser/localStorage countdown cannot extend a session. Pause and individual time extensions are not supported in v1.
-- At Finish/deadline, lock the attempt. Do not auto-submit unsent browser/editor code. Retain the last accepted CodeSubmission per Problem; an unanswered Problem contributes 0. Accepted submissions awaiting Module 7 remain pending; infrastructure failures are RECOVERY_REQUIRED, not 0.
+- durationMinutes is 5–480 (OWN-9.6). Timer display uses server-derived remaining time; browser/localStorage countdown cannot extend a session. Pause and individual time extensions are not supported in v1.
+- Server-side draft autosave about every 30 seconds per Student per Problem per Assessment attempt, separate from submissions; never graded or auto-submitted; restored on return; saved/failed indicator; access-controlled; does not extend deadlines or change attempt limits (OWN-9.2).
+- No Assessment-level language narrowing in v1 (OWN-9.5); description ≤ 10,000 characters (OWN-9.6).
+- At Finish/deadline, lock the attempt. Do not auto-submit unsent browser/editor code. Retain the last accepted CodeSubmission per Problem; an unanswered Problem contributes 0. Accepted submissions awaiting Module 7 remain pending; infrastructure failures are RECOVERY_REQUIRED, not 0; one automatic recovery run follows and, if it fails, the Student may resubmit without consuming an attempt (OWN-8.3). A run unresolved for more than 5 minutes is shown as stale — a display indicator calculated from timestamps, not a stored status (OWN-9.6, OWN-12.12).
 - Assessment duration is never passed to Judge0 as CPU/memory limits. ProblemVersion's Module 5/6 limits apply to each execution.
 
 ## 29. Assessment scoring, result release and integrity
 
 ### Score and pass
-- Module 7 owns per-Problem testcase execution/verdict and returns an integer evaluation percentage. Module 9 selects the best completed submission per Problem within the attempt.
+- Module 7 owns per-Problem testcase execution/verdict and returns the stored 2-decimal evaluation percentage, which is the official value (OWN-2.9, OWN-12.11). Module 9 selects the best completed submission per Problem within the attempt.
 - Attempt score is the equal arithmetic mean of selected percentages for every Problem in the revision, with unanswered Problems treated as 0 after Finish/deadline. Round half-up once to two decimals.
 - A pending/incomplete/unknown/infrastructure evaluation for an accepted submission blocks final attempt finalization until recovered/reconciled; it is not converted to 0. A completed 0% code result is valid and contributes 0.
 - passingPercentage is decimal 0.00–100.00, default 50.00. A finalized attempt passes when scorePercent >= passingPercentage; equality passes.
@@ -831,7 +839,8 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Result release
 - resultReleasePolicy values: AFTER_CLOSE (default), IMMEDIATE_SAFE, STAFF_RELEASE.
-- Student always sees attempt receipt and processing state. AFTER_CLOSE exposes final score/pass only once endsAt has passed and all evaluations are final; where endsAt is null, HOD/SUPER_ADMIN must release explicitly. STAFF_RELEASE requires explicit HOD/SUPER_ADMIN action. IMMEDIATE_SAFE exposes only the Student's own safe finalized result after evaluation.
+- Student always sees attempt receipt and processing state. AFTER_CLOSE releases per Student: a Student's final score/pass is exposed once endsAt has passed and that Student's evaluation is final; Students still pending see "pending"; the release timestamp is recorded per Student (OWN-9.4); where endsAt is null, HOD/SUPER_ADMIN must release explicitly. STAFF_RELEASE requires explicit HOD/SUPER_ADMIN action. IMMEDIATE_SAFE exposes only the Student's own safe finalized result after evaluation.
+- **During the exam (OWN-12.8, revising OWN-9.1):** until release Students see only neutral statuses (submission received, queued, processing, evaluation completed) and compiler errors where the Assessment configuration permits, without hidden data; no Accepted/Wrong Answer, no visible- or hidden-case pass/fail, no score or percentage. After release: the authorised verdict, score and visible-case feedback.
 - Hidden testcase inputs/outputs/status/count/order/diagnostics and raw Judge0 data remain protected under Module 7. HOD/Manager views are scoped summaries only; source code/raw JudgeRun is SUPER_ADMIN privileged/audited.
 
 ### Integrity
@@ -876,12 +885,15 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 - AssessmentSection: assessment/revision ID + sectionId; explicit Section audience; validate same College/Department.
 - AssessmentAttempt: assessmentId, revisionId, studentId, attemptNumber, status, startedAt, deadlineAt, submittedAt, completedAt, scorePercent, passed, createdAt/updatedAt; unique assessment+student+attemptNumber and one-active-attempt constraint.
 - AssessmentAttemptProblem: attemptId, revisionProblemId, status, bestCodeSubmissionId, evaluationPercent, finalizedAt; unique attempt+revisionProblem.
+- Draft autosave record per Student + Problem + AssessmentAttempt (OWN-9.2), separate from CodeSubmission and never graded.
+- Disruption extra-attempt grant record: Student, Assessment, granting HOD/SUPER_ADMIN, mandatory reason, time; separate from the normal allowance (OWN-9.3).
+- Per-Student result release timestamp (OWN-9.4).
 - AssessmentScoreHistory and AssessmentIntegritySignal: append-only score/release/rejudge provenance and disclosed integrity review signals. No raw source or hidden testcase payload in these records.
 - Extend Assessment with revision pointer/published state as needed; retain conceptual Assessment and AssessmentProblem identity and fields.
 
 ### Release readiness
 - [x] 22 function specifications retained (ASMT-F001–ASMT-F022).
-- [x] 36 product/architecture/security decisions adopted (ASMT-D01–ASMT-D36).
+- [x] 37 product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16).
 - [x] 188 target QA cases defined (ASMT-QA-001–ASMT-QA-188).
 - [ ] Schema migrations/indexes and API/UI implemented.
 - [ ] Modules 4–8 and 10 integrations implemented.

@@ -1,8 +1,8 @@
 # DEZOLVER — Canonical Target Schema Blueprint
 
 **Review ID:** DEZ-CMR-001 / Target schema workstream  
-**Version:** 0.1 — consolidated design draft  
-**Baseline:** `docs/source-text/scheema.md` plus adopted decisions in Modules 1–9 and Module 15 AUD-D01–D06  
+**Version:** 0.2 — Product Decision Baselines applied (2026-11-16)  
+**Baseline:** `docs/source-text/scheema.md` plus adopted decisions in Modules 1–9, the [Product Decision Baseline 2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and its [addendum of 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN decisions)  
 **Status:** Design consolidation only — NOT an approved ERD, DDL, migration, or implementation  
 **Scope:** Logical target requirements and known schema deltas from the 18-module specification set
 
@@ -16,8 +16,9 @@
 4. Preserve historical financial, identity-attribution, academic attempt, evaluation, audit, and state records. Do not introduce hard-delete cascades for organization, user, financial, or academic history.
 5. Use UTC for persisted event/deadline timestamps where the owner decision specifies it. Apply money-safe decimal/minor-unit arithmetic as specified by Module 3.
 6. Keep source-only or legacy fields as historical evidence until a separately approved migration determines retain, backfill, deprecate, or remove behavior.
-7. Module 3 and Module 6 both use `SUB-D` / `SUB-QA` namespaces. This is a traceability collision, not a database entity naming instruction; resolve it through the separate QA/identifier migration register.
-8. No SQL or migration is authorized by this blueprint.
+7. Module 3 uses `SUB-D` / `SUB-QA`; Module 6 uses `SUBMIT-D` / `SUBMIT-QA` (see QA-AND-ID-TRACEABILITY). Identifier namespaces are not database naming instructions.
+8. No SQL or migration is authorized by this blueprint. SQL migration files are the schema source of truth with a Kysely typed query layer (OWN-1.3, OWN-12.1); target database PostgreSQL 17 (OWN-1.10).
+9. **Precedence (OWN-1.12):** the Product Decision Baselines rank above this blueprint; module ADOPTED-DECISIONS rank above it too; this blueprint ranks above module README/function/QA files.
 
 ## 2. Global identity and organization
 
@@ -25,13 +26,15 @@
 
 | Concept | Current conceptual schema | Adopted target requirement | Physical design status |
 |---|---|---|---|
-| User identity | User has email, passwordHash, fullName, role, status, isActive, mfa fields and direct collegeId/departmentId/sectionId | One global User per person; global normalized unique email; one demo credential identity; only ACTIVE User authenticates | Adopted behavior; retain/remove/deprecate legacy fields and backfill require design |
+| User identity | User has email, passwordHash, fullName, role, status, isActive, mfa fields and direct collegeId/departmentId/sectionId | One global User per person; **email mandatory**, globally unique, verified before activation (OWN-7.3; accepting the invitation verifies it, OWN-12.4); only ACTIVE User authenticates; existing email in another College reuses the User and adds a membership (OWN-7.9) | Adopted behavior; retain/remove/deprecate legacy fields and backfill require design |
 | User status | EntityStatus = ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED | User.status = INVITED/ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED; remove redundant isActive | Values/authority adopted; enum migration and backfill pending |
-| UserMembership | Not present | Membership holds User association, College, role, applicable Department/Section/Group scope, and independent membership status. Multiple memberships; one active workspace context at a time | Logical entity adopted; exact columns, cardinality, status enum and uniqueness pending engineering |
+| UserMembership | Not present | Membership holds User association, College, role, applicable Department/Section/Group scope and independent **status PENDING/ACTIVE/SUSPENDED/ENDED** (OWN-7.4). Optional **registerNumber**, unique per College when present, editable only by authorised staff, history preserved (OWN-7.6). A Student may have no Section at provisioning; once assigned, exactly one active Department + Section per College (OWN-7.7). Multiple memberships; one active workspace context at a time | Logical entity and status values adopted; exact columns, cardinality and uniqueness pending engineering |
+| Invitation | Not present | Single-use activation token valid 7 days (stored securely, never logged); accepting it verifies the invited email (OWN-12.4); **seat reservation** counted against College and (where set) Department capacity until ACTIVE, released on expiry/cancel/revoke (OWN-2.1, OWN-7.2) | Logical entity adopted; physical design pending |
+| Manager–Section assignment | Not present | FINANCE_TEAM or SUPER_ADMIN creates the Manager at College + Department level; the HOD assigns one or more Sections within the Department; changes audited; no duplicate or out-of-scope assignment (OWN-7.11) | Logical relation adopted; physical design pending |
 | Role | Role enum omits FINANCE_TEAM | SUPER_ADMIN remains platform-wide; FINANCE_TEAM/HOD/MANAGER/STUDENT are tenant roles resolved from membership | FINANCE_TEAM role adoption clear; exact role enum and compatibility migration pending |
 | RefreshSession | userId, tokenHash, expiry, revoked flag and impersonation context | Session must support revocation of affected membership sessions while preserving unrelated memberships | Membership/workspace reference or equivalent secure server-validated context remains a design choice |
 
-**Rules:** global account status, membership status and College/Department/Section status are separate gates. Direct legacy User organization fields must not authorize tenant access. Only active membership and active organization ancestors grant scoped action. HOD assignment remains one Department.hodId reference; the target HOD must have an ACTIVE HOD membership for the same College and Department. Resolve whether Department.hodId references User or UserMembership in the physical ERD; do not silently change the adopted relationship.
+**Rules:** global account status, membership status and College/Department/Section status are separate gates. Direct legacy User organization fields must not authorize tenant access. Only active membership and active organization ancestors grant scoped action. HOD assignment remains one Department.hodId reference; the target HOD must have an ACTIVE HOD membership for the same College and Department. Resolve whether Department.hodId references User or UserMembership in the physical ERD; do not silently change the adopted relationship. **No `academicBatch` field or entity in v1** (OWN-7.5); use College → Department → Section and Groups.
 
 ### 2.2 Organization structure
 
@@ -46,20 +49,20 @@ Parent status does not rewrite child status. Effective access requires all relev
 
 ## 3. Commercial and seat management — Module 3
 
-**Owner decisions:** SUB-D01–D40. These are adopted; schema and billing implementation remain pending.
+**Owner decisions:** SUB-D01–D42. These are adopted; schema and billing implementation remain pending.
 
 | Existing concept | Adopted target schema requirement |
 |---|---|
 | Plan | Stable unique code; version/effective-date metadata; fixed package price, currency, duration, included seats, feature entitlement configuration, add-on rate/pack and default designation. Plan edits create new versions for future purchases; existing contracts retain snapshots. Whether this is columns or a separate PlanVersion entity is not settled. |
 | PricingQuote | Support both pre-onboarding CollegeOnboarding and existing College context; quote number/version/status and approval/acceptance/rejection metadata; accepted terms immutable. Status values DRAFT/SENT/ACCEPTED/REJECTED/EXPIRED/WITHDRAWN. |
-| Subscription | Add PENDING to SubscriptionStatus; retain College-to-historical-subscription one-to-many with one current effective primary; persist accepted plan version and contracted price/currency/duration/seat/feature snapshots, renewal/cancellation effective dates and reason, and concurrency version. |
+| Subscription / entitlement | Add an **entitlement type DEMO / TRIAL / PAID** (OWN-2.2): SUPER_ADMIN activates a free DEMO entitlement with configurable seat limit and duration, then optionally a time-limited TRIAL, then a paid subscription; College data and configuration are preserved on conversion. Add PENDING to SubscriptionStatus; retain College-to-historical-subscription one-to-many with one current effective primary; persist accepted plan version and contracted price/currency/duration/seat/feature snapshots, renewal/cancellation effective dates and reason, and concurrency version. |
 | Billing settings | Persist configurable gateway, currency, tax, invoice series/due terms, reminders, grace duration, timezone, add-on/proration settings at required platform/College scope. Exact configuration entity/table boundary pending. |
 | Invoice | Add issuedAt, dueAt, immutable line-item/tax/billing-party/address/tax-identifier snapshots, invoice-series reference, correction/void linkage; unique sequential invoice number within configured fiscal-year/legal-entity series, never reused. |
 | PaymentTransaction | Add confirmed timestamp, safe provider references and payment method/provider metadata; enforce type-specific reference combinations and unique logical idempotency keys. Do not persist credentials, secrets or unrestricted raw provider payloads. |
 | WebhookEvent | Durable provider event identity, signature-verification/processing state and received/processed timestamps; provider event ID unique. External provider webhooks remain separate from internal domain events. |
 | PaymentRefund | Separate immutable refund records: amount, reason, actor, provider refund ID, status and timestamps; partial/full refund must be represented accurately. |
-| Seat assignment/ledger | Student seat is consumed on active Student membership per College; count one User once per College. Record assignment/release/transfer/override idempotently and preserve history. Exact ledger entity names/columns remain open. |
-| Department allocation | Enforce sum(Department.allocatedSeats) <= College.totalSeats and Department.usedSeats <= Department.allocatedSeats transactionally. Seat mutations remain Module 3-owned. |
+| Seat assignment/ledger | Student seat is consumed on ACTIVE Student membership per College; count one User once per College. Pending invitation reservations are tracked separately, not in used seats (OWN-7.2). SUSPENDED keeps the seat; ENDED/deactivation releases it exactly once (OWN-7.4). Record assignment/release/transfer/override idempotently and preserve history. Exact ledger entity names/columns remain a physical design choice. |
+| Department allocation | **Optional cap (OWN-7.1):** without an explicit allocation, Students activate against College capacity; once set, the allocation caps that Department. Department used seats are always tracked. Sum of explicit allocations ≤ College total seats; an allocation cannot go below current active usage; allocation changes never deactivate Students. Seat mutations remain Module 3-owned. |
 
 Money values require consistent currency and decimal/minor-unit-safe arithmetic. Issued/settled financial records, accepted quotes, subscriptions and seat events are not hard-deleted or edited in place; use the adopted correction/void/refund/adjustment paths.
 
@@ -84,8 +87,11 @@ CourseSection remains the audience association. CourseProblem is unordered and c
 
 | Entity/concept | Adopted target requirement |
 |---|---|
-| Problem | Add status using DRAFT/PUBLISHED/ARCHIVED (shared PublishStatus), default DRAFT. Require complete metadata and at least one valid TestCase before publish. |
-| ProblemSection | Add explicit Section audience relation for SECTION_ONLY Problems. DEPT_WIDE/GLOBAL semantics are derived from active organization structure under Module 5 rules. |
+| Problem | Add status using DRAFT/PUBLISHED/ARCHIVED (shared PublishStatus), default DRAFT. Every Problem belongs to a College; **no GLOBAL audience in v1** (OWN-3.6); audience is Department-wide or selected Sections; no Problem → Group targeting (OWN-12.6). Require complete metadata and **at least one valid visible TestCase** before publish (OWN-8.7). Statement ≤ 64 KiB; ≤ 10 tags of ≤ 32 characters (OWN-8.5). **Base time limit ≤ 5 seconds**; effective limit = MIN(base × language multiplier, 15 s) (OWN-12.9); memory 256000 KB (OWN-2.7). |
+| Contest visibility / reservation | A Problem used in a Contest carries a **contest-only visibility** marker: before the contest is complete its pinned ProblemVersion is reachable only through the authorised Contest, never Practice/Course/Lab; afterwards the HOD may publish it for Practice using the same immutable version (OWN-10.2, OWN-12.7). Exact field name/representation pending physical design. |
+| ProblemSection | Add explicit Section audience relation for SECTION_ONLY Problems (one or more Sections of the owning College). DEPT_WIDE semantics are derived from active organization structure under Module 5 rules (OWN-3.6). |
+| Draft test case | **Draft test cases are stored against the Problem** (not a ProblemVersion); publishing copies the complete ordered set into the new ProblemVersion (OWN-2.5). ≤ 50 cases per version; input and expected output ≤ 1 MiB each; ≤ 10 MiB combined; ZIP bulk import of paired `.in`/`.out` files fully validated (OWN-8.5, OWN-12.10). |
+| Language configuration | Supported languages C++, Java, JavaScript, Python (OWN-2.3); Judge0 language IDs and versions read from `GET /languages` and stored in backend configuration (OWN-2.8); per-language time multipliers C++ ×1, Java ×2, JavaScript ×1, Python ×3 (OWN-8.6, OWN-12.9); default starter-code template per language (OWN-8.8). |
 | ProblemVersion | Add immutable published snapshot for Problem metadata, allowed language/runtime limits and complete ordered TestCase set. Every publish creates a new version; published content is never edited in place. |
 | Versioned TestCase snapshot | Preserve stable TestCase identity, input, expectedOutput, isHidden and zero-based orderIndex. Evaluation binds to exact ProblemVersion; ordering is unique and contiguous. |
 
@@ -95,15 +101,17 @@ No TestCase weight or isSample field is added in Module 5 v1. Hidden contents mu
 
 ### 6.1 Module 6 Option B persistence
 
-**Owner decisions:** Module 6 SUB-D01–D28; Option B is adopted.
+**Owner decisions:** Module 6 SUBMIT-D01–D28; Option B is adopted; OWN-2.6, OWN-3.7, OWN-8.2, OWN-8.3, OWN-8.4, OWN-12.12.
 
 | Logical record | Responsibility and minimum target meaning |
 |---|---|
 | CodeSubmission parent | One formal Student submission, one activity context (PRACTICE/COURSE/LAB/ASSESSMENT/CONTEST), context identity, immutable ProblemVersion, attempt/idempotency identity and overall processing projection. Practice contextId is null. |
 | SubmissionRun | One execution generation under the parent. Rejudge creates another run, preserves previous runs and does not consume another Student attempt. |
 | JudgeRun | Per-testcase execution/token/result relationship; each testcase execution has its own Judge0 token. |
-| Idempotency record/key | Required 16–128 printable ASCII Idempotency-Key, scoped to Student/context; same payload replay within 24 hours returns the same logical result, changed payload returns conflict. Exact storage representation pending. |
-| Outbox intent | Atomic with accepted submission parent + first run + attempt allocation. The adopted Module 6 behavior requires durable async processing; the shared physical outbox schema/consumer design remains cross-module approval work. |
+| Idempotency record/key | Required 16–128 printable ASCII Idempotency-Key, scoped to Student and submission context; valid **24 hours** (not a permanent unique index): same payload within 24 h returns the original outcome without a new attempt, changed payload returns HTTP 409, after 24 h it is a new submission (OWN-3.7). Exact storage representation pending. |
+| Outbox intent | Atomic with accepted submission parent + first run + attempt allocation in the shared **transactional outbox** (adopted; OWN-2.6; see §9.2). |
+| Rejudge request | Requesting admin (SUPER_ADMIN), mandatory reason and run history; creates a new SubmissionRun and consumes no Student attempt (OWN-2.6; SUBMIT-D20). |
+| Run timing | Dispatch time, processing start, completion and timeout reason recorded (OWN-8.2). "Stale" (unresolved > 5 minutes) is a **calculated display indicator, not a stored status** (OWN-12.12). |
 
 ProcessingStatus is distinct from JudgeVerdict. Infrastructure/unknown/partial outcomes are recoverable failures and never Wrong Answer. Pin language mapping and ProblemVersion/runtime configuration per run. Do not persist full Judge0 HTTP payload by default; raw access is restricted and audited.
 
@@ -141,14 +149,62 @@ The exact normalized evaluation-result fields and whether they live entirely on 
 ## 9. Audit and shared infrastructure boundaries
 
 ### 9.1 AuditLog — Module 15
-AUD-D01–D06 are adopted. Retain the canonical AuditLog field-name direction and existing metadata JSON container. Actor, impersonated subject and target remain semantically distinct; target-resource scope governs visibility bounded by the viewer's active membership. AUD-D06 requires per-event allowlist/default-deny metadata and prohibits secret/raw payload persistence across all writer paths. Do not add tenantId, subjectId, eventId, outcome or correlation columns by inference. AUD-D07–D20 remain open for durability, duplicates, tamper evidence, retention, export, filters, taxonomy, IP/UA, masking, event context, log separation, impersonation linkage and audit-access auditing.
+AUD-D01–D21 are adopted. Retain the canonical AuditLog field names and the metadata JSON container. Actor, impersonated subject and target remain semantically distinct; target-resource scope governs visibility bounded by the viewer's active membership. AUD-D06 requires per-event allowlist/default-deny metadata (≤ 8 KB, nesting depth ≤ 3, reject never truncate — OWN-11.3). **Adopted columns:** required **`outcome`** enum SUCCESS/FAILURE/DENIED/ERROR (AUD-D21) and persisted eventId (unique), eventType, schemaVersion and correlationId (AUD-D08/D17). Do **not** add subjectId or tenantId columns (AUD-D17). Append-only with database grants/trigger and SHA-256 event hash (AUD-D09); S3 Object Lock/KMS deferred for the pilot behind a production gate owned by Dinesh (CTO), due before the first paid College goes live (OWN-3.5, OWN-12.13). AuditOutbox in the same transaction; selective fail-closed (OWN-3.1).
 
 ### 9.2 Outbox, consumed-event and delivery model
-The conceptual schema has no canonical OutboxEvent/ConsumedEvent/DLQ model. Modules 6–9 and other owners depend on durable delivery and dedupe, but the shared physical model and transactional semantics are not yet approved. The transactional-outbox approach is a recommendation in EVENT-STATE-RESILIENCE.md §6 only. Preserve LAB-D35 without globalizing its fail-closed audit rule.
+The conceptual schema has no OutboxEvent/ConsumedEvent/DLQ model. The **transactional outbox is adopted** (Baseline 2026-11-11 platform rules; FSM-D14/D15; OWN-2.6): a source mutation and its outbox record commit in one PostgreSQL transaction; outbox states PENDING/PROCESSING/RETRY/DELIVERED/DEAD_LETTER with lease; consumers dedupe by eventId and acknowledge after commit; DLQ keeps eventId/hash/attempts/safe error for 90 days; delivered events archive after 30 days (ERR-D13/D14/D21/D29/D30). The submission queue is PostgreSQL-backed (`FOR UPDATE SKIP LOCKED`, renewable lease; OWN-1.4) with round-robin claiming across Colleges and FIFO within a College (OWN-3.4, OWN-12.15). Redis is deferred (OWN-1.9). Physical table design is pending.
 
-## 10. Deliberately deferred schema areas
+## 10. Modules 10–18 — adopted logical requirements
 
-No target entity or field design is approved here for the unresolved decisions in Modules 10–14 and 16–18, including Group scope/membership history, Contest participation/scoring/paid entry, Certificate lifecycle, Notification channel/delivery history, Ticket history/SLA/attachments, Analytics roadmap/progress/rating, global state-transition persistence, and edge/recovery/DLQ storage. Those owners must close decisions and publish field-level contracts first.
+Modules 10–18 are no longer deferred: their decisions are adopted in the [Product Decision Baseline 2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) and amended by the [addendum of 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md). The logical requirements below are adopted; field names, types, cardinality and constraints still require owner-reviewed physical design.
+
+| Entity / concept | Adopted logical requirement | Decision IDs |
+|---|---|---|
+| Group | Archive/deactivation, no hard delete; name unique case-insensitively among active Groups in a Department; **optional Section** (`sectionId` nullable); Manager-created Groups belong to one of the Manager's Sections | GRP-D02/D05; OWN-10.13 |
+| GroupManager | Assignment linking Group, Manager membership and Section, with status/effective dates; assigned by the HOD within the Department | GRP-D03/D16; OWN-10.13 |
+| GroupMember | Historical rows ACTIVE/LEFT/REMOVED with joinedAt/endedAt, actor/reason and source (direct assignment, bulk from Section, invite code); one active row per Student/Group | GRP-D17; OWN-10.14 |
+| Group invite code | Random 20-character code, hash-only storage, 30-day expiry, revocable; rotation invalidates the prior code | GRP-D08; OWN-10.14 |
+| Contest | `status` DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; `isActive` removed; explicit College/Department/Section audience relations; UTC schedule; nullable **`resultsFinalisedAt`** plus finalising actor and excluded-run list | CON-D01/D04/D05/D17; OWN-10.1 |
+| ContestProblem | Ordered, pinned ProblemVersion per problem; points weight | CON-D11/D15 |
+| ContestParticipant | Unique Contest/Student; eligibility snapshot at registration; registration and unregistration timestamps | CON-D10/D21; OWN-10.4 |
+| **Contest per-problem result** | One row per participant and problem: best score (2 decimals), time the final best score was first achieved, attempt count; contest totals built from stored problem scores | OWN-2.10 (S1/S3/S4); OWN-12.11; CON-D15/D19 |
+| Certificate | `status` PENDING/ISSUED/REVOKED/EXPIRED/FAILED with status history; exactly one of courseId/contestId; issuer, revocation reason/actor/time; template-version snapshot; 26-character Base32 verification code | OWN-3.2; CERT-D12/D13/D14/D16/D28 |
+| CertificateTemplate | DRAFT/PUBLISHED/ARCHIVED; immutable versions; **Department-scoped** (not creator-owned); built-in A4 templates with form fields; logo/signature assets in private storage | CERT-D27; OWN-3.3/10.6 |
+| Notification / NotificationDelivery | Inbox row with senderId/readAt; NotificationDelivery per channel PENDING/SENT/RETRYING/FAILED, attempt count, nextRetryAt, provider reference, safe error code | NOTIF-D19/D28 |
+| Announcement | Scoped in-app announcement: content, **sender, audience** (individuals, Groups, Sections or Department), time and delivery | OWN-10.10; NOTIF-D04 |
+| SupportTicket | `status` OPEN/IN_PROGRESS/WAITING_FOR_REQUESTER/RESOLVED/CLOSED; priority LOW/NORMAL/HIGH/URGENT; category GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST; ticketNumber; Department/Section scope; status and assignment history; SLA timestamps (created, assigned, first response, resolved, closed); **escalation flag** with reason and history entry (no ESCALATED status); private attachment entity | TICKET-D01/D08/D22; OWN-10.11/10.12 |
+| Support calendar | National holiday calendar maintained by SUPER_ADMIN; per-College timezone | OWN-10.11 |
+| Roadmap | Roadmap, RoadmapStep, StudentRoadmap, RoadmapStepProgress (NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED) | ANA-D04/D23 |
+| State history | Append-only record: entity, prior, new, actor, reason, time, correlationId, eventId | FSM-D20 |
+| Outbox / consumed event / DLQ | See §9.2 | FSM-D14; ERR-D13/D14/D29/D30 |
+| Idempotency record | Unique key over principal/membership/route/context/key with fingerprint and status; 24-hour validity | ERR-D25; OWN-3.7 |
+| **Rate-limit storage** | PostgreSQL-backed atomic counters (no Redis in the demo phase); configurable limits | OWN-1.9/11.6; ERR-D10 |
+
+### 10.1 Demo schema alignment (IMPLEMENTATION/demo, 16 November 2026)
+
+The draft demo schema ([`001_demo_schema.sql`](../../IMPLEMENTATION/demo/001_demo_schema.sql); see the [demo README](../../IMPLEMENTATION/demo/README.md)) now carries these adopted requirements. It is a demo draft, not the approved master ERD.
+
+| Kind | Name | Decision IDs |
+|---|---|---|
+| Enum | `entitlement_type` DEMO/TRIAL/PAID | OWN-2.2; SUB-D41; ERR-D27 |
+| Enum | `invitation_status` PENDING/ACCEPTED/EXPIRED/CANCELLED/REVOKED | OWN-2.1/7.2; AUTH-D26 |
+| Enum | `operational_failure_kind` (Judge0 internal/exec-format/unknown/unavailable, token missing/duplicate, test-case and run deadline exceeded, worker and configuration errors) | OWN-8.2/8.3; SUBMIT-D14; EVAL-D14 |
+| Enum | `outbox_status` PENDING/PROCESSING/RETRY/DELIVERED/DEAD_LETTER | FSM-D14 |
+| Enum | `audit_outcome` SUCCESS/FAILURE/DENIED/ERROR | AUD-D21 |
+| Enum | `run_reason` gains RECOVERY | OWN-8.3 |
+| Enum | `problem_scope` DEPT_WIDE/SECTION_ONLY (GLOBAL removed) | OWN-3.6 |
+| Table | `manager_section` | OWN-7.11 |
+| Table | `invitation` (with seat reservation) | OWN-2.1/7.2 |
+| Table | `department_seat_allocation` (optional cap) | OWN-7.1 |
+| Table | `problem_section`, `problem_version_section` | OWN-3.6 |
+| Table | `problem_test_case` (draft test cases against the Problem) | OWN-2.5 |
+| Table | `submission_idempotency` (24 h) | OWN-3.7; ERR-D25 |
+| Table | `rejudge_request` | OWN-2.6 |
+| Table | `outbox_event`, `outbox_consumer_receipt` | OWN-2.6; FSM-D14; ERR-D29 |
+| Table | `audit_log` | OWN-2.6; AUD-D01/D17/D21 |
+| Table | `rate_limit_counter` | OWN-1.9/11.6 |
+| Column | `problem.contest_reserved` (+ `contest_released_at`) | OWN-10.2; OWN-12.7 |
+| Column | `problem.time_limit_ms` ≤ 5,000; `submission_run.effective_time_limit_ms` ≤ 15,000 | OWN-12.9 |
 
 ## 11. Blueprint completion gate
 
@@ -156,9 +212,9 @@ This draft may become the master target ERD only after:
 - Every listed logical requirement has owner-reviewed field names/types/cardinality.
 - Foreign keys, same-College consistency, unique constraints, indexes and delete/retention rules are explicit.
 - Module 6/7 result persistence is reconciled at field level.
-- Modules 10–18 unresolved schema decisions are either closed or explicitly excluded from the implementation release slice.
+- Modules 10–18 logical requirements (§10) are translated into field-level definitions; transitions not covered by the central state-transition catalogue (OWN-11.4) stay OPEN.
 - The legacy identity and academic data backfill approach is reviewed.
-- Event/outbox/audit storage choices are separately approved.
+- Physical outbox/audit/rate-limit tables are designed from the adopted decisions (§9).
 - Security/privacy, architecture and QA review are recorded.
 
 **Current status: DESIGN DRAFT — NOT IMPLEMENTATION-READY.**

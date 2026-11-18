@@ -1,10 +1,11 @@
 # DEZOLVER — Module 16: Student Analytics
 
 **Document ID:** STUDENT-ANALYTICS-FS-001  
-**Version:** 0.2 — archived backend/frontend cross-check and target schema reconciliation  
-**Status:** Detailed draft — legacy findings captured; analytics target requirements and policy decisions remain open  
+**Version:** 0.3 — Product Decision Baselines applied: ANA-D01–D23 (2026-11-11); OWN-7.5, OWN-11.1/11.2 and OWN-11.5 noted (2026-11-16)  
+**Status:** Detailed draft — ANA-D01–D23 adopted; analytics definitions catalogue (OWN-11.5) not yet drafted or approved; implementation pending  
+**Precedence:** the [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over this document (OWN-1.12).  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
-**Source reconstruction:** [Earlier Module 16 forensic specification](../../functional-spec-from-old%20code/module-16-analytics/SPECIFICATION.md)
+**Source reconstruction:** Earlier Module 16 forensic specification — archived at commit `3b73b7c`: `functional-spec-from-old code/module-16-analytics/SPECIFICATION.md`
 
 > **Evidence caveat:** Scoped legacy findings were rechecked against the archived backend repository dezprox25/Dezolver-old-code- at commit 1225202b5f463309f22c638cf48c10001a61a6c4 and archived frontend repository dezprox25/Dezolver-frontend at commit 6a4291fae561c02edba5448615317e366c241390. Directly inspected facts are marked LEGACY-SOURCE-VERIFIED; findings retained only from the earlier report are marked LEGACY-SPEC-REPORTED. These snapshots document historical implementation, not target behavior.
 
@@ -35,7 +36,7 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 - Global leaderboard and individual standing.
 - Platform rating/ELO calculation references.
 - Authorization, tenant isolation, data integrity, fraud prevention, privacy, and performance.
-- Analytics export, retention, metrics, and learning analytics as open capability decisions.
+- Analytics export, retention, metrics, and learning analytics (decided by ANA-D08/D17/D18 and OWN-11.1/11.2; KPI formulas pending the OWN-11.5 catalogue).
 
 ### Out of scope
 - Course/path/room content authoring (Modules 4/5).
@@ -50,7 +51,7 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 | Source | Evidence used | Limitations |
 |---|---|---|
-| [Prior Module 16 forensic reconstruction](../../functional-spec-from-old%20code/module-16-analytics/SPECIFICATION.md) | Legacy analytics findings, defect explanations, proposed remediation and traceability | Secondary forensic artifact; claims not rechecked remain report-only |
+| Prior Module 16 forensic reconstruction — archived at commit `3b73b7c`: `functional-spec-from-old code/module-16-analytics/SPECIFICATION.md` | Legacy analytics findings, defect explanations, proposed remediation and traceability | Secondary forensic artifact; claims not rechecked remain report-only |
 | [Archived backend source snapshot](https://github.com/dezprox25/Dezolver-old-code-/tree/1225202b5f463309f22c638cf48c10001a61a6c4) | PathProgress/room SQL, progress aggregation, rating consumer, leaderboard repository/controller | Historical implementation; does not define target contracts |
 | [Archived frontend source snapshot](https://github.com/dezprox25/Dezolver-frontend/tree/6a4291fae561c02edba5448615317e366c241390) | Dashboard mock service, assessment/event/platform analytics pages, cohort progress notice | Historical UI behavior; does not define target page/API contracts |
 | [Business Flow v2](../../docs/source-text/Business%20Flow%20v2.md) | Student learning path/course/problem/code submission → backend → Judge0 → evaluation → result → score | High-level workflow only |
@@ -86,12 +87,12 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 
 | Role | Source RBAC scope | Analytics access status |
 |---|---|---|
-| SUPER_ADMIN | Global | Dashboard is mapped; a standalone Platform Analytics page is not listed in Page–DB Mapping v2 |
-| FINANCE_TEAM | Assigned College | Dashboard is mapped; no student-analytics page or academic-data permission is specified |
-| HOD | College + Department | Department Analytics page is mapped; metrics and individual drill-down rights are TBD |
-| MANAGER | College + Department + Section/Group | Student Performance page is mapped; metrics and learner-level access are TBD |
+| SUPER_ADMIN | Global | ANA-D02: platform aggregates with personal detail protected; a standalone Platform Analytics page is not listed in Page–DB Mapping v2 |
+| FINANCE_TEAM | Assigned College | ANA-D02: billing metrics only; no student-analytics page or academic-data permission |
+| HOD | College + Department | ANA-D02: assigned Department; ANA-D16: staff views scope-limited, Student detail self-only, cohort comparisons suppressed below 10 Students |
+| MANAGER | College + Department + Section/Group | ANA-D02: assigned Section; ANA-D16 as for HOD |
 | STUDENT | Self + permitted academic data | Dashboard, Leaderboard, Career Roadmaps and My Roadmap Progress are mapped; self/competition visibility must follow RBAC |
-| Faculty/instructor identity | Not present in target Role enum/RBAC matrix as a separate role | Faculty page/role from legacy UI must not be assumed; mapping to HOD/MANAGER or a new role requires decision |
+| Faculty/instructor identity | Not present in target Role enum/RBAC matrix as a separate role | ANA-D03: no Faculty/Instructor role; use HOD/Manager |
 
 **Security rule:** backend must enforce role, tenant, scope, and ownership. UI page visibility must not be the sole control. Analytics responses must not reveal student records outside the viewer’s authorized scope.
 
@@ -104,15 +105,15 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 | ANA-F003 | Resolve next learning step | Legacy API/source only; target resolver semantics TBD |
 | ANA-F004 | Start, skip, or complete a room | Legacy room-state endpoints verified; target room-progress model and certificate rule are not supplied |
 | ANA-F005 | Aggregate room progress into path progress | Legacy consumer verified; skip/non-room/zero-step behavior is not approved target logic |
-| ANA-F006 | Display student dashboard KPIs and activity | Archived frontend mock service verified; target KPI catalogue/API TBD |
+| ANA-F006 | Display student dashboard KPIs and activity | Archived frontend mock service verified; ANA-D08 KPI list adopted; formulas pending the OWN-11.5 definitions catalogue (candidates, not adopted) |
 | ANA-F007 | View assessment analytics | Archived frontend derives own-submission statistics; target aggregate metrics and page mapping TBD |
 | ANA-F008 | View event/contest analytics | Archived frontend derives registration statistics; target metrics and lifecycle semantics TBD |
 | ANA-F009 | View platform analytics/growth | Archived frontend derives tenant/subscription metrics; standalone target page is not mapped |
 | ANA-F010 | View faculty/cohort progress analytics | Archived faculty page reports backend limitation; target HOD/Manager analytics pages are mapped, policy TBD |
 | ANA-F011 | View leaderboard / contest ranking | Target Leaderboard maps ContestScoreRank; archived global ELO leaderboard is a separate defective legacy capability |
 | ANA-F012 | View individual competitive standing | Legacy endpoint defective; target individual-standing page/API is not separately mapped |
-| ANA-F013 | Calculate/update platform rating | Archived ELO consumer verified; target schema has no platformRating field and no target rating rule |
-| ANA-F014 | Analytics export, privacy, and retention | Not source-defined; decision required |
+| ANA-F013 | Calculate/update platform rating | Archived ELO consumer verified; ANA-D13: no ELO/platform rating in v1 |
+| ANA-F014 | Analytics export, privacy, and retention | ANA-D16/D17/D18: suppression below 10 Students; no CSV/XLSX export in v1; follow source academic-record retention (OWN-11.1/11.2) |
 
 ## 7. Legacy architecture summary
 
@@ -171,7 +172,7 @@ Archived backend `prisma/paths/schema.prisma` directly defines Path, PathStep an
 Archived `MePathsController` writes and reads `paths.room_progress` using raw SQL; the archived Prisma Paths schema has no RoomProgress model. This is historical implementation evidence, not an approved target data model.
 
 ### 9.3 Competitive rating
-Archived backend `identity.Person` defines `platformRating` with default 1200. The archived rating service uses K-factor 32, floor 100, pairwise ELO updates, `EventCompleted`, and Redis sorted sets. The supplied target schema document has no platformRating field or rating entity. These values and mechanics are legacy-only; target rating entity, algorithm versioning, rating scope, and recalculation policy remain TBD.
+Archived backend `identity.Person` defines `platformRating` with default 1200. The archived rating service uses K-factor 32, floor 100, pairwise ELO updates, `EventCompleted`, and Redis sorted sets. The supplied target schema document has no platformRating field or rating entity. These values and mechanics are legacy-only. **ANA-D13:** no ELO/platform rating in v1; legacy 1200/K=32/floor are not imported.
 
 ### 9.4 Current target source schema and page-map coverage
 
@@ -190,6 +191,8 @@ The following are the available target-source data references. They are inputs t
 | Certificates | Certificate lists studentId, courseId, contestId and issuedAt | It does not define Roadmap/PathProgress eligibility. Module 12 owns certificate policy. |
 | Platform rating | No platformRating field or dedicated platform-rating entity appears in the supplied target schema | Do not import archived Person.platformRating or ELO parameters as target requirements. |
 
+**Adopted target entities (ANA-D23):** Roadmap, RoadmapStep, StudentRoadmap and RoadmapStepProgress are new target models (not legacy Path/Room aliases), with HOD/SUPER_ADMIN scoped authoring. Field-level design is pending.
+
 **Target-page distinction:** Page–DB Mapping v2 names Department Analytics for HOD, Student Performance for Manager, and Leaderboard for Student. It does not list a standalone Platform Analytics page or a separate Faculty Analytics role/page. The archived frontend's Platform Analytics and Faculty Progress screens are historical implementation evidence, not automatically target surfaces.
 
 ## 10. Progress rules and policy warnings
@@ -202,13 +205,13 @@ The archived `ProgressAggregatorConsumer` directly implements the following:
 - Room status `skipped` also counts as complete.
 - Non-room steps are counted complete unconditionally by the aggregator.
 
-**Do not adopt these as target requirements without product/academic approval.** Completion must distinguish learning completion, administrative bypass, optional steps, and required steps.
+**These legacy rules are not adopted.** **ANA-D04:** progress states NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED; only required COMPLETED steps count; SKIPPED never counts; prerequisites are enforced. **ANA-D06:** a Roadmap cannot publish with zero required steps; a draft zero-step Roadmap shows "Not configured", never 100%.
 
 ### 10.2 Certificate eligibility
-Module 16 does not issue certificates. Module 12 owns issuance; Module 17 owns state-machine coordination. Path completion signals must not bypass certificate eligibility requirements. A skip-only route must not qualify for a completion credential unless explicitly approved as a policy exception.
+Module 16 does not issue certificates. Module 12 owns issuance; Module 17 owns state-machine coordination. Path completion signals must not bypass certificate eligibility requirements. A skip-only route must not qualify for a completion credential. **ANA-D05:** Roadmap progress does not grant a Certificate; Module 12 eligible sources remain Course and Contest (CERT-D01).
 
 ### 10.3 Rating formula (legacy report)
-Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwise ELO calculation for ranked participants. These values are **legacy reported values**, not approved target configuration. Draw handling, event eligibility, ties, rating update idempotency, and recalculation/versioning require decision.
+Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwise ELO calculation for ranked participants. These values are **legacy reported values**, not approved target configuration. **ANA-D13:** no ELO/platform rating in v1; a later rating needs a separate Module 16 decision (CON-D27).
 
 ## 11. Cross-module consistency
 
@@ -239,7 +242,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | Path progress | Archived prisma/paths/schema.prisma defines Path, PathStep and PathProgress with pathId/userId/tenantId, step counts, percentComplete, lastActivityAt and completedAt. | The supplied target schema document has no Roadmap, PathStep or PathProgress definition, although Page–DB Mapping v2 lists Roadmap pages. ANA-D01/D04/D23. |
 | Room progress | Archived MePathsController writes paths.room_progress with raw SQL; no RoomProgress Prisma model is declared in archived paths schema. | No target RoomProgress model/fields are supplied. Do not treat this raw SQL table as the target schema. ANA-D04/D07/D23. |
 | Room access | Archived controller checks room tenant and verifies the room is in a learner's enrolled path before start/skip/complete. | Target room/path access and enrollment semantics must be sourced/approved; legacy endpoint behavior is not the target contract. ANA-D02/D04/D23. |
-| Path aggregation | Archived ProgressAggregatorConsumer handles RoomProgressUpdated, counts completed and skipped room rows as completed, and counts non-room/non-content steps as completed. | These counting rules are not target academic-completion policy. Optional, required, skipped, content and non-room step semantics remain open. ANA-D04/D05/FSM-D07. |
+| Path aggregation | Archived ProgressAggregatorConsumer handles RoomProgressUpdated, counts completed and skipped room rows as completed, and counts non-room/non-content steps as completed. | These counting rules are not target academic-completion policy. Target: only required COMPLETED steps count; SKIPPED never counts (ANA-D04/D05, FSM-D07, adopted). |
 | Zero-step paths | Archived aggregator continues without upserting progress when a path has zero steps. | Target zero-step behavior remains ANA-D06; do not preserve a stale/implicit result by assumption. |
 | Completion event / certificate link | Archived consumer can emit PathCompleted at 100% aggregate progress. Legacy forensic report states skipped rooms can enable skip-only certificate issuance. | Module 16 does not issue certificates. Target Certificate schema links to courseId/contestId; Roadmap eligibility is not defined. Resolve with CERT and FSM-D07. ANA-D05. |
 | Dashboard metrics | Archived dashboardService returns role-aware hardcoded stats/activity after 300ms/200ms delays and does not call an analytics API. | Target Dashboard is mapped for all roles, but KPI definitions and data source/freshness are not defined. ANA-D08/D15/D21. |
@@ -248,42 +251,44 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | Platform analytics | Archived PlatformAnalyticsPage derives metrics from tenant/subscription APIs and states that a dedicated analytics API is unavailable. | A standalone Platform Analytics page is not listed in target Page–DB Mapping v2. Do not assume this legacy page or its metrics are target scope. ANA-D01/D02/D08. |
 | Faculty/cohort analytics | Archived FacultyProgressPage states cohort-level progress service is not implemented. | Target page mapping provides HOD Department Analytics and Manager Student Performance; it does not establish a Faculty role. ANA-D02/D03/D11/D16. |
 | Target Leaderboard vs platform ELO | Archived Person model has platformRating; PlatformRatingService consumes EventCompleted, applies legacy rating values and updates a Redis global leaderboard. | Target Student Leaderboard maps ContestScoreRank/Contest/GroupContest/User/College. No platformRating field or rating entity appears in the supplied target schema. These are separate concepts. ANA-D12/D13/D23 and CON-D27. |
-| Legacy leaderboard query defects | Archived EventsRepository queries this.prisma.events.platformRating, a model not present in the events schema; optional chaining returns undefined, causing global list [] and individual standing null. | Do not import legacy endpoint paths or broken query shape. Target API and no-rating/error semantics remain open. ANA-D12/D13. |
-| Legacy rating values and lifecycle | Archived service uses initial rating 1200, K-factor 32, floor 100, pairwise result updates, EventCompleted processing and Redis leaderboard storage. | Values, algorithm, scope, tie behavior, correction and idempotency are legacy-only. CON-D27 and ANA-D13/D14 remain open. |
+| Legacy leaderboard query defects | Archived EventsRepository queries this.prisma.events.platformRating, a model not present in the events schema; optional chaining returns undefined, causing global list [] and individual standing null. | Do not import legacy endpoint paths or broken query shape. No platform rating in v1 (ANA-D13); target API in the OpenAPI contract (OWN-5.2). |
+| Legacy rating values and lifecycle | Archived service uses initial rating 1200, K-factor 32, floor 100, pairwise result updates, EventCompleted processing and Redis leaderboard storage. | Values, algorithm, scope, tie behavior, correction and idempotency are legacy-only. CON-D27 and ANA-D13/D14 (adopted): no platform rating or rating consumer in v1. |
 | Additional learning metrics | Prior report says daily streaks, activity heatmaps, time-spent and concept mastery primitives were absent. | They are not target requirements unless explicitly added and defined. ANA-D01/D08/D15/D20/D23. |
 
 **Evidence boundary:** Archived backend files directly inspected include paths schema/controller/consumer, identity Person schema, rating service, leaderboard repository/controller. Archived frontend files directly inspected include dashboard service, FacultyProgressPage, AssessmentAnalyticsPage, EventAnalyticsPage and PlatformAnalyticsPage. The earlier report's broad codebase-wide negative scans and some secondary defect claims are retained as LEGACY-SPEC-REPORTED unless individually listed above.
 
-**Target source gaps to resolve:** Roadmap is named by Page–DB Mapping but absent from the supplied schema document; path progress/room progress has no target model definition; rating has no target field/model; assessment attempt/result semantics are not represented by a dedicated entity in the supplied schema; contest participation statuses and leaderboard visibility require policy. Keep ANA-D01–D23 open.
+**Target source gaps to resolve:** Roadmap is named by Page–DB Mapping but absent from the supplied schema document; path progress/room progress has no target model definition; rating has no target field/model; assessment attempt/result semantics are not represented by a dedicated entity in the supplied schema; contest participation statuses and leaderboard visibility require policy. ANA-D01–D23 were adopted on 2026-11-11 (see §12) and close these gaps at product level; field-level schema remains pending.
 
 
 ## 12. Decision log
 
 | ID | Decision | Considerations | Status |
 |---|---|---|---|
-| ANA-D01 | Define analytics scope and authoritative metrics | Personal, cohort, tenant, global; source of truth per metric | Open |
-| ANA-D02 | Define role-to-analytics permission matrix | HOD/Manager/Finance/Super Admin and student visibility | Open |
-| ANA-D03 | Define faculty/instructor role mapping | Existing roles vs separate faculty role | Open |
-| ANA-D04 | Define path completion semantics | Required/optional steps, skipped, content-only steps | Open |
-| ANA-D05 | Define certificate eligibility relation to path progress | Module 12/17 gate; skip/bypass restrictions | Open |
-| ANA-D06 | Define zero-step/empty-path behavior | 0%, not applicable, invalid path, or completion | Open |
-| ANA-D07 | Define progress aggregation consistency | Sync/async, eventual consistency, outbox/retry | Open |
-| ANA-D08 | Define dashboard KPI catalogue | Metrics, formula, period, scope, freshness | Open |
-| ANA-D09 | Define assessment analytics metrics | Score, attempts, pass rate, average, percentile, privacy | Open |
-| ANA-D10 | Define event/contest analytics metrics | Registrations, participation, completion, ranks | Open |
-| ANA-D11 | Define cohort analytics | Cohort definition, student inclusion, aggregation, drill-down | Open |
-| ANA-D12 | Define leaderboard ranking | Scope, ties, eligibility, pagination, visibility | Open |
-| ANA-D13 | Define rating algorithm policy | ELO parameters, rank ties, event scope, versioning | Open |
-| ANA-D14 | Define rating update idempotency/recalculation | Duplicate EventCompleted, corrected contest results | Open |
-| ANA-D15 | Define analytics aggregation architecture | Backend API, query/OLAP/cache, limits, refresh | Open |
-| ANA-D16 | Define privacy/minimum cohort threshold | Student visibility, re-identification, role access | Open |
-| ANA-D17 | Define export capabilities | CSV/XLSX, permission, limits, redaction, audit | Open |
-| ANA-D18 | Define analytics retention and deletion behavior | Academic records, account deletion, tenant retention | Open |
-| ANA-D19 | Define progress and analytics observability | Metrics, freshness, lag, data quality alerts | Open |
-| ANA-D20 | Define metric definitions and versioning | Formula changes, historical comparability, time zone | Open |
-| ANA-D21 | Define dashboard loading/failure/empty-state contract | Mock replacement and UI behavior | Open |
-| ANA-D22 | Define cross-module event contract | Event schema, versioning, producers, consumers | Open |
-| ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Roadmap/PathProgress/RoomProgress definitions, analytics source entities, ContestScoreRank vs platform rating | Open |
+| ANA-D01 | Define analytics scope and authoritative metrics | Scopes personal/Section/Department/College; no public global analytics; every metric has source/formula | Adopted — 2026-11-11 |
+| ANA-D02 | Define role-to-analytics permission matrix | Student own; Manager assigned Section; HOD assigned Department; Finance billing metrics only; SUPER_ADMIN platform aggregates with personal detail protected | Adopted — 2026-11-11 |
+| ANA-D03 | Define faculty/instructor role mapping | No Faculty/Instructor role; use HOD/Manager | Adopted — 2026-11-11 |
+| ANA-D04 | Define path completion semantics | NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED; only required COMPLETED counts; SKIPPED never counts; enforce prerequisites | Adopted — 2026-11-11 |
+| ANA-D05 | Define certificate eligibility relation to path progress | Roadmap progress does not grant Certificate; M12 eligible sources remain Course/Contest | Adopted — 2026-11-11 |
+| ANA-D06 | Define zero-step/empty-path behavior | Roadmap cannot publish with zero required steps; draft zero-step shows Not configured, never 100% | Adopted — 2026-11-11 |
+| ANA-D07 | Define progress aggregation consistency | Step writes synchronous/authoritative in PostgreSQL; aggregates recompute idempotently via outbox; UI freshness target 5 minutes | Adopted — 2026-11-11 |
+| ANA-D08 | Define dashboard KPI catalogue | KPIs: active Students/Sections, published Problems, accepted submissions, completed Labs, finalized Assessment results; scope/period/source/formula/updatedAt defined; no mocks. Formulas: OWN-11.5 catalogue (candidates, **not adopted until Product Owner approval**) | Adopted — 2026-11-11; definitions pending OWN-11.5 |
+| ANA-D09 | Define assessment analytics metrics | Finalized AssessmentAttempt/SubmissionRun only; incomplete operational failures excluded from score/pass rate | Adopted — 2026-11-11 |
+| ANA-D10 | Define event/contest analytics metrics | Registration/participation/final standings only after M11 release; no attendance without source | Adopted — 2026-11-11 |
+| ANA-D11 | Define cohort analytics | Cohort = College + Department + Section (academicBatch removed by OWN-7.5); HOD Department, Manager Section; no Faculty cohort | Adopted — 2026-11-11; amended by OWN-7.5 (2026-11-16) |
+| ANA-D12 | Define leaderboard ranking | ContestScoreRank per Contest, visibility per M11; no global Student leaderboard | Adopted — 2026-11-11 |
+| ANA-D13 | Define rating algorithm policy | No ELO/platform rating in v1; legacy 1200/K=32/floor not imported | Adopted — 2026-11-11 |
+| ANA-D14 | Define rating update idempotency/recalculation | Aggregate recompute by idempotent eventId + source version; no rating consumer in v1; corrected Contest results trigger recompute | Adopted — 2026-11-11 |
+| ANA-D15 | Define analytics aggregation architecture | PostgreSQL aggregates/materialized summaries first; no OLAP; cache never source of truth; limits/pagination enforced | Adopted — 2026-11-11 |
+| ANA-D16 | Define privacy/minimum cohort threshold | Suppress cohort comparisons below 10 Students; Student detail self-only; staff views scope-limited | Adopted — 2026-11-11 |
+| ANA-D17 | Define export capabilities | No CSV/XLSX export in v1 until permission/audit/rate-limit/redaction design | Adopted — 2026-11-11 |
+| ANA-D18 | Define analytics retention and deletion behavior | Follow source academic-record retention; derived aggregates rebuild/remove with source corrections; no independent raw PII copy. Retention defaults OWN-11.2; lawful erasure OWN-11.1 | Adopted — 2026-11-11; OWN-11.1/11.2 apply |
+| ANA-D19 | Define progress and analytics observability | Monitor freshness/outbox lag/recompute failures/source completeness/query latency; alert when freshness exceeds 5 minutes | Adopted — 2026-11-11 |
+| ANA-D20 | Define metric definitions and versioning | Versioned metric formulas; formula version preserved for historical outputs; no silent rewrite. Formula content: OWN-11.5 catalogue (not yet approved) | Adopted — 2026-11-11 |
+| ANA-D21 | Define dashboard loading/failure/empty-state contract | States loading/empty/stale/unavailable/forbidden/error; server values only, no mock fallback | Adopted — 2026-11-11 |
+| ANA-D22 | Define cross-module event contract | Shared versioned envelope/outbox with eventId dedupe/checkpoint; domain owner remains source of truth | Adopted — 2026-11-11 |
+| ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Add target Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (new models, not legacy aliases); HOD/SUPER_ADMIN scoped authoring | Adopted — 2026-11-11 |
+
+**OWN-11.5 candidate definitions — not adopted until Product Owner approval:** an agent drafts an analytics definitions catalogue (formula, source, date basis, filters, exclusions, aggregation, permissions per KPI) for review. Candidates: Active Student = logged in within the preceding 30 days; Accepted = all applicable test cases passed; default period = current academic term. Student dashboard proposal: problems solved, labs completed, upcoming assignments and assessments, recent contest participation and ranks. The catalogue has not been drafted yet.
 
 ## 13. Review status and readiness
 
@@ -292,13 +297,13 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 - [x] Functional inventory and reported defects captured.
 - [x] Function-level draft and QA companion prepared.
 - [x] Archived backend/frontend source snapshots independently revalidated for the scoped progress, rating, dashboard and analytics UI findings.
-- [ ] Metric definitions and permission matrix approved.
-- [ ] Completion/certificate rules approved with Module 12/17.
-- [ ] Rating policy approved with Module 11.
-- [ ] Privacy, export, retention, and analytics architecture approved.
+- [x] Permission matrix adopted (ANA-D02). [ ] Metric definitions catalogue drafted and approved (OWN-11.5; not yet drafted).
+- [x] Completion/certificate rules adopted (ANA-D04–D06, CERT-D01).
+- [x] Rating policy adopted: no platform rating in v1 (ANA-D13, CON-D27).
+- [x] Privacy, export, retention and aggregation architecture adopted (ANA-D15–D18; OWN-11.1/11.2). [ ] Legal review before real students (OWN-11.1).
 - [ ] Product, academic, security/privacy, and architecture sign-off completed.
 
-**Implementation readiness:** Not ready. Open decisions ANA-D01–D23 materially affect target behavior.
+**Implementation readiness:** Not ready. ANA-D01–D23 are adopted, but the analytics definitions catalogue (OWN-11.5) is not yet drafted or approved, Roadmap field-level schema is pending and no implementation or QA execution exists.
 
 ## 14. Review workflow
 1. Product/academic owners approve metrics and learning completion semantics.
@@ -311,7 +316,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 
 ## 15. Cross-module reconciliation — analytics source of truth, privacy and ownership
 
-**Purpose:** Reuse adopted owner contracts and distinguish source-backed analytics inputs from unapproved metrics, learning-completion logic and rating algorithms. This section does not close ANA-D01–D23 or create analytics schema.
+**Purpose:** Reuse adopted owner contracts and distinguish source-backed analytics inputs from unapproved metrics, learning-completion logic and rating algorithms. ANA-D01–D23 were subsequently adopted (Baseline 2026-11-11; see §12); this section remains the ownership reconciliation and does not create analytics schema.
 
 ### 15.1 Canonical data ownership
 
@@ -354,28 +359,28 @@ Do not convert a page label or database field into a KPI without a formula and a
 
 - M4 COURSE-D38 makes Course completion HOD-verified. Analytics may display that status; it must not calculate or award Course completion.
 - M8 owns Lab completion/score; M9 owns Assessment attempts/results. Neither automatically completes a Course.
-- M12 owns certificate eligibility/issuance. CERT-D01/D20 remain open; analytics progress cannot create certificate entitlement.
+- M12 owns certificate eligibility/issuance. CERT-D01/D20 (adopted) limit eligible sources to Course and Contest; analytics progress cannot create certificate entitlement (ANA-D05).
 - Legacy progress counted skipped and non-room items as complete. This is not adopted target policy; a skipped activity cannot imply learning completion or certificate eligibility.
 - The supplied target schema has no Roadmap/PathProgress/RoomProgress records. Do not treat the legacy model as the target design.
 
 ### 15.5 Leaderboard vs platform rating
 
 - The target Student Leaderboard maps to ContestScoreRank and is a Contest standings surface.
-- M11 owns Contest ranking, provisional/final release and tie rules; CON-D18/D19 remain open. ANA-D12 must align with M11 and not redefine rank semantics.
+- M11 owns Contest ranking, provisional/final release and tie rules (CON-D18/D19 and OWN-2.10, adopted). ANA-D12 aligns with M11 and does not redefine rank semantics.
 - Platform-wide rating is a separate product concept. No target field/entity or rating algorithm is approved. Legacy initial rating 1200, K-factor 32, floor 100 and Redis global leaderboard are not adopted.
 - If a separate rating is later approved, M16 owns its metric policy, M11 supplies eligible finalized outcomes and M18 governs idempotent recalculation.
 
 ### 15.6 Privacy and operational controls
 
 - Student-level analytics needs explicit role/action/ownership permission; a page mapping does not grant unrestricted learner drill-down.
-- Minimum cohort threshold/re-identification protection is ANA-D16; do not invent a numerical value.
-- Export is ANA-D17 and must align with RBAC, audit and data minimization; no CSV/XLSX permission is inferred.
-- Retention/deletion remains ANA-D18 and owner-module policy; analytics has no independent retention authority.
+- ANA-D16: cohort comparisons are suppressed below 10 Students; Student detail is self-only.
+- ANA-D17: no CSV/XLSX export in v1.
+- Retention/deletion follows ANA-D18 and owner-module policy, with OWN-11.2 retention defaults and OWN-11.1 lawful erasure/anonymisation; analytics has no independent retention authority.
 - Metric versioning must preserve historical comparability (ANA-D20). Freshness, lag, completeness and failure must be observable (ANA-D19/D21).
-- The event/outbox design in the cross-module review remains a proposal. ANA-D07/D15/D22 do not select a queue, OLAP service, cache, refresh interval or event envelope.
+- The transactional outbox is adopted (Baseline platform rules). ANA-D07/D15/D22: synchronous step writes, idempotent outbox recompute, PostgreSQL aggregates/materialized summaries (no OLAP), 5-minute freshness target, shared versioned envelope.
 
 ### 15.7 Decision boundary
 
-Owner contracts narrow ANA-D03 (no Faculty role in current RBAC), ANA-D05 (M12 owns certificate eligibility), ANA-D09/10 (consume M7/M11 results), ANA-D12 (ContestScoreRank standings, not automatic ELO), ANA-D13/14 (separate rating still a product choice), ANA-D22 (shared event contract still open) and ANA-D23 (roadmap/source schema gap). ANA-D01/02/04/06/08/11/15–21 also require product, privacy or architecture decisions.
+ANA-D01–D23 are adopted (§12). Remaining open items: the analytics definitions catalogue (OWN-11.5; candidate definitions are **not adopted until Product Owner approval**), Roadmap field-level schema, and legal review before real students (OWN-11.1).
 
-**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until metrics, source-model gaps, permissions, privacy, rating, event and aggregation decisions are approved.
+**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until the OWN-11.5 catalogue is approved and schema, implementation and QA evidence exist.

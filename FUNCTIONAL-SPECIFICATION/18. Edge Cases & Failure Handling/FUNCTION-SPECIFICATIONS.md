@@ -1,10 +1,29 @@
 # Module 18 — Edge Cases & Failure Handling: Function-Level Specifications
 
-**Document ID:** EDGE-FAILURE-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Source-first draft; shared resilience decisions open  
+**Document ID:** EDGE-FAILURE-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Source-first draft; ERR-D01–D32 adopted (2026-11-11) and amended by OWN-1.9/3.4/8.2/8.3/11.6/12.15 (2026-11-16)  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
 > Historical behavior is separately labelled from target requirements. The archived backend/frontend snapshots were rechecked at the commits named in the Module 18 README. Modules 1, 3, 6, 7 and 9 have adopted target rules that take precedence over legacy behavior. All other unapproved policy remains decision-bound.
+
+## Adopted decisions applied (2026-11-16)
+
+The [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over the function blocks below (OWN-1.12); see the Module 18 README §9 for the full ERR decision log.
+
+| Function | Adopted rule |
+|---|---|
+| ERR-F001 | ERR-D01–D03: safe envelope `code`/`message`/`requestId`/allowlisted `details`; HTTP 400/401/403/404/409/413/422/429/502/503/504 mapping; no stack, SQL, provider payload or secrets |
+| ERR-F002 | ERR-D04 UUID X-Request-Id propagated through HTTP/outbox/worker/Judge0; ERR-D17 /health/live and /health/ready |
+| ERR-F003 | ERR-D05–D07/D25: Idempotency-Key 16–128 printable ASCII, atomic PostgreSQL reservation, 24 h replay, changed payload 409; submissions SUBMIT-D10 and OWN-3.7 |
+| ERR-F004 | ERR-D10/D11; PostgreSQL-backed atomic counters, no Redis in the demo phase (OWN-1.9); defaults (OWN-11.6): authenticated user 300/min; unauthenticated IP 60/min; public certificate verification 20/min per IP; Group join 10/hour per Student; new tickets 10/day per user; server-side, atomic, configurable without code changes; HTTP 429 with Retry-After; stricter limits for authentication, invitation and other sensitive endpoints |
+| ERR-F005 | OWN-3.4/OWN-12.15: bounded execution concurrency; round-robin across Colleges when claiming submissions; FIFO within a College; skip Colleges with nothing pending; no weights in the pilot; ERR-D28 30-second renewable lease; missing College quarantined |
+| ERR-F006 | ERR-D13 retry max 8, exponential + jitter, max 15 minutes; ERR-D14 DLQ 90 days; ERR-D29 FOR UPDATE SKIP LOCKED + lease, ack after consumer commit; ERR-D30 audited replay |
+| ERR-F007 | Redis deferred (OWN-1.9); ERR-D08/D09 apply only once Redis is added, as cache/coordination only |
+| ERR-F008 | ERR-D16 pool budget; ERR-D31 migration/startup failure blocks readiness |
+| ERR-F009 | ERR-D15; OWN-8.2 120 s per test case from processing start in Judge0 plus a 15-minute hard cap from dispatch (queue wait never counts); OWN-8.3 one automatic recovery run once Judge0 is healthy, then resubmission without consuming an attempt; operational failures never Wrong Answer/Runtime Error/TLE |
+| ERR-F010 | ERR-D18/D32 single-flight refresh, all waiters settle, Idempotency-Key preserved |
+| ERR-F011 | OWN-3.1 selective fail-closed for audit; notification delivery independent of source commit |
+| ERR-F012 | ERR-D21 delivered outbox archived after 30 days; DLQ 90 days unless held |
 
 ## Shared resilience principles
 
@@ -14,7 +33,7 @@
 - Retries must retain the same operation identity and payload fingerprint; a new request UUID is not automatically the same logical operation.
 - Use at-least-once delivery only with durable consumer idempotency; do not promise exactly-once effects from a queue or outbox alone.
 - Keep source-domain commit, event publication, recipient notification, audit, and external channel delivery as distinct outcomes.
-- Apply fail-open/fail-closed by operation class and dependency state. Redis disabled is not the same as an active connection that has failed.
+- Apply failure behavior by operation class and dependency state. Redis is not deployed in the demo phase (OWN-1.9); safety controls are PostgreSQL-backed.
 - Redact secrets and protected payloads from API errors, logs, events, metrics and replay tools.
 - Target retry counts, deadlines, rate quotas, leases and retention are owner decisions, not copied legacy constants.
 
@@ -22,16 +41,16 @@
 
 | Mechanism | Archived source verification | Target source/owner contract |
 |---|---|---|
-| API error filter | GlobalErrorFilter explicitly maps Prisma P2002/P2025 only; error envelope includes requestId | ERR-D01–D04 open; owner modules may define specific 403/404 behavior |
+| API error filter | GlobalErrorFilter explicitly maps Prisma P2002/P2025 only; error envelope includes requestId | ERR-D01–D04 adopted; owner modules may define specific 403/404 behavior |
 | Mutation idempotency | Optional key, GET then SET, userId/anonymous key, 30s processing and 24h response-body TTL | Module 6 SUBMIT-D10 is normative for submissions: 16–128 printable ASCII, Student/context scope, same-payload replay 24h, changed payload 409 |
-| API rate limit | Fixed 60s window and legacy plan-code quotas; null quota fallback bug | Module 1 login abuse limits and Module 6 SUBMIT-D22 submission limits are distinct; global API/plan quota remains open |
-| Worker fairness | Fixed 3 counter with 60s TTL and throw/decrement edge | Module 6 SUB-D22 adopts weighted fair scheduling for submission work; no general 3-job target cap |
+| API rate limit | Fixed 60s window and legacy plan-code quotas; null quota fallback bug | Module 1 login abuse limits and Module 6 SUBMIT-D22 submission limits are distinct; general defaults OWN-11.6, quota source M3 entitlement (ERR-D11) |
+| Worker fairness | Fixed 3 counter with 60s TTL and throw/decrement edge | Module 6 SUBMIT-D22; pilot fairness is round-robin per College with bounded concurrency (OWN-3.4/12.15); no general 3-job target cap |
 | Outbox | ADR says enqueue jobs; inspected dispatcher invokes ConsumerRegistry handlers directly | Modules 6/7/9/13/17 define durable event and idempotency requirements; Module 18 owns shared dispatch/recovery contract |
 | DLQ | Transfer cron, swallowed failures, non-transactional replay and 30-day delete job | Module 15 audit and Module 18 ERR-D14/D21 govern approved recovery/retention; no legacy timing is target default |
-| Redis | RedisService reconnect strategy returns null; BullMQ has separate retry settings | ERR-D08/D09/D26 open; policy must be feature-specific |
-| Database | Eleven Prisma clients, configured connection_limit=2 and pool_timeout=30; init errors are warned/swallowed | ERR-D16/D17/D31 open; connection budget and startup/readiness policy require approval |
+| Redis | RedisService reconnect strategy returns null; BullMQ has separate retry settings | Redis deferred (OWN-1.9); ERR-D08/D09/D26 apply only once Redis is added |
+| Database | Eleven Prisma clients, configured connection_limit=2 and pool_timeout=30; init errors are warned/swallowed | ERR-D16/D17/D31 adopted |
 | External providers | Judge0 fetches have no explicit request timeout; Razorpay verifier accepts missing secret | Modules 3/6/7 supersede legacy: signed webhook fail-closed; submission deadline/retries/polling per SUBMIT-D11/D12 and EVAL-D19 |
-| Frontend | New POST key on every request; failed refresh leaves subscribers unresolved; boundary displays thrown message | ERR-D18/D32 open; preserve logical key, settle waiters and keep UI-safe error presentation |
+| Frontend | New POST key on every request; failed refresh leaves subscribers unresolved; boundary displays thrown message | ERR-D18/D32 adopted; preserve logical key, settle waiters and keep UI-safe error presentation |
 
 ## ERR-F001 — Normalize errors into API response envelope
 
@@ -74,7 +93,7 @@
 **Evidence:** LEGACY-SOURCE-VERIFIED IdempotencyInterceptor handles POST/PUT/PATCH only when a key exists and passes a regex/length check. Missing or invalid keys bypass it. Cache key is userId or the literal anonymous plus key. It performs GET then SET, uses processing TTL 30 seconds and completed-response-body TTL 24 hours, and rejects an existing processing entry with 409. Only response body is cached; status/headers are not stored.  
 **Actors:** API client, idempotency layer and owning handler.
 
-**Target baseline:** Module 6 SUB-D10 requires 16–128 printable ASCII characters, Student/context scope, same-payload replay for 24 hours and 409 for a changed payload. SUB-D28 requires replay not to consume another attempt. Module 3 SUB-D34 requires unique logical-payment keys and gateway event IDs.
+**Target baseline:** Module 6 SUBMIT-D10 (with OWN-3.7) requires 16–128 printable ASCII characters, Student/context scope, same-payload replay for 24 hours and 409 for a changed payload. SUBMIT-D28 requires replay not to consume another attempt. Module 3 SUB-D34 requires unique logical-payment keys and gateway event IDs.
 
 **Flow:** owner identifies the logical operation and scope → validate key/fingerprint → atomically reserve key → if completed and same fingerprint, replay approved response; if processing, return approved in-flight outcome → execute operation → persist business mutation and replay record under approved durability strategy → return result → expire only after owner-approved retention.
 
@@ -98,15 +117,16 @@
 
 **Target owner boundaries:**
 - Module 1 owns login abuse protection: five consecutive failed attempts per account triggers a 15-minute lockout; ten attempts per IP per 15 minutes.
-- Module 6 SUB-D22 owns code submission limits: 10 accepted submissions/minute and two in-flight per Student defaults, configurable tenant quotas and weighted fair scheduling.
+- Module 6 SUBMIT-D22 owns code submission limits: 10 accepted submissions/minute and two in-flight per Student defaults and configurable tenant quotas; pilot fairness is round-robin per College (OWN-3.4).
+- OWN-11.6 sets the general defaults: authenticated user 300/min; unauthenticated IP 60/min; public certificate verification 20/min per IP; Group join 10/hour per Student; new tickets 10/day per user; server-side, atomic, configurable without code changes; HTTP 429 with Retry-After; stricter limits for authentication, invitation and other sensitive endpoints. Storage is PostgreSQL-backed and atomic (OWN-1.9).
 - Module 3 does not adopt the legacy named plan-code request quotas as target pricing/feature policy.
 
 **Flow:** derive principal/tenant from trusted auth context → load relevant owner quota → perform atomic quota admission → permit or return a defined rate-limit response with accurate retry metadata → emit aggregate metrics without sensitive request bodies.
 
-**Rules and gaps:** Global API limits, route classes, burst behavior, quota source, plan transition/cache invalidation and disabled Redis behavior remain open. Do not combine login abuse protection, submission limits, tenant capacity and generic API traffic into one counter.  
+**Rules and gaps:** Global defaults are OWN-11.6; quota source is the M3 entitlement snapshot (ERR-D11). Exact burst handling and route-class mapping are engineering design choices within these defaults. Do not combine login abuse protection, submission limits, tenant capacity and generic API traffic into one counter.  
 **Failure/alternate:** unknown plan, absent subscription, DB lookup fails, quota changes mid-window, Redis disabled/down, concurrent increment, boundary burst, retry metadata stale.  
 **Acceptance:** only approved operation classes are limited; quota is derived from the correct owner source; concurrency cannot bypass the limit; no legacy null-to-starter bug; 429 response tells client when to retry under the approved contract.  
-**QA:** ERR-QA-024–032 and ERR-QA-105–109. **Decisions:** ERR-D08/D10/D11/D26/D27; AUTH login protection; SUBMIT-D22.
+**QA:** ERR-QA-024–032, ERR-QA-105–109, ERR-QA-133 and ERR-QA-134. **Decisions:** ERR-D10/D11/D27; OWN-1.9/11.6; AUTH login protection; SUBMIT-D22.
 
 ## ERR-F005 — Apply tenant fairness to background jobs
 
@@ -117,14 +137,14 @@
 
 **Rules and gaps:**
 - Max three is legacy behavior, not a target global cap.
-- Module 6 SUB-D22 adopts weighted fair scheduling for code submissions; it does not authorize copying the legacy counter.
+- OWN-3.4/OWN-12.15 set pilot fairness: bounded execution concurrency, round-robin across Colleges, FIFO within a College, no weights (extensible to weighted fair queuing later); it does not authorize copying the legacy counter.
 - A fixed TTL is not a renewable active-work lease for long-running jobs.
 - Throwing an over-cap job does not guarantee deferral unless BullMQ retry/attempt settings explicitly provide it.
 - Missing tenant context and Redis errors require a target policy, not silent unlimited execution.
 
 **Failure/alternate:** worker crash, over-cap admission, repeated redelivery, job exceeds lease TTL, missing/forged tenant, Redis unavailable, slot release fails.  
 **Acceptance:** tenant fairness prevents starvation without losing jobs; concurrency accounting is recoverable; retry/defer does not leak slots or create an infinite poison loop; workload ownership is validated.  
-**QA:** ERR-QA-033–038 and ERR-QA-110–112. **Decisions:** ERR-D12/D19/D26/D28; SUB-D22.
+**QA:** ERR-QA-033–038, ERR-QA-110–112 and ERR-QA-135. **Decisions:** ERR-D12/D19/D26/D28; SUBMIT-D22; OWN-3.4/12.15.
 
 ## ERR-F006 — Dispatch outbox events and recover failures/DLQ
 
@@ -155,7 +175,7 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 
 **Flow:** classify state as disabled, connecting, ready, degraded or unavailable → list dependent feature controls → apply that feature's approved fail-open/fail-closed behavior → emit dependency metrics/alert → reconnect with bounded policy → reconcile cache/lease/dedup state → restore normal operation only after health checks pass.
 
-**Rules and gaps:** Cache miss is not equivalent to dependency outage. A missing client must not silently disable a safety-critical control. Runtime outage behavior varies by caller and must be explicit. Redis reconnect/backoff and QueueModule retry policy are separate decisions.  
+**Rules and gaps:** Target: Redis is deferred for the demo phase (OWN-1.9); no safety-critical control depends on it. If Redis is added later it is cache/coordination only: cache miss is not a dependency outage, reconnect uses ERR-D09 (exponential + jitter 1–30 s), and a Redis outage bypasses only the cache (ERR-D26). BullMQ is not used (OWN-1.4).  
 **Failure/alternate:** startup with no REDIS_URL, transient disconnect, Redis restart, flapping, command timeout, stale idempotency/lock key, Redis restored with expired transient data.  
 **Acceptance:** reconnection and degraded state are observable; critical operations follow explicit policy; disabled and unavailable states are distinguished; recovery does not permit duplicate mutations or stale lock ownership.  
 **QA:** ERR-QA-050–057 and ERR-QA-121–122. **Decisions:** ERR-D08/D09/D17/D19/D26.
@@ -180,7 +200,7 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 **Target owner rules:**
 - Module 3 SUB-D30 requires signed webhook verification with configured secret and fails closed if the secret is missing/invalid.
 - Module 3 SUB-D31 requires failed/time-out payment attempts to remain traceable and retriable idempotently; SUB-D34 requires unique payment/event idempotency and auditable reconciliation.
-- Modules 6/7 SUBMIT-D11/D12 and EVAL-D19 govern up to three pre-handoff retries, 120-second default deadline, jittered polling and post-token poll/reconcile behavior.
+- Modules 6/7 SUBMIT-D11/D12 and EVAL-D19 govern up to three pre-handoff retries, jittered polling and post-token poll/reconcile behavior. OWN-8.2: 120 seconds per test case counted from processing start in Judge0, plus a 15-minute hard cap from dispatch; queue waiting never counts as a Student time-limit failure. OWN-8.3: operational failures get one automatic recovery run once Judge0 is healthy; if that also fails, the Student may resubmit without consuming an attempt; manual rejudge is rejected while the run or its recovery is active.
 - A provider timeout after an external side effect may mean unknown outcome; query/reconcile before retrying.
 
 **Flow:** call with bounded deadline → classify timeout, network, rate-limit, provider validation, auth/secret and permanent rejection → retry only if owner contract permits and operation identity is stable → after approved threshold apply queue fallback/circuit behavior → probe recovery → reconcile source state before resuming.
@@ -188,7 +208,7 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 **Rules and gaps:** No old 60-second Judge0 polling value or proposed 50%/30-second circuit setting overrides Modules 6/7. No circuit-breaker adoption is implied. Payment operations must use provider/logical idempotency and signed webhook confirmation; email success/failure is a channel outcome, not a source-domain rollback.  
 **Failure/alternate:** provider unavailable, rate limited, malformed response, secret absent, signature invalid, timeout with uncertain completion, duplicate callback, retry exhaustion, half-open probe failure.  
 **Acceptance:** every external call is bounded; retries obey owner semantics; unsafe duplicate charges/submissions are prevented; infrastructure failures remain distinct from business verdicts; provider recovery is observable and reconciled.  
-**QA:** ERR-QA-066–074 and ERR-QA-125–127. **Decisions:** ERR-D13/D15/D19/D20/D32; SUB-D30/D31/D34; SUB-D11/D12; EVAL-D14/D19.
+**QA:** ERR-QA-066–074, ERR-QA-125–127, ERR-QA-136 and ERR-QA-137. **Decisions:** ERR-D13/D15/D19/D20/D32; SUB-D30/D31/D34 (Module 3); SUBMIT-D11/D12; EVAL-D14/D19; OWN-8.2/8.3.
 
 ## ERR-F010 — Frontend API error, refresh and retry handling
 
@@ -220,9 +240,9 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 - Module 3 payment/webhook, refund, invoice, subscription and seat operations must use idempotency and reconciliation; do not infer payment success from redirect.
 - Module 6/7 infrastructure failures remain recoverable operational states, not Wrong Answer or PARTIAL verdict.
 - Module 9 attempt/result state waits for terminal evaluation; infrastructure failure is not converted into zero.
-- Module 13 channel delivery is distinct from source-domain commit; exact channel status/retry schema remains open.
-- Module 14 ticket retries/concurrency remain TICKET-D23.
-- Module 15 required audit failure must be observable; operation-class fail-open/fail-closed remains open.
+- Module 13 channel delivery is distinct from source-domain commit; NotificationDelivery PENDING/SENT/RETRYING/FAILED (NOTIF-D13/D28).
+- Module 14 ticket retries/concurrency follow TICKET-D23.
+- Module 15 audit failure follows OWN-3.1 selective fail-closed and is always observable.
 - Module 17 requires idempotent consumers for repeated outbox delivery.
 
 **Acceptance:** every exceptional flow has an owner, authoritative state, retry/compensation boundary, safe client result and QA trace. No shared helper silently changes domain meaning.  
@@ -242,4 +262,4 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 
 ## Function coverage
 
-ERR-F001–ERR-F012 drafted. All 32 shared policy decisions remain open. The 96 original QA cases are retained; 36 additional cases ERR-QA-097–132 add source-regression and owner-module integration coverage.
+ERR-F001–ERR-F012 drafted. All 32 shared policy decisions are adopted (Baseline 2026-11-11) with the 2026-11-16 amendments. The 96 original QA cases are retained; ERR-QA-097–132 add source-regression and owner-module integration coverage; ERR-QA-133–137 (2026-11-16) cover OWN-1.9/3.4/8.2/8.3/11.6/12.15.

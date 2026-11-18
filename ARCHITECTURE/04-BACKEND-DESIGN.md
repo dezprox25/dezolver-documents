@@ -1,6 +1,6 @@
 # 04 — Backend Design
 
-**Status:** Proposed target structure. Current application documentation describes Express 4 + TypeScript.
+**Status:** Proposed target structure. Framework decided: NestJS + TypeScript (OWN-1.2, [Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md)). The legacy application's Express 4 stack is not reused (OWN-1.1).
 
 ## 1. Purpose
 
@@ -34,21 +34,25 @@ flowchart TB
 3. Authorization checks action permission, college/department/section/group scope and resource ownership.
 4. M6 validates target problem, availability, version and attempt rules.
 5. M6 persists submission/run state under its approved transaction contract.
-6. Processing is dispatched to a worker through the approved durable mechanism.
+6. In the same transaction, M6 writes the PostgreSQL queue row (OWN-1.4); the submission worker later claims it.
 7. API returns an operation/submission reference and pending state.
 8. Worker reloads the canonical record and continues via M6/M7 owner interfaces.
 9. Owner modules persist evaluation and activity results.
-10. Client reads authoritative state; realtime may be used as a notification hint.
+10. Client polls the REST API for authoritative state; there is no realtime push in v1 (OWN-1.8).
 
 ## 4. Framework decision
 
-| Option | Assessment |
-|---|---|
-| Keep Express + TypeScript | Lowest disruption to current app. Modularity can be built with explicit composition, interfaces and tests. |
-| Migrate to NestJS | Strong built-in module/provider/guard conventions; useful if rebuilding substantial backend areas and team prefers its conventions. |
-| Change ORM | Not required for modularity. Current application docs describe TypeORM; changing to Prisma requires separate migration and value assessment. |
+**Decided (16 November 2026):**
 
-**Recommendation:** Do not combine Express-to-NestJS, TypeORM-to-Prisma, schema redesign and service decomposition in one release. First enforce module boundaries. Evaluate framework/ORM choices separately using a proof of concept, migration effort and team skills.
+| Concern | Decision |
+|---|---|
+| Build approach | New build from these documents; the legacy app is not evolved (OWN-1.1) |
+| Framework | NestJS + TypeScript (OWN-1.2) |
+| Data access | Hand-written SQL migration files are the source of truth; Kysely typed query layer; not TypeORM, not Prisma (OWN-1.3, OWN-12.1) |
+| Frontend | React + Vite + TypeScript SPA, Tailwind CSS + shadcn/ui, static hosting (OWN-1.11) |
+| Package manager / standards | npm and a documented Node.js LTS; engineering standards drafted by the agent for approval (OWN-5.3) |
+
+Because this is a new build, there is no framework or ORM migration. Module boundaries are still enforced from the first commit; do not combine schema redesign and service decomposition in one release.
 
 ## 5. Suggested backend layout
 
@@ -97,8 +101,7 @@ Workers can have separate entry points while sharing module contracts:
 apps/
   api/
   worker-submissions/
-  worker-notifications/
-  worker-platform/
+  worker-platform/        # also delivers notifications (OWN-1.7)
 packages/
   contracts/
   observability/
@@ -119,7 +122,9 @@ packages/
 ## 7. API design baseline
 
 - Use OpenAPI for HTTP contract documentation.
-- Keep DTOs separate from ORM entities.
+- Keep DTOs separate from persistence (query-layer) types.
+- Use REST polling for long-running results; no WebSocket in v1 (OWN-1.8).
+- Paginate lists: default 20, choices 20/50/100, maximum 100 (OWN-7.14).
 - Validate all request and provider callback payloads at runtime.
 - Use stable error codes and a consistent response envelope.
 - Use pagination and explicit maximum limits.

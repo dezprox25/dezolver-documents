@@ -1,6 +1,7 @@
 # DEZOLVER — Product Decision Baseline (11 November 2026)
 
 **Status:** Product Owner v1 selections recorded in response to the 11 November review request.  
+**Extended / superseded:** this baseline is extended and, where stated, superseded by [PRODUCT-DECISION-BASELINE-2026-11-16.md](PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN decisions). Where the two disagree, the 2026-11-16 addendum wins (OWN-1.12).  
 **Coverage:** All **218 previously open/deferred decision IDs** in Modules 10–18, plus the newly identified **AUD-D21 outcome-field resolution** (219 decision rows addressed in this record).  
 **Boundary:** These are selected product defaults, not evidence of implementation. Source extracts in `docs/source-text/` remain evidence and are not rewritten. Physical schema, migrations, runtime controls, legal/security review and QA execution remain gated.
 

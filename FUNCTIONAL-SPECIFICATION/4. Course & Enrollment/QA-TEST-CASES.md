@@ -2,7 +2,7 @@
 
 **Document ID:** DEZ-COURSE-QA-004  
 **Version:** 1.0 — Adopted target baseline QA companion
-**Status:** 180 target cases; implementation execution not yet performed
+**Status:** 181 target cases (COURSE-QA-181 added 2026-11-16 for OWN-8.9); implementation execution not yet performed
 **Specification:** [Course & Enrollment](./README.md)
 
 ## Execution conventions
@@ -22,7 +22,7 @@
 | COURSE-QA-004 | Manager requests unrelated Section Course | Manager-A1-1; Course linked B1-1 | Request list/detail | No foreign Section Course data returned | F001; RBAC |
 | COURSE-QA-005 | Student views own enrolled Course | Student-A1-1 enrolled in C-A | Open My Courses | C-A shown under approved enrollment rule | F001/F013 |
 | COURSE-QA-006 | Student requests another Student enrollment | Student-A1-1; enrollment belongs to Student-B | Direct API/URL | Denied; no private enrollment data | F001/F015; RBAC |
-| COURSE-QA-007 | Finance Team views Course | Finance-A; RBAC View exists | Open Course route/API | Backend view permission honored; route behavior requires product decision | F001; COURSE-D04 |
+| COURSE-QA-007 | Finance Team views Course | Finance-A; RBAC View exists | Open Course route/API | Metadata-only View within assigned College; no enrollment/progress data; no dedicated Finance Course page is required | F001; COURSE-D04 |
 | COURSE-QA-008 | SUPER_ADMIN views global Course | SUPER_ADMIN; C-A/C-B | Search Courses | Global Course data visible per RBAC | F001 |
 | COURSE-QA-009 | Client attempts to widen College filter | HOD-A | Query with collegeId=B | Server scope remains College A; no College B records | F001; RBAC |
 | COURSE-QA-010 | Invalid list query parameter | Course list API | Submit unsupported sort/filter | Rejected or handled per approved API contract; no scope bypass | F001/F022; adopted API contract |
@@ -41,17 +41,17 @@
 | COURSE-QA-023 | Manager updates Course metadata | Manager assigned Section | Update Course | Allowed only within approved permission/scope policy | F003; COURSE-D03/COURSE-D30 |
 | COURSE-QA-024 | Update protected College/Department/creator field | HOD update payload | Attempt reparent/creator change | Rejected unless transfer feature explicitly approved | F003; COURSE-D32 |
 | COURSE-QA-025 | Update code to duplicate | Duplicate code exists in relevant scope | Save duplicate | Outcome follows approved uniqueness/case policy | F003; COURSE-D06 |
-| COURSE-QA-026 | Concurrent Course edits | Two authorized users edit same Course | Save conflicting edits | Approved conflict/version policy; no silent corruption | F003; COURSE-D40 |
+| COURSE-QA-026 | Concurrent Course edits | Two authorized users edit same Course | Save conflicting edits | Optimistic concurrency: one save succeeds, the stale save gets a conflict; no silent corruption | F003; COURSE-D40 |
 | COURSE-QA-027 | Edit archived Course | Course ARCHIVED | Submit metadata update | Allow/deny per approved archive-edit policy | F003/F005; COURSE-D22 |
 | COURSE-QA-028 | HOD archives Course with no history | Course exists, no linked records | Archive | Status/archive behavior follows approved rule | F004; COURSE-D23 |
 | COURSE-QA-029 | Archive Course with enrollment/history | Course has enrollment/submissions | Archive | No linked history deleted; archive policy applied | F004/F025; COURSE-D23 |
-| COURSE-QA-030 | Manager attempts Course delete | Manager role | Delete Course | Denied unless explicit permission decision grants it | F004; RBAC |
+| COURSE-QA-030 | Manager attempts Course delete | Manager role | Delete Course | Denied; no hard delete exists and Managers cannot archive/restore | F004; COURSE-D03/D23 |
 | COURSE-QA-031 | Hard delete Course with linked records | Course has CourseProblem/enrollments | Delete | No unapproved cascade/hard delete | F004/F025; COURSE-D33 |
 | COURSE-QA-032 | Restore archived Course | Archived Course | Restore action | Restore only if approved; otherwise action unavailable/denied | F004; COURSE-D23 |
 | COURSE-QA-033 | Archive already archived Course | Course ARCHIVED | Archive again | Idempotent/error behavior follows approved lifecycle | F004; COURSE-D28 |
 | COURSE-QA-034 | Publish valid Course | Publish criteria approved; Course DRAFT | Publish | Status changes per approved transition | F005; COURSE-D28 |
 | COURSE-QA-035 | Publish Course with missing required metadata | Publish checklist defined | Publish incomplete Course | Reject with validation intent; no status change | F005; COURSE-D28 |
-| COURSE-QA-036 | Student opens DRAFT Course | Student not otherwise granted staff view | Direct URL | Access follows approved DRAFT visibility; no assumption | F005/F014; COURSE-D28 |
+| COURSE-QA-036 | Student opens DRAFT Course | Student not otherwise granted staff view | Direct URL | Denied; DRAFT Courses are hidden from Students | F005/F014; COURSE-D22/D28 |
 | COURSE-QA-037 | Student opens PUBLISHED Course | Student meets eligibility | Open Course | Access matches approved enrollment/scope rule | F005/F014; COURSE-D21/COURSE-D28 |
 | COURSE-QA-038 | Student opens ARCHIVED Course | Existing enrollment | Open Course | Access/read/submission policy follows approved archive behavior | F005/F014; COURSE-D28 |
 | COURSE-QA-039 | Invalid status transition | Current/target state forbidden by approved state machine | Request transition | Rejected; state unchanged | F005; Module 17 |
@@ -80,7 +80,7 @@
 | COURSE-QA-062 | Attach Problem from foreign scope | HOD-A; Problem B | Add link | Denied unless explicit cross-scope policy allows | F010 |
 | COURSE-QA-063 | Manager attaches Problem | Manager within Section | Add Problem | Allowed only if scoped permission and policy approved | F010; RBAC |
 | COURSE-QA-064 | Attach duplicate CourseProblem | Existing link | Add same Problem | Duplicate policy enforced; no unintended duplicate | F010; COURSE-D34 |
-| COURSE-QA-065 | Attach unpublished/archived Problem | Problem status restrictive | Add link | Outcome follows Module 5 eligibility policy | F010; Module 5 |
+| COURSE-QA-065 | Attach unpublished/archived Problem | Problem status restrictive | Add link | Draft (never-published) Problem: link allowed but hidden from Students until published. Archived Problem: follows Module 5 policy | F010; COURSE-D34 (amended by OWN-8.9); Module 5 |
 | COURSE-QA-066 | CourseProblem ordering requested | Schema has no order field | Reorder items | Not supported unless approved schema/behavior exists | F010; COURSE-D34 |
 | COURSE-QA-067 | CourseProblem add audit | Module 15 event approved | Add link | Audit event records actor/course/problem/scope per policy | F010; Module 15 |
 | COURSE-QA-068 | Remove CourseProblem | Valid link | Remove | Association removed only | F011 |
@@ -104,7 +104,7 @@
 | COURSE-QA-086 | Student opens Course by guessed URL | No permission/enrollment | Direct URL | Denied/not-found; no data leak | F014 |
 | COURSE-QA-087 | Manager opens Course outside Section | Manager scope mismatch | Direct URL | Denied | F014 |
 | COURSE-QA-088 | Course access grants Lab/Assessment permission | Student has Course view only | Attempt Lab/Assessment action | Module 8/9 permission independently checked | F014; cross-module |
-| COURSE-QA-089 | Course is DRAFT | Student access request | Open Course | Outcome follows approved DRAFT policy | F014; COURSE-D28 |
+| COURSE-QA-089 | Course is DRAFT | Student access request | Open Course | Denied; DRAFT Course hidden from Students | F014; COURSE-D22/D28 |
 | COURSE-QA-090 | Course status changes during access | Request races with archive | Open/access | State consistency follows approved lifecycle policy | F014; COURSE-D40 |
 | COURSE-QA-091 | Course access denied by subscription | Subscription policy defined | Open Course | Module 3 entitlement response enforced | F014/F023 |
 | COURSE-QA-092 | HOD views enrollments in Department | Enrollment data exists | Open course enrollment panel | Only assigned Department data | F015 |
@@ -169,7 +169,7 @@
 | COURSE-QA-151 | GroupCourseProblem update via Course module | User attempts group relation mutation | Course endpoint | Module 10 write permission/contract applies; Course endpoint cannot bypass it | F024 |
 | COURSE-QA-152 | Course update with enrollment history | Existing enrollment/submissions | Change metadata | History references preserved | F025 |
 | COURSE-QA-153 | Delete Course with CourseProblem links | Linked Problems | Delete | No unapproved cascade into Problem records | F025 |
-| COURSE-QA-154 | Delete Course with Lab/Assessment links | Activities exist | Delete/archive | Retention/cascade decision enforced | F025; Modules 8/9 |
+| COURSE-QA-154 | Delete Course with Lab/Assessment links | Activities exist | Delete/archive | No hard delete; archive retains Course and all linked Lab/Assessment history; no cascade | F025; COURSE-D20/D23/D33; Modules 8/9 |
 | COURSE-QA-155 | Partial failure updating Course and relationships | Multi-record change proposed | Inject failure | Transaction/recovery behavior per approved architecture; no inconsistent partial state | F025; COURSE-D40 |
 | COURSE-QA-156 | Concurrent Course/Problem unlink and submission | Student activity in progress | Perform both | Module 6/18 consistency policy applied; historical submission remains traceable | F025 |
 | COURSE-QA-157 | Audit Course/enrollment mutation | Audit catalog approved | Create/update/archive/enroll | Module 15 receives actor, target, action, scope per policy | F025; Module 15 |
@@ -197,7 +197,8 @@
 | COURSE-QA-178 | Finance cannot inspect enrollment | Finance-A has metadata View | Request enrollment list/export | Denied; metadata View does not include academic records | COURSE-F015; COURSE-D04/COURSE-D30/COURSE-D36 |
 | COURSE-QA-179 | Foreign College scope isolation | GLOBAL Course in College A; College B data exists | Query foreign College/Section IDs | No foreign Course, Section, Student, or enrollment data returned | COURSE-F001/F006/F014; COURSE-D08/COURSE-D31 |
 | COURSE-QA-180 | Active Student membership is the only seat trigger | Record Module 3 usage before/after Course enrollment | Process CourseEnrollment automation | usedSeats unchanged; membership activation consumed seat, not CourseEnrollment | COURSE-F023; COURSE-D25 |
+| COURSE-QA-181 | Course shows latest published ProblemVersion | PUBLISHED Course C-A with Problem P (version 1) linked; Lab L pins P version 1; Student-A1-1 enrolled | HOD republishes P as version 2; Student opens P from C-A and from L | Course shows version 2; Lab still shows pinned version 1; earlier submissions keep their version references | COURSE-F012; COURSE-D19 (amended by OWN-8.9) |
 
 ## QA review note
 
-This suite contains 180 unique target cases. Product decisions are adopted; implementation execution is still pending. Do not mark a case passed until it has been executed against the implementation with evidence recorded. The suite covers access, data integrity, Option A enrollment, Module 3 seat isolation, retry, and concurrency.
+This suite contains 181 unique target cases. Product decisions are adopted; implementation execution is still pending. Do not mark a case passed until it has been executed against the implementation with evidence recorded. The suite covers access, data integrity, Option A enrollment, Module 3 seat isolation, retry, and concurrency.

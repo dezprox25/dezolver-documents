@@ -1,7 +1,8 @@
 # RBAC, Page and Data-Scope Alignment Review
 
 **Review ID:** DEZ-CMR-001 / Authorization workstream  
-**Sources:** RBAC, Page–DB Mapping v2, conceptual schema and Modules 1, 2, 4–6, 8–15.
+**Sources:** RBAC, Page–DB Mapping v2, conceptual schema, Modules 1, 2, 4–6, 8–15 and the Product Decision Baselines ([2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md), [2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md)).  
+**Updated:** 16 November 2026 — Module 10–15 decisions adopted; OWN-3.3, OWN-7.10, OWN-7.11, OWN-10.1, OWN-12.5 applied; SUBMIT-D17 reference corrected (R-C03).
 
 ## 1. Governing principle
 
@@ -18,16 +19,17 @@ Page–DB Mapping is evidence of page/entity association. It does not grant acce
 | P0 | Section Management | No clear Section Management action row in canonical RBAC | ORG-D24–D28/D42 allow SUPER_ADMIN and assigned HOD to manage; Finance aggregate counts only; Manager reads assigned context | Add explicit Section page/API permission and scope row |
 | P1 | User Management / MANAGER | Platform/page/API matrices differ in Manager create/update scope | M1 approves scoped Student create/bulk-import/edit/suspend/deactivate, but denies role/College transfer, permanent delete and restricted security actions | Rewrite User Management matrix around AUTH field/action policy; distinguish Student administration from other User records |
 | P1 | Department / FINANCE_TEAM and HOD | General RBAC View/Update lacks field-level boundary | ORG-D13/D20/D29 restrict Finance to basic Department information and HOD to name/code; Finance may provision/assign HOD in its College | Define narrow action-specific API permission; separate HOD assignment from generic Department update |
+| P0 | Manager Section assignment / FINANCE_TEAM vs HOD | Source RBAC does not say who assigns a Manager's Sections | **OWN-7.11:** FINANCE_TEAM (or SUPER_ADMIN) creates the Manager at College + Department level; **the HOD assigns Sections**. **OWN-12.5:** FINANCE_TEAM has no Section-level permission and no Student-level membership management or unrestricted Student detail | Encode Manager creation (Finance) separately from Section assignment (HOD); deny Finance all Section and Student actions |
 | P1 | Department/Section visibility / FINANCE_TEAM | College scope could be misread as full academic hierarchy access | ORG-D13/D26 limits Finance to basic Department details and aggregate Section counts, not academic detail or Section administration | Enforce field projections and aggregate counts, not unrestricted College-scoped listing |
 | P1 | Courses / FINANCE_TEAM | RBAC grants Course View; Page–DB Mapping has no Finance Courses & Labs page | COURSE-D04 approves metadata-only College-scoped view, no academic detail or mapped page requirement | Decide API-only projection; ensure detail route cannot expand fields |
 | P1 | Courses / STUDENT | RBAC has View/Enroll in some matrices | COURSE-D35 resolves to View-only; self-enrollment disabled; enrollment is assignment-driven | Remove self-enroll wording from canonical Student matrix and UI/API rules |
-| P1 | Groups / MANAGER | Platform matrix gives Manager Full CRUD; page/API matrices V/C/U; Group has no manager-scope relation | GRP-D01/D03/D16 remain open; safe Manager Group create/update/delete is not approved | Do not enable Manager Group writes until scope relation and permission decisions are adopted |
-| P1 | Contests / HOD and MANAGER | RBAC grants scoped Contest administration; Contest schema lacks Department/Section scope | CON-D01/D02 remain open | Resolve Contest scope model and actions before enabling scoped staff access |
-| P1 | Support Tickets / staff and Student | Generic staff V/C/U* and Student C/V own do not define ticket actions or internal-comment visibility | TICKET-D03–D07/D20–D23 remain open | Translate CRUD into create, own queue, reply, internal note, assign, transition, resolve and reopen actions |
-| P1 | Notifications / staff and Student | Staff CRUD and Student own view, but Notification has no sender/audience model | NOTIF-D04–D07/D19/D24–D28 remain open | Do not treat Staff Create/Update as broadcast until audience/sender workflow is modeled |
-| P1 | Audit Logs / staff and Student | RBAC grants scoped staff View and no Student Audit Logs permission; Page–DB Mapping lists AuditLog in Profile & Settings for Finance/HOD/Manager/Student, which is not itself a permission grant | AUD-D05 adopts target-resource scope bounded by active viewer membership; AUD-D12/D16 still govern exact page availability, personal activity vs audit administration and field/detail projection | Preserve Student denial; apply the adopted target-resource predicate to any permitted staff surface; do not infer Student audit permission from Page–DB Mapping |
-| P1 | Certificates / HOD and MANAGER | Page map shows staff template/certificate surfaces, but not the exact distinction | CERT-D03–D06/D23–D25 remain open | Separate template administration, issuance and Student certificate view permissions |
-| P1 | Code Submission / staff | Generic staff View could imply full details | SUB-D17 restricts HOD/Manager to summaries, SUPER_ADMIN raw audited, Finance denied | Enforce response projections; generic View must not return source, raw JudgeRun or hidden tests |
+| P1 | Groups / MANAGER | Platform matrix gives Manager Full CRUD; page/API matrices V/C/U; Group has no manager-scope relation | GRP-D01/D03/D16 adopted: Manager acts only in explicitly assigned Section/Group; Manager Group creation requires an active GroupManager/Section assignment and is limited to that Section; HOD assigns Group Managers within the Department (OWN-10.13); deletion is archive (GRP-D02) | Encode the GroupManager/Section relation and these actions in the central matrix |
+| P1 | Contests / HOD and MANAGER | RBAC grants scoped Contest administration; Contest schema lacks Department/Section scope | CON-D01/D02/D03 adopted: Contest targets College, Department or explicit Sections; Manager may draft/create/update in assigned Section only (no publish/cancel/archive); HOD manages within Department; Finance has no Contest access. HOD "Manage ranking" means only finalising results 24 hours after close when runs are unresolved, never editing scores; SUPER_ADMIN keeps authorised corrections (OWN-10.1) | Encode audience relations and named actions |
+| P1 | Support Tickets / staff and Student | Generic staff V/C/U* and Student C/V own do not define ticket actions or internal-comment visibility | TICKET-D03–D07/D20–D23 adopted: requester own tickets; SUPER_ADMIN global; Finance billing tickets in College; HOD Department; Manager Section and cannot assign; PUBLIC/INTERNAL comments; escalation flag (OWN-10.12) | Translate into create, own queue, reply, internal note, assign, transition, resolve, escalate and reopen actions |
+| P1 | Notifications / staff and Student | Staff CRUD and Student own view, but Notification has no sender/audience model | NOTIF-D04–D07/D19/D24–D28 adopted; OWN-10.10 scoped in-app announcements: HOD to individuals, Groups, Sections or the Department; Manager to individuals, assigned Sections and permitted Groups; sender/audience stored; no unrestricted broadcast (NOTIF-D20) | Model Announcement sender/audience and enforce scope |
+| P1 | Audit Logs / staff and Student | RBAC grants scoped staff View and no Student Audit Logs permission; Page–DB Mapping lists AuditLog in Profile & Settings for Finance/HOD/Manager/Student, which is not itself a permission grant | AUD-D05 adopts target-resource scope bounded by active viewer membership; AUD-D12/D14/D16 (adopted) govern filters, dashboard activity and field/detail projection | Preserve Student denial; apply the adopted target-resource predicate to any permitted staff surface; do not infer Student audit permission from Page–DB Mapping |
+| P1 | Certificates / HOD and MANAGER | Page map shows staff template/certificate surfaces, but not the exact distinction | CERT-D03–D06/D24/D25 adopted; **OWN-3.3 supersedes CERT-D23's creator wording**: templates are Department-scoped, an HOD manages all templates of the assigned Department and a new HOD inherits them (resolves R-C06) | Separate template administration, issuance and Student certificate view permissions; no creator-based authority |
+| P1 | Code Submission / staff | Generic staff View could imply full details | SUBMIT-D17 (Module 6) restricts HOD/Manager to summaries, SUPER_ADMIN raw audited, Finance denied | Enforce response projections; generic View must not return source, raw JudgeRun or hidden tests |
 | P1 | Labs / FINANCE_TEAM | RBAC grants Finance Lab View | LAB-D36 approves metadata-only view; excludes submissions, Student identity/performance, scores, feedback, source and Group member details | Align API fields and prevent detail endpoint bypass |
 | P1 | Assessments / MANAGER | Generic V/C/U* can imply lifecycle transitions | ASMT-D01/D10/D26 limit Manager to draft authoring/update; no publish/archive/delete | Separate draft CRUD from lifecycle operation permissions |
 | P1 | Problems / MANAGER | Generic V/C/U* does not encode Section-only scope | PROB-D01/D02/D19 limit Manager to Section-only authoring; no publish/archive/restore/delete | Enforce scope and transition permissions explicitly |
@@ -57,7 +59,7 @@ AUD-D05 resolves audit-event visibility as target-resource scope: a scoped staff
 
 ## 6. Canonicalization gate
 
-The RBAC source is not yet fully canonicalized. Update the central platform/page/API matrices to match the adopted owner rules, add missing Section actions, and explicitly resolve the still-open Group, Contest, Ticket, Notification, Certificate and Audit decisions before deriving implementation policies.
+The RBAC source is not yet fully canonicalized. The Group, Contest, Ticket, Notification, Certificate and Audit decisions are now adopted (Baseline 2026-11-11 and addendum 2026-11-16); update the central platform/page/API matrices to match them and add missing Section actions before deriving implementation policies.
 
 
 ## 7. Canonical authorization contract
@@ -91,9 +93,9 @@ For every protected request, the application must resolve:
 | Role | Scope authority | Adopted guardrails that must be reflected in the canonical matrix |
 |---|---|---|
 | `SUPER_ADMIN` | Platform-wide | Global platform administration. Organization status changes and controlled parent migrations remain subject to the owning module's lifecycle and audit rules. |
-| `FINANCE_TEAM` | Assigned College membership | Finance/subscription relationship and HOD/Manager provisioning within College scope. Does not directly create Students under AUTH-D21/AUTH-D25. In Module 2, sees basic Department details and aggregate Section counts only; no Section academic detail or Section administration. May assign HOD within its College, but cannot change Department parent or seat fields. |
-| `HOD` | Assigned College + Department membership | Sees limited parent-College identity context only; no College administration, College API access, or financial fields. May update the assigned Department name/code only. May administer Sections under the assigned Department as permitted by ORG-D24–D28/D42. |
-| `MANAGER` | Explicitly assigned Section membership(s), plus only permitted Group context | Student administration is scoped and limited by AUTH-D12. Manager cannot change Student email, password/reset, role, College transfer, or restricted reassignment actions. Module 2 organization-structure visibility is read-only and limited to assigned Section(s) and permitted Group context; no Section administration. |
+| `FINANCE_TEAM` | Assigned College membership | Finance/subscription relationship; creates HOD and Manager accounts and assigns HODs to Departments (OWN-2.4); creates Managers at College + Department level but gets no Section-level permission (OWN-7.11). **No Student-level membership management and no unrestricted Student detail**; may see permitted College-level seat allocation and utilisation (OWN-12.5). Does not directly create Students under AUTH-D21/AUTH-D25. In Module 2, sees basic Department details and aggregate Section counts only; no Section academic detail or Section administration. May assign HOD within its College, but cannot change Department parent or seat fields. |
+| `HOD` | Assigned College + Department membership | Sees limited parent-College identity context only; no College administration, College API access, or financial fields. May update the assigned Department name/code only. May administer Sections under the assigned Department as permitted by ORG-D24–D28/D42. Assigns Manager Sections (OWN-7.11); reactivates SUSPENDED Student memberships and moves Students between Sections within the Department (OWN-7.10); manages all Department certificate templates (OWN-3.3); may finalise Contest results 24 hours after close when runs are unresolved, never editing scores (OWN-10.1). |
+| `MANAGER` | Explicitly assigned Section membership(s), plus only permitted Group context | Student administration is scoped and limited by AUTH-D12; cannot reactivate memberships (OWN-7.10). Manager cannot change Student email, password/reset, role, College transfer, or restricted reassignment actions. Module 2 organization-structure visibility is read-only and limited to assigned Section(s) and permitted Group context; no Section administration. |
 | `STUDENT` | Self + explicitly permitted academic data | No authority is implied by staff page mappings or by generic View/Create labels. Access depends on the academic owner module's audience, enrollment, assignment, and ownership rules. No Student Audit Logs permission is granted by the Page–DB Mapping. |
 
 **Important:** This is the adopted scope baseline, not a complete list of every resource action. Module-specific decisions remain authoritative for the detailed permission rows.
@@ -110,18 +112,13 @@ For every protected request, the application must resolve:
 | Page–DB Mapping lists AuditLog for Student | Page mapping is not authorization and RBAC gives Student no Audit Logs permission | Preserve Student denial pending any future owner decision |
 | Generic resource View/Create/Update/Delete may imply lifecycle actions | Owner decisions separate draft edits, publish/archive, assignment, payment/refund, impersonation, and other privileged transitions | Add distinct action permissions; do not infer a transition from CRUD |
 
-### 7.5 Authorization dependencies still open
+### 7.5 Authorization dependencies — status
 
-- Module 10 Group scope and Manager-to-Group membership/permissions.
-- Module 11 Contest scope, registration, participation, scoring and staff actions.
-- Module 12 Certificate template, issuance, revocation and verification permissions.
-- Module 13 Notification recipient/audience and broadcast/administrative actions.
-- Module 14 Ticket ownership, assignment, internal comments, escalation and resolution actions.
-- Module 15 exact audit page availability, viewer projections, metadata masking, temporal/multi-target scope history and access-to-audit controls.
-- Module 16 Analytics visibility, privacy and role-specific aggregation.
-- Module 17 lifecycle transition permissions and authority boundaries.
-- Module 18 operational/error/recovery actions and privileged support controls.
-- Complete route-by-route API permission coverage, shared policy naming, and automated authorization test mapping.
+The owner decisions for Modules 10–18 are adopted (GRP, CON, CERT, NOTIF, TICKET, AUD, ANA, FSM, ERR in the Baseline 2026-11-11; OWN-3.3, 7.10, 7.11, 10.1, 10.10, 10.12, 12.5 in the addendum). What remains is engineering work, not product decisions:
+
+- Encode the adopted Module 10–18 actions in the central matrix (Group/GroupManager, Contest audience and finalisation, Certificate templates/issuance, Announcements, Ticket actions, audit projections, analytics scopes).
+- Per-transition permissions from the central state-transition catalogue (OWN-11.4, not yet drafted); transitions it cannot source stay OPEN.
+- Complete route-by-route API permission coverage in the OpenAPI contract (OWN-5.2), shared policy naming, and automated authorization test mapping.
 
 ### 7.6 Authorization exit checklist
 
@@ -129,9 +126,9 @@ For every protected request, the application must resolve:
 - [ ] Reconcile every central page/API entry against owner-module decisions; identify the owner decision for each allowed action.
 - [ ] Add explicit Section actions and the limited HOD parent-College context.
 - [ ] Normalize Manager Student administration and Finance aggregate-only visibility.
-- [ ] Keep undecided Group, Contest, Certificate, Notification, Ticket, Analytics, Audit, State Machine, and Edge actions blocked until their owner decisions are adopted.
+- [ ] Encode the adopted Group, Contest, Certificate, Notification, Ticket, Analytics, Audit, State Machine and Edge actions; keep only transitions marked OPEN in the central catalogue (OWN-11.4) blocked.
 - [ ] Define and test the server-side membership resolver, parent-status checks, ownership/audience checks, and 404/403 behavior.
 - [ ] Prove membership changes revoke only affected sessions and do not broaden or silently transfer scope.
 - [ ] Run negative tests for cross-College, cross-Department, cross-Section, cross-Group, hidden-field, and direct-object-reference access.
 
-**Readiness:** Shared identity/scope and request-resolution rules are now consolidated. The canonical resource/action/page/API matrix remains an open P0 deliverable until every owner module has been reconciled and the authorization tests pass.
+**Readiness:** Shared identity/scope and request-resolution rules are consolidated and all owner decisions are adopted. The canonical resource/action/page/API matrix remains an open P0 engineering deliverable until it is written from those decisions and the authorization tests pass.

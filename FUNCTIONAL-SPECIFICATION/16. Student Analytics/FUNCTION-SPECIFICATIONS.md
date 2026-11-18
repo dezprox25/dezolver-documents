@@ -1,10 +1,28 @@
 # Module 16 — Student Analytics: Function-Level Specifications
 
-**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.2 | **Status:** Draft; policy-dependent  
+**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Draft; ANA-D01–D23 adopted (2026-11-11); KPI formulas pending the OWN-11.5 catalogue  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
 > Archived backend/frontend behaviors below were rechecked for the scoped findings and remain historical evidence, not target requirements. Target-source facts come from Business Flow v2, Page–DB Mapping v2, RBAC and the supplied schema. Unknown metrics, mappings, permissions and business rules remain decisions.
+
+## Adopted decisions applied (2026-11-16)
+
+ANA-D01–D23 were adopted in the [Product Decision Baseline 2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md). Where a function block below still says "TBD", "candidate" or "decision required" for a point listed here, the adopted rule wins (precedence OWN-1.12).
+
+| Function(s) | Adopted rule |
+|---|---|
+| ANA-F001–F005 | Target models Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (ANA-D23); states NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED, only required COMPLETED counts, SKIPPED never counts, prerequisites enforced (ANA-D04); no Certificate from Roadmap progress (ANA-D05); zero-required-step Roadmap cannot publish (ANA-D06); synchronous step writes, idempotent outbox recompute, 5-minute freshness target (ANA-D07) |
+| ANA-F006 | KPI list ANA-D08; states loading/empty/stale/unavailable/forbidden/error, no mock fallback (ANA-D21). Formulas: OWN-11.5 catalogue — candidates only, **not adopted until Product Owner approval** (see below) |
+| ANA-F007 | Finalized AssessmentAttempt/SubmissionRun only; operational failures excluded from score/pass rate (ANA-D09) |
+| ANA-F008 | Registration/participation/final standings only after M11 release; no attendance metric (ANA-D10) |
+| ANA-F009 | No public global analytics; SUPER_ADMIN platform aggregates with personal detail protected (ANA-D01/D02) |
+| ANA-F010 | Cohort = College + Department + Section (ANA-D11 as amended by OWN-7.5: academicBatch dropped); no Faculty role (ANA-D03); suppression below 10 Students (ANA-D16) |
+| ANA-F011/F012 | ContestScoreRank per Contest, visibility per M11; no global Student leaderboard (ANA-D12) |
+| ANA-F013 | No ELO/platform rating and no rating consumer in v1 (ANA-D13/D14) |
+| ANA-F014 | No CSV/XLSX export in v1 (ANA-D17); retention follows source academic records (ANA-D18) with OWN-11.2 defaults and OWN-11.1 lawful erasure |
+
+**OWN-11.5 candidate definitions — not adopted until Product Owner approval:** an agent drafts an analytics definitions catalogue (formula, source, date basis, filters, exclusions, aggregation, permissions per KPI) for review. Candidates: Active Student = logged in within the preceding 30 days; Accepted = all applicable test cases passed; default period = current academic term. Student dashboard proposal: problems solved, labs completed, upcoming assignments and assessments, recent contest participation and ranks. The catalogue has not been drafted yet.
 
 ## Shared authorization and privacy invariants
 - Personal /me access derives identity from trusted principal, never client user IDs.
@@ -20,7 +38,7 @@
 |---|---|---|
 | Personal paths / PathProgress | Archived Paths schema defines Path, PathStep and PathProgress; MePathsController exposes personal path/progress/next-step functions. | Page mapping names Career Roadmaps/My Roadmap Progress; target schema document does not define Roadmap/PathStep/PathProgress. ANA-D23. |
 | Room mutations / RoomProgress | Archived controller performs tenant/enrolled-path validation and writes room_progress through raw SQL; states include in_progress, skipped and completed. | No target room-progress entity or endpoint contract is supplied. ANA-D04/D07/D23. |
-| Path aggregation | Archived consumer processes RoomProgressUpdated and upserts PathProgress. It counts skipped and selected non-room steps as completed; zero-step paths are skipped. | Do not import these completion/denominator semantics. ANA-D04/D05/D06/D07 and FSM-D07 remain open. |
+| Path aggregation | Archived consumer processes RoomProgressUpdated and upserts PathProgress. It counts skipped and selected non-room steps as completed; zero-step paths are skipped. | Do not import these completion/denominator semantics. Target rules: ANA-D04/D05/D06/D07 and FSM-D07 (adopted). |
 | Certificate impact | Archived 100% path completion can emit PathCompleted; previous report describes skip-to-certificate risk. | Module 12 owns certificates; target Certificate source fields list courseId/contestId, not Roadmap eligibility. ANA-D05. |
 | Dashboard | Archived frontend dashboard service returns hardcoded role-aware mock KPIs/activity after artificial delays. | Dashboard is mapped for all roles, but metrics, formula, source, period and freshness are not specified. ANA-D08/D21. |
 | Assessment/event/platform analytics | Archived frontend pages derive assessment metrics from personal submissions, event counts from registrations, and platform counts from tenant/subscription APIs. | These client reducers and legacy APIs are not target metric/API requirements. ANA-D08–D11/D15/D20. |
@@ -160,4 +178,4 @@ Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a
 **QA:** ANA-QA-097–104. **Decisions:** ANA-D02, D16–D18.
 
 ## Function coverage
-ANA-F001–F014 drafted. Target analytics metrics, Roadmap/progress schema, completion/certificate semantics, contest leaderboard vs platform rating, privacy, export and retention remain blocked by ANA-D01–D23.
+ANA-F001–F014 drafted. ANA-D01–D23 are adopted (see "Adopted decisions applied"). Remaining blockers: OWN-11.5 analytics definitions catalogue (not yet drafted/approved), Roadmap field-level schema, implementation and QA execution.

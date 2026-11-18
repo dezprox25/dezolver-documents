@@ -1,6 +1,6 @@
 # 01 — Starter Reference Architecture
 
-**Status:** Recommended starter baseline for demo and first college pilot.
+**Status:** Recommended starter baseline for demo and first college pilot. Realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md): PostgreSQL-backed queue instead of SQS (OWN-1.4), two workers (OWN-1.7), no Socket.IO (OWN-1.8), ElastiCache optional/deferred (OWN-1.9), PostgreSQL 17 (OWN-1.10), self-hosted Judge0 CE on EC2 before real data (OWN-1.5).
 
 ## 1. Architecture objective
 
@@ -22,16 +22,17 @@ flowchart TB
       PLATFORM[ECS Fargate platform worker - 1 task]
     end
     subgraph DATA[Private data subnets]
-      RDS[(RDS PostgreSQL)]
-      CACHE[(ElastiCache Valkey)]
+      RDS[(RDS PostgreSQL 17 - data, outbox, job queue)]
     end
-    QUEUE[SQS Standard queues + DLQs]
+    subgraph EXEC[Private execution subnet]
+      JUDGE[Judge0 CE on EC2 - real data]
+    end
     FILES[(Private S3 file buckets)]
     SECRETS[Secrets Manager]
     LOGS[CloudWatch]
   end
-  JUDGE[Judge0 external / isolated runtime]
-  PROVIDERS[Email and notification providers]
+  JUDGEPUB[Public Judge0 CE - dummy data only, early development]
+  PROVIDERS[Amazon SES email]
 
   USER --> DNS
   DNS --> CF
@@ -40,13 +41,12 @@ flowchart TB
   USER --> ALB
   ALB --> API
   API <--> RDS
-  API <--> CACHE
-  API --> QUEUE
   API --> FILES
   API --> SECRETS
-  QUEUE --> SUB
-  QUEUE --> PLATFORM
+  RDS -->|claim with lease| SUB
+  RDS -->|claim with lease| PLATFORM
   SUB <--> JUDGE
+  SUB -.-> JUDGEPUB
   SUB --> RDS
   SUB --> FILES
   PLATFORM --> RDS
@@ -63,6 +63,8 @@ Frontend and API are separate origins:
 
 CloudFront certificate is requested in `us-east-1`; the ALB certificate is requested in `ap-south-1`.
 
+There is no ElastiCache node and no SQS queue in the starter: the job queue and rate-limit state live in PostgreSQL (OWN-1.4, OWN-1.9). ElastiCache can be added later as a cache only when traffic or performance justifies it. Clients use REST polling; there is no Socket.IO (OWN-1.8).
+
 ## 3. Starter resource schedule
 
 | Resource | Exact starter setting | Why |
@@ -74,11 +76,12 @@ CloudFront certificate is requested in `us-east-1`; the ALB certificate is reque
 | Submission worker | Fargate, Linux x86_64, 0.5 vCPU, 1 GiB, desired 1 | Isolate Judge0 job processing |
 | Platform worker | Fargate, Linux x86_64, 0.25 vCPU, 0.5 GiB, desired 1 | Notifications, file scans, scheduled and certificate jobs |
 | ALB | Internet-facing, HTTPS 443, HTTP 80 redirects to HTTPS | Stable API endpoint and TLS termination |
-| RDS PostgreSQL | PostgreSQL 15, `db.t4g.small`, Single-AZ initially | 2 vCPU / 2 GiB baseline class |
+| RDS PostgreSQL | PostgreSQL 17 (latest minor), `db.t4g.small`, Single-AZ initially (OWN-1.10) | 2 vCPU / 2 GiB baseline class |
 | RDS storage | 20 GiB General Purpose SSD gp3 | Initial durable database volume |
 | RDS storage autoscaling | Enabled, max threshold 100 GiB | Automatic storage headroom with an explicit cost guard |
-| Redis-compatible cache | ElastiCache Valkey, `cache.t4g.micro`, one node, cluster mode disabled | Small Redis-protocol cache for existing ioredis usage |
-| SQS | Standard queues separated by workload + DLQ per queue | Durable async processing and failure isolation |
+| Job queue | PostgreSQL tables in RDS; `FOR UPDATE SKIP LOCKED` claim with renewable lease; submissions claimed round-robin per College (OWN-1.4, OWN-3.4) | Durable async processing without a separate queue service |
+| Redis-compatible cache | Not provisioned initially; ElastiCache Valkey optional/later (OWN-1.9) | Rate limiting and OTP/request tracking are PostgreSQL-backed and atomic |
+| Judge0 host | EC2 instance in a private subnet running official Judge0 CE via Docker Compose; required before real data (OWN-1.5, OWN-2.8) | Fargate cannot run the privileged containers Judge0 needs; see 06 §4 |
 | S3 frontend | Private bucket, CloudFront OAC | Static web hosting without public S3 access |
 | S3 files | Private bucket, versioning and encryption | Student documents, certificates, learning files and attachments |
 | S3 execution data | Separate private bucket/prefix restricted to execution workers | Hidden testcase assets and private execution artifacts |
@@ -88,9 +91,11 @@ CloudFront certificate is requested in `us-east-1`; the ALB certificate is reque
 
 Fargate's valid Linux task sizes include 0.25 vCPU/0.5 GiB and 0.5 vCPU/1 GiB. The actual application memory use must be load-tested before finalizing these values.
 
+**Platform worker sizing note (R-G09):** 0.25 vCPU / 0.5 GiB is likely insufficient for ClamAV malware scanning and PDF certificate rendering. The value is not changed here; it must be validated in the load test before the first live College (OWN-5.4) and resized from measured memory and CPU.
+
 ## 4. Networking mode
 
-**Recommended secure baseline:** place ECS API and workers in private application subnets, RDS and ElastiCache in private data subnets, and use one NAT Gateway for outbound calls during the demo. This has a fixed hourly and data-processing cost. One NAT is a demo compromise and does not provide resilient egress across all AZs.
+**Recommended secure baseline:** place ECS API and workers in private application subnets, RDS (and ElastiCache, if added later) in private data subnets, the Judge0 EC2 host in a private execution subnet, and use one NAT Gateway for outbound calls during the demo. This has a fixed hourly and data-processing cost. One NAT is a demo compromise and does not provide resilient egress across all AZs.
 
 For a disposable, non-sensitive demo where the NAT fixed cost is unacceptable, a temporary alternative is Fargate tasks in public subnets with public IP enabled and a task security group that accepts inbound only from the ALB security group. This is a less-preferred security posture; do not use broad inbound CIDRs or expose the database/cache. Migrate tasks to private subnets before a real-data pilot.
 
@@ -110,8 +115,9 @@ For a disposable, non-sensitive demo where the NAT fixed cost is unacceptable, a
 | Student uploaded documents | Private S3; metadata/ownership in PostgreSQL |
 | Course resources and attachments | Private S3; metadata in PostgreSQL |
 | Notification inbox/read state | PostgreSQL |
-| Job dispatch | SQS; message contains IDs/references, not sensitive documents/code |
-| Cache/session acceleration | ElastiCache; never the sole record of student/academic data |
+| Job dispatch | PostgreSQL queue and outbox rows; rows reference IDs, not sensitive documents/code (OWN-1.4) |
+| Rate limits, OTP/request tracking | PostgreSQL, atomic (OWN-1.9) |
+| Cache acceleration (later, optional) | ElastiCache; never the sole record of student/academic data (OWN-1.9) |
 | Application logs | CloudWatch Logs |
 | Audit history | M15-owned persistent audit records; archive only under approved retention policy |
 
@@ -124,20 +130,20 @@ At launch:
 - No application-level student cap.
 - Configure alarms first. Enable controlled autoscaling after baseline load tests.
 - Infrastructure minimum/maximum task counts are operational guardrails and can be raised.
-- RDS, S3 and queues remain shared managed infrastructure while usage grows.
+- RDS (including the queue tables) and S3 remain shared managed infrastructure while usage grows.
 
 ## 7. Upgrade triggers
 
 | Signal | Action |
 |---|---|
 | API CPU or memory sustained above target | Increase Fargate task count or task size |
-| Submission queue age/backlog grows | Increase submission worker count and check Judge0 capacity |
-| Database CPU, memory or connections consistently high | Tune queries/pools; vertically resize RDS; read replica only for read workload |
+| Submission queue age/backlog grows | Increase submission worker count and check Judge0 capacity; add separate Judge0 execution hosts sized by concurrent submissions (OWN-1.5) |
+| Database CPU, memory or connections consistently high | Tune queries/pools and queue polling; vertically resize RDS; read replica only for read workload |
 | Free DB storage falls | RDS storage autoscaling + alert; review retention and growth |
-| Redis memory/eviction/latency increases | Resize cache node and review cache policy |
+| Rate-limit or cache reads load PostgreSQL measurably | Add ElastiCache as a cache (OWN-1.9); PostgreSQL stays the durable store |
 | S3 volume grows | No server resizing; review lifecycle, retention and data transfer |
-| API or database downtime unacceptable | Enable production HA: multiple API tasks, Multi-AZ RDS, cache replication/failover and resilient NAT egress |
+| API or database downtime unacceptable | Enable production HA: multiple API tasks, Multi-AZ RDS and resilient NAT egress |
 
 ## 8. Out of scope for the starter
 
-Do not provision Kubernetes, Kafka, OpenSearch, a data warehouse, database-per-module, database-per-college, read replicas, multi-region active-active or a self-hosted Judge0 cluster until measurement and product requirements justify them.
+Do not provision Kubernetes, Kafka, OpenSearch, a data warehouse, database-per-module, database-per-college, read replicas, multi-region active-active, SQS, Redis/ElastiCache or a multi-host Judge0 cluster until measurement and product requirements justify them. A **single** self-hosted Judge0 CE EC2 host is in scope and required before real data (OWN-1.5).

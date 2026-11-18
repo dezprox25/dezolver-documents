@@ -1,6 +1,6 @@
 # 02 — System Architecture
 
-**Status:** Proposed target architecture, grounded in DEZOLVER's 18-module specifications.
+**Status:** Proposed target architecture, grounded in DEZOLVER's 18-module specifications. Technology choices aligned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md).
 
 ## 1. Building blocks
 
@@ -10,10 +10,9 @@
 | Core API | Authentication, authorization, validation, synchronous commands and queries | One trusted entry point and simple request flow |
 | Domain modules | Own business rules, authoritative state and persistence contracts | Prevents business logic and data ownership from becoming tangled |
 | Submission/evaluation worker | Runs submission orchestration and coordinates Judge0/M7 evaluation | Isolates slow, bursty and resource-sensitive work |
-| Notification worker | Sends in-app/email/realtime/provider messages | Provider failure must not block unrelated API work |
-| Platform worker | Schedules and runs certificates, maintenance and approved background jobs | Keeps scheduled work away from request-serving threads |
-| Relational database | Authoritative business records | Transactions and integrity |
-| Redis/queue | Cache and approved job transport | Fast dispatch and workload buffering |
+| Platform worker | Notification delivery (in-app/email), file checks, certificates, maintenance and approved scheduled jobs | Provider and scheduled work stay away from request-serving threads; two workers in the pilot (OWN-1.7) |
+| Relational database (PostgreSQL 17) | Authoritative business records, transactional outbox and the submission/job queue tables | Transactions and integrity; PostgreSQL is the only durable store (OWN-1.4, OWN-1.9, OWN-1.10) |
+| Cache (deferred) | No Redis initially; rate limiting is PostgreSQL-backed and atomic. Adapters stay Redis-ready for later | Add only when traffic or performance justifies it (OWN-1.9) |
 | Judge0 | Executes untrusted student code in a sandbox | Isolated execution boundary |
 | Object storage | Generated certificates and permitted files | Durable binary artifact storage |
 | Observability | Logs, metrics, traces, alerts and audit integration | Diagnosis, operations and security evidence |
@@ -43,16 +42,14 @@ flowchart TB
     end
     DISPATCH[Approved job / event adapter]
   end
-  DB[(Relational database)]
-  REDIS[(Redis / queue)]
+  DB[(PostgreSQL 17 - business state, outbox, queue)]
   subgraph WORKERS[Separately deployable worker processes]
     SW[Submission / evaluation worker]
-    NW[Notification worker]
-    PW[Platform / schedule worker]
+    PW[Platform worker - notifications, files, certificates, schedules]
   end
   J[Judge0 isolated execution]
   OBJ[(Object storage)]
-  PROVIDER[Email / messaging / realtime providers]
+  PROVIDER[Email provider - Amazon SES]
   OBS[Logs / metrics / traces / alerts]
   SA --> FE
   FT --> FE
@@ -61,23 +58,20 @@ flowchart TB
   STU --> FE
   FE --> API --> IAM --> DOMAINS
   DOMAINS <--> DB
-  API --> DISPATCH --> REDIS
-  REDIS --> SW
-  REDIS --> NW
-  REDIS --> PW
+  API --> DISPATCH --> DB
+  DB -->|claim with lease| SW
+  DB -->|claim with lease| PW
   SW <--> J
   SW --> DB
-  NW --> PROVIDER
-  NW --> DB
+  PW --> PROVIDER
   PW --> DB
   DOMAINS --> OBJ
   API --> OBS
   SW --> OBS
-  NW --> OBS
   PW --> OBS
 ```
 
-The diagram is logical. It does not decide the exact cloud platform, number of instances, queue vendor or final event contract.
+The diagram is logical. Decided by the Product Owner: AWS `ap-south-1` hosting (OWN-1.6), PostgreSQL-backed queue (OWN-1.4), two workers (OWN-1.7), REST polling only (OWN-1.8), no Redis initially (OWN-1.9), Amazon SES for email (OWN-10.8). Instance counts and the final event catalogue are not decided here.
 
 ## 3. Logical groups are not services
 
@@ -122,24 +116,22 @@ sequenceDiagram
  participant API as Core API
  participant MOD as Owner module
  participant DB as Database
- participant Q as Queue
  participant W as Worker
  participant EXT as External dependency
  UI->>API: Start long-running operation
  API->>MOD: Authorize and validate
- MOD->>DB: Persist operation and approved dispatch intent
+ MOD->>DB: Persist operation + queue row / outbox event in one transaction
  API-->>UI: Accepted + operation reference
- Q-->>W: Deliver job
+ W->>DB: Claim row (FOR UPDATE SKIP LOCKED, renewable lease)
  W->>DB: Reload authoritative operation
  W->>EXT: Perform work
  EXT-->>W: Result or failure
- W->>DB: Persist outcome idempotently
- W-->>Q: Acknowledge after durable commit
- UI->>API: Read current operation state
+ W->>DB: Persist outcome idempotently and complete the queue row
+ UI->>API: Poll current operation state (REST)
  API-->>UI: Authoritative status/result
 ```
 
-The precise dispatch intent, outbox and acknowledgment contract remains an approval gate.
+The queue is PostgreSQL-backed (OWN-1.4) and the transactional outbox is adopted (FSM-D15, OWN-2.6). Exact claim/lease timings and retry classes follow ERR-D13/D28.
 
 ## 6. Control plane and data plane
 
@@ -151,9 +143,7 @@ Workers must not bypass control-plane authorization. A job reference is not proo
 
 ## 7. Realtime delivery
 
-The application repository currently documents Socket.IO. Keep realtime as a delivery mechanism, not as the source of truth. A client should be able to reconnect and fetch current state over the API. Leaderboard, submission and notification socket messages should reference committed state.
-
-Horizontal Socket.IO scaling may need a shared adapter/pub-sub arrangement and session/transport decisions. Validate the actual implementation before assuming multi-instance behavior works.
+**Decided: REST polling only in v1; no WebSocket or Socket.IO** (OWN-1.8). Submission status, leaderboards and notification inboxes are read over the REST API from committed state. Clients poll with bounded intervals; polling endpoints are subject to the rate limits in OWN-11.6. Any future push channel would need a new Product Owner decision and must still reference committed state, never replace it.
 
 ## 8. Quality attributes
 
@@ -169,4 +159,4 @@ Horizontal Socket.IO scaling may need a shared adapter/pub-sub arrangement and s
 
 ## 9. Not decided here
 
-This diagram does not approve a final event envelope, queue technology, outbox schema, worker concurrency, framework migration, ORM migration, deployment provider or SLO values. Refer to the open-decision register.
+This diagram does not approve a final event envelope, outbox schema or worker concurrency. Queue technology, framework, data-access approach and hosting are decided (OWN-1.2–OWN-1.6); pilot engineering targets are in OWN-5.4. Refer to the open-decision register.

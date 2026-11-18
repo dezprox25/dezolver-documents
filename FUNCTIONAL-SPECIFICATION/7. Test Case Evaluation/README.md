@@ -2,12 +2,12 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (EVAL-D01–EVAL-D27); engineering and QA execution pending  
+**Status:** Product decisions adopted (EVAL-D01–EVAL-D28; amended 2026-11-16); engineering and QA execution pending  
 **Module owner:** DEZOLVER Evaluation / Judge0 integration  
 **Primary technical source:** `DEZOLVER_EVALUATION_ALGORITHM_AND_TEST_CASE_SCORING_DEEP_DIVE.md`  
 **Cross-reference sources:** Business Flow v2, Page-to-DB Mapping v2, schema reconstruction, Module 5 — Problem Management, Module 6 — Code Submission & Judge0
 
-> **Adopted target baseline:** This specification reconciles the supplied source and legacy audit with Modules 5 and 6. Sections 30–33 and ADOPTED-DECISIONS.md are normative. Earlier audit descriptions remain evidence about a legacy snapshot, not target implementation requirements.
+> **Adopted target baseline:** This specification reconciles the supplied source and legacy audit with Modules 5 and 6. Sections 30–33 and ADOPTED-DECISIONS.md are normative. Earlier audit descriptions remain evidence about a legacy snapshot, not target implementation requirements. The [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) amends this baseline (OWN-1.8, OWN-2.7, OWN-2.9, OWN-2.10 S7, OWN-8.1–OWN-8.3, OWN-11.2, OWN-12.8–OWN-12.12).
 
 ---
 
@@ -71,8 +71,8 @@ Test-case evaluation may be invoked from Practice Problems, Courses, Labs, Asses
 - **[AUDIT—CURRENT]**: behavior reported as implemented in the deep-dive code investigation.
 - **[SOURCE—BUSINESS]**: workflow supported by Business Flow v2 or Page-to-DB Mapping v2.
 - **[DERIVED REQUIREMENT]**: functional safeguard or behavior proposed based on the sources; it needs product/technical confirmation if not explicitly documented.
-- **[OPEN DECISION]**: source material does not establish a definitive rule.
-- **[ADOPTED TARGET]**: resolved product policy EVAL-D01–EVAL-D27; see Sections 30–33 and ADOPTED-DECISIONS.md.
+- **[ORIGINAL QUESTION — resolved by …]**: a source question preserved as history; the cited adopted decision answers it. (Earlier drafts labelled these `[OPEN DECISION]`.)
+- **[ADOPTED TARGET]**: resolved product policy EVAL-D01–EVAL-D28; see Sections 30–33 and ADOPTED-DECISIONS.md.
 - **[ENGINEERING GATE]**: schema migration, implementation, deployment verification, integration or QA execution remains pending.
 
 The deep-dive report describes a specific source-code snapshot. It should not automatically override the original schema reconstruction if they represent different versions.
@@ -102,7 +102,7 @@ The source mapping identifies Students and academic staff (HOD/Manager) in Probl
 - Hidden test input, expected output, and other secret test-case material must not be exposed through Student-facing APIs, UI, logs, or error details.
 - Access to raw Judge0 payloads and execution artifacts must be explicitly permission-controlled.
 
-**[OPEN DECISION]** Define which staff roles may view source code, raw stdout/stderr, compiler output, hidden testcase metadata, and raw Judge0 responses.
+**[ORIGINAL QUESTION — resolved by EVAL-D06 and SUBMIT-D17]** Define which staff roles may view source code, raw stdout/stderr, compiler output, hidden testcase metadata, and raw Judge0 responses.
 
 ## 5. Evaluation architecture and lifecycle
 
@@ -130,7 +130,7 @@ The deep-dive identifies BullMQ retry configuration as 3 attempts with exponenti
 
 **[AUDIT—CURRENT]** The submission record is initially reported as `pending`, then finalization writes `graded`. The runtime verdict is stored separately.
 
-**[OPEN DECISION]** The current source materials do not establish the complete canonical lifecycle for:
+**[ORIGINAL QUESTION — resolved by SUBMIT-D13/D14 (Module 6 Section 25.4), EVAL-D14 and Module 17]** The current source materials do not establish the complete canonical lifecycle for:
 - queued
 - running/executing
 - graded/completed
@@ -152,7 +152,7 @@ Module 17 should define canonical states and legal transitions. Do not introduce
 
 **[DERIVED REQUIREMENT]** DEZOLVER must correlate each Judge0 result with the correct testcase and submission. Correlation must not rely on an unstable or unspecified database return order.
 
-**[OPEN DECISION]** Confirm whether batch execution remains the required design, and define any concurrency, batch-size, or rate-limit constraints for the deployed Judge0 instance.
+**[ORIGINAL QUESTION — resolved by SUBMIT-D02, EVAL-D21 (batch is a transport optimisation), SUBMIT-D22 and OWN-12.15 (bounded execution concurrency)]** Confirm whether batch execution remains the required design, and define any concurrency, batch-size, or rate-limit constraints for the deployed Judge0 instance.
 
 ## 6. Test-case retrieval and management
 
@@ -177,7 +177,7 @@ Problem Management owns authoring and lifecycle rules. Evaluation depends on the
 - Scoring weight, if supported, is valid.
 - Published Problems have a defined testcase set/version.
 
-**[OPEN DECISION]** This source set does not fully define testcase create/edit/delete permissions, validation, testcase versioning, whether published test cases can be edited, or what happens to old submissions after testcase changes. These should be specified in Module 5 or an approved Problem versioning design.
+**[ORIGINAL QUESTION — resolved by PROB-D01, PROB-D12, PROB-D17, PROB-D19 and OWN-2.5]** This source set does not fully define testcase create/edit/delete permissions, validation, testcase versioning, whether published test cases can be edited, or what happens to old submissions after testcase changes. These should be specified in Module 5 or an approved Problem versioning design.
 
 ### 6.3 Ordering
 
@@ -198,7 +198,7 @@ Problem Management owns authoring and lifecycle rules. Evaluation depends on the
 - The result can be traced to the Problem and submission.
 - A missing testcase or missing execution result is not silently treated as a pass.
 
-**[OPEN DECISION]** Define whether the testcase set is snapshot/versioned at submission time or loaded at worker execution time. The audit indicates testcase retrieval happens during worker processing, which could allow testcase edits between submission and execution to affect grading.
+**[ORIGINAL QUESTION — resolved by EVAL-D09 and EVAL-D20]** Define whether the testcase set is snapshot/versioned at submission time or loaded at worker execution time. The audit indicates testcase retrieval happens during worker processing, which could allow testcase edits between submission and execution to affect grading.
 
 ### EVAL-002 — Execute sample and hidden test cases
 
@@ -215,7 +215,7 @@ Problem Management owns authoring and lifecycle rules. Evaluation depends on the
 
 **[AUDIT—CURRENT]** All cases are dispatched upfront and the worker aggregates the full result list; the reported implementation does not short-circuit after a failure.
 
-**[OPEN DECISION]** Confirm whether this is the intended product behavior. Possible reasons to continue include full feedback and partial scoring; possible reasons to stop include resource cost. No alternate policy is assumed here.
+**[ORIGINAL QUESTION — resolved by Section 31 step 5 (EVAL-D02/EVAL-D18): all official cases run]** Confirm whether this is the intended product behavior. Possible reasons to continue include full feedback and partial scoring; possible reasons to stop include resource cost. No alternate policy is assumed here.
 
 ### EVAL-004 — Map execution outcome per testcase
 
@@ -231,7 +231,7 @@ The per-testcase result should represent at least:
 
 **[AUDIT—CURRENT]** The deep-dive reports a `TestCaseResult` structure containing index, isSample, status, passed, timeMs, wallTimeMs, memoryKb, exitCode, actualOutput, expectedOutput, stderr, and compileOutput.
 
-**[OPEN DECISION]** Confirm which fields are persisted, which are returned to Students, which are staff-only, and which are retained only in internal execution logs.
+**[ORIGINAL QUESTION — resolved by EVAL-D05, EVAL-D12, EVAL-D24, EVAL-D25 and EVAL-D28 (OWN-8.1)]** Confirm which fields are persisted, which are returned to Students, which are staff-only, and which are retained only in internal execution logs.
 
 ## 8. Output comparison
 
@@ -249,7 +249,7 @@ The deep-dive reports:
 
 **Important verification note:** Exact whitespace/newline behavior must be validated against the deployed Judge0 CE version/configuration. The audit’s whitespace claims should not be promoted to a DEZOLVER guarantee until verified in the actual instance.
 
-**[OPEN DECISION]**
+**[ORIGINAL QUESTION — resolved by EVAL-D13, EVAL-D15 and EVAL-D16]**
 - Is standard Judge0 comparison the intended permanent behavior?
 - Should comparison be strict, whitespace-tolerant, token-based, or custom per Problem?
 - Are floating-point outputs expected to use exact comparison or tolerance?
@@ -295,7 +295,7 @@ Where:
 
 **[SOURCE—SCHEMA / CONFLICT]** The original schema reconstruction does not list a testcase weight field. It lists `isHidden` and `orderIndex` instead.
 
-**[OPEN DECISION]** Confirm which schema is authoritative for the target release. Until then, weighted scoring is described as current code-audit behavior, not as universally confirmed product/schema behavior.
+**[ORIGINAL QUESTION — resolved by EVAL-D10 (no weights; equal weighting)]** Confirm which schema is authoritative for the target release. Weighted scoring is legacy code-audit behavior only.
 
 ### 9.3 Partial credit
 
@@ -303,7 +303,7 @@ Where:
 
 **Important distinction:** the numeric score can be partial even though the overall verdict may be a failure verdict. The deep-dive reports that a `partial` verdict is effectively unreachable because the verdict is changed to a failure value as soon as a testcase fails, while the later condition attempts to assign `partial` only when the verdict is still `accepted`.
 
-**[OPEN DECISION]**
+**[ORIGINAL QUESTION — resolved by EVAL-D04, EVAL-D10 and EVAL-D18 (2-decimal percentage — OWN-2.9, OWN-12.11)]**
 - Is the intended verdict `PARTIAL` when some cases pass?
 - Or should the overall verdict remain the highest-priority failure while score conveys partial credit?
 - Should score be integer percentage or preserve decimal precision?
@@ -326,7 +326,7 @@ Where:
 
 **[DERIVED REQUIREMENT]** The final verdict policy must be explicitly approved and implemented consistently. Do not treat the current first-failure behavior as an intentional product rule without approval.
 
-**[OPEN DECISION]** Define:
+**[ORIGINAL QUESTION — resolved by EVAL-D03 (MLE unused in v1 — OWN-2.10 S7), EVAL-D04 and EVAL-D14]** Define:
 - Verdict precedence when multiple testcase failures exist.
 - Whether partial score should produce a distinct PARTIAL verdict.
 - What verdict applies when some execution results are missing or infrastructure failures occur.
@@ -356,7 +356,7 @@ These are current code-level mappings and should be reconciled with the deployed
 
 **[DERIVED REQUIREMENT]** Students may receive useful compilation feedback, but hidden testcase data must not be exposed through compiler output or any other diagnostics.
 
-**[OPEN DECISION]** Determine whether compile diagnostics are stored once per submission or duplicated across per-testcase results, and what limits/sanitization apply.
+**[ORIGINAL QUESTION — resolved by EVAL-D25, EVAL-D28 (compiler message shown once — OWN-8.1) and Module 6 Section 25.6 (protected compile output on JudgeRun)]** Determine whether compile diagnostics are stored once per submission or duplicated across per-testcase results, and what limits/sanitization apply.
 
 ### 10.3 Runtime errors, TLE, MLE, and wrong answers
 
@@ -372,14 +372,14 @@ The sources do not fully define the product behavior for:
 - Polling timeout
 - Judge0 token missing or invalid
 - Result list missing or shorter/longer than testcase list
-- BullMQ retry exhaustion
+- Queue retry exhaustion (legacy BullMQ; target PostgreSQL-backed queue — OWN-1.4)
 - Worker crash
 - Submission stuck pending/running
 - Duplicate execution or duplicate grading event
 
 **[DERIVED REQUIREMENT]** Infrastructure failure must be distinguishable from a Student’s incorrect code. It must not silently award zero as if all missing cases were wrong answers, nor award a pass. The system should support a recoverable state and operational visibility.
 
-**[OPEN DECISION]** Exact status, retry, cancellation, requeue, and user-facing message rules are owned jointly by Modules 17 and 18 and the Judge0 integration design.
+**[ORIGINAL QUESTION — resolved by EVAL-D14, EVAL-D19, OWN-8.2 and OWN-8.3; Modules 17/18 own transitions]** Exact status, retry, cancellation, requeue, and user-facing message rules are owned jointly by Modules 17 and 18 and the Judge0 integration design.
 
 ## 11. Testcase index and failure pointer
 
@@ -395,7 +395,7 @@ The sources do not fully define the product behavior for:
 
 ### 11.2 Required clarification
 
-**[OPEN DECISION]**
+**[ORIGINAL QUESTION — resolved by EVAL-D11]**
 - Is `failedTestCaseIndex` required in the target schema/API?
 - If so, is it zero-based or one-based?
 - Does it identify first failed, highest-priority failed, or another testcase?
@@ -430,7 +430,7 @@ The deep-dive reports:
 - Direct API calls cannot bypass the hidden-data policy.
 - Staff access to raw hidden-case details is permission-checked and auditable where required.
 
-**[OPEN DECISION]** Confirm whether students may see hidden testcase pass/fail, hidden case ordinal, runtime/memory, and aggregate hidden-case count.
+**[ORIGINAL QUESTION — resolved by EVAL-D05, EVAL-D12 and EVAL-D28 (OWN-8.1, OWN-12.8)]** Confirm whether students may see hidden testcase pass/fail, hidden case ordinal, runtime/memory, and aggregate hidden-case count.
 
 ## 13. Persistence and result retrieval
 
@@ -484,7 +484,7 @@ The deep-dive reports:
 - Re-evaluation must update downstream score/rank/progress only according to each module’s approved event contract.
 - The system should preserve enough history to explain changes in grading.
 
-**[OPEN DECISION]**
+**[ORIGINAL QUESTION — resolved by EVAL-D07, EVAL-D08, EVAL-D20, OWN-2.6 and OWN-8.3]**
 - Is in-place overwrite the intended business behavior?
 - Should a grading-version/history record preserve old aggregate scores and verdicts?
 - What happens if a rerun fails after the old result is reset to pending?
@@ -506,7 +506,7 @@ This is a high-priority review section because the deep-dive and original schema
 | Verdict enum | `PENDING`, `RUNNING`, `ACCEPTED`, `WRONG_ANSWER`, `TLE`, `MLE`, `RE`, `CE` in reconstructed schema | Code audit reports values such as `partial` and `internal_error` as possible strings | Confirm enum, database type, and serialization |
 | Persistence model | `CodeSubmission` entity with judge0Token and aggregate fields | `assessment.submissions` + `assessment.judge_runs` in audited code | Confirm whether this is a newer schema or a separate assessment subsystem |
 
-**[REQUIRED BEFORE FINAL SPECIFICATION]** Confirm which source snapshot is the target implementation. Until then, all conflicting properties are marked as version-dependent and must not be silently merged.
+**[RESOLVED — EVAL-D10, EVAL-D21]** The target model is the Module 5 TestCase (isHidden, orderIndex, no weight) and Module 6 Option B persistence; legacy properties are not merged.
 
 ## 16. Acceptance criteria
 
@@ -538,7 +538,7 @@ The following are proposed high-level acceptance criteria for the evaluation fea
 | TC-EVAL-05 | Compilation error | Zero testcase credit where applicable; safe compiler diagnostics |
 | TC-EVAL-06 | Runtime error on one testcase | Failure status and score aggregation are correct |
 | TC-EVAL-07 | Time limit exceeded | TLE mapping and aggregate precedence are correct |
-| TC-EVAL-08 | Memory limit exceeded | MLE mapping and aggregate precedence are correct |
+| TC-EVAL-08 | Memory limit exceeded | Judge0 Runtime Error mapping; `MEMORY_LIMIT_EXCEEDED` unused in v1 (OWN-2.10 S7) |
 | TC-EVAL-09 | Multiple different failures | Final verdict follows approved precedence, not accidental result order |
 | TC-EVAL-10 | Empty expected output | Empty output is handled intentionally and correctly |
 | TC-EVAL-11 | Whitespace/newline differences | Actual deployed comparator behavior matches documented policy |
@@ -594,7 +594,7 @@ Deep-dive code references cited in the report include:
 
 ---
 
-**Review checkpoint:** The user approved this source-grounded draft for repository inclusion. Module 7 is committed in its own folder. This does not resolve the open business, technical, or security decisions listed above. Do not begin Module 8 until the user separately approves proceeding.
+**Historical review checkpoint (superseded):** this draft was approved for repository inclusion before the decisions were made. EVAL-D01–EVAL-D28 are now adopted, as amended by the 2026-11-16 Addendum; the questions above are preserved as history only.
 
 ---
 
@@ -608,8 +608,8 @@ Deep-dive code references cited in the report include:
 - **SOURCE—SCHEMA:** conceptual schema reconstruction.
 - **AUDIT—CURRENT:** behavior reported by the supplied source-code forensic report for its investigated snapshot.
 - **DERIVED REQUIREMENT:** safeguard inferred from sources.
-- **TARGET REQUIREMENT:** not approved unless product owner confirms.
-- **OPEN DECISION:** source gaps/conflicts requiring review.
+- **TARGET REQUIREMENT:** adopted product policy EVAL-D01–EVAL-D28 (Sections 30–33).
+- **ORIGINAL QUESTION:** source gaps/conflicts, each now resolved by a cited EVAL-D/OWN decision.
 
 Audit claims are not runtime verification of the current deployment and must not automatically become target requirements.
 
@@ -623,17 +623,17 @@ Audit claims are not runtime verification of the current deployment and must not
 | Hidden testcase | Conceptual isHidden=true or legacy isSample=false; equivalence unresolved | Conflict |
 | JudgeRun | Legacy per-testcase execution record | Audit |
 | TestCaseResult | Per-testcase result DTO | Audit |
-| Rejudge | Re-evaluation of existing submission | Audit + target TBD |
-| Snapshot | Testcase/Problem/config version used for a run | TBD |
+| Rejudge | Re-evaluation of existing submission | Adopted: EVAL-D07/D08 |
+| Snapshot | Testcase/Problem/config version used for a run | Adopted: EVAL-D20 |
 
 ## 23. Role, action, and scope matrix
 
 | Role | View evaluation | Raw JudgeRun details | Rejudge | Scope |
 |---|---|---|---|---|
-| SUPER_ADMIN | View/Manage conceptual Code Submission | Raw access policy TBD | Audit reports legacy platform_admin; role mapping TBD | Global |
+| SUPER_ADMIN | View/Manage conceptual Code Submission | Raw access privileged and audited (EVAL-D06/D24) | Rejudge with mandatory reason (EVAL-D07) | Global |
 | FINANCE_TEAM | No Code Submission permission | Deny unless explicitly granted | Deny | Finance College scope only |
-| HOD | View | Field-level access TBD | Not explicitly granted by conceptual RBAC | College + Department |
-| MANAGER | View* | Field-level access TBD | Not granted by conceptual RBAC | College + Department + assigned Section/permitted Group |
+| HOD | View | Summary only; no raw (EVAL-D06) | Deny (EVAL-D07) | College + Department |
+| MANAGER | View* | Summary only; no raw (EVAL-D06) | Deny (EVAL-D07) | College + Department + assigned Section/permitted Group |
 | STUDENT | View own | Filtered result only | Deny | Own + permitted academic resources |
 
 Role, scope, ownership, and field-level permission are separate checks. Legacy faculty/platform_admin roles are not assumed to map to DEZOLVER roles.
@@ -643,7 +643,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 | Function ID | Function | Actor | Entry point | Type | Status |
 |---|---|---|---|---|---|
 | TEST-F001 | Resolve testcase set | Worker | Submission job | Workflow/data | Draft |
-| TEST-F002 | Bind testcase set to Problem/run version | System | Evaluation start | Integrity/version | TBD |
+| TEST-F002 | Bind testcase set to Problem/run version | System | Evaluation start | Integrity/version | Adopted (EVAL-D20) |
 | TEST-F003 | Build per-testcase Judge0 executions | Worker | Testcase set resolved | Integration | Audit-reported |
 | TEST-F004 | Batch-submit executions | Worker | Evaluation job | External integration | Audit-reported |
 | TEST-F005 | Correlate Judge0 tokens/results | Worker | Judge0 response | Integrity | Draft |
@@ -661,12 +661,12 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 | TEST-F017 | Update aggregate submission | Worker | Evaluation complete | Data | Audit-reported |
 | TEST-F018 | Retrieve Student result | Student/API | Result panel/poll | Read | Draft |
 | TEST-F019 | Retrieve staff result | Staff/API | Staff page | Read | Draft |
-| TEST-F020 | Rejudge submission | Authorized staff | Rerun action | Admin workflow | Audit-reported/TBD |
+| TEST-F020 | Rejudge submission | Authorized staff | Rerun action | Admin workflow | Adopted (EVAL-D07) |
 | TEST-F021 | Preserve run history | System | Rerun | History | Audit-reported |
 | TEST-F022 | Emit grading event | Worker/outbox | Final result | Integration | Audit-reported |
-| TEST-F023 | Apply testcase identity/order/version | System | Every evaluation | Integrity | TBD |
+| TEST-F023 | Apply testcase identity/order/version | System | Every evaluation | Integrity | Adopted (EVAL-D11/D20) |
 | TEST-F024 | Protect raw output and diagnostics | System | Storage/response/log | Security | Derived |
-| TEST-F025 | Monitor stuck evaluation | Operations | Queue/worker/poll | Operations | TBD |
+| TEST-F025 | Monitor stuck evaluation | Operations | Queue/worker/poll | Operations | Adopted (EVAL-D19/D27) |
 
 ## 25. Detailed function specifications
 
@@ -681,14 +681,14 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 
 **Rules:** Module 5 owns authoring; audit reports sample+hidden retrieval from legacy content.problem_test_cases; conceptual schema instead lists TestCase.isHidden/orderIndex. Do not merge schemas silently.
 
-**Validation:** missing Problem/testcases or invalid testcase data → configuration/incomplete failure, not Accepted. **Data:** read-only; snapshot timing TBD.
+**Validation:** missing Problem/testcases or invalid testcase data → configuration/incomplete failure, not Accepted. **Data:** read-only; the set is the pinned ProblemVersion snapshot (EVAL-D20).
 
 **Failure/edge:** empty set, testcase edit/delete after submit, cross-College Problem, unstable DB order.
 
 **Acceptance:** run identifies its testcase set. **Decision:** EVAL-D09/D10/D20/D21; Module 5.
 
 ### TEST-F002 — Bind testcase set to Problem/run version
-**Status:** derived integrity requirement; snapshot model TBD.
+**Status:** derived integrity requirement; snapshot model adopted (EVAL-D20; Module 5 OWN-2.5).
 
 **Purpose:** ensure pending/historical evaluation has reproducible meaning. **Actors:** evaluation service/Problem owner. **Inputs:** submission timestamp, Problem/testcase/config version.
 
@@ -712,7 +712,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 **Acceptance:** every request maps to one testcase/submission. **Decision:** EVAL-D09/D10/D17.
 
 ### TEST-F004 — Batch-submit executions
-**Status:** audit-reported; target architecture TBD.
+**Status:** audit-reported; target architecture adopted (EVAL-D21; Module 6 Section 25.7).
 
 **Inputs:** execution batch, endpoint/auth config. **Audit:** POST /submissions/batch?base64_encoded=true; one token per testcase reported.
 
@@ -747,14 +747,14 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 ### TEST-F007 — Map Judge0 status to testcase result
 **Status:** audit-reported; mapping needs approval.
 
-**Audit status IDs:** 3 Accepted; 4 Wrong Answer; 5 TLE; 6 Compilation Error; 7–11 Runtime Error; 12 MLE; unknown statuses may map to internal_error.
+**Audit status IDs (legacy report):** 3 Accepted; 4 Wrong Answer; 5 TLE; 6 Compilation Error; 7–11 Runtime Error; 12 MLE; unknown statuses may map to internal_error. **Target:** official CE v1.13.1 status 12 is Runtime Error (Other), not MLE; there is no MLE status, and `MEMORY_LIMIT_EXCEEDED` is unused in v1 (EVAL-D13, OWN-2.10 S7).
 
 **Flow:** validate terminal status → map canonical outcome → attach metrics → mark pass only under approved rule.
 
 **Rules:** unknown/incomplete statuses never count as Accepted. **Edge:** Judge0 version introduces new status. **Acceptance:** versioned mapping and test coverage. **Decision:** EVAL-D13/D14.
 
 ### TEST-F008 — Compare program output
-**Status:** audit says comparator delegated to Judge0; target policy TBD.
+**Status:** audit says comparator delegated to Judge0; target policy adopted (EVAL-D15/D16).
 
 **Inputs:** actual output, expected output, comparator config. **Flow:** send expected output to Judge0 → use returned status unless custom checker approved.
 
@@ -785,11 +785,11 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 ### TEST-F011 — Mask hidden testcase details
 **Status:** critical derived requirement.
 
-**Inputs:** caller role/owner, testcase visibility, raw result. **Flow:** authorize → classify case → apply server-side allowlist/masking → serialize REST/socket.
+**Inputs:** caller role/owner, testcase visibility, raw result. **Flow:** authorize → classify case → apply server-side allowlist/masking → serialize REST/events (no WebSocket in v1 — OWN-1.8).
 
 **Rules:** frontend hiding alone is insufficient. Audit reports hidden actual/expected output masked, but stderr/compileOutput reportedly not masked consistently.
 
-**Validation:** unknown visibility → restrictive response. **Edge:** direct API, socket, log, malicious stderr, compile output. **Acceptance:** hidden input/expected/actual and sensitive diagnostics cannot be fetched by Student. **Decision:** EVAL-D12/D23.
+**Validation:** unknown visibility → restrictive response. **Edge:** direct API, polling response, log, malicious stderr, compile output. **Acceptance:** hidden input/expected/actual and sensitive diagnostics cannot be fetched by Student. **Decision:** EVAL-D12/D23.
 
 ### TEST-F012 — Persist raw JudgeRun data
 **Status:** audit-reported; conceptual schema conflict.
@@ -816,12 +816,12 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 
 **Legacy formula:** round(100 × passedWeight / totalWeight), else 0 when totalWeight is zero; weight defaults to 1; only Judge0 status 3 contributes. JS Math.round reported. Audit says legacy DTO weight range 1–100; verify source version.
 
-**Flow:** aggregate passed count/weight → compute percentage → persist. **Rules:** do not adopt weighted scoring target until schema/academic owner approves.
+**Flow:** aggregate passed count/weight → compute percentage → persist. **Rules:** no weights; all cases equal; scorePercent rounded once to 2 decimal places and stored as the official value (EVAL-D10/D18; OWN-2.9, OWN-12.11).
 
 **Validation:** invalid/zero weight, missing results, duplicated case. **Acceptance:** deterministic reproducible score; missing cases cannot award credit. **Decision:** EVAL-D09/D10/D18.
 
 ### TEST-F015 — Aggregate final verdict
-**Status:** audit reports a defect; target semantics open.
+**Status:** audit reports a defect; target semantics adopted (EVAL-D03/D04).
 
 **Audit finding:** verdict initialized accepted and first failure changes it; comment suggests priority TLE > MLE > CE > RE > WA, but condition only assigns while verdict remains accepted. Thus reported actual behavior is first failure in result array. The partial verdict condition appears unreachable after failure.
 
@@ -870,7 +870,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 **Edge:** staff scope changed, raw diagnostics. **Acceptance:** every result field has authorization. **Decision:** EVAL-D22/D23.
 
 ### TEST-F020 — Rejudge submission
-**Status:** audit-reported; target policy open.
+**Status:** audit-reported; target policy adopted (EVAL-D07/D08; OWN-2.6, OWN-8.3).
 
 **Audit:** rerun endpoint POST /api/v1/submissions/:id/rerun, legacy manage:assessment + platform_admin/faculty checks; resets aggregate pending and enqueues fresh execution tokens.
 
@@ -881,7 +881,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 **Acceptance:** authorized, traceable, version-aware rejudge. **Decision:** EVAL-D22/D20.
 
 ### TEST-F021 — Preserve rejudge execution history
-**Status:** audit-reported, target decision open.
+**Status:** audit-reported; target adopted (EVAL-D08).
 
 **Audit:** aggregate submission overwritten, per-testcase JudgeRun rows retained. **Flow:** create run generation → persist new raw run set → link to submission → mark current aggregate generation → retain prior run history per policy.
 
@@ -916,7 +916,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 
 **Rules:** hidden data and secrets never reach unauthorized Student; output truncation policy must be approved. Audit reports stderr/compileOutput exposure and no app-side truncation.
 
-**Edge:** code prints hidden input to stderr; large output; raw token leak. **Acceptance:** server-side masking and access control across API/socket/logs. **Decision:** EVAL-D23.
+**Edge:** code prints hidden input to stderr; large output; raw token leak. **Acceptance:** server-side masking and access control across API/events/logs. **Decision:** EVAL-D23.
 
 ### TEST-F025 — Monitor stuck evaluation
 **Status:** derived operational requirement.
@@ -936,7 +936,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 | TEST-R03 | One Judge0 execution per testcase in audit | Audit |
 | TEST-R04 | Result must correlate to stable testcase identity | Derived |
 | TEST-R05 | Legacy status 3 contributes passed weight | Audit |
-| TEST-R06 | Legacy weighted score is passed-weight percentage rounded by Math.round | Audit; target TBD |
+| TEST-R06 | Legacy weighted score is passed-weight percentage rounded by Math.round | Audit; target EVAL-D10/D18 (equal weight, 2 decimals) |
 | TEST-R07 | Conceptual schema has no testcase weight | Source conflict |
 | TEST-R08 | Legacy verdict is first-failure order, not stated global precedence | Audit finding |
 | TEST-R09 | Legacy PARTIAL condition appears unreachable | Audit finding |
@@ -945,12 +945,12 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 | TEST-R12 | Hidden stderr/compiler output needs masking | Audit warning |
 | TEST-R13 | Incomplete result cannot count as pass/normal WA by default | Derived |
 | TEST-R14 | Rejudge is not a new Student attempt by default | Derived |
-| TEST-R15 | Historical result requires testcase/version policy | TBD |
+| TEST-R15 | Historical result requires testcase/version policy | EVAL-D20 |
 | TEST-R16 | Comparator is external/configuration-dependent | Audit |
 | TEST-R17 | No float tolerance/custom comparator reported | Audit |
 | TEST-R18 | Ordering cannot rely on unspecified DB return order | Derived |
 | TEST-R19 | Grading event consumers must be idempotent | Derived |
-| TEST-R20 | Raw run history vs aggregate overwrite is not target-approved | Audit/TBD |
+| TEST-R20 | Raw run history vs aggregate overwrite is not target-approved | Audit; target EVAL-D08 (append-only) |
 
 | Validation ID | Condition | Expected behavior | Decision |
 |---|---|---|---|
@@ -996,11 +996,11 @@ assessment.submissions holds aggregate result/status/score; assessment.judge_run
 - Judge0: in_queue / processing / terminal statuses.
 - Evaluation: batch submit → poll → collect → aggregate.
 - Conceptual JudgeVerdict enum differs from audit-reported verdict/status strings.
-- Rejudge: legacy aggregate reset/overwrite, raw run rows retained; target TBD.
+- Rejudge: legacy aggregate reset/overwrite, raw run rows retained; target EVAL-D08 (append-only runs).
 
 ## 28. Decision log status
 
-**EVAL-D01–EVAL-D27 are adopted.** No product/architecture/security decisions remain open in Module 7. Full register: ADOPTED-DECISIONS.md.
+**EVAL-D01–EVAL-D28 are adopted** (amended 2026-11-16, including the OWN-12.x resolutions). No product/architecture/security decisions remain open in Module 7. Full register: ADOPTED-DECISIONS.md.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1012,12 +1012,12 @@ assessment.submissions holds aggregate result/status/score; assessment.judge_run
 | Rejudge/history | Adopted | Implementation/test |
 | Grading events | Adopted | Cross-module integration |
 | Operations/retention | Policy adopted | Configuration/implementation |
-| QA | 200 cases defined | Execute and record evidence |
+| QA | 205 cases defined | Execute and record evidence |
 
 ## 29. Review and readiness checklist
 
 **Product policy — complete**
-- [x] EVAL-D01–EVAL-D27 adopted.
+- [x] EVAL-D01–EVAL-D28 adopted.
 - [x] Five evaluation contexts defined.
 - [x] ProblemVersion/testcase identity, visibility and ordering aligned to Module 5.
 - [x] CodeSubmission/SubmissionRun/JudgeRun aligned to Module 6 Option B.
@@ -1030,34 +1030,37 @@ assessment.submissions holds aggregate result/status/score; assessment.judge_run
 - [ ] Implement normalized testcase result mapping, aggregation and transaction.
 - [ ] Verify schema fields/indexes against Modules 5/6.
 - [ ] Pin deployed Judge0 CE version/config and contract-test statuses/comparator behavior.
-- [ ] Implement server-side hidden-result masking across REST/WebSocket/events/exports/logs/errors.
+- [ ] Implement server-side hidden-result masking across REST/events/exports/logs/errors.
 - [ ] Implement append-only run history and SUPER_ADMIN rejudge.
 - [ ] Integrate Modules 4/8/9/11, 13, 15, 17 and 18.
 - [ ] Configure output caps, retention and monitoring thresholds.
-- [ ] Execute 200 QA cases plus concurrency/fault/security/load tests.
+- [ ] Execute 205 QA cases plus concurrency/fault/security/load tests.
 
 **Approval boundary:** product decisions are adopted. Schema, runtime, deployment verification, integrations and QA execution remain incomplete.
 
 ## 30. Adopted decision register
 
-All EVAL-D01–EVAL-D27 are adopted and recorded in ADOPTED-DECISIONS.md. They resolve contexts, immutable testcase snapshots, equal-weight scoring, verdict precedence, hidden-data confidentiality, role-scoped access, Option B persistence, append-only rejudge history, grading events, retention and monitoring.
+All EVAL-D01–EVAL-D28 are adopted and recorded in ADOPTED-DECISIONS.md (amended 2026-11-16). They resolve contexts, immutable testcase snapshots, equal-weight scoring, verdict precedence, hidden-data confidentiality, role-scoped access, Option B persistence, append-only rejudge history, grading events, retention and monitoring.
 
 ## 31. Normative evaluation algorithm
 
 1. Resolve CodeSubmission and its immutable ProblemVersion. Validate its single activity context through the owner module.
 2. Resolve the complete ordered ProblemVersionTestCase set. An empty or inconsistent set is a configuration failure.
-3. Build one Judge0 execution per testcase using server-controlled source, canonical language key, testcase input/expected output and pinned resource limits.
+3. Build one Judge0 execution per testcase using server-controlled source, canonical language key, testcase input/expected output and pinned resource limits: CPU = MIN(base × language multiplier, 15 s); memory 256000 KB; Judge0 output-file limit ≥ 1024 KB (OWN-2.7, OWN-12.9, OWN-12.10).
 4. Maintain one JudgeRun per testcase under the active SubmissionRun. Correlate tokens to stable testcase IDs, never array order.
 5. Poll all tokens using Module 6 asynchronous policy. All official cases are allowed to finish; one code failure does not short-circuit remaining cases.
-6. Only terminal mapped student-code outcomes enter aggregation. Missing, pending, unknown or infrastructure outcomes leave the run incomplete/FAILED with null verdict and score.
-7. For complete results, count all official cases equally. scorePercent = Math.round(100 × passedCaseCount / totalOfficialCaseCount), integer 0–100. ACCEPTED requires every official testcase to pass. Otherwise apply TLE > MLE > CE > RE > WA regardless of testcase order. MLE only when deployed mapping verifies it. No PARTIAL verdict exists in v1.
+6. Only terminal mapped student-code outcomes enter aggregation. Missing, pending, unknown or infrastructure outcomes leave the run incomplete/FAILED with null verdict and score; one automatic recovery run follows once Judge0 is healthy (OWN-8.3). Program output over the application output cap is rejected safely and never truncated and treated as valid (OWN-12.10).
+7. For complete results, count all official cases equally. scorePercent = 100 × passedCaseCount / totalOfficialCaseCount computed from exact counts and rounded once to 2 decimal places (half-up), 0.00–100.00; e.g. 2 of 3 → 66.67. The stored 2-decimal value is the official value (OWN-2.9, OWN-12.11). ACCEPTED requires every official testcase to pass. Otherwise apply TLE > CE > RE > WA regardless of testcase order; `MEMORY_LIMIT_EXCEEDED` is unused in v1 (OWN-2.10 S7). No PARTIAL verdict exists in v1.
 8. Persist normalized JudgeRun outcomes and aggregate SubmissionRun result transactionally. Update parent summary only after commit. Emit SubmissionGraded through the outbox after commit.
 
 ## 32. Result privacy, history and access contract
 
 - Visible testcase results may return approved safe details; hidden testcase result entries and metadata are omitted from Student DTOs. Hidden count/order, status, pass/fail, ordinal, timing, memory, input, expected/actual output, stderr and compiler output are not Student-visible.
 - Student retrieves own source and safe result only. HOD/Manager receive scoped summary DTOs only. SUPER_ADMIN raw access is privileged and audited. Finance has no Module 7 access.
-- REST, WebSocket, exports, events, errors and logs apply the same server-side allowlist/masking.
+- REST, exports, events, errors and logs apply the same server-side allowlist/masking (no WebSocket in v1 — OWN-1.8).
+- **Student result screen (EVAL-D28, OWN-8.1):** overall verdict and score % (2 decimals); compiler message shown once, only if it reveals no hidden data; for visible cases only: input, expected output, actual output and error output, each capped at 16 KiB, plus the visible-case passed count. Never the hidden-case count, contents, outputs or execution details.
+- **During an Assessment (OWN-12.8, owned by Module 9):** until result release only neutral statuses (submission received, queued, processing, evaluation completed) and compiler errors where the Assessment configuration permits; no verdict, no visible- or hidden-case pass/fail, no score or percentage. After release: the authorised verdict, score and visible-case feedback.
+- Retention follows the OWN-11.2 defaults (EVAL-D23).
 - CodeSubmission → SubmissionRun → JudgeRun is the only canonical persistence. Historical runs are append-only. Rejudge is SUPER_ADMIN-only, reason-required, uses original ProblemVersion and consumes no Student attempt.
 - Failed/incomplete rejudge does not erase the last completed grade. Downstream score/rank/progress effects are handled by activity owners after the canonical event.
 
