@@ -2,12 +2,14 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (SUBMIT-D01–SUBMIT-D31; amended 2026-11-16); schema and engineering gates remain  
+**Status:** Product decisions adopted (SUBMIT-D01–SUBMIT-D33; amended 2026-11-16; SUBMIT-D32/D33 added 2026-11-23 by OWN-13.8/13.10; validation IDs renumbered by OWN-13.14); schema and engineering gates remain  
 **Scope:** Student code submission, DEZOLVER backend submission handling, Judge0 integration boundary, submission records, and result retrieval. Detailed test-case evaluation and scoring belong to Module 7 and relevant academic modules.
 
 > This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, conceptual schema, legacy audit observations, Module 5 ProblemVersion/language/resource policy, Module 7 evaluation requirements and official Judge0 CE API documentation. Sections 25–29 and ADOPTED-DECISIONS.md are normative. The [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), including its Section 11 resolutions (OWN-12.x), amends this baseline (OWN-1.4, 1.5, 1.8, 2.3, 2.6–2.8, 3.4, 3.7, 8.2–8.4, 8.8, 8.10, 9.6, 11.2, 12.2, 12.8–12.10, 12.12, 12.15).
 >
 > **Identifier migration (R-C03, 2026-11-16):** requirement and rule IDs formerly written `SUB-001`–`SUB-015`, `SUB-R01`–`SUB-R20` and `SUB-V01`–`SUB-V28` are now `SUBMIT-001`–`SUBMIT-015`, `SUBMIT-R01`–`SUBMIT-R20` and `SUBMIT-V01`–`SUBMIT-V31`, because the `SUB-` prefix belongs to Module 3. Field names follow the Target Schema Blueprint: `context` / `contextId` (R-C08).
+>
+> **Validation ID renumbering (OWN-13.14, 2026-11-23):** `SUBMIT-V01`–`SUBMIT-V15` were defined twice (Section 8 and Section 19). Section 8 keeps `SUBMIT-V01`–`SUBMIT-V15`; the Section 19 set moved to `SUBMIT-V32`–`SUBMIT-V46` (old V01 → V32 … old V15 → V46); Section 19 `SUBMIT-V16`–`SUBMIT-V31` are unchanged. New validation rows start at `SUBMIT-V47`.
 
 ## 1. Purpose
 
@@ -562,7 +564,7 @@ All SUBMIT-D01–SUBMIT-D31 are adopted as the v1 target baseline (SUBMIT-D29–
 - [ ] Implement/pin Judge0 adapter and deployment contract tests.
 - [ ] Integrate Module 7 version-pinned evaluation and activity owners.
 - [ ] Integrate Module 17/18 state/recovery, Module 13 notifications and Module 15 audit.
-- [ ] Execute 194 QA cases, load/security review and release sign-off.
+- [ ] Execute 199 QA cases, load/security review and release sign-off.
 
 ## 12. Dependencies and interfaces
 
@@ -1070,11 +1072,11 @@ Submission creation event and source-code access controls are Module 15 decision
 - **Actors:** system/data governance/admin.
 - **Inputs:** approved retention policy, submission owner/context, legal/operational requirements.
 - **Legacy audit:** submissions reportedly persist permanently; no auto-purge/archival cron was found in audited snapshot.
-- **Flow:** apply approved retention → preserve required academic/audit records → restrict access or archive/delete only under policy → ensure external Judge0 tokens/artifacts follow retention.
+- **Flow:** apply approved retention → preserve required academic/audit records → restrict access or archive/delete only under policy → ensure external Judge0 tokens/artifacts follow retention. Temporary execution data on the Judge0 server is deleted only after the results are safely persisted in DEZOLVER, with fallback cleanup for failed or interrupted executions (SUBMIT-D32, OWN-13.8); this does not shorten DEZOLVER's own retention (SUBMIT-D19).
 - **Rules:** Student deactivation or Problem deletion must not silently destroy assessment history; source code and raw outputs are sensitive.
 - **Edge:** deletion request, inactive Student, data export, legal hold, retention expiry, rejudge history.
 - **Acceptance:** retention, deletion, and archival behavior are explicit; no indefinite storage is assumed for target.
-- **Decision:** SUBMIT-D19/D23.
+- **Decision:** SUBMIT-D19/D23/D32.
 
 ## 19. Business rules and validation matrix
 
@@ -1100,24 +1102,28 @@ Submission creation event and source-code access controls are Module 15 decision
 | SUBMIT-R18 | Legacy audit reports no Run Code/cancel flow. | Audit-reported |
 | SUBMIT-R19 | Legacy audit reports no plagiarism similarity feature. | Audit-reported; plagiarism/similarity detection is out of scope for v1 (SUBMIT-D31, OWN-8.10) |
 | SUBMIT-R20 | Submission history retention must be approved, not inferred from legacy permanence. | SUBMIT-D19 (OWN-11.2 retention defaults) |
+| SUBMIT-R21 | Judge0 server data for a token is deleted only after that JudgeRun's result is committed in DEZOLVER; fallback cleanup removes data of failed or interrupted executions once the run is terminal. | SUBMIT-D32 (OWN-13.8) |
+| SUBMIT-R22 | Duplicate-sensitive operations (submissions, rejudge requests, privileged cancellation) require an idempotency key; ordinary updates use optimistic concurrency (HTTP 409 on stale). | SUBMIT-D33 (OWN-13.10) |
+
+> **Renumbering (OWN-13.14, 2026-11-23):** this table's former `SUBMIT-V01`–`SUBMIT-V15` duplicated the IDs of the Section 8 table with different meanings. They are now `SUBMIT-V32`–`SUBMIT-V46` (old V01 → V32 … old V15 → V46, in the same order); `SUBMIT-V16`–`SUBMIT-V31` are unchanged. Section 8 keeps `SUBMIT-V01`–`SUBMIT-V15`. No behaviour changed.
 
 | Validation ID | Condition | Expected behavior | Decision |
 |---|---|---|---|
-| SUBMIT-V01 | Unauthenticated request | Reject before persistence/queue | RBAC |
-| SUBMIT-V02 | Student inactive/disabled | Reject per Module 1 | AUTH/Module 1 |
-| SUBMIT-V03 | Student submits foreign Problem | Deny | RBAC/Module 5 |
-| SUBMIT-V04 | Activity context invalid/closed | Deny by owner module | D27 |
-| SUBMIT-V05 | Problem not in activity | Deny | D07 |
-| SUBMIT-V06 | Unsupported activity context | Reject; no guessed behavior | D07 |
-| SUBMIT-V07 | Missing/blank code | Reject | D08 |
-| SUBMIT-V08 | Code exceeds approved payload limit | Reject before queue | D08 |
-| SUBMIT-V09 | Unsupported language | Reject | D04 |
-| SUBMIT-V10 | Language not in Problem allowedLanguages | Reject | Module 5 |
-| SUBMIT-V11 | Client supplies foreign studentId/tenantId | Ignore/deny; use principal | RBAC |
-| SUBMIT-V12 | Max attempts reached | Reject | D09 |
-| SUBMIT-V13 | Concurrent submissions near attempt cap | Atomic cap enforcement | D09 |
-| SUBMIT-V14 | Duplicate request with same key | Replay/reject per idempotency contract | D10 |
-| SUBMIT-V15 | Same key but different payload | Reject/conflict per policy | D10 |
+| SUBMIT-V32 | Unauthenticated request | Reject before persistence/queue | RBAC |
+| SUBMIT-V33 | Student inactive/disabled | Reject per Module 1 | AUTH/Module 1 |
+| SUBMIT-V34 | Student submits foreign Problem | Deny | RBAC/Module 5 |
+| SUBMIT-V35 | Activity context invalid/closed | Deny by owner module | D27 |
+| SUBMIT-V36 | Problem not in activity | Deny | D07 |
+| SUBMIT-V37 | Unsupported activity context | Reject; no guessed behavior | D07 |
+| SUBMIT-V38 | Missing/blank code | Reject | D08 |
+| SUBMIT-V39 | Code exceeds approved payload limit | Reject before queue | D08 |
+| SUBMIT-V40 | Unsupported language | Reject | D04 |
+| SUBMIT-V41 | Language not in Problem allowedLanguages | Reject | Module 5 |
+| SUBMIT-V42 | Client supplies foreign studentId/tenantId | Ignore/deny; use principal | RBAC |
+| SUBMIT-V43 | Max attempts reached | Reject | D09 |
+| SUBMIT-V44 | Concurrent submissions near attempt cap | Atomic cap enforcement | D09 |
+| SUBMIT-V45 | Duplicate request with same key | Replay/reject per idempotency contract | D10 |
+| SUBMIT-V46 | Same key but different payload | Reject/conflict per policy | D10 |
 | SUBMIT-V16 | Judge0 request non-2xx | Operational failure; not WA | D11/D14 |
 | SUBMIT-V17 | Missing/duplicate Judge0 token | Correlation failure | D06 |
 | SUBMIT-V18 | Partial batch response | Incomplete/operational outcome | D12/D14 |
@@ -1134,6 +1140,10 @@ Submission creation event and source-code access controls are Module 15 decision
 | SUBMIT-V29 | Client-sent ProblemVersion is not the latest published version (PRACTICE/COURSE) | HTTP 409 "Problem updated, please reload."; no submission or attempt created | D29 (OWN-8.4) |
 | SUBMIT-V30 | Client-sent ProblemVersion differs from the activity's pinned version (LAB/ASSESSMENT/CONTEST) or was never assigned to the Student | Grade only against the pinned/assigned version; the client value is never trusted | D29 (OWN-8.4) |
 | SUBMIT-V31 | Same Idempotency-Key reused after 24 h | Treated as a new submission under normal attempt rules | D10 (OWN-3.7) |
+| SUBMIT-V47 | Judge0 delete requested before the JudgeRun result is committed, or while the run is still being polled, reconciled or recovered | Do not delete; retry cleanup later | D32 (OWN-13.8) |
+| SUBMIT-V48 | Judge0 delete call fails or deletion is not enabled on the instance | Result unaffected; cleanup retried by the fallback job and reported operationally; no credential or token exposed | D32 (OWN-13.8) |
+| SUBMIT-V49 | Rejudge or privileged cancellation request without an idempotency key, or same key with a different payload | Reject (no key) / HTTP 409 (different payload); no duplicate run | D33 (OWN-13.10) |
+| SUBMIT-V50 | Ordinary update (e.g. language configuration) sent with a stale version | HTTP 409; no change | D33 (OWN-13.10) |
 
 ## 20. Data and state reference
 
@@ -1241,7 +1251,7 @@ The supplied **DEZOLVER Code Execution and Evaluation Deep Dive** reports the fo
 
 ## 23. Decision log status
 
-SUBMIT-D01–SUBMIT-D31 are adopted (amended 2026-11-16, including the OWN-12.x follow-up resolutions). There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
+SUBMIT-D01–SUBMIT-D33 are adopted (amended 2026-11-16, including the OWN-12.x follow-up resolutions; SUBMIT-D32/D33 added 2026-11-23 by OWN-13.8/13.10). There are no open product decisions in Module 6. Full decision register: ADOPTED-DECISIONS.md.
 
 | Workstream | Status | Remaining work |
 |---|---|---|
@@ -1252,12 +1262,12 @@ SUBMIT-D01–SUBMIT-D31 are adopted (amended 2026-11-16, including the OWN-12.x 
 | Evaluation | Defined | Module 7 implementation |
 | Activity contexts | Defined | Modules 4/8/9/10/11 integration |
 | Security/retention | Policy adopted | Implementation/privacy validation |
-| QA | 194 cases defined | Execute and attach evidence |
+| QA | 199 cases defined | Execute and attach evidence |
 
 ## 24. Review and readiness checklist
 
 **Product policy — complete**
-- [x] SUBMIT-D01–SUBMIT-D31 adopted.
+- [x] SUBMIT-D01–SUBMIT-D33 adopted.
 - [x] Option B persistence, contexts, version, attempts and language contracts defined.
 - [x] Async delivery, idempotency, retry, polling and failure behavior defined.
 - [x] Role/source/result permissions, rejudge and retention defined.
@@ -1270,7 +1280,8 @@ SUBMIT-D01–SUBMIT-D31 are adopted (amended 2026-11-16, including the OWN-12.x 
 - [ ] Implement worker, batch/token correlation, retry/polling and recovery.
 - [ ] Implement DTO masking, encryption, audit and retention.
 - [ ] Integrate Modules 4/7/8/9/10/11/13/15/17/18.
-- [ ] Execute 194 QA cases, load/security review and release sign-off.
+- [ ] Implement Judge0 cleanup after persistence and the fallback cleanup job (SUBMIT-D32).
+- [ ] Execute 199 QA cases, load/security review and release sign-off.
 
 ## 25. Adopted target architecture — Option B
 
@@ -1308,6 +1319,7 @@ JudgeVerdict stays null until Module 7 completes all required testcases. Module 
 - Idempotency-Key required, 16–128 printable ASCII chars, Student/context scoped.
 - Keys are valid for 24 hours (OWN-3.7). Same key + same payload within 24 h returns the original outcome and creates no new attempt; same key + different payload within 24 h returns HTTP 409; after 24 h the key is treated as a new submission; expiry and concurrency are handled safely.
 - Operational failures never consume an attempt (OWN-8.3). New key creates intentional submission; rejudge does not increment attempt.
+- **Mandatory idempotency and optimistic concurrency (OWN-13.10, SUBMIT-D33):** idempotency is mandatory for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations. In Module 6 this covers submissions (above), SUPER_ADMIN rejudge requests and privileged pre-handoff cancellation. Ordinary updates (for example the language configuration) use optimistic concurrency: the client sends the version it read and a stale version returns HTTP 409 (ERR-D02).
 
 ### 25.6 Target schema delta
 **CodeSubmission:** id, problemId, problemVersionId, studentId, context/contextId, canonical language, code, attemptNumber, processingStatus, nullable verdict, latestRunId, timestamps, idempotencyKey/requestHash. Enforce unique attempt and idempotency scopes.
@@ -1328,6 +1340,7 @@ JudgeVerdict stays null until Module 7 completes all required testcases. Module 
 - Verify deployed /about or /version, /languages, /statuses and /config_info; pin version/config and contract-test.
 - Official CE docs describe v1.13.1 status IDs: 1 In Queue, 2 Processing, 3 Accepted, 4 Wrong Answer, 5 TLE, 6 Compilation Error, 7–12 Runtime Error variants, 13 Internal Error, 14 Exec Format Error. Query deployed /statuses. Published list has no dedicated MLE; do not infer MLE from generic runtime error. `MEMORY_LIMIT_EXCEEDED` stays unused in v1 (OWN-2.10 S7).
 - Judge0 CPU time is seconds and memory is kilobytes. `cpu_time_limit` = MIN(ProblemVersion base timeLimitMs × language multiplier, 15 s), with base ≤ 5 s, converted to seconds (OWN-8.6, OWN-12.9); Judge0 `MAX_CPU_TIME_LIMIT` is configured accordingly; each run's `wall_time_limit` is at least its effective CPU limit and within `MAX_WALL_TIME_LIMIT` (default 20 s). `memory_limit` = 256000 KB for every submission and language (OWN-2.7; replaces the earlier MiB × 1024 conversion that produced 262144 KB). `max_file_size` ≥ 1024 KB aligned to the 1 MiB expected-output limit (e.g. 2048 KB; server `MAX_MAX_FILE_SIZE` to match); the application rejects oversized output safely and never silently truncates it and treats it as valid (OWN-12.10). Validate deployed /config_info maxima before production.
+- **Cleanup (OWN-13.8, SUBMIT-D32):** temporary execution data is deleted from the Judge0 server **only after the results are safely persisted** in DEZOLVER (the JudgeRun result is committed), through an authorised delete call; this needs `ENABLE_SUBMISSION_DELETE` on the instance and the delete authorisation configured server-side. **Fallback cleanup** removes Judge0 data of failed or interrupted executions (worker crash, dispatch timeout, 15-minute hard cap, operational failure) once the run is terminal in DEZOLVER; tokens of a run still being polled, reconciled or recovered (including a stale run) are never deleted. Cleanup failures are retried and never change a Student result. Verify the setting on the deployed version before real data.
 
 ### 25.8 Metrics, privacy, retention and events
 Use max per-testcase runtime/memory aggregates, not sums. failedTestCaseIndex if retained is one-based display ordinal; testcase ID is canonical. Lifecycle timestamps use UTC server time.
@@ -1356,7 +1369,7 @@ Emit SubmissionAccepted, ExecutionStarted, Graded only after Module 7 final resu
 
 ## 26. Adopted decision status
 
-All SUBMIT-D01–SUBMIT-D31 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
+All SUBMIT-D01–SUBMIT-D33 are adopted. Full topic-by-topic register is ADOPTED-DECISIONS.md. No open product decisions remain.
 
 ## 27. Engineering implementation gates
 1. Add ProblemVersion/context/attempt/processing/idempotency fields to CodeSubmission.
@@ -1365,10 +1378,10 @@ All SUBMIT-D01–SUBMIT-D31 are adopted. Full topic-by-topic register is ADOPTED
 4. Backfill legacy tokens only where testcase mapping is provable.
 5. Align Module 5 snapshots and language catalogue.
 6. Integrate activity validators for Modules 4/8/9/10/11.
-7. Implement/pin Judge0 adapter and status/language/config contract.
+7. Implement/pin Judge0 adapter and status/language/config contract, including Judge0 cleanup after persistence and fallback cleanup (`ENABLE_SUBMISSION_DELETE`, SUBMIT-D32).
 8. Integrate Module 7 evaluation, Modules 17/18 recovery, Module 13 and Module 15.
 9. Implement DTO masking/encryption/audit/retention.
-10. Execute 194 QA cases plus concurrency/fault/security/load evidence (p95 target proven by load test — OWN-12.15).
+10. Execute 199 QA cases plus concurrency/fault/security/load evidence (p95 target proven by load test — OWN-12.15).
 
 ## 28. Official Judge0 CE API evidence
 

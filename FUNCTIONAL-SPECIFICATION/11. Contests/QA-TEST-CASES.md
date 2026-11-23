@@ -106,7 +106,7 @@
 | CON-QA-083 | CSCORE-F002 | Aggregate multiple Problem scores | totalScore = sum of counted best problem scores (CON-D15; OWN-2.10 S1) | CON-D15 |
 | CON-QA-084 | CSCORE-F002 | Multiple submissions per Problem | Best-scoring attempt counts; on equal scores the earliest; a later lower attempt never reduces the score (OWN-2.10 S1) | CON-D15 |
 | CON-QA-085 | CSCORE-F002 | Unattempted Problem | Contributes 0; no penalty (CON-D15/D16) | CON-D15 |
-| CON-QA-086 | CSCORE-F002 | Decimal precision/rounding | 2 decimal places (CON-D15; OWN-2.9); stored 2-decimal value is official; totals built from stored problem scores (OWN-12.11) | CON-D15 |
+| CON-QA-086 | CSCORE-F002 | Decimal precision/rounding | 2 decimal places (CON-D15; OWN-2.9), round half up (e.g. 12.345 → 12.35; 12.344 → 12.34); stored 2-decimal value is official; totals built from stored problem scores (OWN-12.11) | CON-D15; OWN-13.13 (amended by OWN-13.13, 2026-11-23) |
 | CON-QA-087 | CSCORE-F002 | Score update triggers ranking | Rank refresh follows Module 11.5 | Cross-module |
 | CON-QA-088 | CSCORE-F003 | Contest end with all evaluations complete | `resultsFinalisedAt` set automatically; standings final (CON-D17; OWN-10.1) | CON-D17 |
 | CON-QA-089 | CSCORE-F003 | Contest end with Judge queue pending | Standings stay provisional; HOD may finalise 24 hours after close, excluding stuck runs, which are listed and audited (OWN-10.1) | CON-D17 |

@@ -2,8 +2,8 @@
 
 **Document ID:** DEZ-ORG-FS-002  
 **Document type:** Functional Specification  
-**Version:** 0.5 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.4, OWN-7.5, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
-**Status:** Detailed draft — ORG-D01–ORG-D43 adopted (ORG-D21/D29/D33/D34/D35/D40 amended 2026-11-16); schema and cross-module implementation pending  
+**Version:** 0.6 — Addendum Section 12 applied (OWN-13.6, 2026-11-23); earlier: addendum 2026-11-16 (OWN-2.4, OWN-7.5, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
+**Status:** Detailed draft — ORG-D01–ORG-D43 adopted (ORG-D21/D29/D33/D34/D35/D40 amended 2026-11-16; ORG-D11/D43 amended 2026-11-23 by OWN-13.6); schema and cross-module implementation pending  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/2. College - Department - Section Management/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema  
 **QA companion:** [ORG QA Test Cases](./QA-TEST-CASES.md)
@@ -151,7 +151,7 @@ For every protected organization request, server-side checks must establish:
 
 | Page / entry point | Role | Source mapping | What can be specified now |
 |---|---|---|---|
-| College Management | SUPER_ADMIN | Page-to-DB Mapping | Page exists and is associated with College/User/Department/Section/Subscription. Required in the demo with create, view, update and controlled archive/deactivate (ORG-D43, OWN-2.4). Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14). Layout is UI design. |
+| College Management | SUPER_ADMIN | Page-to-DB Mapping | Page exists and is associated with College/User/Department/Section/Subscription. Required in the demo with create, view, update and controlled archive/deactivate (ORG-D43, OWN-2.4); create only through onboarding → review → approval → explicit creation, never directly (ORG-D11, amended by OWN-13.6). Pagination: default 20, choices 20/50/100, maximum 100, newest first, with total records/page/page size/total pages (ORG-D21, amended by OWN-7.14). Layout is UI design. |
 | College Details | SUPER_ADMIN | Page-to-DB Mapping | Page exists and maps College/Department/Section/User. Detail tabs/fields/actions TBD. |
 | Department Management | HOD | Page-to-DB Mapping | Page exists and maps College/Department/Section. Exact field-level controls TBD. |
 | College onboarding flow | SUPER_ADMIN in Business Flow | Business Flow original/v2 | High-level flow exists; intake channel and approval UI TBD. |
@@ -166,7 +166,7 @@ Function IDs are stable and module-specific. The status column cites the adopted
 | ORG-F001 | Create / capture College onboarding record | SUPER_ADMIN (ORG-D01) | Workflow/Create | Adopted — ORG-D01/D02/D05 |
 | ORG-F002 | View onboarding records and details | SUPER_ADMIN | Read | Adopted — ORG-D03/D04; pagination OWN-7.14 |
 | ORG-F003 | Review onboarding record | SUPER_ADMIN (ORG-D03) | Workflow/Update | Adopted — ORG-D03/D04 |
-| ORG-F004 | Create College from approved onboarding or admin input | SUPER_ADMIN | Create/workflow | Adopted — ORG-D06–D11; demo scope ORG-D43 |
+| ORG-F004 | Create College from an APPROVED onboarding record (no direct create) | SUPER_ADMIN | Create/workflow | Adopted — ORG-D06–D11 (D11 amended by OWN-13.6); demo scope ORG-D43 |
 | ORG-F005 | List and view Colleges | SUPER_ADMIN; scoped Finance/HOD view where allowed | Read | Draft |
 | ORG-F006 | Update College details | SUPER_ADMIN | Update | Adopted — ORG-D14/D15 |
 | ORG-F007 | Change College status | SUPER_ADMIN | Lifecycle | Adopted — ORG-D16–D18 |
@@ -300,9 +300,9 @@ ORG-D01, ORG-D02, ORG-D03, ORG-D04, ORG-D05.
 - QA: ORG-QA-010–013.
 - Decisions: ORG-D03–D07.
 
-### ORG-F004 — Create College from onboarding or administrative input
+### ORG-F004 — Create College from an approved onboarding record
 
-**Requirement status:** College creation source-confirmed; conversion linkage/trigger TBD  
+**Requirement status:** College creation source-confirmed; conversion is onboarding-led (ORG-D06/D07/D11, ORG-D11 amended by OWN-13.6)  
 **Primary actor:** SUPER_ADMIN  
 **Permissions:** SUPER_ADMIN Full CRUD in College Management.
 
@@ -315,36 +315,39 @@ College:
 - `usedSeats` int
 - `id`, `createdAt`, `updatedAt`
 
-Requiredness, default status, uniqueness, seat-counter initial values, and source mapping from onboarding are TBD.
+Requiredness, default status and uniqueness are adopted (ORG-D08/D09); seat counters are Module 3-owned (ORG-D10). Field mapping from the onboarding record is UI/engineering design.
+
+> **No direct create (ORG-D11, amended by OWN-13.6, 2026-11-23):** a College is created only by the explicit Create College action on an APPROVED CollegeOnboarding record. A streamlined single administrative interface may lead SUPER_ADMIN through onboarding capture, review, approval and creation on one screen, but each step is still recorded and the create call is rejected unless the onboarding record is APPROVED. There is no College-create API or UI that bypasses approval.
 
 #### Main flow
-1. SUPER_ADMIN opens College Management or an approved onboarding conversion action.
+1. SUPER_ADMIN opens the Create College action on an APPROVED onboarding record (from College Management or the onboarding review screen).
 2. System displays College creation fields approved by product.
 3. Actor submits.
-4. Server validates SUPER_ADMIN global scope and approved College constraints.
-5. Server creates a College record.
+4. Server validates SUPER_ADMIN global scope, that the onboarding record is APPROVED and not yet linked, and the approved College constraints.
+5. Server creates a College record and sets CollegeOnboarding.collegeId in the same transaction (ORG-D06).
 6. Server returns the new College record and navigates/updates the management UI (exact UX TBD).
 
 #### Rules / data
 - College is the parent of Department.
-- If creation originates from onboarding, the approved linkage must prevent duplicate conversion; source schema currently has no explicit onboarding-to-college foreign key.
+- Creation always originates from an APPROVED onboarding record (ORG-D11, amended by OWN-13.6); the CollegeOnboarding.collegeId link prevents duplicate conversion (ORG-D06/D07).
 - Seat counters must not be initialized/updated using assumptions from this module; Module 3 owns seat policy.
 - Physical/soft deletion is not defined by creation behavior.
 
 #### Failure/alternate
 - Invalid values → no College created.
+- Onboarding record missing or not APPROVED (SUBMITTED, UNDER_REVIEW, NEEDS_INFORMATION, REJECTED), or create attempted without an onboarding record → rejected; no College created (ORG-D11, OWN-13.6).
 - Duplicate candidate → uniqueness behavior TBD.
 - Unauthorized role → deny.
-- Conversion retried → duplicate-prevention/idempotency TBD.
+- Conversion retried → return the already linked College (ORG-D07).
 - Concurrent creation with same candidate → conflict behavior TBD.
 
 #### Acceptance
-- SUPER_ADMIN can create a College when required inputs and policies are approved.
+- SUPER_ADMIN can create a College only from an APPROVED onboarding record; no path, including a streamlined single interface, bypasses approval (ORG-D11, OWN-13.6).
 - Non-authorized roles cannot create.
 - Parentless College is allowed by schema (top-level entity).
 - If onboarding conversion is implemented, a conversion must have an approved link/duplicate guard.
 
-QA: ORG-QA-014–018. Decisions: ORG-D08–D11.
+QA: ORG-QA-014–018, ORG-QA-095–096. Decisions: ORG-D06–D11.
 
 ### ORG-F005 — List and view Colleges
 
@@ -896,7 +899,7 @@ Onboarding contains contact details, phone and address. Access roles, data minim
 The product owner authorized using recommended answers for the remaining minimal questions. **ORG-D01–ORG-D42 are adopted** as the target product baseline dated 2026-11-06, and **ORG-D43 plus amendments to ORG-D21/D29/D33/D34/D35/D40** were adopted from the Product Decision Baseline addendum of 2026-11-16. The complete decision matrix is maintained in [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md).
 
 The adopted baseline supersedes inconsistent decision-gated language earlier in this draft. Key outcomes include:
-- SUPER_ADMIN-only onboarding with review states and explicit, idempotent College creation.
+- SUPER_ADMIN-only onboarding with review states and explicit, idempotent College creation; creation never bypasses approval, even in a streamlined single administrative interface (ORG-D11, amended by OWN-13.6).
 - College domain means an optional verified primary institutional email domain; seat and payment/subscription ownership stays in Module 3.
 - HOD has limited College identity context and may update assigned Department name/code only.
 - SUPER_ADMIN and assigned HOD manage Sections within scope; Finance Team receives only Department-level summary/aggregate Section counts.
@@ -904,7 +907,7 @@ The adopted baseline supersedes inconsistent decision-gated language earlier in 
 - College, Department and Section use reversible lifecycle/archive behavior; no physical deletion or cascade delete.
 - Parent status gates effective descendant access without rewriting child statuses; College and Subscription statuses remain independent.
 - Parent-child mutations use FK/transaction safeguards and optimistic concurrency; out-of-scope resources return 404 and in-scope unauthorized actions return 403.
-- The demo includes organisation management: SUPER_ADMIN manages Colleges and Finance Team accounts; FINANCE_TEAM creates HOD and Manager accounts and assigns HODs (ORG-D29/D43, OWN-2.4).
+- The demo includes organisation management: SUPER_ADMIN creates Colleges through the onboarding → review → approval → explicit creation workflow and manages them and Finance Team accounts; FINANCE_TEAM creates HOD and Manager accounts and assigns HODs (ORG-D29/D43, OWN-2.4).
 - The HOD assigns Manager Sections; FINANCE_TEAM has no Section-level permission (ORG-D34, OWN-7.11).
 - A Student may start without a Section; once assigned, one active Department + Section per College (ORG-D33, OWN-7.7). No academic batch in v1 (ORG-D35, OWN-7.5).
 - HOD/Manager assignment notices are in-app only (ORG-D40, OWN-7.12). Lists paginate at 20 by default, 100 maximum (ORG-D21, OWN-7.14).

@@ -97,7 +97,7 @@ The intended functional area is notification access and handling. The supplied s
 
 * means the operation is further restricted by authorized data scope in RBAC.
 
-**Important:** The matrix is source-confirmed at the Notification resource level. It does not say whether Finance/HOD/Manager C/U applies to creating announcements, modifying a notification addressed to another user, managing their own inbox, or some other resource-level action. **Adopted (NOTIF-D04–D07; OWN-10.10):** every role reads only its own inbox; HOD and MANAGER create scoped in-app announcements and edit only their own unsent drafts; only recipients change read state; no unrestricted broadcast; Finance creates no announcements under OWN-10.10.
+**Important:** The matrix is source-confirmed at the Notification resource level. It does not say whether Finance/HOD/Manager C/U applies to creating announcements, modifying a notification addressed to another user, managing their own inbox, or some other resource-level action. **Adopted (NOTIF-D04–D07; OWN-10.10):** every role reads only its own inbox; HOD and MANAGER create scoped in-app announcements and edit only their own unsent drafts; only recipients change read state; no unrestricted broadcast; Finance creates no announcements under OWN-10.10, confirmed by OWN-13.17 (2026-11-23): FINANCE_TEAM cannot send announcements.
 
 ### 5.2 Scope and security rules
 - **Source-confirmed:** Super Admin is global; Finance Team is restricted to its assigned College; HOD to assigned College + Department; Manager to College + Department + assigned Section/permitted Group; Student to own records and permitted academic resources.

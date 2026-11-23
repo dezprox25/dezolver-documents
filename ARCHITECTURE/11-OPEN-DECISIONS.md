@@ -11,7 +11,7 @@
 | ADR-003 | ORM / data access | Hand-written SQL migrations are the source of truth + Kysely typed query layer; not TypeORM, not Prisma | Engineering/DB | CLOSED (OWN-1.3, OWN-12.1) |
 | ADR-004 | Database | PostgreSQL 17, latest minor release; one authoritative relational database | Engineering/DB | CLOSED (OWN-1.10) |
 | ADR-005 | Queue | PostgreSQL-backed submission queue (`FOR UPDATE SKIP LOCKED`, renewable lease); round-robin per College when claiming, FIFO within a College (OWN-3.4); no SQS, no BullMQ for jobs | Platform | CLOSED (OWN-1.4, OWN-3.4) |
-| ADR-006 | Workers | Two workers: submission worker; platform worker (notifications, files, certificates) | Platform | CLOSED (OWN-1.7) |
+| ADR-006 | Workers | Two workers: submission worker; platform worker (notifications, files, certificates, Problem bulk import jobs) | Platform | CLOSED (OWN-1.7; bulk import OWN-14.1) |
 | ADR-007 | Judge0 hosting | Public Judge0 CE for dummy, non-sensitive data only during early development; official upstream Judge0 CE, pinned tested release, Docker Compose on AWS EC2 before any real College data (OWN-1.5, OWN-2.8) | Platform/Security | CLOSED (OWN-1.5, OWN-2.8, OWN-12.2; no separate VPS path) |
 | ADR-008 | Hosting | AWS `ap-south-1` (Mumbai). Render is the legacy app's host only, not a target | Platform | CLOSED (OWN-1.6) |
 | ADR-009 | Event/outbox | Versioned event + transactional outbox in PostgreSQL + idempotent consumers | Owners/M18 | ADOPTED (FSM-D15, AUD-D07, NOTIF-D25; demo persistence OWN-2.6) |
@@ -78,6 +78,7 @@
 ## 5. Security and operations gates
 
 - [ ] Confirm role/permission matrix and active membership.
+- [ ] Mandatory TOTP MFA with recovery codes, backend-enforced, for SUPER_ADMIN and FINANCE_TEAM before go-live; no impersonation in v1 (OWN-13.20).
 - [ ] Test query-level tenant isolation.
 - [ ] Test department, section, group and ownership enforcement.
 - [ ] Confirm Judge0 sandbox and network restrictions.
@@ -92,12 +93,12 @@
 
 ## 6. Questions for design review
 
-Answers recorded 16 November 2026 (Baseline 2026-11-16):
+Answers recorded 16 November 2026 (Baseline 2026-11-16); updated 23 November 2026 (Baseline §12):
 
 1. Is dezolver-documents the authoritative target specification repo and Dezolver the application repo? — **Answered:** new build from these documents; the legacy app is not evolved or reused (OWN-1.1).
 2. Is the product exclusively the 18-module college platform, or do legacy HR/payroll capabilities remain in scope? — **Answered:** out of scope (OWN-1.1, OWN-12.16).
 3. Should Express + TypeORM be preserved, or should NestJS/another ORM be assessed in a separate migration? — **Answered:** NestJS (OWN-1.2); hand-written SQL migrations + Kysely (OWN-1.3, OWN-12.1).
-4. What are expected college count, concurrent students, peak submissions/minute and typical execution duration? — **Answered (pilot engineering targets, not SLAs):** 1–3 Colleges; up to 2,000 Students per College; up to 300 concurrent Students in one live contest; submission result within 15 s p95; API under 500 ms p95; 99.5% term-time uptime; RPO 24 h; RTO 8 h; load test before the first live College (OWN-5.4). Bounded execution concurrency, FIFO per College, round-robin across Colleges; p95 proven by load test (OWN-12.15).
+4. What are expected college count, concurrent students, peak submissions/minute and typical execution duration? — **Answered (pilot engineering targets, not SLAs):** 1–3 Colleges; up to 2,000 Students per College; up to 300 concurrent Students in one live contest; submission result within 15 s p95; API under 500 ms p95; 99.5% term-time uptime; RPO 24 h; RTO 8 h; load test before the first live College (OWN-5.4). Bounded execution concurrency, FIFO per College, round-robin across Colleges; p95 proven by load test (OWN-12.15). Demo load-test target 500 active users and 150 simultaneous submission requests, with provisional infrastructure sizes (OWN-14.2).
 5. Will Judge0 be hosted by a provider or self-hosted in an isolated environment? — **Answered:** public CE for dummy data only, then official Judge0 CE self-hosted on AWS EC2 before real data (OWN-1.5, OWN-2.8, OWN-12.2).
 6. Which hosting platform must run API, workers and PostgreSQL? — **Answered:** AWS `ap-south-1` (OWN-1.6); Redis deferred (OWN-1.9).
 7. Which notification channels are in v1? — In-app and email (Amazon SES `ap-south-1` via API or SMTP endpoint, sender `no-reply@dezprox.com`; OWN-10.8, OWN-12.3, OWN-12.3a); no realtime push (OWN-1.8).

@@ -17,38 +17,28 @@
 
 | Session | Topic | Items | Status |
 |---|---|---|---|
-| 1–12 | All earlier questions | 105 | ✅ Closed (see log below) |
-| 13 | Small follow-ups found while applying your decisions | 21 | **Open: none blocks Step 2** |
+| 1–12 | All earlier questions | 105 | ✅ Closed |
+| 13–14 | Follow-ups and gaps from the 22 Nov review | 24 | ✅ Closed 23 Nov 2026 |
+| 15 | Small gaps found while applying Sessions 13–14 | 10 | **Open: none blocks Step 2** |
 
 ---
 
-## Session 13: Small follow-ups found while applying your decisions (added 18 November 2026)
+## Session 15: Small gaps found while applying Sessions 13–14 (added 23 November 2026)
 
-While updating the documents, the agents found details your decisions don't cover yet. None blocks Step 2 planning: the planner uses the ★ option as a working assumption until you answer. Answer in your answers file under 13.x.
+None blocks Step 2 planning; the planner uses the ★ option as a working assumption until you answer. Reply "★ all" or list exceptions.
 
 | # | Clarification needed from you | Options (★ = recommended) | Your answer | Will be updated after your answer |
 |---|---|---|---|---|
-| 13.1 | **"Remember me" length.** The old AUTH-D08 said 30 days; your 7.8 answer says 7 days for Students. The documents now say **7 days**. | **A ★** 7 days (as you answered). **B** 30 days. | | Module 1 AUTH-D08 |
-| 13.2 | **What a DEMO/TRIAL includes, and what happens when it ends without converting to paid.** | **A ★** All v1 features. When it ends: the College becomes **read-only for 30 days** (users can log in and view; no new submissions or content), then **SUSPENDED**; all data preserved; SUPER_ADMIN can extend. **B** Suspend immediately at the end date. | | Module 3 SUB-D41, Module 17 |
-| 13.3 | **Lowering a DEMO/TRIAL seat limit below current usage.** | **A ★** Rejected (HTTP 409), same rule as Department allocations (OWN-7.1). **B** Allowed; no new activations until usage drops. | | Module 3, Demo Pack |
-| 13.4 | **Reactivating a DEACTIVATED user, and restoring an ARCHIVED user.** OWN-7.10 covers memberships but not these User statuses. | **A ★** Only SUPER_ADMIN reactivates a DEACTIVATED user (→ ACTIVE). Restoring ARCHIVED returns the user to DEACTIVATED, then a separate, explicit reactivation. **B** HOD may also reactivate DEACTIVATED Students of their Department. | | Module 1 §12.1, Module 17 |
-| 13.5 | **Safeguards against self-removal and losing the last admin.** | **A ★** Nobody can suspend, deactivate, archive or demote themselves; the last active SUPER_ADMIN cannot be deactivated. **B** No special safeguards. | | Module 1 |
-| 13.6 | **How a College is created.** ORG-D11 says through an onboarding flow; your 2.4 answer says SUPER_ADMIN creates Colleges directly. | **A ★** SUPER_ADMIN creates a College directly in v1; the onboarding record is created and completed in the same step; ORG-D11 amended. **B** Keep a separate multi-step onboarding flow. | | Module 2 ORG-D11, Demo Pack |
-| 13.7 | **Audit log pagination.** AUD-D12 uses cursor paging (50 per page); your 7.14 rule is page numbers (20 per page, maximum 100). | **A ★** Approved exception: the audit log uses cursor paging, 50 by default, 100 maximum (large, append-only data). **B** Use the 7.14 rule for audit too. | | Module 15 AUD-D12 |
-| 13.8 | **Delete Judge0 submissions after DEZOLVER stores the result** (`ENABLE_SUBMISSION_DELETE`), so hidden test data does not stay on the Judge0 server. | **A ★** Yes: enable, and delete after results are stored. **B** No; keep them on the Judge0 server. | | `STARTER-INFRASTRUCTURE/06`, Module 6 |
-| 13.9 | **Does each published Problem version freeze its Section audience?** The demo schema does this. | **A ★** Yes. An audience-only change creates a new version automatically, with no content change. **B** No; the audience lives on the Problem and changes immediately. | | Module 5, demo schema |
-| 13.10 | **Duplicate-request protection for actions other than code submission** (ERR-D05/D25). | **A ★** `Idempotency-Key` required for code submission and billing/payment operations; optional (honoured for 24 hours if sent) on other create requests. **B** Required on every create request. | | Module 18, Demo Pack, schema |
-| 13.11 | **GLOBAL audience for Labs and Assessments.** Your 3.6 answer removed GLOBAL for Problems; LAB-D32 and Assessments still allow it. | **A ★** Remove GLOBAL for Labs and Assessments too in v1 (same reasoning). **B** Keep it for Labs and Assessments. | | Modules 8, 9 |
-| 13.12 | **"Max score ≤ 1,000" (9.6)** fits Labs; Assessments are scored as percentages. | **A ★** The limit applies to Labs only; Assessments stay percentage-based. **B** Add a maximum score to Assessments. | | Modules 8, 9 |
-| 13.13 | **Rounding direction for 2-decimal values.** | **A ★** Round half up everywhere (already used in LAB-D08 and ASMT-D21). **B** Round half to even. | | Modules 7, 8, 9, 11 |
-| 13.14 | **Duplicate IDs in Module 6:** `SUBMIT-V01–V15` are defined twice with different meanings (§8 and §19). | **A ★** Approve renumbering the §19 set to the next free numbers. **B** Leave as is. | | Module 6 |
-| 13.15 | **Which status a reopened support ticket returns to.** | **A ★** IN_PROGRESS if it still has an assignee, otherwise OPEN. **B** Always OPEN. | | Module 14 |
-| 13.16 | **Does missing a ticket resolution target set the escalation flag automatically?** | **A ★** No: the ticket shows "beyond target"; escalation stays a manual action (OWN-10.12). **B** Yes, automatically. | | Module 14 |
-| 13.17 | **Can FINANCE_TEAM send announcements?** OWN-10.10 names only HOD and Manager. | **A ★** No. **B** Yes, College-wide billing notices only. | | Module 13 |
-| 13.18 | **Will any data be migrated from the old application?** (Affects e.g. mapping the old ticket category TECHNICAL.) | **A ★** No; new build with no data migration in v1. **B** Yes: list which data. | | Module 14, migration register |
-| 13.19 | **Certificate template title uniqueness:** per College (CERT-D07), but templates are now Department-scoped (OWN-3.3). | **A ★** Unique per Department. **B** Unique per College. | | Module 12 CERT-D07 |
-| 13.20 | **Impersonation and multi-factor login** (AUTH-D14 and AUTH-D07 are still open). | **A ★** No impersonation in v1; authenticator-app (TOTP) MFA required for SUPER_ADMIN and FINANCE_TEAM before production. **B** Your own rule. | | Module 1 |
-| 13.21 | **Small field-level details** (contest title required, Group Department transfer, member-field visibility, ticket resolution notes required, name validation, SUPER_ADMIN profile page, session visibility). | **A ★** The planner proposes defaults for these in the Step 2 plan, and you approve them with the plan. **B** Decide each now. | | Relevant modules during Step 2 |
+| 15.1 | **When a DEMO/TRIAL ends (OWN-13.2):** does "30 days read-only, then SUSPENDED" apply to the College or to its entitlement/subscription? And what does "SUPER_ADMIN may extend" extend? | **A ★** It applies to the **entitlement/subscription**; College status is unchanged (keeps FSM-D03 / SUB-D15). "Extend" = SUPER_ADMIN moves the DEMO/TRIAL end date (audited, with a reason). **B** It applies to College status (needs new College states). | | Module 3 SUB-D41, Module 17, demo schema |
+| 15.2 | **"Current usage" when lowering a seat limit (OWN-13.3, OWN-7.1):** active seats only, or active + pending-invitation reservations? Counting active seats only allows a limit below reserved invitations, and accepting an invitation is not re-checked. | **A ★** Usage = **active seats + pending-invitation reservations**, for both DEMO/TRIAL limits and Department allocations. **B** Active seats only, and re-check capacity when an invitation is accepted. | | Module 3 SUB-D19/D24/D43 |
+| 15.3 | **Reactivating a DEACTIVATED Student when no seat is free (OWN-13.4).** | **A ★** Rejected with HTTP 409 (`SEAT_CAPACITY_EXCEEDED`) until a seat is free. **B** Allowed, over capacity. | | Module 1 AUTH-D34, Module 3 |
+| 15.4 | **MFA recovery when a user has lost the authenticator and all recovery codes (OWN-13.20), and how many recovery codes.** | **A ★** Another active SUPER_ADMIN resets the user's MFA after verifying the request (same dual-control as OWN-7.13); audited; the user must re-enrol at next login. **10 single-use recovery codes**, shown once, stored hashed. **B** Your own rule. | | Module 1 AUTH-D07/F012, Module 15 |
+| 15.5 | **"No GLOBAL" for Labs and Assessments (OWN-13.11).** The old Lab "GLOBAL" meant **College-wide**, not cross-College. Read literally, College-wide Labs and Assessments would disappear. | **A ★** Forbid only **cross-College** audiences. Keep a **College-wide** audience for Labs and Assessments (named `COLLEGE_WIDE`), plus Department and Section audiences. Course scope stays as COURSE-D07. **B** No College-wide audience: Department or Sections only. | | Modules 8 (LAB-D32), 9 (ASMT-D06), schema |
+| 15.6 | **Bulk Problem import: scope and duplicates (OWN-14.1).** Who can view an import job and its error report? One target per job? What happens when the same file is uploaded again? | **A ★** One College + Department per job (SUPER_ADMIN picks the target in the request; others get it from their membership). Job and error report visible to the **uploader, the HOD of that Department, and SUPER_ADMIN**. Idempotency key valid **24 hours** (ERR-D25). The same file (same content hash) into the same Department after a **completed** import → HTTP 409 `DUPLICATE_IMPORT`, pointing to the existing job; allowed again if the earlier job **failed**. **B** Your own rule. | | Module 5 PROB-D26/F026, Demo Pack, error catalogue |
+| 15.7 | **Bulk Problem import: file format details.** How are test cases marked visible/hidden and ordered? Maximum ZIP size? An `.xlsx` cell holds at most 32,767 characters, below the 64 KiB statement limit. | **A ★** Per Problem folder: test files `01.in`/`01.out`, `02.in`/`02.out`… (order = number); a manifest column `visible_cases` lists the visible numbers (at least one). Long statements go in an optional `statement.md` in the Problem folder (any manifest format). **Maximum ZIP size 100 MiB.** The planner writes the exact format into the OpenAPI contract. **B** Your own format. | | Module 5, OpenAPI contract |
+| 15.8 | **Manager Problem authoring in the demo.** Managers may bulk-import SECTION_ONLY Problems (OWN-14.1), but the Demo Pack leaves manual Manager authoring out of the demo. | **A ★** Include manual Manager authoring of SECTION_ONLY Problems in the demo (already allowed by PROB-D01). **B** Neither manual nor bulk Manager authoring in the demo. | | Demo Pack |
+| 15.9 | **Notification inbox pagination.** NOTIF-D08 uses cursor paging, 20 per page; that is not an approved exception to OWN-7.14. | **A ★** Approve it as an exception: cursor paging, 20 per page, maximum 100 (a feed, like the audit log). **B** Use page numbers like other lists. | | Module 13 NOTIF-D08 |
+| 15.10 | **Stale RBAC line:** "Manager can bulk-import Students" contradicts OWN-2.1 (no bulk Student import in v1). | **A ★** Approve removing it (mechanical fix). **B** Keep it (would reopen OWN-2.1). | | RBAC-PAGE-DB-ALIGNMENT |
 
 ---
 
@@ -58,5 +48,6 @@ While updating the documents, the agents found details your decisions don't cove
 |---|---|---|---|
 | 1–11 (89 items) | 16 Nov 2026 | OWN-1.1 … OWN-11.6 in [PRODUCT-DECISION-BASELINE-2026-11-16.md](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) | All folders, 16–18 Nov 2026; see [05-DOCUMENT-UPDATE-LOG.md](05-DOCUMENT-UPDATE-LOG.md) |
 | 12 (16 items) | 16 Nov 2026 | OWN-12.1 … OWN-12.16 (Section 11 of the addendum) | Same |
+| 13–14 (24 items) | 23 Nov 2026 | OWN-13.1 … OWN-14.3 (Section 12 of the addendum) | Applied 23 Nov 2026 |
 
-The original questions and options of Sessions 1–12 are kept in [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md).
+The original questions and options are kept in [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md) and [archive/04-ANSWERED-SESSIONS-13-14.md](archive/04-ANSWERED-SESSIONS-13-14.md).

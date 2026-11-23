@@ -19,7 +19,7 @@ Create a DB instance in ap-south-1:
 | Instance identifier | dezolver-demo-db |
 | Master username | Non-default administrative name, e.g. dbadmin |
 | Master password | Generated strong secret stored in Secrets Manager |
-| Instance class | db.t4g.small; confirm offered for engine/version in region |
+| Instance class | db.t4g.medium or larger (**provisional**, OWN-14.2); confirm offered for engine/version in region |
 | Availability | Single-AZ for disposable demo only |
 | Storage type | General Purpose SSD (gp3) |
 | Allocated storage | 20 GiB |
@@ -41,11 +41,11 @@ Create a DB instance in ap-south-1:
 
 **Version note:** PostgreSQL 17 is the decided version for demo and v1 (OWN-1.10). Do not pin an obsolete patch release. Select the latest supported RDS PostgreSQL 17 minor offered in Mumbai, test extensions/migrations and schedule major upgrades separately. Local development and CI use the same major version.
 
-## 3. Why db.t4g.small
+## 3. Why db.t4g.medium or larger
 
-It is a modest burstable class with 2 vCPU and 2 GiB memory. It is a reasonable small shared demo DB, but CPU credits and sustained load must be observed. If the workload exceeds it, resize based on metrics.
+OWN-14.2 sets the demo load-test target at **500 active users and 150 simultaneous submission requests** and the provisional database class at `db.t4g.medium` (a burstable class with 2 vCPU and 4 GiB memory) or larger. The class is **provisional** until realistic load testing confirms database capacity together with API performance and Judge0 execution concurrency. CPU credits, connections (including queue-claiming workers) and sustained load must be observed during the test; resize from the measured results.
 
-For a disposable demo with no real records and a strict budget, evaluate db.t4g.micro if the selected engine/version/region offers it. It is not the default recommendation for a college pilot.
+The earlier `db.t4g.small` / `db.t4g.micro` starter options are below the OWN-14.2 provisional minimum and are not used for the demo load test.
 
 ## 4. Storage settings
 

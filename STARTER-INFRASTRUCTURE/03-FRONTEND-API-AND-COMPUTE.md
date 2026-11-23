@@ -56,15 +56,15 @@ Create ECS cluster named dezolver-demo using AWS Fargate.
 
 ### Starter task sizes
 
-AWS documents valid Linux Fargate CPU/memory pairs. 256 CPU units (0.25 vCPU) supports 0.5, 1 or 2 GiB; 512 CPU units (0.5 vCPU) supports 1, 2, 3 or 4 GiB.
+AWS documents valid Linux Fargate CPU/memory pairs. 256 CPU units (0.25 vCPU) supports 0.5, 1 or 2 GiB; 512 CPU units (0.5 vCPU) supports 1, 2, 3 or 4 GiB; 1024 CPU units (1 vCPU) supports 2–8 GiB.
 
 | Task family | CPU | Memory | Desired tasks | Port |
 |---|---:|---:|---:|---:|
-| API | 512 (0.5 vCPU) | 1 GiB | 1 | 3000 |
+| API | 1024 (1 vCPU) | 2 GiB | 2 (provisional, OWN-14.2) | 3000 |
 | Submission worker | 512 (0.5 vCPU) | 1 GiB | 1 | None inbound |
 | Platform worker | 256 (0.25 vCPU) | 0.5 GiB | 1 | None inbound |
 
-These are initial test sizes, not a performance guarantee. A Node API with 1 GiB needs heap limits and load testing; increase to 1 vCPU/2 GiB if metrics show insufficient headroom. Worker sizing depends on the job profile. The platform worker's 0.25 vCPU / 0.5 GiB is likely insufficient for ClamAV scanning and PDF rendering and must be validated in the load test (R-G09; value unchanged here). Do not execute student code inside the Fargate worker; it orchestrates Judge0. Judge0 itself cannot run on Fargate (it needs privileged containers and cgroup v1) and runs on a dedicated EC2 host (06 §4).
+These are initial test sizes, not a performance guarantee. The API size is the owner-approved **provisional** demo profile (OWN-14.2): 2 tasks × 1 vCPU / 2 GiB for the demo load-test target of **500 active users and 150 simultaneous submission requests**, confirmed or changed only by realistic load testing of API performance, database capacity and Judge0 execution concurrency. A Node API still needs heap limits. Worker sizing depends on the job profile. The platform worker's 0.25 vCPU / 0.5 GiB is likely insufficient for ClamAV scanning and PDF rendering and must be validated in the load test (R-G09; value unchanged here). Do not execute student code inside the Fargate worker; it orchestrates Judge0. Judge0 itself cannot run on Fargate (it needs privileged containers and cgroup v1) and runs on a dedicated EC2 host (06 §4).
 
 Fargate Linux platform 1.4.0 or later provides at least 20 GiB ephemeral task storage. Use it only for temporary files; it is not persistent storage.
 
@@ -76,14 +76,14 @@ Fargate Linux platform 1.4.0 or later provides at least 20 GiB ephemeral task st
 - Subnets: private application subnets A and B.
 - Assign public IP: Disabled.
 - Security group: sg-dezolver-api.
-- Desired count: 1 for disposable demo.
+- Desired count: 2 (provisional, OWN-14.2), spread across private application subnets A and B.
 - Target group: IP target, port 3000.
 - Health check: /health/ready after implementing readiness behavior.
 - Health check grace period: match measured startup time.
 - Deployment circuit breaker with rollback: Enabled.
-- Autoscaling: start fixed at 1; after testing, target CPU around 60% and memory around 70%, min 1, max 2 as a demo spending guardrail. Tune from evidence.
+- Autoscaling: start fixed at 2; after load testing, target CPU around 60% and memory around 70%; the minimum and maximum are set from the measured results (OWN-14.2). Tune from evidence.
 
-With a single desired task, deployments may cause brief downtime depending on rolling deployment settings. Do not claim high availability until more than one healthy task is deployed and tested.
+Do not claim high availability until both tasks are deployed, healthy and tested across AZs.
 
 ### Worker ECS services
 
@@ -132,7 +132,7 @@ Never put secrets in React/Vite VITE_ variables; those values are visible in the
 
 ## 7. Scaling policy
 
-Start fixed at one API task and one task per worker group. Later use:
+Start fixed at the provisional two API tasks (OWN-14.2) and one task per worker group. Later use:
 - API: CPU/memory target tracking or ALB request count per target.
 - Submission workers: age of the oldest pending submission queue row and pending count (published as custom CloudWatch metrics), with safe concurrency within Judge0 capacity.
 - Platform workers: platform/outbox queue age and backlog.

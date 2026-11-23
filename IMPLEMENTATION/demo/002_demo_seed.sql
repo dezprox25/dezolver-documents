@@ -3,9 +3,13 @@
 -- or password hash is committed. Re-running the seed is safe: every insert is ON CONFLICT / NOT EXISTS guarded.
 -- These are synthetic test fixtures only. The demo itself must also create organisation data through the
 -- UI/API (OWN-2.4: no seed-only organisation); fixture users are pre-activated and skip the invitation flow.
+-- OWN-13.20: the SUPER_ADMIN and FINANCE_TEAM fixtures keep mfa_enforced = false. That is allowed ONLY for this
+-- dummy-data demo; before go-live (any real College or real Student data) TOTP MFA is mandatory and enforced.
+-- OWN-13.6: the fixture College is linked to an APPROVED college_onboarding in the same transaction (the schema
+-- rejects a College without one at COMMIT).
 BEGIN;
 
--- Organisation: one College, one Department, one Section.
+-- Organisation: one College, one Department, one Section (onboarding record inserted after the users below).
 INSERT INTO college(id,name,domain,status,timezone) VALUES
 ('10000000-0000-4000-8000-000000000001','Demo Engineering College','demo.dezolver.test','ACTIVE','Asia/Kolkata')
 ON CONFLICT(id) DO UPDATE SET name=excluded.name,domain=excluded.domain,status='ACTIVE';
@@ -36,6 +40,15 @@ INSERT INTO membership(id,user_id,role,college_id,department_id,section_id,regis
 ('50000000-0000-4000-8000-000000000005','40000000-0000-4000-8000-000000000005','MANAGER','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',NULL,NULL,'ACTIVE',true)
 ON CONFLICT(id) DO UPDATE SET status='ACTIVE',is_primary=true,register_number=excluded.register_number;
 
+-- OWN-13.6 / ORG-D03-D07: onboarding recorded, reviewed and APPROVED by the SUPER_ADMIN, then converted into the
+-- fixture College (college_id set). Contact values are synthetic.
+INSERT INTO college_onboarding(id,college_name,contact_person,contact_email,status,submitted_by_user_id,
+ reviewed_by_user_id,reviewed_at,college_id) VALUES
+('c0000000-0000-4000-8000-000000000001','Demo Engineering College','Demo College Contact','contact@demo.dezolver.test',
+ 'APPROVED','40000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001',now(),
+ '10000000-0000-4000-8000-000000000001')
+ON CONFLICT(id) DO NOTHING;
+
 -- HOD assigns Section A to the Manager (OWN-7.11).
 INSERT INTO manager_section(id,manager_membership_id,manager_role,department_id,section_id,assigned_by_user_id) VALUES
 ('b0000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000005','MANAGER',
@@ -44,13 +57,15 @@ ON CONFLICT(id) DO NOTHING;
 
 -- Entitlement: free DEMO activated by SUPER_ADMIN, time-limited, configurable seat limit (OWN-2.2).
 -- Seat limit 100 and 90-day duration are fixture values only. No Department allocation is seeded, so the
--- Student counts against College capacity (OWN-7.1).
+-- Student counts against College capacity (OWN-7.1). read_only_until = ends_at + 30 days (OWN-13.2).
 INSERT INTO plan(id,code,name,status,included_seats) VALUES
 ('60000000-0000-4000-8000-000000000001','DEMO','DEZOLVER Demo','PUBLISHED',100)
 ON CONFLICT(id) DO UPDATE SET name=excluded.name,status='PUBLISHED';
-INSERT INTO subscription(id,college_id,plan_id,entitlement_type,status,starts_at,ends_at,seat_limit,activated_by_user_id) VALUES
+INSERT INTO subscription(id,college_id,plan_id,entitlement_type,status,starts_at,ends_at,read_only_until,seat_limit,
+ activated_by_user_id) VALUES
 ('70000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',
- 'DEMO','ACTIVE',now()-interval '1 day',now()+interval '90 days',100,'40000000-0000-4000-8000-000000000001')
+ 'DEMO','ACTIVE',now()-interval '1 day',now()+interval '90 days',now()+interval '120 days',100,
+ '40000000-0000-4000-8000-000000000001')
 ON CONFLICT(id) DO UPDATE SET status='ACTIVE',entitlement_type='DEMO',seat_limit=excluded.seat_limit;
 
 -- Languages (OWN-2.3). Judge0 ID / name / version / runtime below are EXAMPLES TO VERIFY against GET /languages

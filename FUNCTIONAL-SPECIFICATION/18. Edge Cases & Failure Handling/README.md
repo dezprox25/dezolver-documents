@@ -164,15 +164,15 @@ These are source-level findings, not production exploit demonstrations or proof 
 
 ## 9. Decision log
 
-All decisions below were adopted in the [Product Decision Baseline 2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) and, where stated, amended by the [addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.9, OWN-3.4, OWN-8.2, OWN-8.3, OWN-11.6, OWN-12.15). The addendum wins where they differ (OWN-1.12).
+All decisions below were adopted in the [Product Decision Baseline 2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) and, where stated, amended by the [addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.9, OWN-3.4, OWN-8.2, OWN-8.3, OWN-11.6, OWN-12.15) and, on 23 November 2026, by its Section 12 (OWN-13.10, OWN-14.2, OWN-14.3). The addendum wins where they differ (OWN-1.12).
 
 | ID | Decision | Considerations | Status |
 |---|---|---|---|
-| ERR-D01 | Canonical error envelope/version | Safe error envelope code/message/requestId/allowlisted details; no stack/SQL/provider payload/secrets | Adopted — 2026-11-11 |
+| ERR-D01 | Canonical error envelope/version | Safe error envelope code/message/requestId/allowlisted details; no stack/SQL/provider payload/secrets. A complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3) | Adopted — 2026-11-11 (amended by OWN-14.3, 2026-11-23) |
 | ERR-D02 | Error-to-HTTP/status mapping | 400 malformed, 401 unauthenticated, 403 in-scope denied, 404 unknown/out-of-scope, 409 conflict/idempotency/stale, 413 size, 422 domain, 429 quota, 502 provider, 503 dependency, 504 timeout | Adopted — 2026-11-11 |
 | ERR-D03 | Error detail/stack exposure | Stable safe client errors; diagnostic cause server-only/redacted/correlated; never disclose user existence/hidden data | Adopted — 2026-11-11 |
 | ERR-D04 | Request/trace correlation propagation | Validate or generate UUID X-Request-Id; propagate request/correlation IDs through HTTP/outbox/worker/Judge0/callback; eventId/runId separate | Adopted — 2026-11-11 |
-| ERR-D05 | Idempotency key requirements and scope | Idempotency-Key required for side-effecting create/submit/payment/issue/reply; 16–128 printable ASCII; scope principal+membership+route+context | Adopted — 2026-11-11 |
+| ERR-D05 | Idempotency key requirements and scope | Idempotency-Key required for side-effecting create/submit/payment/issue/reply; 16–128 printable ASCII; scope principal+membership+route+context. Idempotency is **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; ordinary updates use optimistic concurrency (version check, HTTP 409 on stale) (OWN-13.10) | Adopted — 2026-11-11 (amended by OWN-13.10, 2026-11-23) |
 | ERR-D06 | Idempotency retention and response replay | General idempotency 24 h; submission follows SUBMIT-D10 and OWN-3.7 (24 h, Student/submission context; changed payload 409); replay excludes secrets/tokens/passwords | Adopted — 2026-11-11; OWN-3.7 |
 | ERR-D07 | Idempotency handling for failures | Same key/fingerprint replays committed response; changed payload 409; pre-commit transient failure releases; post-commit timeout retains | Adopted — 2026-11-11 |
 | ERR-D08 | Redis fail-open/fail-closed matrix | **Superseded in part by OWN-1.9:** Redis is deferred for the demo phase; no Redis cache initially; rate limiting and OTP/request tracking are PostgreSQL-backed and atomic, so auth/submission controls do not depend on Redis and the "fail closed without Redis" wording no longer applies. Durable queue/audit/idempotency use PostgreSQL. If Redis is added later it is cache/coordination only, with feature-specific outage behavior and a PostgreSQL fallback | Adopted — 2026-11-11; amended by OWN-1.9 (2026-11-16) |
@@ -200,6 +200,7 @@ All decisions below were adopted in the [Product Decision Baseline 2026-11-11](.
 | ERR-D30 | DLQ transfer/replay transaction and provenance | DLQ original payload/hash/provenance immutable; replay is an audited command referencing the original eventId; dedupe prevents duplicate effects | Adopted — 2026-11-11 |
 | ERR-D31 | DB startup/readiness and connection budget | Primary DB/schema migration failure blocks readiness/startup; migrations run before traffic; no swallowed initialization errors | Adopted — 2026-11-11 |
 | ERR-D32 | Frontend refresh queue and retry identity | Refresh queue preserves requestId/Idempotency-Key for one logical retry; all waiters settle; no infinite retry/duplicate submission | Adopted — 2026-11-11 |
+| ERR-D33 | Demo load-test target and provisional infrastructure | 500 active users and 150 simultaneous submission requests. Infrastructure provisional until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency: API 2 tasks × 1 vCPU/2 GiB; RDS `db.t4g.medium` or larger; Judge0 on one compute-optimised host of ≥ 8 vCPU. Extends OWN-5.4/OWN-12.15 | Adopted — 2026-11-23 (added by OWN-14.2, 2026-11-23) |
 
 ## 10. Review status and readiness
 
@@ -287,11 +288,11 @@ There is no safe universal “fail open” or “all operations fail closed” r
 ### 12.4 Required shared decision outputs
 
 The adopted ERR-D01–D32 and OWN decisions settle the policy for each item below; each still needs an engineering design and tests before implementation:
-1. Versioned error code/envelope and safe client/diagnostic detail boundary.
-2. Per-route idempotency requirements, atomic reservation/store, fingerprint and uncertain-commit behavior.
+1. Versioned error code/envelope and safe client/diagnostic detail boundary; the complete error-code catalogue is produced with the OpenAPI contract in Step 2 (OWN-14.3).
+2. Per-route idempotency requirements (mandatory for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; optimistic concurrency with HTTP 409 on stale for ordinary updates — OWN-13.10), atomic reservation/store, fingerprint and uncertain-commit behavior.
 3. PostgreSQL-backed rate limiting/OTP tracking (OWN-1.9), degraded/readiness signaling, and the Redis reconnect policy for when Redis is added later.
 4. Rate/quota ownership with clear separation of login protection, submission limits and generic API quotas.
-5. Worker fairness: bounded concurrency, round-robin across Colleges, FIFO within a College (OWN-3.4/12.15), lease and release/retry model.
+5. Worker fairness: bounded concurrency, round-robin across Colleges, FIFO within a College (OWN-3.4/12.15), lease and release/retry model; load testing against the demo target of 500 active users and 150 simultaneous submissions before the provisional infrastructure is confirmed (OWN-14.2, ERR-D33).
 6. Approved outbox transaction, claim/lease, consumer acknowledgment, per-consumer dedupe, unknown-event handling, DLQ transfer and replay provenance.
 7. DB connection budget, required dependency list and startup/readiness contract.
 8. External provider timeout/retry/circuit-breaker and reconciliation rules.

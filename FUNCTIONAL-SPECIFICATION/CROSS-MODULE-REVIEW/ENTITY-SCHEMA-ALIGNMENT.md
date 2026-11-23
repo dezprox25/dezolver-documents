@@ -69,6 +69,8 @@ The supplied ERD depicts CodeSubmission to LabSubmission as one-to-many. LAB-D25
 
 For every adopted gap, the owner module must provide an approved field/entity definition, relationship cardinality, unique/index policy, retention behavior and migration/backfill strategy. Do not add fields by inference or duplicate another module's canonical record.
 
+**Clean start (OWN-13.18, 2026-11-23):** no data is migrated from the old application in v1, so the backfill items in this register (including §7.4 and the checklist) are not applicable for v1; only the target-schema definitions remain required. New Section 12 schema items (bulk import job, MFA fields, version columns, ProblemVersion audience, no GLOBAL Lab/Assessment scope) are in [TARGET-SCHEMA-BLUEPRINT](./TARGET-SCHEMA-BLUEPRINT.md) and [SCHEMA-MIGRATION-REGISTER](./SCHEMA-MIGRATION-REGISTER.md) MIG-29–MIG-33.
+
 
 ## 7. Identity and membership target contract
 

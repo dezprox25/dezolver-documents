@@ -122,7 +122,7 @@ This specification captures:
 | AUD-F002 | Record actor/action/target/time/context fields | Source-confirmed schema fields; legacy resource/context capture defect reported |
 | AUD-F003 | Query and list audit logs | Page/entity mapping source-confirmed; legacy endpoint reported |
 | AUD-F004 | Filter/search audit logs | AUD-D12 filters: time, actor, action/eventType, target type/ID, outcome; free-text search not selected |
-| AUD-F005 | Cursor pagination and ordering | AUD-D12 cursor pagination (default 50, max 100; scope applied before pagination); see the pagination conflict with OWN-7.14 in FUNCTION-SPECIFICATIONS AUD-F005; legacy stable-ordering defect reported |
+| AUD-F005 | Cursor pagination and ordering | AUD-D12 cursor pagination (default 50, max 100; scope applied before pagination); approved exception to OWN-7.14 (OWN-13.7, 2026-11-23); legacy stable-ordering defect reported |
 | AUD-F006 | View audit entry details/context | Derived from audit log purpose; detail view not explicit |
 | AUD-F007 | Display recent audit activity on dashboard | AUD-D14: 10 newest scoped rows; SUPER_ADMIN global, staff target-resource scoped; manual refresh; 60-second freshness |
 | AUD-F008 | View security/session events | Security/session page source-confirmed; AUD-D13 namespaces; exact event list in the central audit event manifest (OWN-11.3, to be drafted) |
@@ -323,14 +323,14 @@ Cross-module guardrails include: Module 1 must never emit credential material; M
 | AUD-D09 | Record immutability and tamper evidence | Append-only DB roles/trigger; canonical SHA-256; daily signed immutable manifests. **OWN-3.5:** Object Lock/KMS deferred for the pilot; mandatory production-readiness gate before production onboarding; gate owner Dinesh (CTO, Security), deadline before the first paid (non-DEMO/TRIAL) College goes live (OWN-12.13) | Adopted — 2026-11-11; timing amended by OWN-3.5 (2026-11-16) |
 | AUD-D10 | Retention, purge, legal hold, and archival | 3-year default retention; legal hold; dual-approved purge; signed checkpoints retained 7 years | Adopted — 2026-11-11 |
 | AUD-D11 | Export capability | No self-service export; optional audited/redacted SUPER_ADMIN forensic export | Adopted — 2026-11-11 |
-| AUD-D12 | Audit Logs UI filters and search | Time/actor/action/target/outcome filters; cursor pagination default 50/max 100 | Adopted — 2026-11-11 |
+| AUD-D12 | Audit Logs UI filters and search | Time/actor/action/target/outcome filters; cursor pagination default 50/max 100; approved exception to the OWN-7.14 pagination rule; retention stays AUD-D10 | Adopted — 2026-11-11 (amended by OWN-13.7, 2026-11-23) |
 | AUD-D13 | Security event taxonomy | Namespaced action catalogue owned by each producing domain | Adopted — 2026-11-11 |
 | AUD-D14 | Dashboard recent activity | 10 newest scoped records; manual refresh; 60-second freshness | Adopted — 2026-11-11 |
 | AUD-D15 | IP/user-agent handling | Trusted-proxy IP extraction, encrypted storage, 500-character user-agent cap | Adopted — 2026-11-11 |
 | AUD-D16 | Audit record detail and metadata visibility | SUPER_ADMIN full allowlisted DTO; scoped staff minimal projection; Student denied | Adopted — 2026-11-11 |
 | AUD-D17 | Cross-module event contract | Versioned event envelope with eventId/type/version/actor/subject/target/scope/outcome/correlation context | Adopted — 2026-11-11 |
 | AUD-D18 | Logging/audit separation | Business/security attribution in AuditLog; diagnostics/performance in logs/metrics/traces | Adopted — 2026-11-11 |
-| AUD-D19 | Impersonation session-to-audit linkage | Real admin actor + impersonated subject context; shared correlation/session reference across lifecycle | Adopted — 2026-11-11 |
+| AUD-D19 | Impersonation session-to-audit linkage | Real admin actor + impersonated subject context; shared correlation/session reference across lifecycle. Not built in v1: no impersonation in v1 (OWN-13.20); applies when a later version builds impersonation | Adopted — 2026-11-11 (amended by OWN-13.20, 2026-11-23) |
 | AUD-D20 | Audit data access auditing | Audit sensitive raw-detail reads, forensic export, policy changes and immutable-checkpoint access; not routine list/filter | Adopted — 2026-11-11 |
 | AUD-D21 | Dedicated outcome/result field | Required AuditLog.outcome enum: SUCCESS, FAILURE, DENIED, ERROR | Adopted — 2026-11-11 |
 

@@ -16,7 +16,7 @@
 | MANAGER | V/C/U* | College + Department + permitted Section/Group |
 | STUDENT | V OWN | Own records |
 
-RBAC resource-level C/U permissions are settled as: every role reads only its own inbox (NOTIF-D05); HOD and MANAGER create scoped in-app announcements and edit only their own unsent drafts (NOTIF-D04; OWN-10.10); no unrestricted broadcast (NOTIF-D20). Student access is own-only. Backend authorization must enforce role, scope, and ownership independently of UI visibility.
+RBAC resource-level C/U permissions are settled as: every role reads only its own inbox (NOTIF-D05); HOD and MANAGER create scoped in-app announcements and edit only their own unsent drafts (NOTIF-D04; OWN-10.10); **FINANCE_TEAM cannot send announcements** — its RBAC C/U does not extend to announcements (OWN-13.17, 2026-11-23); no unrestricted broadcast (NOTIF-D20). Student access is own-only. Backend authorization must enforce role, scope, and ownership independently of UI visibility.
 
 ## Historical function/channel crosswalk — legacy implementation is not target behavior
 
@@ -197,6 +197,7 @@ Event-generated: approved catalogue event committed by the owning module (NOTIF-
 
 ### Rules
 - Staff announcements are **in-app only** in v1 (OWN-10.10). One targeted scoped message per Create; drafts may be edited only before sending (NOTIF-D04).
+- FINANCE_TEAM cannot create, draft or send announcements; a Finance request is denied (OWN-13.17, 2026-11-23). Billing notices to Finance remain event-generated (NOTIF-D24).
 - HOD/Manager assignment changes create **in-app** notices only, never email; delivery failure does not roll back the assignment (OWN-7.12).
 - Optional announcements may be muted by recipient preference; essential security/account/billing/assignment messages cannot be disabled (NOTIF-D15).
 
@@ -387,7 +388,7 @@ Announcements and certificate notices use an existing value per the catalogue (O
 | NOTIF-D01 | Which business events trigger notifications? | No event automation | **Adopted** — Notify approved security/account, billing/payment/seat, enrollment, assigned academic work, Contest, ticket and certificate events; source module owns trigger (Baseline 2026-11-11). Also in-app notices for HOD/Manager assignment changes (OWN-7.12) and invitation emails (OWN-2.1). The full catalogue is to be drafted by the agent for Product Owner approval before implementation (OWN-10.9); initial reminders: contest starts in 1 hour; assessment due in 24 hours. |
 | NOTIF-D02 | Recipient rules by event/type (student, staff, group, section, College, etc.) | Privacy/targeting | **Adopted** — Recipients derive from authoritative target and active memberships; no broad College broadcast by default (Baseline 2026-11-11). Scoped announcements: HOD to individuals, Groups, Sections or the Department; Manager to individuals, assigned Sections and permitted Groups (OWN-10.10). |
 | NOTIF-D03 | Event-to-NotificationType mapping | Inconsistent types | **Adopted** — Map events to existing NotificationType; new values require migration; human text comes from versioned templates (Baseline 2026-11-11). |
-| NOTIF-D04 | Meaning of staff C/U: create/send, edit, manage own inbox, or other? | RBAC ambiguity | **Adopted** — Staff Create sends one targeted scoped in-app message; Update edits own unsent draft only; no editing delivered inbox row (Baseline 2026-11-11). Content, sender, audience, time and delivery stored; audited; recipients validated (OWN-10.10). |
+| NOTIF-D04 | Meaning of staff C/U: create/send, edit, manage own inbox, or other? | RBAC ambiguity | **Adopted** — Staff Create sends one targeted scoped in-app message; Update edits own unsent draft only; no editing delivered inbox row (Baseline 2026-11-11). Content, sender, audience, time and delivery stored; audited; recipients validated (OWN-10.10). Announcement senders are HOD and MANAGER only; **FINANCE_TEAM cannot send announcements** (amended by OWN-13.17, 2026-11-23) |
 | NOTIF-D05 | Staff list/detail scope: own inbox, scoped users' notifications, or created items? | Visibility | **Adopted** — Inbox/detail recipient-owned only; staff do not get cross-user inbox access from Department/Section authority (Baseline 2026-11-11). |
 | NOTIF-D06 | Who may mark read/unread? Can staff mutate recipient read state? | State permission | **Adopted** — Only recipient marks read/unread/dismiss; admins cannot mutate another user's read state (Baseline 2026-11-11). |
 | NOTIF-D07 | Who creates notifications: user, event service, or both? | Workflow | **Adopted** — Event-generated notifications plus scoped targeted staff messages; no anonymous creation (Baseline 2026-11-11). |

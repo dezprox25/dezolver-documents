@@ -129,7 +129,9 @@ packages/
 - Use stable error codes and a consistent response envelope.
 - Use pagination and explicit maximum limits.
 - Document role, permission, scope, ownership and audit requirements per endpoint.
-- Use idempotency keys for retryable commands where the owner module defines them.
+- **Idempotency is mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations (OWN-13.10, extends OWN-3.7); use idempotency keys for other retryable commands where the owner module defines them.
+- **Optimistic concurrency** for ordinary updates of mutable records: the client sends the `version` it read; a stale version returns HTTP 409 and nothing is written (OWN-13.10, ERR-D02).
+- The complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3).
 - Do not expose hidden testcase data, private source code, secrets or other-tenant identifiers.
 
 Illustrative response (not a prescribed domain status):

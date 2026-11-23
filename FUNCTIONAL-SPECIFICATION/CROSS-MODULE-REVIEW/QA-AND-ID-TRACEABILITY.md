@@ -1,31 +1,31 @@
 # QA and Identifier Traceability Review
 
 **Review ID:** DEZ-CMR-001 / QA workstream  
-**Updated:** 16 November 2026 — identifier-migration status corrected (R-C03). QA counts in §1 were **not** recounted in this pass; Modules 15, 17 and 18 gained cases on 16 Nov 2026 (AUD-QA-128–131, FSM-QA-131–136, ERR-QA-133–137) and a separate step will recount all totals.
+**Updated:** 16 November 2026 — identifier-migration status corrected (R-C03). QA counts in §1 were **not** recounted in this pass; Modules 15, 17 and 18 gained cases on 16 Nov 2026 (AUD-QA-128–131, FSM-QA-131–136, ERR-QA-133–137) and a separate step will recount all totals. 23 November 2026 — Modules 10–18 rows recounted after addendum Section 12: CERT-QA-099, AUD-QA-132, FSM-QA-137–144 and ERR-QA-138–140 added; Module 1–9 rows were not recounted in this pass.
 
 ## 1. QA inventory
 
 | Module | QA range | Cases |
 |---|---|---:|
-| 1 — Authentication | AUTH-QA-001–075 | 75 |
-| 2 — Organization | ORG-QA-001–094 | 94 |
-| 3 — Subscription & Seats | SUB-QA-001–141 | 141 |
+| 1 — Authentication | AUTH-QA-001–086 | 86 |
+| 2 — Organization | ORG-QA-001–096 | 96 |
+| 3 — Subscription & Seats | SUB-QA-001–146 | 146 |
 | 4 — Course & Enrollment | COURSE-QA-001–181 | 181 |
-| 5 — Problem Management | PROB-QA-001–208 | 208 |
-| 6 — Code Submission | SUBMIT-QA-001–194 | 194 |
-| 7 — Evaluation | EVAL-QA-001–205 | 205 |
-| 8 — Labs | LAB-QA-001–188 | 188 |
-| 9 — Assessments | ASMT-QA-001–188 | 188 |
+| 5 — Problem Management | PROB-QA-001–224 | 224 |
+| 6 — Code Submission | SUBMIT-QA-001–199 | 199 |
+| 7 — Evaluation | EVAL-QA-001–206 | 206 |
+| 8 — Labs | LAB-QA-001–190 | 190 |
+| 9 — Assessments | ASMT-QA-001–191 | 191 |
 | 10 — Groups | GRP-QA-001–149 | 149 |
 | 11 — Contests | CON-QA-001–157 | 157 |
-| 12 — Certificates | CERT-QA-001–098 | 98 |
+| 12 — Certificates | CERT-QA-001–099 | 99 |
 | 13 — Notifications | NOTIF-QA-001–099 | 99 |
 | 14 — Support Tickets | TICKET-QA-001–124 | 124 |
-| 15 — Audit Logging | AUD-QA-001–131 | 131 |
+| 15 — Audit Logging | AUD-QA-001–132 | 132 |
 | 16 — Student Analytics | ANA-QA-001–129 | 129 |
-| 17 — State Machines | FSM-QA-001–136 | 136 |
-| 18 — Edge Cases | ERR-QA-001–137 | 137 |
-| **Total** |  | **2,634** |
+| 17 — State Machines | FSM-QA-001–144 | 144 |
+| 18 — Edge Cases | ERR-QA-001–140 | 140 |
+| **Total** |  | **2,692** |
 
 The case count is the sum of distinct test identifiers in each module QA file. Each module's own sequence was checked for gaps.
 
@@ -114,7 +114,7 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 - Original decision collisions: 28; repository documentation collisions remaining: 0.
 - Original QA collisions: 132; repository documentation collisions remaining: 0.
-- Current module QA inventory: 2,634 test cases (recounted 18 Nov 2026 after the 16 Nov decision application; previously 2,527); current distinct QA identifiers in this repository: 2,523.
+- Current module QA inventory: 2,692 test cases (recounted 23 Nov 2026 after the Session 13–14 decisions; 2,634 on 18 Nov; 2,527 before 16 Nov); previously 2,527); current distinct QA identifiers in this repository: 2,523.
 - The namespace change does not add, remove, pass or execute tests.
 - External test-management systems were not available for verification and still require a separate mapping/export.
 

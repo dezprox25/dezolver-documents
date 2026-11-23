@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (EVAL-D01–EVAL-D28; amended 2026-11-16); engineering and QA execution pending  
+**Status:** Product decisions adopted (EVAL-D01–EVAL-D28; amended 2026-11-16; EVAL-D18 amended 2026-11-23 by OWN-13.13 — round half up); engineering and QA execution pending  
 **Module owner:** DEZOLVER Evaluation / Judge0 integration  
 **Primary technical source:** `DEZOLVER_EVALUATION_ALGORITHM_AND_TEST_CASE_SCORING_DEEP_DIVE.md`  
 **Cross-reference sources:** Business Flow v2, Page-to-DB Mapping v2, schema reconstruction, Module 5 — Problem Management, Module 6 — Code Submission & Judge0
@@ -816,7 +816,7 @@ Role, scope, ownership, and field-level permission are separate checks. Legacy f
 
 **Legacy formula:** round(100 × passedWeight / totalWeight), else 0 when totalWeight is zero; weight defaults to 1; only Judge0 status 3 contributes. JS Math.round reported. Audit says legacy DTO weight range 1–100; verify source version.
 
-**Flow:** aggregate passed count/weight → compute percentage → persist. **Rules:** no weights; all cases equal; scorePercent rounded once to 2 decimal places and stored as the official value (EVAL-D10/D18; OWN-2.9, OWN-12.11).
+**Flow:** aggregate passed count/weight → compute percentage → persist. **Rules:** no weights; all cases equal; scorePercent rounded once to 2 decimal places, **round half up** (OWN-13.13), and stored as the official value (EVAL-D10/D18; OWN-2.9, OWN-12.11).
 
 **Validation:** invalid/zero weight, missing results, duplicated case. **Acceptance:** deterministic reproducible score; missing cases cannot award credit. **Decision:** EVAL-D09/D10/D18.
 
@@ -1012,7 +1012,7 @@ assessment.submissions holds aggregate result/status/score; assessment.judge_run
 | Rejudge/history | Adopted | Implementation/test |
 | Grading events | Adopted | Cross-module integration |
 | Operations/retention | Policy adopted | Configuration/implementation |
-| QA | 205 cases defined | Execute and record evidence |
+| QA | 206 cases defined | Execute and record evidence |
 
 ## 29. Review and readiness checklist
 
@@ -1034,7 +1034,7 @@ assessment.submissions holds aggregate result/status/score; assessment.judge_run
 - [ ] Implement append-only run history and SUPER_ADMIN rejudge.
 - [ ] Integrate Modules 4/8/9/11, 13, 15, 17 and 18.
 - [ ] Configure output caps, retention and monitoring thresholds.
-- [ ] Execute 205 QA cases plus concurrency/fault/security/load tests.
+- [ ] Execute 206 QA cases plus concurrency/fault/security/load tests.
 
 **Approval boundary:** product decisions are adopted. Schema, runtime, deployment verification, integrations and QA execution remain incomplete.
 
@@ -1050,7 +1050,7 @@ All EVAL-D01–EVAL-D28 are adopted and recorded in ADOPTED-DECISIONS.md (amende
 4. Maintain one JudgeRun per testcase under the active SubmissionRun. Correlate tokens to stable testcase IDs, never array order.
 5. Poll all tokens using Module 6 asynchronous policy. All official cases are allowed to finish; one code failure does not short-circuit remaining cases.
 6. Only terminal mapped student-code outcomes enter aggregation. Missing, pending, unknown or infrastructure outcomes leave the run incomplete/FAILED with null verdict and score; one automatic recovery run follows once Judge0 is healthy (OWN-8.3). Program output over the application output cap is rejected safely and never truncated and treated as valid (OWN-12.10).
-7. For complete results, count all official cases equally. scorePercent = 100 × passedCaseCount / totalOfficialCaseCount computed from exact counts and rounded once to 2 decimal places (half-up), 0.00–100.00; e.g. 2 of 3 → 66.67. The stored 2-decimal value is the official value (OWN-2.9, OWN-12.11). ACCEPTED requires every official testcase to pass. Otherwise apply TLE > CE > RE > WA regardless of testcase order; `MEMORY_LIMIT_EXCEEDED` is unused in v1 (OWN-2.10 S7). No PARTIAL verdict exists in v1.
+7. For complete results, count all official cases equally. scorePercent = 100 × passedCaseCount / totalOfficialCaseCount computed from exact counts and rounded once to 2 decimal places, round half up (OWN-13.13), 0.00–100.00; e.g. 2 of 3 → 66.67, 1 of 32 → 3.13. The stored 2-decimal value is the official value (OWN-2.9, OWN-12.11). ACCEPTED requires every official testcase to pass. Otherwise apply TLE > CE > RE > WA regardless of testcase order; `MEMORY_LIMIT_EXCEEDED` is unused in v1 (OWN-2.10 S7). No PARTIAL verdict exists in v1.
 8. Persist normalized JudgeRun outcomes and aggregate SubmissionRun result transactionally. Update parent summary only after commit. Emit SubmissionGraded through the outbox after commit.
 
 ## 32. Result privacy, history and access contract

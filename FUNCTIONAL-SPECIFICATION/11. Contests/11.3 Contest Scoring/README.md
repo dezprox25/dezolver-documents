@@ -14,7 +14,7 @@ ContestProblem.pointsWeight decimal(6,2) and ContestScoreRank.totalScore decimal
 
 | Rule | Decision |
 |---|---|
-| Problem score = pointsWeight × evaluationPercent / 100, rounded to 2 decimals. Partial credit follows from the Module 7 percentage (passed ÷ total test cases, all equal weight — EVAL-D10) | CON-D15 |
+| Problem score = pointsWeight × evaluationPercent / 100, rounded **half up** to 2 decimals. Partial credit follows from the Module 7 percentage (passed ÷ total test cases, all equal weight — EVAL-D10) | CON-D15; OWN-13.13 (amended by OWN-13.13, 2026-11-23) |
 | Percentages use 2 decimal places | OWN-2.9; computed from exact counts and stored as the 2-decimal official value; contest totals built from the stored problem scores; no extra precision column (OWN-12.11) |
 | The **best-scoring attempt** per Student per Contest problem counts; on equal scores the earliest counts | OWN-2.10 S1 |
 | totalScore = sum of counted problem scores; a problem without a counted run contributes 0 (no penalty) | CON-D15; OWN-2.10 S1 |

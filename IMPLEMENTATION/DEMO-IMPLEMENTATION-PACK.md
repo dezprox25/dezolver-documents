@@ -1,8 +1,8 @@
 # DEZOLVER Demo Implementation Pack
 
-**Demo path:** SUPER_ADMIN creates a College → activates a DEMO entitlement → invites the Finance Team → Finance invites HOD and Manager and assigns the HOD → HOD creates Sections, assigns Manager Sections and invites Students → Student accepts the invitation → HOD publishes a Problem → Student submits code → Judge0 → Evaluation → Result.
+**Demo path:** SUPER_ADMIN records a College onboarding, reviews and approves it, then explicitly creates the College (OWN-13.6) → activates a DEMO entitlement → invites the Finance Team → Finance invites HOD and Manager and assigns the HOD → HOD creates Sections, assigns Manager Sections and invites Students → Student accepts the invitation → HOD publishes a Problem → Student submits code → Judge0 → Evaluation → Result.
 **Database:** PostgreSQL 17 ([001_demo_schema.sql](demo/001_demo_schema.sql), [002_demo_seed.sql](demo/002_demo_seed.sql), [demo/README.md](demo/README.md)). This is a runnable demo slice, not the complete production schema.
-**Authority:** [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-x.y, including the Session 12 resolutions OWN-12.x) > [Baseline 2026-11-11](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) > module `ADOPTED-DECISIONS.md`. This pack ranks below those (OWN-1.12).
+**Authority:** [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-x.y, including the Session 12 resolutions OWN-12.x and the Section 12 decisions of 23 November 2026, OWN-13.x / OWN-14.x) > [Baseline 2026-11-11](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) > module `ADOPTED-DECISIONS.md`. This pack ranks below those (OWN-1.12).
 
 ## 1. Stack
 
@@ -15,10 +15,11 @@
 | Live updates | REST polling only; no WebSocket/Socket.IO | OWN-1.8 |
 | Queue | PostgreSQL queue, `FOR UPDATE SKIP LOCKED`, renewable 30 s lease | OWN-1.4, ERR-D28/D29 |
 | Cache / rate limiting | Redis deferred; atomic PostgreSQL rate limiting (`rate_limit_counter`) | OWN-1.9 |
-| Workers | Submission worker; platform worker (outbox dispatch, notifications) | OWN-1.7 |
+| Workers | Submission worker (Judge0 orchestration and cleanup); platform worker (outbox dispatch, notifications, Problem bulk import) | OWN-1.7, OWN-13.8, OWN-14.1 |
 | Hosting | AWS ap-south-1 (Mumbai) | OWN-1.6 |
 | Email | Amazon SES ap-south-1, sender `no-reply@dezprox.com`; no production email before SPF/DKIM/DMARC verification | OWN-10.8, OWN-12.3, OWN-12.3a |
 | Judge0 | Section 4 | OWN-1.5, OWN-2.8, OWN-12.2 |
+| Load-test target | 500 active users and 150 simultaneous submission requests; infrastructure sizes provisional until load-tested (API 2 tasks × 1 vCPU / 2 GiB; RDS `db.t4g.medium` or larger; Judge0 one compute-optimised host ≥ 8 vCPU; see STARTER-INFRASTRUCTURE) | OWN-14.2 |
 
 ## 2. Demo contracts
 
@@ -28,7 +29,8 @@
 - Register number: optional, on the membership, unique per College when present, editable only by authorised staff, audited (OWN-7.6).
 - Membership status PENDING / ACTIVE / SUSPENDED / ENDED, independent of User status (OWN-7.4).
 - **FINANCE_TEAM has no Student membership management and no Student detail**; it sees College-level seat allocation and utilisation counts only (OWN-12.5). Student provisioning, status changes and Section placement belong to the HOD (Department), Manager (assigned Sections, no reactivation) and SUPER_ADMIN.
-- College creation in the demo is a direct SUPER_ADMIN action (OWN-2.4). The ORG-D01–D07/D11 onboarding-request flow is outside the demo slice (see Section 10).
+- **College creation follows the adopted Module 2 workflow** (OWN-13.6, ORG-D01–D07/D11): SUPER_ADMIN records a `college_onboarding` (on behalf of the College contact), reviews it (SUBMITTED → UNDER_REVIEW → NEEDS_INFORMATION / APPROVED / REJECTED), and after APPROVED explicitly selects **Create College**, which creates the ACTIVE College and links it to the onboarding in one transaction. Approval never creates the College; a repeated conversion returns the linked College. One streamlined administrative screen may drive all steps, but creation never bypasses approval (database-enforced). OWN-2.4 College management works through this workflow.
+- **User safeguards** (OWN-13.4, OWN-13.5): only SUPER_ADMIN reactivates a DEACTIVATED User (→ ACTIVE); restoring an ARCHIVED User returns it to DEACTIVATED and reactivation is a separate, explicit step (restore never reactivates SUSPENDED/ENDED memberships, OWN-7.10). Nobody can suspend, deactivate, archive or demote themselves (User or own membership); the last active SUPER_ADMIN cannot be deactivated. Backend-enforced, under a row lock.
 
 **Invitation activation** (OWN-2.1, OWN-12.4, AUTH-D26–D30)
 - The creator submits email, name, role and scope. The system creates (or reuses, OWN-7.9) the global User as INVITED, a PENDING membership and an `invitation` with a single-use token (stored as SHA-256 hash only, never logged), valid 7 days.
@@ -37,24 +39,38 @@
 
 **Entitlements and seats** (OWN-2.2, OWN-7.1, OWN-7.2, Module 3)
 - SUPER_ADMIN activates a free **DEMO** entitlement (seat limit + duration), later a time-limited **TRIAL**; **PAID** follows plan → invoice → payment (outside the demo). `subscription.entitlement_type`; College data is preserved on conversion. Unknown/expired entitlement denies paid features (ERR-D27).
+- **DEMO/TRIAL rules** (OWN-13.2, OWN-13.3): DEMO and TRIAL include all v1 features. When one ends without conversion, the College is **read-only for 30 days** (`subscription.read_only_until`, default `ends_at` + 30 days): users can log in and view; no new submissions or content. Then a scheduled platform-worker job sets the entitlement **SUSPENDED**; all data is preserved; SUPER_ADMIN may extend. College status is not rewritten (ORG-D18, FSM-D03). Lowering a DEMO/TRIAL seat limit below current usage (active seats + live reservations) is **rejected with HTTP 409**.
 - Seats: a Student seat is consumed when the membership becomes ACTIVE. Capacity is checked **at invitation time**: ACTIVE + SUSPENDED Student memberships + live Student invitation reservations + 1 ≤ College seat limit, and ≤ the Department allocation when one exists. Expired, cancelled or revoked invitations release the reservation. Suspension keeps the seat; ENDED releases it once. The check runs under a lock on the College's active subscription row (and the allocation row), so it is concurrency-safe.
 - Department allocation is an optional cap (`department_seat_allocation`), set by FINANCE_TEAM or SUPER_ADMIN: sum ≤ College seat limit; never below current usage; changes never deactivate Students.
 
 **Sessions** (OWN-7.8, AUTH-D08)
 - Access token 15 minutes, in app memory. Opaque rotating refresh token, hash-only, in a Secure, HttpOnly, SameSite=Lax cookie; refresh session 7 days. Admin-class roles (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER) expire after 30 minutes idle; remember-me (7 days) for STUDENT only. CSRF/Origin validation on cookie endpoints. Logout and membership changes revoke affected sessions.
 
-**Problems** (Module 5, OWN-2.5, OWN-3.6, OWN-8.5, OWN-8.7, OWN-12.6, OWN-12.7, OWN-12.9)
+**MFA** (OWN-13.20, amends AUTH-D07)
+- Authenticator-app **TOTP MFA is mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live**, with secure single-use **recovery codes** and **backend enforcement**: while `app_user.mfa_enforced` is true, login returns an MFA challenge and no session or refresh cookie is issued until a valid TOTP code or unused recovery code is presented; the client cannot skip the step. TOTP secrets are encrypted at rest (`mfa_totp_secret_ref`), shown only once at enrolment and never logged or audited; recovery codes are stored as hashes only (`mfa_recovery_code`). "Go-live" means before any real College or real Student data.
+- **The demo with dummy data may run without MFA.** The seeded SUPER_ADMIN and FINANCE_TEAM fixtures have `mfa_enforced = false`; enforcement must be switched on, and tested, before any real College or real Student data is loaded.
+- **No impersonation** (login-as-another-user) in v1 (OWN-13.20 narrows AUTH-D14). No impersonation endpoint, screen or session type exists.
+
+**Problems** (Module 5, OWN-2.5, OWN-3.6, OWN-8.5, OWN-8.7, OWN-12.6, OWN-12.7, OWN-12.9, OWN-13.9, OWN-14.1)
 - Every Problem belongs to a College and Department. Audience: DEPT_WIDE, or SECTION_ONLY with one or more Sections of the owning College (`problem_section`). No GLOBAL, no Group targeting.
 - Draft test cases live on the Problem (`problem_test_case`). Publishing copies the complete ordered set, the audience Sections and the metadata into an immutable `problem_version` / `test_case` / `problem_version_section`; published rows cannot be updated or deleted (trigger-enforced).
 - Publish gate (database-enforced at commit): ≥ 1 visible case; ≤ 50 cases, contiguous order; ≤ 10 MiB combined; audience matches scope. API also validates: statement ≤ 64 KiB; ≤ 10 tags of ≤ 32 characters; input and expected output ≤ 1 MiB per case; at least one enabled allowed language.
 - Base time limit 100–5,000 ms; memory 256000 KB (Section 4).
 - `problem.contest_reserved`: a contest Problem is reachable only through its authorised Contest until the Contest completes and the HOD releases it; Practice, Course and Lab APIs never expose it (OWN-12.7). Contests themselves are outside the demo; the flag is the backend hook.
+- **Audience changes** (OWN-13.9): each published ProblemVersion freezes its Section audience. An audience-only change on a published Problem automatically creates a **new ProblemVersion** with the content and test cases of the latest published version unchanged and the new audience; pending draft content edits are not published by it. Pinned activities keep their version (OWN-8.9); a Practice client holding the previous version receives the normal 409 reload response (OWN-8.4).
+- **Bulk Problem import** (OWN-14.1): one ZIP with a `problems.csv` or `problems.xlsx` manifest (title, statement, difficulty, tags, limits, allowed languages, audience) and one folder of paired `.in`/`.out` files per Problem; **at most 100 Problems**. Every row and file is fully validated before anything is created (fields, OWN-8.5 and OWN-12.9 limits, enabled languages OWN-2.3, audience and Section relationships, ≥ 1 visible case OWN-8.7). Creation is **atomic** (an invalid import creates nothing) and **DRAFT only** (nothing is published, archived or restored). It runs as a **background job on the platform worker** (`problem_import_job`) with job status and a downloadable row-by-row error report. Duplicate protection: mandatory `Idempotency-Key` plus file-content SHA-256. **Permissions:** SUPER_ADMIN across Colleges and Departments (platform authorisation); HOD within its assigned College and Department; MANAGER only `SECTION_ONLY` Problems for its explicitly assigned Section(s), no Department-wide or College-wide Problems and no publish/archive/restore; FINANCE_TEAM and STUDENT no access. **The backend derives identity, College, Department and Section scope from the authenticated membership and never trusts scope or creator values in the ZIP or spreadsheet.**
 
 ## 3. API contract
 
-All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active membership and scope; client-supplied role, College or scope never grants access. Errors use the ERR-D01 envelope; out-of-scope resources return 404 and in-scope forbidden actions 403 (ORG-D36). Side-effecting creates take an `Idempotency-Key` (ERR-D05). The demo schema stores keys only for submissions; a generic idempotency store for the other creates is a schema item for the OpenAPI planner (Section 10).
+All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active membership and scope; client-supplied role, College or scope never grants access. Errors use the ERR-D01 envelope; out-of-scope resources return 404 and in-scope forbidden actions 403 (ORG-D36). Side-effecting creates take an `Idempotency-Key` (ERR-D05).
 
-**Pagination** on every list (OWN-7.14): `page` (default 1), `pageSize` ∈ {20, 50, 100} (default 20, maximum 100, backend-enforced), newest first unless stated, filters/search/sort echoed back; response `meta: { totalRecords, page, pageSize, totalPages }`.
+**Idempotency and concurrency** (OWN-13.10):
+- Idempotency is **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations. The demo schema stores keys for submissions (`submission_idempotency`, OWN-3.7) and bulk imports (`problem_import_job`); payments and refunds are outside the demo; a generic store for the other creates is a schema item for the OpenAPI planner (Section 10).
+- **Optimistic concurrency** for ordinary updates: every PATCH/PUT and status change of a mutable admin record (College, onboarding, Department, Section, User, membership, subscription, seat allocation, language, draft Problem) carries the `version` the client read; a stale version returns **HTTP 409** and writes nothing.
+
+**Error codes** (OWN-14.3): the complete catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval. Codes named in this pack (`SEAT_CAPACITY_EXCEEDED`, `PROBLEM_VERSION_CHANGED`, …) are provisional until then.
+
+**Pagination** on every list (OWN-7.14): `page` (default 1), `pageSize` ∈ {20, 50, 100} (default 20, maximum 100, backend-enforced), newest first unless stated, filters/search/sort echoed back; response `meta: { totalRecords, page, pageSize, totalPages }`. Approved exception: audit log lists use cursor pagination, default 50, maximum 100 (OWN-13.7, AUD-D12); there is no audit viewer in the demo.
 
 **Rate limits** (OWN-11.6, SUBMIT-D22): authenticated user 300/min; unauthenticated IP 60/min; submissions 10 accepted/min and 2 in flight per Student; stricter Module 1/18 limits for login and invitation acceptance. HTTP 429 with `Retry-After`.
 
@@ -62,7 +78,10 @@ All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active me
 
 | Method | Endpoint | Actor | Contract |
 |---|---|---|---|
-| POST | /auth/login | all | email/password; ACTIVE user with verified email; returns access token and safe identity; sets refresh cookie |
+| POST | /auth/login | all | email/password; ACTIVE user with verified email; returns access token and safe identity; sets refresh cookie. When `mfa_enforced`: returns only a short-lived MFA challenge, no tokens or cookie (OWN-13.20) |
+| POST | /auth/mfa/verify | MFA challenge holder, rate-limited | `{ challengeId, totpCode \| recoveryCode }`; on success issues tokens and cookie; a recovery code is consumed once; generic error on failure; audited |
+| POST | /auth/mfa/totp/enrol | authenticated (SUPER_ADMIN, FINANCE_TEAM; required at first login once enforced) | starts enrolment; returns the provisioning URI once; `.../confirm` with a valid code activates TOTP and returns the recovery codes once; audited fail-closed |
+| POST | /auth/mfa/recovery-codes | authenticated, MFA-verified | regenerates the recovery-code set (old unused codes revoked); codes shown once; audited fail-closed |
 | POST | /auth/refresh | cookie | rotate refresh token; reuse of a rotated token revokes the family |
 | POST | /auth/logout | authenticated | revoke current refresh session; clear cookie; idempotent |
 | GET | /auth/me | authenticated | safe identity, active membership and the user's other memberships |
@@ -74,11 +93,15 @@ All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active me
 | Method | Endpoint | Actor | Contract |
 |---|---|---|---|
 | GET | /dashboard | all | server-calculated role-scoped counts; Finance gets Student counts only |
+| GET | /organization/college-onboardings | SUPER_ADMIN | paginated; status filter; likely-duplicate flag (ORG-D02) |
+| POST | /organization/college-onboardings | SUPER_ADMIN | `{ collegeName, contactPerson, contactEmail, phone?, address?, studentCount?, departmentDetails? }` (ORG-D01/D02); status SUBMITTED; no payment fields (ORG-D05); audited |
+| GET / PATCH | /organization/college-onboardings/:onboardingId | SUPER_ADMIN | details; edit while not converted, with `version` |
+| POST | /organization/college-onboardings/:onboardingId/review | SUPER_ADMIN | `{ status: UNDER_REVIEW \| NEEDS_INFORMATION \| APPROVED \| REJECTED, note, version }`; stores the latest reviewer and time (ORG-D03/D04); approval does not create the College; audited fail-closed |
+| POST | /organization/college-onboardings/:onboardingId/college | SUPER_ADMIN | **Create College** from an APPROVED onboarding only (409 otherwise): name, optional domain (normalised, unique), timezone; College ACTIVE; links `college_id` in the same transaction; a repeat returns the linked College (ORG-D07); audited fail-closed. There is no direct College create (OWN-13.6) |
 | GET | /organization/colleges | SUPER_ADMIN | paginated; search name/domain; status filter |
-| POST | /organization/colleges | SUPER_ADMIN | name, optional domain (normalised, unique), timezone; status ACTIVE |
 | GET | /organization/colleges/:collegeId | SUPER_ADMIN; FINANCE_TEAM own; HOD limited identity | safe College projection |
 | PATCH | /organization/colleges/:collegeId | SUPER_ADMIN | name, domain; optimistic concurrency (409 on stale) |
-| POST | /organization/colleges/:collegeId/status | SUPER_ADMIN | `{ status, reason }` SUSPEND/DEACTIVATE/ARCHIVE/restore; revokes College sessions (ORG-D17); audited fail-closed |
+| POST | /organization/colleges/:collegeId/status | SUPER_ADMIN | `{ status, reason, version }` SUSPEND/DEACTIVATE/ARCHIVE/restore; revokes College sessions (ORG-D17); audited fail-closed |
 | GET | /organization/colleges/:collegeId/departments | SUPER_ADMIN; FINANCE_TEAM own (basic + Section counts); HOD own | paginated |
 | POST | /organization/colleges/:collegeId/departments | SUPER_ADMIN | name, code (unique per College) |
 | PATCH | /organization/departments/:departmentId | SUPER_ADMIN; HOD (name/code only) | ORG-D20 |
@@ -96,10 +119,11 @@ All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active me
 | POST | /organization/colleges/:collegeId/invitations | per creator matrix (Section 2) | `{ email, fullName, role, departmentId?, sectionId?, registerNumber? }`; email mandatory (OWN-7.3); reuses an existing global User (OWN-7.9) without revealing other memberships; Student capacity + reservation check (409 `SEAT_CAPACITY_EXCEEDED`); 409 on duplicate membership or second HOD; sends the 7-day link via SES; audited fail-closed |
 | GET | /organization/colleges/:collegeId/invitations | creator scope | paginated; status filter; never returns tokens |
 | POST | /invitations/:invitationId/cancel | creator scope; SUPER_ADMIN | releases any seat reservation; audited |
+| POST | /users/:userId/status | SUPER_ADMIN | `{ status, reason, version }`; DEACTIVATED → ACTIVE only by SUPER_ADMIN (OWN-13.4); ARCHIVED → restore returns DEACTIVATED (OWN-13.4, OWN-7.10); 409 for self-suspend/deactivate/archive and for deactivating the last active SUPER_ADMIN (OWN-13.5); sessions revoked; audited fail-closed |
 | GET | /organization/colleges/:collegeId/members | SUPER_ADMIN; FINANCE_TEAM (staff memberships only); HOD (Department); MANAGER (assigned Sections, read-only) | paginated; role/department/section/status filters |
 | GET | /memberships/:membershipId | same scope as above | safe projection |
 | PATCH | /memberships/:membershipId | HOD (Students in Department); SUPER_ADMIN | `{ registerNumber }` (OWN-7.6); audited |
-| POST | /memberships/:membershipId/status | HOD (Students in Department: suspend/reactivate/end); SUPER_ADMIN (all) | `{ status, reason }`; transitions per OWN-7.4/7.10; ENDED is terminal; seat consumed/released exactly once; sessions revoked; audited fail-closed |
+| POST | /memberships/:membershipId/status | HOD (Students in Department: suspend/reactivate/end); SUPER_ADMIN (all) | `{ status, reason, version }`; transitions per OWN-7.4/7.10; never on the actor's own membership (OWN-13.5); ENDED is terminal; seat consumed/released exactly once; sessions revoked; audited fail-closed |
 | PUT | /memberships/:membershipId/placement | HOD (Sections within its Department); SUPER_ADMIN (any) | `{ departmentId, sectionId, reason }` Student Section assignment/transfer (OWN-7.7/7.10); history via audit; sessions revoked |
 | GET | /memberships/:managerMembershipId/sections | HOD; SUPER_ADMIN; the Manager | active and ended assignments |
 | POST | /memberships/:managerMembershipId/sections | HOD of the Manager's Department; SUPER_ADMIN | `{ sectionId }`; Section must be in that Department (404 otherwise); 409 duplicate; in-app notice; audited fail-closed (OWN-7.11) |
@@ -110,8 +134,8 @@ All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active me
 | Method | Endpoint | Actor | Contract |
 |---|---|---|---|
 | GET | /organization/colleges/:collegeId/entitlement | SUPER_ADMIN; FINANCE_TEAM own | type, status, period, seat limit |
-| POST | /organization/colleges/:collegeId/entitlements | SUPER_ADMIN | `{ type: DEMO \| TRIAL, seatLimit, startsAt, endsAt, reason }` (OWN-2.2); audited fail-closed |
-| PATCH | /subscriptions/:subscriptionId | SUPER_ADMIN | `{ seatLimit?, endsAt?, reason }`; never deactivates Students or revokes valid invitations (OWN-7.2); audited fail-closed |
+| POST | /organization/colleges/:collegeId/entitlements | SUPER_ADMIN | `{ type: DEMO \| TRIAL, seatLimit, startsAt, endsAt, reason }` (OWN-2.2); `readOnlyUntil` = `endsAt` + 30 days (OWN-13.2); audited fail-closed |
+| PATCH | /subscriptions/:subscriptionId | SUPER_ADMIN | `{ seatLimit?, endsAt?, readOnlyUntil?, reason, version }`; extension per OWN-13.2; a DEMO/TRIAL `seatLimit` below current usage → 409 (OWN-13.3); never deactivates Students or revokes valid invitations (OWN-7.2); stale version → 409; audited fail-closed |
 | GET | /organization/colleges/:collegeId/seats | SUPER_ADMIN; FINANCE_TEAM own | capacity, active, reserved, available; per Department allocated/used |
 | PUT | /organization/departments/:departmentId/seat-allocation | FINANCE_TEAM own College; SUPER_ADMIN | `{ allocatedSeats \| null, version }`; 409 if sum > College limit, below usage, or stale (OWN-7.1); audited fail-closed |
 | GET | /organization/departments/:departmentId/seats | HOD own (read-only) | allocation and usage |
@@ -123,13 +147,17 @@ All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active me
 | GET | /languages | authenticated | enabled languages: key, runtime label, starter template (OWN-8.8); never Judge0 IDs |
 | GET | /problems | HOD/SUPER_ADMIN; STUDENT | staff: scoped drafts/published; Student: published, `is_public`, not `contest_reserved`, audience-eligible; visible samples only; paginated (PROB-D20) |
 | POST | /problems | HOD/SUPER_ADMIN | create DRAFT; validate audience, languages, limits |
-| PATCH | /problems/:problemId | HOD/SUPER_ADMIN | edit draft fields; published content changes only by republishing |
-| PUT | /problems/:problemId/sections | HOD/SUPER_ADMIN | `{ sectionIds }` draft SECTION_ONLY audience; Sections of the owning College (OWN-3.6) |
+| PATCH | /problems/:problemId | HOD/SUPER_ADMIN | edit draft fields with `version` (409 stale, OWN-13.10); published content changes only by republishing |
+| PUT | /problems/:problemId/sections | HOD/SUPER_ADMIN | `{ scope, sectionIds, version }` audience; Sections of the owning College (OWN-3.6). Draft-only Problem: updates the draft audience. Published Problem: an audience-only change **automatically creates a new ProblemVersion** with unchanged content (OWN-13.9); audited |
 | PUT | /problems/:problemId/test-cases | HOD/SUPER_ADMIN | atomic draft create/update/reorder/delete on `problem_test_case`; OWN-8.5 limits |
 | POST | /problems/:problemId/test-cases/import | HOD/SUPER_ADMIN | ZIP of paired `.in`/`.out` files, fully validated before acceptance (pairs, names, extensions, sizes, totals); replaces the draft set atomically (OWN-8.5) |
 | POST | /problems/:problemId/publish | HOD/SUPER_ADMIN | validate and freeze the next immutable ProblemVersion with copies of test cases and audience; effective limit check per allowed language (Section 4) |
 | GET | /problems/:problemId | HOD/SUPER_ADMIN; STUDENT | staff: authoring view incl. draft cases; Student: statement, limits, languages, visible cases and `problemVersionId` of the latest published version |
 | GET | /problems/:problemId/versions | HOD/SUPER_ADMIN | version history, paginated |
+| POST | /problems/imports | SUPER_ADMIN; HOD; MANAGER (SECTION_ONLY, assigned Sections only) | multipart ZIP + mandatory `Idempotency-Key` (OWN-14.1). SUPER_ADMIN also names the target `collegeId` and `departmentId`; HOD and MANAGER scope comes from the active membership. Stores the file privately, records its SHA-256 and queues a `problem_import_job`; **HTTP 202** `{ jobId, status: "QUEUED" }`. Same key + same file → the original job; same key + different file → 409; the same file already queued, running or imported for that Department → 409. FINANCE_TEAM / STUDENT denied |
+| GET | /problems/imports | job actor; SUPER_ADMIN | own jobs (SUPER_ADMIN: all), paginated, newest first |
+| GET | /problems/imports/:jobId | job actor; SUPER_ADMIN | status QUEUED / PROCESSING / COMPLETED / REJECTED / FAILED, Problem count, created count, error count, timestamps; created DRAFT Problem IDs when COMPLETED |
+| GET | /problems/imports/:jobId/error-report | job actor; SUPER_ADMIN | downloadable row-by-row report (row, file, field, safe message) via a short-lived private URL; available when REJECTED |
 
 ### 3.6 Submissions
 
@@ -162,7 +190,8 @@ The example IDs come from the public catalogue and may not exist on a self-hoste
 - **Time** (OWN-8.6, OWN-12.9): Problem base limit ≤ 5,000 ms. Effective CPU limit = MIN(base × multiplier, 15 s), the same for every case of a run and pinned on `submission_run`. The adapter sends `cpu_time_limit` in seconds and a `wall_time_limit` ≥ the effective CPU limit and ≤ the server `MAX_WALL_TIME_LIMIT` (default 20 s). Judge0 `MAX_CPU_TIME_LIMIT` is configured for 15 s. Not Student-changeable.
 - **Output size** (OWN-12.10): expected output stays ≤ 1 MiB per case. Send `max_file_size` ≥ 1024 KB per submission (2048 KB recommended, within the 4096 KB default `MAX_MAX_FILE_SIZE`); verify on the deployed version. The application enforces its own output cap and never treats silently truncated output as valid.
 - **Starter templates** (OWN-8.8): one per language on `supported_language` (Java uses `public class Main`); loaded when the Student picks a language; Student edits never change it; no per-Problem starter code in v1.
-- **Server settings** (S8): network disabled, authentication on, private network only, `ENABLE_WAIT_RESULT=false`; see [03-CONTEST-RANKING-AND-JUDGE0-SUGGESTIONS.md](../BUILD-READINESS/03-CONTEST-RANKING-AND-JUDGE0-SUGGESTIONS.md) Section 8 and the infrastructure documents.
+- **Server settings** (S8): network disabled, authentication on, private network only, `ENABLE_WAIT_RESULT=false`, `ENABLE_SUBMISSION_DELETE=true` (OWN-13.8); see [03-CONTEST-RANKING-AND-JUDGE0-SUGGESTIONS.md](../BUILD-READINESS/03-CONTEST-RANKING-AND-JUDGE0-SUGGESTIONS.md) Section 8 and the infrastructure documents.
+- **Cleanup** (OWN-13.8): Judge0 temporary execution data is deleted with an authorised delete call **only after the run's result (or operational failure) is safely persisted** in DEZOLVER (`judge_run.judge0_deleted_at`). A fallback cleanup job in the submission worker removes data left by failed or interrupted executions (terminal runs whose tokens were not deleted); tokens of QUEUED/RUNNING runs are never deleted. Cleanup failures never change a verdict, score or attempt.
 - **Status mapping** (EVAL-D13/D14): 3 pass; 4, 5, 6, 7–12 fail with a verdict; 13, 14, unknown statuses, timeouts, missing tokens → operational failure. `MEMORY_LIMIT_EXCEEDED` is unused in v1 (S7).
 
 ## 5. Submission rules
@@ -190,7 +219,7 @@ The example IDs come from the public catalogue and may not exist on a self-hoste
 
 - Compiler message shown once, only if it reveals no hidden data; each visible-case field ≤ 16 KiB with a truncation flag.
 - Never returned to Students: hidden-case count, contents, order, status, outputs, timing or memory; raw Judge0 payload; tokens; other Students' data.
-- `scorePercent` = round(100 × passed ÷ total, 2), computed from exact counts and stored as the official 2-decimal value (OWN-2.9, OWN-12.11). Null when not completed.
+- `scorePercent` = 100 × passed ÷ total **rounded half up** to 2 decimals (OWN-13.13), computed from exact counts in decimal (never floating-point) arithmetic and stored as the official 2-decimal value (OWN-2.9, OWN-12.11). Null when not completed.
 
 ## 6. Worker / evaluation sequence
 
@@ -202,14 +231,16 @@ The example IDs come from the public catalogue and may not exist on a self-hoste
 6. **Aggregate** only when every case is terminal: score as in 5.1; verdict ACCEPTED if all pass, otherwise TLE > CE > RE > WA (EVAL-D03; MLE unused). In one transaction persist the run result, `judge_run` rows, compile output (≤ 64 KiB protected copy), queue COMPLETED and a `SubmissionGraded` outbox event.
 7. **Operational failure:** in one transaction set the run FAILED with its class, create the single RECOVERY run and queue row (unless this run is itself a recovery), mark the queue row, and write a `SubmissionFailed` outbox event.
 8. **Lease expiry:** another worker reclaims the row and continues polling stored tokens.
+8a. **Judge0 cleanup** (OWN-13.8): after the step 6 or 7 transaction commits, delete each Judge0 submission of the run with the authorised call and set `judge0_deleted_at`; never before the commit. The fallback job retries failed deletes and removes tokens of interrupted runs once the run is terminal.
 9. **Outbox** (platform worker): `FOR UPDATE SKIP LOCKED` + lease; up to 8 attempts with exponential back-off and jitter, then DEAD_LETTER (ERR-D13); consumers de-duplicate through `outbox_consumer_receipt`. Payloads are ID-only.
 10. The database is the result authority; polling responses never replace persisted state. Measure queue wait, Judge0 execution time and end-to-end latency separately (OWN-12.15).
+11. **Bulk import** (platform worker, OWN-14.1): claim a QUEUED `problem_import_job` with `FOR UPDATE SKIP LOCKED` and a renewable lease; re-check the actor membership and scope; parse and fully validate the manifest and every file (≤ 100 Problems). Any error → REJECTED with the error report, nothing created. Otherwise one transaction inserts every Problem as DRAFT (creator = job actor, College/Department from the job, Sections validated against scope; MANAGER: SECTION_ONLY in assigned Sections only), their `problem_section` and `problem_test_case` rows, and sets COMPLETED with counts. An operational error → FAILED, nothing created. Lease expiry lets another worker restart the job from the stored file.
 
 ## 7. Audit, outbox and rate limiting
 
 - **Audit** uses the shared Module 15 `audit_log` (OWN-2.6): canonical fields per AUD-D01, required `outcome` SUCCESS/FAILURE/DENIED/ERROR (AUD-D21), `event_id` for idempotency, metadata from a per-event allowlist (AUD-D06), ≤ 8 KB and nesting depth ≤ 3, rejected not truncated (OWN-11.3). Append-only (trigger). Never passwords, tokens, source code or hidden test data.
-- **Fail-closed in the demo** (OWN-3.1) — the audit row is written in the business transaction: invitation create/cancel/accept, membership status/placement/register-number changes, HOD unassign, Manager Section assign/end, College status, entitlement, seat-limit and allocation changes, rejudge, SUPER_ADMIN raw run view. Other events go through the outbox with durable retry.
-- **Outbox** covers `SubmissionAccepted`, `SubmissionGraded`, `SubmissionFailed`, invitation emails and in-app notices (Module 13).
+- **Fail-closed in the demo** (OWN-3.1) — the audit row is written in the business transaction: College onboarding review and Create College (OWN-13.6, ORG-D04), User status changes (OWN-13.4), MFA enrolment, recovery-code regeneration and use (OWN-13.20), invitation create/cancel/accept, membership status/placement/register-number changes, HOD unassign, Manager Section assign/end, College status, entitlement, seat-limit and allocation changes, rejudge, SUPER_ADMIN raw run view. Other events go through the outbox with durable retry.
+- **Outbox** covers `SubmissionAccepted`, `SubmissionGraded`, `SubmissionFailed`, invitation emails and in-app notices (Module 13). Bulk import job outcomes are audited through the outbox path as ordinary events unless the audit event manifest (OWN-11.3) classifies them as fail-closed.
 - **Rate limiting** is PostgreSQL-backed and atomic (one upsert per request); subjects are stored as SHA-256 hashes.
 
 ## 8. Demo screens
@@ -218,32 +249,34 @@ UI reference: the Figma prototype at https://dezolver.figma.site/ (OWN-5.1, OWN-
 
 | Role | Screens |
 |---|---|
-| All | Login; Accept Invitation / Set Password; Profile & Settings; workspace switcher (multiple memberships) |
-| SUPER_ADMIN | Dashboard (Colleges, entitlement status, seat usage); College list / create / edit / details / status actions; Department and Section management; Finance Team accounts (invite, list, invitations); Entitlement & seat limits (DEMO/TRIAL); Department seat allocation; Problem authoring; Submission detail with Rejudge |
+| All | Login (with MFA challenge where enforced); Accept Invitation / Set Password; Profile & Settings (SUPER_ADMIN/FINANCE_TEAM: MFA enrolment and recovery codes, OWN-13.20); workspace switcher (multiple memberships) |
+| SUPER_ADMIN | Dashboard (Colleges, entitlement status, seat usage); **College onboarding** — one streamlined screen: record → review → approve → Create College, no direct create (OWN-13.6); College list / edit / details / status actions; User status actions (OWN-13.4/13.5); Problem bulk import; Department and Section management; Finance Team accounts (invite, list, invitations); Entitlement & seat limits (DEMO/TRIAL); Department seat allocation; Problem authoring; Submission detail with Rejudge |
 | FINANCE_TEAM | Dashboard (own College: capacity, active, reserved, available; Department allocations; Student **counts** only); Staff accounts (invite HOD/Manager, list, cancel invitation); Department HOD assignment/unassignment; Department seat allocation; Entitlement (read-only) |
-| HOD | Dashboard; Sections (create/edit/archive); Students (invite, list, register number, Section placement, suspend/reactivate/end); Manager Section assignment; Problems list/create/edit; Section audience; Test Case Editor (visible/hidden, ZIP import); Publish Confirmation; Department submissions summary; Department seat summary (read-only) |
-| MANAGER | Dashboard (assigned Sections); My Sections (read-only structure); Section Students (read-only in the demo); Section submissions summary |
+| HOD | Dashboard; Sections (create/edit/archive); Students (invite, list, register number, Section placement, suspend/reactivate/end); Manager Section assignment; Problems list/create/edit; Section audience; Test Case Editor (visible/hidden, ZIP import); Problem bulk import (upload, job status, error report, OWN-14.1); Publish Confirmation; Department submissions summary; Department seat summary (read-only) |
+| MANAGER | Dashboard (assigned Sections); My Sections (read-only structure); Section Students (read-only in the demo); Section submissions summary; Problem bulk import of SECTION_ONLY Problems for assigned Sections (OWN-14.1; see Section 10) |
 | STUDENT | Dashboard; Practice Problems; Problem Detail; Code Editor (starter template per language); Submission Result; Submission History |
 
-Outside the demo slice: Courses, Labs, Assessments, Contests, Groups, Analytics, Certificates, Tickets, PAID billing/payments, audit log viewer, Manager Student management and Manager SECTION_ONLY authoring (AUTH-D12, PROB-D01), College onboarding requests.
+Outside the demo slice: Courses, Labs, Assessments, Contests, Groups, Analytics, Certificates, Tickets, PAID billing/payments, audit log viewer (when built: cursor pagination, default 50, maximum 100, OWN-13.7), Manager Student management and Manager manual SECTION_ONLY authoring (AUTH-D12, PROB-D01). Not in v1 at all: impersonation (OWN-13.20).
 
 ## 9. Seed data
 
-[002_demo_seed.sql](demo/002_demo_seed.sql) inserts synthetic fixtures: one College, one CSE Department, Section A; five active, email-verified users (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT); their memberships, with the Manager assigned to Section A and a Student register number; a DEMO plan and ACTIVE DEMO entitlement (seat limit 100, 90 days, fixture values); four language rows with multipliers and starter templates, **disabled until verified against `GET /languages`**; one published "Sum Two Integers" Problem with draft and published test cases (one visible, one hidden). Supply the Argon2id hash as `psql -v password_hash=…`; no plaintext password or hash is committed. Re-running is safe. The demo must still show organisation creation through the UI (OWN-2.4).
+[002_demo_seed.sql](demo/002_demo_seed.sql) inserts synthetic fixtures: one College, one CSE Department, Section A; five active, email-verified users (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER, STUDENT); their memberships, with the Manager assigned to Section A and a Student register number; a DEMO plan and ACTIVE DEMO entitlement (seat limit 100, 90 days, fixture values); four language rows with multipliers and starter templates, **disabled until verified against `GET /languages`**; one published "Sum Two Integers" Problem with draft and published test cases (one visible, one hidden); an APPROVED `college_onboarding` linked to the fixture College (OWN-13.6). The SUPER_ADMIN and FINANCE_TEAM fixtures have `mfa_enforced = false`, allowed only for this dummy-data demo (OWN-13.20). Supply the Argon2id hash as `psql -v password_hash=…`; no plaintext password or hash is committed. Re-running is safe. The demo must still show organisation creation through the UI, via onboarding (OWN-2.4, OWN-13.6).
 
 ## 10. Items for the Product Owner or planner
 
 | Item | Why |
 |---|---|
-| College creation path | OWN-2.4 has SUPER_ADMIN create Colleges; ORG-D11 says creation is onboarding-led with no direct-create bypass. The demo uses direct creation; confirm or route through onboarding. |
-| Generic idempotency store | ERR-D05/D25 require keys on all side-effecting creates; the demo schema covers submissions only. |
-| DEMO/TRIAL seat-limit reduction below current usage | OWN-7.2 forbids deactivating Students; whether such a reduction is allowed (blocking only new activations) is not stated. The demo rejects it with 409 to stay safe. |
-| Audit list pagination | AUD-D12 (cursor, default 50) differs from OWN-7.14 (page, default 20). No audit viewer in the demo. |
-| Audience snapshot | The demo freezes the SECTION_ONLY audience into each ProblemVersion (`problem_version_section`); Module 5 to confirm. |
+| Generic idempotency store | ERR-D05/D25 require keys on all side-effecting creates and OWN-13.10 makes them mandatory for duplicate-sensitive operations; the demo schema covers submissions and bulk imports only. |
+| Manager manual authoring vs bulk import | OWN-14.1 lets a MANAGER import SECTION_ONLY Problems (consistent with PROB-D01), but this pack keeps Manager manual SECTION_ONLY authoring outside the demo slice. Confirm whether Manager draft create/edit joins the demo so imported drafts can be corrected by their importer. |
+| Import job visibility | OWN-14.1 defines who may import, not who may view job status and error reports. The demo allows the job actor and SUPER_ADMIN only; confirm whether the HOD sees Manager imports in its Department. |
+| Import target and duplicates | Demo assumptions: one job targets one College + Department (SUPER_ADMIN names it in the request); the same file content cannot be re-imported into the same Department after a COMPLETED import; the import Idempotency-Key stays bound to its job (no 24-hour reuse window as in ERR-D25/OWN-3.7). Confirm. |
+| DEMO/TRIAL extension and suspension | OWN-13.2 "SUPER_ADMIN may extend": the demo allows extending `endsAt` and/or `readOnlyUntil`. "Then SUSPENDED" is modelled on the entitlement (subscription), not College status, per ORG-D18/FSM-D03. Confirm both. |
+| MFA recovery details | OWN-13.20 sets TOTP + recovery codes. The reset path when a user loses both the authenticator and all recovery codes, and the number of codes per set, are not stated (build-plan details, OWN-13.21). |
 
 ## 11. Acceptance checklist
 
-- [ ] SUPER_ADMIN creates a College, activates a DEMO entitlement and invites a Finance Team user through the UI.
+- [ ] SUPER_ADMIN records a College onboarding, reviews and approves it, then explicitly creates the College; a College cannot be created without an APPROVED onboarding; a repeated Create College returns the same College (OWN-13.6).
+- [ ] SUPER_ADMIN activates a DEMO entitlement and invites a Finance Team user through the UI.
 - [ ] FINANCE_TEAM invites an HOD (assigned to a Department) and a Manager; cannot see Student details or manage Student memberships.
 - [ ] HOD assigns a Section to the Manager; duplicate or out-of-Department assignment is rejected.
 - [ ] HOD invites a Student; capacity counts active seats plus live reservations; cancelled/expired invitations release the reservation; acceptance verifies email, activates and consumes one seat.
@@ -261,5 +294,14 @@ Outside the demo slice: Courses, Labs, Assessments, Contests, Groups, Analytics,
 - [ ] Rejudge requires a reason, is append-only, consumes no attempt and is rejected while a run is active.
 - [ ] Effective time = MIN(base × multiplier, 15 s); memory 256000 KB; Judge0 IDs verified from the deployed `/languages` before languages are enabled.
 - [ ] Privileged actions write `audit_log` rows with an outcome; oversized metadata is rejected.
+- [ ] Stale `version` on an admin update returns 409 and changes nothing (OWN-13.10).
+- [ ] Lowering a DEMO/TRIAL seat limit below current usage returns 409; after `endsAt` without conversion the College is read-only (view only, no submissions or content) until `readOnlyUntil`, then the entitlement is SUSPENDED with data preserved (OWN-13.2, OWN-13.3).
+- [ ] Self-suspend/deactivate/archive/demote and deactivating the last active SUPER_ADMIN are rejected; only SUPER_ADMIN reactivates a DEACTIVATED User; restoring an ARCHIVED User yields DEACTIVATED (OWN-13.4, OWN-13.5).
+- [ ] Bulk import: a valid ZIP (≤ 100 Problems) creates only DRAFT Problems in the actor's derived scope; any invalid row creates nothing and yields a row-by-row error report; a replayed key returns the same job; a duplicate file is rejected; a MANAGER cannot import Department-wide Problems or Problems for unassigned Sections; FINANCE_TEAM and STUDENT are denied; scope or creator values in the file are ignored (OWN-14.1).
+- [ ] An audience-only change on a published Problem creates a new ProblemVersion with unchanged content (OWN-13.9).
+- [ ] Judge0 submissions are deleted only after their run's result is committed; the fallback cleanup removes tokens of an interrupted run (OWN-13.8).
+- [ ] Score percentages round half up to 2 decimals (OWN-13.13).
+- [ ] Before go-live: SUPER_ADMIN and FINANCE_TEAM cannot obtain a session without TOTP or an unused recovery code; a used recovery code is rejected (OWN-13.20). The dummy-data demo may pass without this item.
+- [ ] Load test at 500 active users and 150 simultaneous submission requests confirms or corrects the provisional API, database and Judge0 sizes (OWN-14.2).
 
 **Implementation boundary:** This pack specifies the demo. It does not claim that an application, Judge0 server, migration or QA execution exists or has been run. The SQL was reviewed but not executed (see [demo/README.md](demo/README.md)).

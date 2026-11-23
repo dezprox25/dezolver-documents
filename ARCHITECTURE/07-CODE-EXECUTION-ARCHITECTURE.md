@@ -10,6 +10,7 @@
 - Load: bounded execution concurrency, FIFO within each College, round-robin across Colleges; queue wait, Judge0 execution time and end-to-end latency measured separately; p95 ≤ 15 s proven by load test (OWN-12.15).
 - Deadlines: 120 s per test case from Judge0 processing start plus a 15-minute hard cap from dispatch; queue waiting never counts against the Student (OWN-8.2). Operational failures get one automatic recovery run (OWN-8.3).
 - Result delivery: REST polling only (OWN-1.8).
+- Cleanup (23 November 2026): Judge0 temporary execution data is deleted with an authorised delete call (`ENABLE_SUBMISSION_DELETE=true`) **only after results are safely persisted** in DEZOLVER; a fallback cleanup removes data left by failed or interrupted executions (OWN-13.8; STARTER-INFRASTRUCTURE/06 §4.8).
 
 ## 1. Responsibility split
 

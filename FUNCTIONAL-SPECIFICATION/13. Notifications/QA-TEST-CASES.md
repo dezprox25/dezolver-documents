@@ -41,7 +41,7 @@
 | NOTIF-QA-021 | F003 | Notification deleted before read update | Safe not-found or dismissed state preserved; no mutation (NOTIF-D17) | Concurrency |
 | NOTIF-QA-022 | F003 | Two read-state updates concurrently | Final persisted state consistent and returned (FSM-D16) | FSM-D16 |
 | NOTIF-QA-023 | F004 | Super Admin creates valid notification for permitted target | No Super Admin compose page or unrestricted broadcast in v1; Super Admin-originated notices are event-generated (NOTIF-D07/D20) | NOTIF-D07/D20 |
-| NOTIF-QA-024 | F004 | Finance Team creates notification for College-A recipient | Not granted: scoped announcements are defined for HOD and MANAGER only (OWN-10.10); billing notices are event-generated from Module 3 | OWN-10.10 |
+| NOTIF-QA-024 | F004 | Finance Team creates notification for College-A recipient | Denied: FINANCE_TEAM cannot send announcements (OWN-13.17); scoped announcements are for HOD and MANAGER only (OWN-10.10); billing notices are event-generated from Module 3 | OWN-10.10; OWN-13.17 (amended by OWN-13.17, 2026-11-23) |
 | NOTIF-QA-025 | F004 | HOD creates notification for Department-A target | Allowed: one scoped in-app announcement to individuals, Groups, Sections or the Department; sender/audience stored; audited (OWN-10.10; NOTIF-D04) | OWN-10.10 |
 | NOTIF-QA-026 | F004 | Manager targets a Student outside permitted Section/Group | Denied; Manager may target only individuals, assigned Sections and permitted Groups (OWN-10.10) | OWN-10.10 |
 | NOTIF-QA-027 | F004 | Student attempts to create notification | Deny under supplied RBAC | RBAC |

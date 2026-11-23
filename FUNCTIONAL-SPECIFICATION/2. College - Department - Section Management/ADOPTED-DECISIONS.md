@@ -5,7 +5,7 @@
 **Applies to:** College, Department & Section Management  
 **Authority:** Product owner authorized the remaining minimal decisions to be resolved using the recommended answers. This document records that adopted baseline.  
 **Status:** Adopted target baseline; implementation and cross-module/schema alignment pending.  
-**Amended:** 2026-11-16 by the [Product Decision Baseline addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-2.4, OWN-7.5, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14). Amended rows say so; ORG-D43 is new. Per OWN-1.12 the Baselines take precedence over this record.
+**Amended:** 2026-11-16 by the [Product Decision Baseline addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-2.4, OWN-7.5, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14). Amended rows say so; ORG-D43 is new. **Amended again 2026-11-23** by addendum Section 12 (OWN-13.6: ORG-D11 and ORG-D43). Per OWN-1.12 the Baselines take precedence over this record.
 
 ## Decision precedence
 
@@ -25,7 +25,7 @@ This document supersedes conflicting TBD, “decision required”, or unapproved
 | D08 | College name is required. Domain is optional until verified. New College defaults to ACTIVE after explicit creation. Seats remain Module 3-owned. |
 | D09 | College names may repeat globally. A populated domain must be normalized, verified and globally unique. |
 | D10 | Seat allocation and usage come from Module 3. Module 2 displays seat counters read-only. |
-| D11 | College creation is onboarding-led. SUPER_ADMIN may create onboarding internally/on behalf of a College; no direct-create bypass outside onboarding. |
+| D11 | College creation is onboarding-led: SUPER_ADMIN onboarding → review → approval → explicit College creation. SUPER_ADMIN may create onboarding internally/on behalf of a College; no direct-create bypass outside onboarding. A streamlined single administrative interface that walks through these steps is acceptable, but creation never bypasses approval (the College is created only from an APPROVED onboarding record, ORG-D03/D07). (amended by OWN-13.6, 2026-11-23) |
 | D12 | HOD sees limited parent College identity context only; no College Management/API administration or financial fields. |
 | D13 | FINANCE_TEAM sees its assigned College and basic Department details. Department summary may show aggregate Section counts; no Section-level academic detail or Section administration. |
 | D14 | SUPER_ADMIN may edit College name and verified domain. Status changes use Module 17. Seat/system fields are not directly editable in Module 2. |
@@ -57,7 +57,7 @@ This document supersedes conflicting TBD, “decision required”, or unapproved
 | D40 | Audit all College/Department/Section create/update/archive/restore/status/parent-migration/HOD-assignment events. Notify affected HODs/Managers in-app only (no email) when an HOD is assigned/replaced/removed for a Department or a Manager for a Section; general role/permission change notifications remain prohibited (AUTH-D22); delivery failure does not roll back the assignment and audit is independent. Notify relevant College administrators on College status changes. Modules 13/15 define delivery, events and retention. (amended by OWN-7.12, 2026-11-16) |
 | D41 | Seat counts and allocations are read-only in Module 2. Purchase/allocation/adjustment/quota changes go through Module 3 only. |
 | D42 | College, Department and Section support reversible archive/restore. SUPER_ADMIN controls College/Department; SUPER_ADMIN and assigned HOD control Section within scope. No permanent deletion. |
-| D43 | The demo includes organisation management (no seed-only organisation): SUPER_ADMIN creates and manages Colleges, sees College dashboards, manages Finance Team accounts, and controls subscriptions, Department allocations and seat limits (through Module 3); FINANCE_TEAM (within its College) creates HOD and Manager accounts and assigns HODs to Departments. Hierarchy College → Department → Section → Users. Create, view, update and controlled archive/deactivate workflows are required for the demo. Seats are enforced through Module 3; permissions per RBAC. (OWN-2.4, 2026-11-16) |
+| D43 | The demo includes organisation management (no seed-only organisation): SUPER_ADMIN creates Colleges through the ORG-D11 onboarding → review → approval → explicit creation workflow (never directly) and manages them, sees College dashboards, manages Finance Team accounts, and controls subscriptions, Department allocations and seat limits (through Module 3); FINANCE_TEAM (within its College) creates HOD and Manager accounts and assigns HODs to Departments. Hierarchy College → Department → Section → Users. Create, view, update and controlled archive/deactivate workflows are required for the demo. Seats are enforced through Module 3; permissions per RBAC. (OWN-2.4, 2026-11-16) (amended by OWN-13.6, 2026-11-23) |
 
 ## Required schema and data-contract changes
 

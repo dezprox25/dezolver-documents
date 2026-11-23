@@ -3,7 +3,7 @@
 **Review ID:** DEZ-CMR-001 / Readiness workstream  
 **Overall status:** NOT IMPLEMENTATION-READY  
 **Basis:** Module 1–18 documents, target schema, RBAC, Page–DB Mapping, Business Flow, specification standard and the Product Decision Baselines ([2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md), [2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md)). This is not an application-code or deployment audit. See also [BUILD-READINESS](../../BUILD-READINESS/README.md).  
-**Updated:** 16 November 2026 — Module 10–18 rows, P0 statuses and identifier-migration status corrected (R-C03, R-C12). All product decisions, including the Session 12 follow-ups (OWN-12.x), are recorded; the platform is still **NOT IMPLEMENTATION-READY**.
+**Updated:** 16 November 2026 — Module 10–18 rows, P0 statuses and identifier-migration status corrected (R-C03, R-C12). All product decisions, including the Session 12 follow-ups (OWN-12.x), are recorded; the platform is still **NOT IMPLEMENTATION-READY**. 23 November 2026 — **Sessions 13 and 14 decided** (addendum Section 12: OWN-13.1 … OWN-13.21, OWN-14.1 … OWN-14.3).
 
 ## 1. Readiness categories
 
@@ -98,9 +98,9 @@ Reason: Labs, Assessments, Contests, Analytics and Certificates consume these ca
 
 ## 5. Decision blockers
 
-All product decisions are now recorded: GRP-D01–D17, CON-D01–D28, CERT-D01–D28, NOTIF-D01–D28, TICKET-D01–D23, ANA-D01–D23, FSM-D01–D25 and ERR-D01–D32 in the Baseline 2026-11-11; OWN-1.1 … OWN-12.16 (including all Session 12 follow-ups) in the addendum of 2026-11-16. The remaining blockers are drafts to be produced and approved — central audit event manifest (OWN-11.3), central state-transition catalogue (OWN-11.4), analytics definitions catalogue (OWN-11.5), notification catalogue (OWN-10.9), OpenAPI contract (OWN-5.2), engineering standards (OWN-5.3), test fixture plan (OWN-5.6) — plus schema, implementation and QA evidence.
+All product decisions are now recorded: GRP-D01–D17, CON-D01–D28, CERT-D01–D28, NOTIF-D01–D28, TICKET-D01–D23, ANA-D01–D23, FSM-D01–D25 and ERR-D01–D32 in the Baseline 2026-11-11; OWN-1.1 … OWN-12.16 (including all Session 12 follow-ups) in the addendum of 2026-11-16; Sessions 13 and 14 (OWN-13.1 … OWN-13.21, OWN-14.1 … OWN-14.3) were decided on 23 November 2026 and recorded in Section 12 of the addendum. The remaining blockers are drafts to be produced and approved — central audit event manifest (OWN-11.3), central state-transition catalogue (OWN-11.4), analytics definitions catalogue (OWN-11.5), notification catalogue (OWN-10.9), OpenAPI contract (OWN-5.2) with the error-code catalogue (OWN-14.3), field-level defaults and edge cases in the build plan (OWN-13.21), engineering standards (OWN-5.3), test fixture plan (OWN-5.6) — plus schema, implementation, load-test (OWN-14.2) and QA evidence.
 
-- AUD-D12 (cursor pagination, default 50) vs OWN-7.14 (default 20, offset metadata): conflict recorded in Module 15 AUD-F005 for Product Owner clarification.
+- AUD-D12 (cursor pagination, default 50) vs OWN-7.14 (default 20, offset metadata): **resolved** — AUD-D12 is an approved exception to OWN-7.14; retention stays AUD-D10 (amended by OWN-13.7, 2026-11-23).
 - AUD-D01–D21 are adopted (AUD-D07 amended by OWN-3.1); physical schema, the central audit event manifest, security implementation and QA evidence remain open. Historical note (pre-16 Nov): AUD-D01–D05 adopt canonical fields, coverage governance, classified failures, actor/subject/target separation and target-resource visibility bounded by viewer membership, with no new AuditLog columns. AUD-D06 adopts strict per-event metadata allowlist/default deny, prohibited-secret exclusion and data minimization across all writer paths. Exact event-specific key/type manifests, numeric size/nesting limits, reject/omit behavior, subject key/envelope encoding, scope persistence/history, explicit legacy mapping, durability, viewer masking and runtime schema work remain unapproved.
 This review does not itself approve options; it reports decisions recorded in the Baselines.
 
@@ -282,6 +282,10 @@ The cross-module review index now links the source alignment registers, target s
 ### 7.12a Status after the Product Decision Baseline addendum (16 November 2026)
 
 The statements in §7.7–§7.11 that Module 10–18 decisions are "open" are historical. All Module 10–18 decisions are adopted (Baseline 2026-11-11) and the Product Owner decisions OWN-1.1 … OWN-12.16 are recorded in the [addendum](./PRODUCT-DECISION-BASELINE-2026-11-16.md), including all Session 12 follow-ups. Document precedence is OWN-1.12. Modules 15–18 and the cross-module reviews were synchronized on 16 November 2026. Overall status remains **NOT IMPLEMENTATION-READY**: drafts (OWN-5.2/5.3/5.6/10.9/11.3/11.4/11.5), schema, implementation and QA evidence are outstanding. See [BUILD-READINESS](../../BUILD-READINESS/README.md).
+
+### 7.12b Status after Section 12 of the addendum (23 November 2026)
+
+Sessions 13 and 14 are decided (OWN-13.1 … OWN-13.21, OWN-14.1 … OWN-14.3) and applied to Modules 10–18 and these review registers: Contest rounding half up (OWN-13.13); certificate template titles unique per Department (OWN-13.19); no Finance announcements (OWN-13.17); ticket reopen status and no automatic escalation flag (OWN-13.15/13.16); clean start with no legacy data migration (OWN-13.18); audit pagination exception (OWN-13.7); DEMO/TRIAL end, User reactivation/restore and self-action safeguards (OWN-13.2/13.4/13.5); bulk Problem import job (OWN-14.1); mandatory idempotency and optimistic concurrency (OWN-13.10); demo load-test target (OWN-14.2); error-code catalogue with the OpenAPI contract (OWN-14.3). Overall status remains **NOT IMPLEMENTATION-READY**.
 
 ### 7.13 Immediate next execution phase
 

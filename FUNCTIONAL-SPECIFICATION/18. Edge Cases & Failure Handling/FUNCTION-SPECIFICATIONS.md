@@ -25,6 +25,16 @@ The [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELIN
 | ERR-F011 | OWN-3.1 selective fail-closed for audit; notification delivery independent of source commit |
 | ERR-F012 | ERR-D21 delivered outbox archived after 30 days; DLQ 90 days unless held |
 
+## Adopted decisions applied (2026-11-23)
+
+Section 12 of the [addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (Sessions 13 and 14) wins over earlier sections and over the function blocks below.
+
+| Function | Adopted rule |
+|---|---|
+| ERR-F001 | OWN-14.3: the planner produces a complete **error-code catalogue** (code, HTTP status, safe message, endpoints) together with the OpenAPI contract in Step 2, for Product Owner approval, within the ERR-D01–D04 envelope and the ERR-D02 HTTP mapping; until it is approved no code list is final (added by OWN-14.3, 2026-11-23) |
+| ERR-F003 | OWN-13.10: idempotency is **mandatory** for submissions, payments, refunds, bulk imports (OWN-14.1) and other duplicate-sensitive operations; ordinary updates use **optimistic concurrency** (version check; HTTP 409 when the version is stale, ERR-D02). Extends OWN-3.7; consistent with ERR-D05/D06 (added by OWN-13.10, 2026-11-23) |
+| ERR-F005 / ERR-F008 | OWN-14.2: demo load-test target **500 active users and 150 simultaneous submission requests**. The proposed infrastructure is **provisional** until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency: API 2 tasks × 1 vCPU/2 GiB; RDS `db.t4g.medium` or larger; Judge0 on one compute-optimised host of ≥ 8 vCPU. Extends OWN-5.4/OWN-12.15 (bounded concurrency, per-College round-robin, p95 proven by test) (added by OWN-14.2, 2026-11-23) |
+
 ## Shared resilience principles
 
 - Run owner-module authentication, permission, tenant/College scope and domain guards before shared retry handling.
@@ -66,6 +76,7 @@ The [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELIN
 - Error messages from providers, SQL, stack traces, credentials, tokens or hidden testcase data must never be exposed.
 - The legacy rate limiter throws a nested error object; exact normalized target representation remains ERR-D01–D03.
 - Status 402 for feature restriction is legacy-reported; target mapping must align with owner entitlement/error decisions, not be assumed globally.
+- The complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3, 2026-11-23).
 
 **Failure/alternate:** filter receives unknown/non-Error exception; error serialization fails; logging backend unavailable; request correlation malformed; provider returns unsafe message.  
 **Acceptance:** every known error category has an approved status/code; unknown errors remain safe; diagnostics preserve correlation without leaking private values; API consumers receive a versioned response contract.  
@@ -103,12 +114,13 @@ The [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELIN
 - Same key with changed body or different logical operation must not return another operation's response.
 - A 30-second processing TTL must not release a still-running operation without a lease/renewal or reconciliation strategy.
 - Anonymous fallback cannot be a shared namespace.
+- Idempotency is mandatory (key required, never silently bypassed) for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; ordinary updates use optimistic concurrency with a version check and HTTP 409 on a stale version (OWN-13.10, 2026-11-23).
 - Response replay contract must decide body, status code, headers and sensitive-field handling.
 - A post-commit timeout must reconcile the committed result rather than deleting the only key and re-running the mutation.
 
 **Failure/alternate:** Redis unavailable/disabled; claim race; handler fails before/after commit; payload mismatch; key expires while running; same user submits same key in another College.  
 **Acceptance:** one logical mutation has one durable outcome; retries return that outcome only to the same authorized scope; no unsafe duplicate side effect or response disclosure.  
-**QA:** ERR-QA-015–023 and ERR-QA-097–104. **Decisions:** ERR-D05–D09/D25/D26; SUBMIT-D10/D28; SUB-D34.
+**QA:** ERR-QA-015–023, ERR-QA-097–104 and ERR-QA-138–139. **Decisions:** ERR-D05–D09/D25/D26; SUBMIT-D10/D28; SUB-D34; OWN-13.10.
 
 ## ERR-F004 — Enforce API rate limits and quotas
 
@@ -262,4 +274,4 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 
 ## Function coverage
 
-ERR-F001–ERR-F012 drafted. All 32 shared policy decisions are adopted (Baseline 2026-11-11) with the 2026-11-16 amendments. The 96 original QA cases are retained; ERR-QA-097–132 add source-regression and owner-module integration coverage; ERR-QA-133–137 (2026-11-16) cover OWN-1.9/3.4/8.2/8.3/11.6/12.15.
+ERR-F001–ERR-F012 drafted. All 32 shared policy decisions are adopted (Baseline 2026-11-11) with the 2026-11-16 amendments. The 96 original QA cases are retained; ERR-QA-097–132 add source-regression and owner-module integration coverage; ERR-QA-133–137 (2026-11-16) cover OWN-1.9/3.4/8.2/8.3/11.6/12.15; ERR-QA-138–140 (2026-11-23) cover OWN-13.10 and OWN-14.2.

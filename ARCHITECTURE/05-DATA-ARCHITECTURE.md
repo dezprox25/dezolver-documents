@@ -93,8 +93,8 @@ Avoid adding and immediately dropping columns in one breaking deployment while c
 
 - Transactions are short and owned by one module.
 - Provider network calls happen outside database transactions.
-- Unique constraints back approved idempotency keys.
-- Use optimistic concurrency/version checks for race-prone state transitions.
+- Unique constraints back approved idempotency keys. Idempotency is mandatory for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations (OWN-13.10).
+- Use optimistic concurrency/version checks for race-prone state transitions and for ordinary updates of mutable records: a `version` column incremented on every update; a stale version returns HTTP 409 (OWN-13.10, ERR-D02).
 - Avoid broad read-modify-write patterns that can lose updates.
 - Define consistency expectations for projections and analytics.
 - Do not use analytics projections as authoritative academic state.

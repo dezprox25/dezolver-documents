@@ -33,7 +33,7 @@
 | CERT-QA-010 | CERT-F002 | Client supplies another creatorId | Server records the authenticated actor; createdById grants no authority (OWN-3.3) | OWN-3.3 |
 | CERT-QA-011 | CERT-F002 | title exceeds 255 chars | Rejected; title must be 3–120 characters (CERT-D07); no record | CERT-D07 |
 | CERT-QA-012 | CERT-F002 | title empty/whitespace | Rejected; title required and trimmed, minimum 3 characters (CERT-D07) | CERT-D07 |
-| CERT-QA-013 | CERT-F002 | Duplicate title within College | Rejected when a non-archived template in the College has the same title, case-insensitive (CERT-D07) | CERT-D07 |
+| CERT-QA-013 | CERT-F002 | Duplicate title within Department | Rejected when a non-archived template in the same Department has the same title, case-insensitive (CERT-D07; OWN-13.19) | CERT-D07 (amended by OWN-13.19, 2026-11-23) |
 | CERT-QA-014 | CERT-F002 | malformed stylesConfig JSON | Rejected; stylesConfig must match the versioned JSON schema (CERT-D09) | CERT-D09 |
 | CERT-QA-015 | CERT-F003 | HOD-A edits Template-A | Allowed fields update; a published template is changed through a new version; issued certificates unchanged (CERT-D14/D27) | RBAC; CERT-D14 |
 | CERT-QA-016 | CERT-F003 | HOD-A edits Template-B | Denied | RBAC |
@@ -119,6 +119,7 @@
 | CERT-QA-096 | CERT-F009 | 21st verification request within one minute from one IP | HTTP 429 with Retry-After; event recorded without sensitive data | OWN-11.6 |
 | CERT-QA-097 | CERT-F002 | HOD submits raw HTML/JavaScript as template content | Rejected; only built-in A4 landscape designs with form fields | OWN-10.6 |
 | CERT-QA-098 | CERT-F002 | HOD uploads an invalid logo file, then a valid one | Invalid rejected; valid image stored in private storage and shown in preview | OWN-10.6 |
+| CERT-QA-099 | CERT-F002 | HODs of Department A and Department B in the same College each create a template titled "Certificate of Merit" | Both accepted: title uniqueness is per Department, not per College; a second "certificate of merit" in Department A is rejected (CERT-QA-013) | CERT-D07; OWN-13.19 (added by OWN-13.19, 2026-11-23) |
 
 ## Coverage summary
 98 test cases cover:
@@ -130,4 +131,4 @@
 - verification privacy, enumeration, QR, and lifecycle decision dependencies;
 - target-versus-legacy schema, lifecycle, milestone triggers, worker payload, HTML/PDF, public verification, privacy, revocation/reissue, and notification regressions.
 
-CERT-QA-069–088 explicitly keep legacy Credentials fields, routes, triggers, bugs, and side effects from being silently imported. CERT-QA-089–098 (added in version 0.3) cover OWN-3.2, OWN-3.3, OWN-10.5, OWN-10.6, OWN-10.7 and OWN-11.6. Cases are defined only; they have not been executed. Expected results follow the adopted decisions.
+CERT-QA-069–088 explicitly keep legacy Credentials fields, routes, triggers, bugs, and side effects from being silently imported. CERT-QA-089–098 (added in version 0.3) cover OWN-3.2, OWN-3.3, OWN-10.5, OWN-10.6, OWN-10.7 and OWN-11.6. CERT-QA-099 (added 2026-11-23) covers OWN-13.19; 99 cases in total. Cases are defined only; they have not been executed. Expected results follow the adopted decisions.

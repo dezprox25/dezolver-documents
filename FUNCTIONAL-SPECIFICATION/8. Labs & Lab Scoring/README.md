@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.1 — Module 15 AUD-D06 audit metadata cross-reference aligned  
-**Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D39; amended 2026-11-16); engineering and QA execution pending  
+**Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D39; amended 2026-11-16; LAB-D04/D08/D32 amended 2026-11-23 by OWN-13.11/13.12/13.13); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Labs  
 **Related modules:** Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Groups, Assessments, Notifications, Audit Logging
 
@@ -679,7 +679,7 @@ These are page/entity associations, not proof of exact routes, UI controls, APIs
 | LabAssignment | Conceptual record linked to one Course and one Problem | Schema |
 | LabSubmission | Student submission record linked to LabAssignment and CodeSubmission | Schema |
 | GroupLab | Group ↔ LabAssignment junction | Schema |
-| Lab scope | ContentScope: DEPT_WIDE, SECTION_ONLY, GLOBAL | Schema |
+| Lab scope | ContentScope: DEPT_WIDE, SECTION_ONLY, GLOBAL (GLOBAL not accepted for Labs in v1 — LAB-D32, OWN-13.11) | Schema |
 | PublishStatus | DRAFT, PUBLISHED, ARCHIVED | Schema enum; LabAssignment does not list a status field |
 | Student eligibility | Permitted Course/Section/Group/academic relationship plus RBAC | Adopted precedence LAB-D14 |
 | Lab score | LabSubmission.score, decimal(5,2) | Schema |
@@ -819,8 +819,8 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | problemId | varchar | Required relation | Existing Problem in scope |
 | title | varchar(255) | Required (LAB-D02) | Trimmed, 3–255 characters |
 | description | text | Optional (LAB-D02) | Plain text, ≤ 10,000 characters (OWN-9.6) |
-| scope | ContentScope | Required (LAB-D32) | DEPT_WIDE / SECTION_ONLY / GLOBAL per LAB-D32 |
-| maxScore | int | Required (LAB-D04) | Positive integer ≤ 1,000 (OWN-9.6) |
+| scope | ContentScope | Required (LAB-D32) | DEPT_WIDE / SECTION_ONLY per LAB-D32; GLOBAL rejected (OWN-13.11) |
+| maxScore | int | Required (LAB-D04) | Positive integer ≤ 1,000 (OWN-9.6; applies to Labs — OWN-13.12) |
 | dueDate | timestamp | Optional (LAB-D09) | UTC, inclusive; late policy per LAB-D09/D29 |
 | id/createdAt/updatedAt | System | System-generated | Not user-editable |
 | Group assignment | GroupLab relation | Optional (LAB-D05) | GroupLab writes owned by Module 10 |
@@ -1313,7 +1313,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R02 | UI filters cannot bypass server scope | RBAC |
 | LAB-R03 | Student-private LabSubmission is owner-restricted | RBAC |
 | LAB-R04 | LabAssignment links Course and Problem | Schema |
-| LAB-R05 | ContentScope values are DEPT_WIDE, SECTION_ONLY, GLOBAL | Schema |
+| LAB-R05 | ContentScope values are DEPT_WIDE, SECTION_ONLY, GLOBAL | Schema; GLOBAL is not accepted for Labs in v1 (LAB-D32, OWN-13.11) |
 | LAB-R06 | maxScore is int in conceptual schema | Schema |
 | LAB-R07 | Course/Problem changes require scope validation | Derived |
 | LAB-R08 | Changes after submissions require historic-score policy | LAB-D12/D27 |
@@ -1354,7 +1354,7 @@ Exact route strings, control labels, sorting, filters and pagination are not pro
 | LAB-R43 | Submission time differs from grading completion time | Derived |
 | LAB-R44 | Late penalty is not applied without approval | Derived |
 | LAB-R45 | CourseEnrollment and GroupMember are distinct | Schema |
-| LAB-R46 | ContentScope semantics/inheritance require definition | LAB-D32 |
+| LAB-R46 | ContentScope semantics/inheritance require definition | LAB-D32 (defined; no GLOBAL — OWN-13.11) |
 | LAB-R47 | GroupLab does not grant access to all College students | RBAC-derived |
 | LAB-R48 | CourseEnrollment.completedAt is not Lab completion | Schema |
 | LAB-R49 | Submission and completion are distinct unless approved | LAB-D17 |
@@ -1376,8 +1376,8 @@ Where a Feedback cell below says TBD, the adopted rule is in Sections 37–42 an
 | LAB-V002 | Missing/invalid Course | Create | Block save | Message intent TBD |
 | LAB-V003 | Missing/invalid Problem | Create | Block save | Message intent TBD |
 | LAB-V004 | Title >255 chars | Create/edit | Reject | Length message TBD |
-| LAB-V005 | Invalid ContentScope | Create/edit | Reject enum | Allowed values |
-| LAB-V006 | Invalid maxScore | Create/edit | Reject per approved range | Range TBD |
+| LAB-V005 | Invalid ContentScope | Create/edit | Reject enum | Allowed values (DEPT_WIDE, SECTION_ONLY) |
+| LAB-V006 | Invalid maxScore | Create/edit | Reject per approved range | Positive integer 1–1,000 (LAB-D04, OWN-9.6/13.12) |
 | LAB-V007 | Invalid dueDate | Create/edit | Reject | Date message TBD |
 | LAB-V008 | Stale concurrent edit | Edit | Conflict/reload | TBD |
 | LAB-V009 | Invalid relation/scope | Edit | Reject | TBD |
@@ -1430,6 +1430,7 @@ Where a Feedback cell below says TBD, the adopted rule is in Sections 37–42 an
 | LAB-V056 | Incomplete rejudge | Rejudge | No false final score | Incomplete |
 | LAB-V057 | Event from failed operation | Event | No success event | Internal |
 | LAB-V058 | Duplicate event | Event | Idempotent | Internal |
+| LAB-V059 | scope=GLOBAL on create, edit or publish (any role, including SUPER_ADMIN) | Create/edit/publish | Reject; no Lab saved or published | GLOBAL is not available for Labs (LAB-D32, OWN-13.11) |
 
 ## 30. Data and state reference
 
@@ -1470,7 +1471,7 @@ Absence from the conceptual source does not prove absence from implementation. A
 
 ### 30.4 Enums and state caveat
 
-ContentScope: DEPT_WIDE, SECTION_ONLY, GLOBAL.
+ContentScope: DEPT_WIDE, SECTION_ONLY, GLOBAL (GLOBAL is not accepted for Labs in v1 — LAB-D32, OWN-13.11).
 
 PublishStatus: DRAFT, PUBLISHED, ARCHIVED.
 
@@ -1524,7 +1525,7 @@ Where a row below says TBD, the adopted treatment is in Sections 37–42 (LAB-D0
 | LAB-E22 | Hidden testcase/diagnostic endpoint bypass | Server-side mask/deny |
 | LAB-E23 | Manager Full CRUD vs V/C/U* | Preserve permission conflict; no implied Delete |
 | LAB-E24 | Lab has no GroupLab link | Course/scope eligibility TBD |
-| LAB-E25 | GLOBAL Lab scope with scoped Course | Scope inheritance conflict TBD |
+| LAB-E25 | GLOBAL Lab scope with scoped Course | Not possible in v1: GLOBAL is rejected for Labs (LAB-D32, OWN-13.11) |
 | LAB-E26 | maxScore zero/negative | Validation decision; avoid divide-by-zero |
 | LAB-E27 | Evaluation partial/incomplete | No final grade until approved policy |
 | LAB-E28 | Feedback changed after final score | Audit/notification policy TBD |
@@ -1546,7 +1547,7 @@ Where a row below says TBD, the adopted treatment is in Sections 37–42 (LAB-D0
 | Lifecycle/deadline/progress | Adopted | Integrate Module 17; implement derived views |
 | Feedback/manual grading | Feedback adopted; manual override disabled | Implement feedback; no score override |
 | Audit/notifications/recovery | Module ownership adopted | Integrate Modules 13/15/18 |
-| QA | 188 cases defined | Execute and record evidence |
+| QA | 190 cases defined | Execute and record evidence |
 
 ## 34. Module-level acceptance criteria
 
@@ -1588,7 +1589,7 @@ Where a row below says TBD, the adopted treatment is in Sections 37–42 (LAB-D0
 - [ ] Integrate Module 7 final evaluation event and score conversion/rejudge reconciliation.
 - [ ] Implement attempt allocation, best-score query, deadline policy, feedback and derived progress.
 - [ ] Integrate Modules 13, 15, 17 and 18.
-- [ ] Execute all 188 QA cases plus migration, security, concurrency and outbox recovery tests.
+- [ ] Execute all 190 QA cases plus migration, security, concurrency and outbox recovery tests.
 
 **Approval boundary:** product decisions are adopted; the target Lab subsystem, schema changes, UI, integrations and QA execution are not represented as implemented.
 
@@ -1610,7 +1611,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 - CourseEnrollment.COMPLETED and WITHDRAWN do not allow new attempts; own historical Lab records remain viewable subject to account/privacy policy. CourseEnrollment.completedAt is not Lab completion.
 - If GroupLab rows exist for the current assignment, Student must be a member of at least one linked active Group. If none exist, eligible Course audience applies. Group membership never replaces Course enrollment.
 - Joining an assigned Group after publication grants eligibility once all other conditions pass. Group removal/inactivation blocks new attempts immediately but does not delete the Student's prior submissions or scores.
-- SECTION_ONLY uses explicit Section targets (LabSection where required); DEPT_WIDE includes active Sections in the owning Department; GLOBAL includes active Sections in the owning College and is SUPER_ADMIN-only. GLOBAL never means public or cross-College access.
+- SECTION_ONLY uses explicit Section targets (LabSection where required); DEPT_WIDE includes active Sections in the owning Department. There is no GLOBAL audience for Labs in v1 (LAB-D32, amended by OWN-13.11); a GLOBAL value is rejected for every role.
 - Manager can create/update only SECTION_ONLY Labs in assigned Section/permitted Group scope. HOD is limited to assigned College+Department. Finance is metadata-only within its College and cannot inspect Student academic records.
 
 ### Submission and attempts
@@ -1637,6 +1638,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 
 \`LabScore = roundHalfUp(EvaluationScorePercent × Revision.maxScore / 100, 2)\`
 
+- Rounding is round half up (OWN-13.13), applied once at finalization (LAB-D08).
 - EvaluationScorePercent (the stored 2-decimal official value — OWN-2.9, OWN-12.11) and verdict come only from a complete Module 7 result. Module 8 does not re-run Judge0 or re-interpret verdicts.
 - LabSubmission.score is nullable until final evaluation completes. A complete evaluation with 0% is a valid final score of 0. Infrastructure/unknown/incomplete evaluation has no Lab score and is not treated as zero.
 - Persist the current attempt score in LabSubmission.score (DECIMAL(12,2)); append score changes to LabScoreHistory. Derive best/final Student score from finalized attempts.
@@ -1704,7 +1706,8 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 - GroupLab remains a Module 10-owned junction; LabAssignmentRevision changes must not mutate prior LabSubmission revision references.
 
 ### Core validation rules
-- Reject description over 10,000 characters, maxScore over 1,000 and maxAttempts over 10 (OWN-9.6).
+- Reject description over 10,000 characters, maxScore over 1,000 and maxAttempts over 10 (OWN-9.6; the maxScore limit applies to Labs — OWN-13.12).
+- Reject scope=GLOBAL for every role (LAB-D32, OWN-13.11).
 - Reject invalid/missing Course, Problem, title, positive maxScore, ContentScope, Group/Section or published ProblemVersion before Lab publish.
 - Reject Student requests with foreign Student/Lab IDs, foreign College/Department/Section/Group, inactive Group, inactive/non-enrolled CourseEnrollment, unpublished Lab or ProblemVersion mismatch.
 - Reject submission before availableFrom, after hard dueDate cutoff, after CLOSED/ARCHIVED, when maxAttempts reached, or while another attempt for the same Student/Lab is in flight.
@@ -1715,7 +1718,7 @@ Earlier source and legacy-audit sections preserve the evidence used during revie
 ### Release checklist
 - [x] Source review and LAB-D01–LAB-D39 adoption complete.
 - [x] 20 function IDs retained and aligned to the normative contract.
-- [x] 188 target QA cases defined and uniquely identified.
+- [x] 190 target QA cases defined and uniquely identified.
 - [ ] Schema migrations and indexes implemented.
 - [ ] Scoped APIs/UI and lifecycle implemented.
 - [ ] Modules 4–7 and 10 integration complete.

@@ -213,7 +213,7 @@ The schema does not define comment editing/deletion, ordering, attachment suppor
 
 The source schema provides enum values, not transition rules, default values, business definitions, or allowed role actions for each value.
 
-**Adopted target enums (replace the source values above; Schema Migration Register item):**
+**Adopted target enums (replace the source values above; recorded in the Schema Migration Register as a target-schema change only — no legacy data mapping, clean start, OWN-13.18, 2026-11-23):**
 - **TicketStatus:** OPEN, IN_PROGRESS, WAITING_FOR_REQUESTER, RESOLVED, CLOSED (TICKET-D01). SUBMITTED, ESCALATED, MORE_INFO_REQUESTED and REOPENED are withdrawn; escalation becomes a flag (OWN-10.12).
 - **TicketPriority:** LOW, NORMAL, HIGH, URGENT (TICKET-D08). MEDIUM is withdrawn.
 - **TicketCategory:** GENERAL, ACCOUNT, BILLING, ACADEMIC, BUG, FEATURE_REQUEST (TICKET-D08). TECHNICAL is withdrawn.
@@ -328,7 +328,7 @@ See [TICKET decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). TICKET-D01
 - [x] Archived repository path/schema/permission evidence scoped and limitations recorded.
 - [x] Ticket lifecycle and action policy approved (TICKET-D01–D13; OWN-10.11/10.12).
 - [x] Internal comment visibility approved (TICKET-D07).
-- [ ] Reopen target status and automatic escalation on SLA breach clarified (Open).
+- [x] Reopen target status and automatic escalation on SLA breach decided (OWN-13.15/13.16, 2026-11-23).
 - [ ] Target behavior approved.
 
 ## 14. Cross-module reconciliation — identity, audit, notifications and lifecycle
@@ -341,7 +341,7 @@ See [TICKET decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). TICKET-D01
 |---|---|---|---|
 | Ticket record | SupportTicket fields: id, collegeId, requesterId, assignedToId, category, priority, status, title, description, resolutionNotes, escalationNotes, resolvedAt, escalatedAt, createdAt, updatedAt | These are the supplied target fields. Requester/College/assignee identity is server-validated; do not accept forged IDs as authority. | Required/default fields, assignee selection, assignment history and any new fields. |
 | Comment record | TicketComment fields: id, ticketId, authorId, message, isInternal, createdAt | Author is authenticated actor; comment must belong to the ticket; isInternal is a visibility-sensitive field. | Who can post internal/public comments, who may see them, editing/deleting and history. |
-| Enums | TicketCategory = TECHNICAL/BILLING/ACADEMIC/ACCOUNT; TicketPriority = LOW/MEDIUM/HIGH/URGENT; TicketStatus = SUBMITTED/RESOLVED/ESCALATED/MORE_INFO_REQUESTED/CLOSED/REOPENED | **Superseded:** the adopted target enums replace these values — status OPEN/IN_PROGRESS/WAITING_FOR_REQUESTER/RESOLVED/CLOSED (TICKET-D01), priority LOW/NORMAL/HIGH/URGENT and category GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST (TICKET-D08); the enum change is a Schema Migration Register item. An enum is not a transition graph. | Defaults, priority semantics, initial status and permitted transitions. |
+| Enums | TicketCategory = TECHNICAL/BILLING/ACADEMIC/ACCOUNT; TicketPriority = LOW/MEDIUM/HIGH/URGENT; TicketStatus = SUBMITTED/RESOLVED/ESCALATED/MORE_INFO_REQUESTED/CLOSED/REOPENED | **Superseded:** the adopted target enums replace these values — status OPEN/IN_PROGRESS/WAITING_FOR_REQUESTER/RESOLVED/CLOSED (TICKET-D01), priority LOW/NORMAL/HIGH/URGENT and category GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST (TICKET-D08); the enum change is a target-schema change recorded in the Schema Migration Register; legacy value mapping is not applicable because v1 is a clean start (OWN-13.18). An enum is not a transition graph. | Defaults, priority semantics, initial status and permitted transitions. |
 | Requester ownership | RBAC gives Student Create/View Own; SupportTicket has requesterId and a User relationship | Student can create and retrieve own tickets only; requester identity comes from the authenticated principal. | Comment, edit, close, reopen, cancellation and category/priority mutation rights. |
 | Staff scope | Source RBAC provides Finance College, HOD College+Department, Manager assigned Section/permitted Group and Super Admin global scope | Every operation must resolve active membership and ticket ownership/assignment scope. Use canonical membership/RBAC; page mapping is not a permission grant. | Whether staff can see own, assigned, queue or all in-scope tickets; category and action permissions. |
 | Ticket Verification | HOD Ticket Verification page appears in Page–DB Mapping | Page existence alone does not establish what is verified, what changes, or whether a separate action/field is required. | Verification semantics, fields, permissions and state effect. |
@@ -372,4 +372,4 @@ Before the Baselines, the following were not answered by the current schema/RBAC
 
 ### 14.5 Readiness boundary
 
-The source schema and RBAC are now reconciled with identity, audit, notification and state/recovery ownership. Ticket lifecycle, scope, assignment, internal-comment visibility, SLA/escalation, verification and retention are adopted. Module 14 remains **not implementation-ready** until the enum migration and physical schema are approved, the two Open details are clarified, and QA is executed.
+The source schema and RBAC are now reconciled with identity, audit, notification and state/recovery ownership. Ticket lifecycle, scope, assignment, internal-comment visibility, SLA/escalation, verification and retention are adopted. Module 14 remains **not implementation-ready** until the physical schema (including the target enums) is approved and QA is executed. The two formerly Open details were decided on 2026-11-23 (OWN-13.15 reopen status; OWN-13.16 no automatic escalation flag); no legacy data is migrated (OWN-13.18).

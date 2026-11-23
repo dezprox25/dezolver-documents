@@ -15,7 +15,7 @@
 | Relative links checked | 536; **0 broken** after this log was added |
 | Links into the deleted legacy folder | **0**; all replaced with plain-text references to archive commit `3b73b7c` |
 | Leftover "pending F-n" markers | **0** |
-| QA cases | **2,634** (was 2,527); **0 duplicate IDs** |
+| QA cases | **2,634** (was 2,527); **0 duplicate IDs**. Now 2,692 after the 23 Nov update (Section 5) |
 
 ### QA cases per module (recounted 18 Nov 2026)
 
@@ -143,3 +143,46 @@ Obsolete contest-penalty cases (CON-QA-093–102) and TICKET-QA-050 are kept and
   - test fixture plan (OWN-5.6)
 - **Session 13** small follow-ups (21 items) are recorded in [04-OWNER-QUESTIONS-AND-DECISIONS.md](04-OWNER-QUESTIONS-AND-DECISIONS.md). None blocks Step 2.
 - **Remaining narrative "TBD" words** in older function narratives of Modules 1, 2 and 4 (UI copy and engineering detail). Each document's precedence statement says the adopted decisions override them; they are cleaned up during Step 2 task planning.
+
+---
+
+## 5. Update of 23 November 2026: Sessions 13–14 applied
+
+**Decision source:** Section 12 of the decision baseline addendum (OWN-13.1 … OWN-13.21, OWN-14.1 … OWN-14.3). Applied by three parallel editing passes, then verified centrally.
+
+| Measure | Result |
+|---|---|
+| Relative links checked | 549; **0 broken** |
+| QA cases | **2,692** (was 2,634); **0 duplicate IDs** |
+| QA changes by module | M1 75→86, M2 94→96, M3 141→146, M5 208→224, M6 194→199, M7 205→206, M8 188→190, M9 188→191, M12 98→99, M15 131→132, M17 136→144, M18 137→140 |
+
+Main changes:
+- **Module 1:**
+  - TOTP MFA with recovery codes, mandatory before go-live (AUTH-D07)
+  - no impersonation in v1 (AUTH-D14 narrowed)
+  - user reactivation and self-removal safeguards (AUTH-D34, D35)
+- **Module 2:** College creation only through onboarding → review → approval (ORG-D11, D43).
+- **Module 3:** DEMO/TRIAL end behaviour (SUB-D41); seat-limit reduction rejected (SUB-D43).
+- **Module 5:** **bulk Problem import** (PROB-F026, PROB-D26); audience change → new version (PROB-D17).
+- **Module 6:**
+  - Judge0 cleanup after persistence (SUBMIT-D32)
+  - mandatory idempotency + optimistic concurrency (SUBMIT-D33)
+  - duplicate §19 validation IDs renumbered to SUBMIT-V32–V46
+- **Rounding:** round half up in Modules 7, 8, 9, 11, 16.
+- **Labs/Assessments:** no GLOBAL audience; max score ≤ 1,000 for Labs only.
+- **Modules 12–18:**
+  - certificate titles unique per Department
+  - Finance announcements denied
+  - ticket reopen/escalation rules; clean start with no legacy data
+  - audit pagination exception confirmed
+  - bulk-import job states (FSM-F016)
+  - load-test target (ERR-D33); error catalogue in Step 2
+- **Cross-module:** Blueprint and migration register (MIG-29–33) gain import jobs, MFA fields, version columns, the audience-version rule and a JudgeRun cleanup field. RBAC adds import permissions and self-action safeguards.
+- **Demo Pack and SQL:**
+  - onboarding workflow and import endpoints
+  - new tables `college_onboarding`, `problem_import_job`, `mfa_recovery_code`; `version` columns
+  - provisional sizes for 500 users / 150 simultaneous submissions
+  - `ENABLE_SUBMISSION_DELETE=true`
+  - SQL checked structurally (32 tables, no errors); **still not executed**
+
+New small gaps found during this pass are recorded as **Session 15** (10 items, none blocking) in [04-OWNER-QUESTIONS-AND-DECISIONS.md](04-OWNER-QUESTIONS-AND-DECISIONS.md).

@@ -10,6 +10,8 @@ Adopted by explicit user direction to proceed using the established recommended-
 
 **2026-11-16 amendments:** rows changed by the [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), including its Section 11 resolutions (OWN-12.x), end with "(amended by OWN-x.y, 2026-11-16)"; the new row says "(added by …)". The Addendum takes precedence (OWN-1.12).
 
+**2026-11-23 amendment:** Addendum Section 12 confirms round half up for all 2-decimal values (OWN-13.13); EVAL-D18 is marked accordingly.
+
 | ID | Topic | Adopted decision |
 |---|---|---|
 | EVAL-D01 | Evaluation contexts | One engine for PRACTICE, COURSE, LAB, ASSESSMENT and CONTEST; owner modules validate association, membership, windows and attempts. |
@@ -29,7 +31,7 @@ Adopted by explicit user direction to proceed using the established recommended-
 | EVAL-D15 | Comparator | Judge0 built-in expected_output comparator only. No app normalization, float tolerance or custom checker. Golden-test whitespace; empty strings valid. |
 | EVAL-D16 | Custom checker | No custom comparator/checker/interactive checker in v1. |
 | EVAL-D17 | Resource limits | Per-testcase limits from ProblemVersion and the Module 6 language configuration: CPU = MIN(base × language multiplier, 15 s), base ≤ 5 s, sent in seconds (OWN-8.6, OWN-12.9); memory 256000 KB for every language (OWN-2.7). Judge0 output-file limit ≥ 1024 KB for 1 MiB expected outputs; oversized output rejected safely, never truncated and treated as valid (OWN-12.10). Assessment duration is not CPU time (amended by OWN-2.7, OWN-8.6, OWN-12.9, OWN-12.10, 2026-11-16). |
-| EVAL-D18 | Score | Complete runs: scorePercent = 100 × passed / total computed from exact counts, rounded once to **2 decimal places** (half-up, the convention of LAB-D08/ASMT-D21; e.g. 2 of 3 → 66.67), all cases equal. The stored 2-decimal value is the official value; no extra precision column; contest totals are built from the stored problem scores (OWN-2.9, OWN-12.11). Integer rounding is withdrawn. Incomplete/operational failure has null score (amended by OWN-2.9, OWN-12.11, 2026-11-16). |
+| EVAL-D18 | Score | Complete runs: scorePercent = 100 × passed / total computed from exact counts, rounded once to **2 decimal places** (half-up, the convention of LAB-D08/ASMT-D21; e.g. 2 of 3 → 66.67), all cases equal. The stored 2-decimal value is the official value; no extra precision column; contest totals are built from the stored problem scores (OWN-2.9, OWN-12.11). Integer rounding is withdrawn. Incomplete/operational failure has null score (amended by OWN-2.9, OWN-12.11, 2026-11-16). **Round half up** applies to every 2-decimal value (e.g. 1 of 32 → 3.125 → 3.13, not 3.12); compute from the exact integer counts so that binary floating-point error cannot change the rounding (amended by OWN-13.13, 2026-11-23). |
 | EVAL-D19 | Recovery/cancellation | Modules 6/17/18: durable async PostgreSQL-backed queue (OWN-1.4); 3 pre-handoff retries; evaluation deadline 120 s from Judge0 processing start per test case plus a 15-minute hard cap from dispatch, queue wait never counted (OWN-8.2); jittered 1/2/4/5s polling; poll existing tokens; one automatic recovery run (OWN-8.3); privileged pre-handoff cancellation only (amended by OWN-1.4, OWN-8.2, OWN-8.3, 2026-11-16). |
 | EVAL-D20 | Version snapshot | Submission and every run bind immutable ProblemVersion at acceptance; rejudge uses original; current edits do not affect old runs. |
 | EVAL-D21 | Persistence | Module 6 Option B CodeSubmission → SubmissionRun → JudgeRun; one JudgeRun/token per testcase; no legacy Assessment-only tables. |
@@ -56,6 +58,6 @@ Adopted by explicit user direction to proceed using the established recommended-
 5. Implement append-only run history and privileged rejudge.
 6. Integrate activity consumers/events with Modules 4/8/9/11/13/15.
 7. Integrate Module 17 lifecycle and Module 18 recovery/monitoring.
-8. Configure retention/output caps and execute 205 QA cases plus security/load/fault-injection.
+8. Configure retention/output caps and execute 206 QA cases plus security/load/fault-injection.
 
 **Approval boundary:** all 28 product decisions adopted (several amended 2026-11-16). Schema/runtime implementation, deployed Judge0 verification, module integration and QA execution remain incomplete.

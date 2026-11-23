@@ -71,7 +71,7 @@ For each bucket:
 10. Create ALB target group (target type IP, port 3000) and health check.
 11. Create internet-facing ALB across Public A and Public B.
 12. Add HTTPS listener with ACM certificate in ap-south-1; HTTP 80 redirects to HTTPS.
-13. Create API ECS service in private app subnets, assign public IP disabled, attach API SG and ALB target group, desired count 1.
+13. Create API ECS service in private app subnets, assign public IP disabled, attach API SG and ALB target group, desired count 2 (1 vCPU / 2 GiB per task, provisional, OWN-14.2).
 14. Create worker services in private app subnets, no ALB, no public IP.
 15. Verify task startup, logs, health and graceful shutdown.
 
@@ -81,7 +81,7 @@ For each bucket:
 2. Engine: PostgreSQL; choose the latest supported PostgreSQL 17 minor in ap-south-1 (OWN-1.10).
 3. Template: Dev/Test for a disposable demo; do not select dev/test for real-data production just to save clicks.
 4. Identifier: dezolver-demo-db.
-5. Class: db.t4g.small, if offered for the selected engine/region.
+5. Class: db.t4g.medium or larger (provisional, OWN-14.2), if offered for the selected engine/region.
 6. Availability: Single-AZ only for the disposable demo; Multi-AZ for real-data pilot.
 7. Storage: gp3, 20 GiB, storage autoscaling ON, maximum 100 GiB.
 8. Encryption ON.
@@ -104,18 +104,18 @@ For each bucket:
 
 The PostgreSQL queue needs no AWS resource beyond RDS (OWN-1.4); its tables come from the SQL migrations. This phase provisions the self-hosted Judge0 host required before any real College data (OWN-1.5, OWN-2.8). Design: 06 §4.
 
-1. Launch one x86_64 EC2 instance in the private execution subnet; no public IP; IMDSv2 required; encrypted EBS; SSM Session Manager for access (no internet SSH). Instance type from the load-test plan (OWN-5.4, OWN-12.15).
+1. Launch one x86_64 EC2 instance in the private execution subnet; no public IP; IMDSv2 required; encrypted EBS; SSM Session Manager for access (no internet SSH). Instance type: one compute-optimised instance of ≥ 8 vCPU (provisional, OWN-14.2), confirmed by the load test (OWN-5.4, OWN-12.15).
 2. Attach `sg-dezolver-judge0` (Judge0 API port from `sg-dezolver-submission-worker` only).
 3. Configure the host for **cgroup v1** and install Docker with Docker Compose; Judge0 server and workers run as **privileged** containers.
 4. Download the **official upstream Judge0 CE** release files (not Extra CE) for the pinned, tested release; record the version.
 5. Generate Judge0 authentication tokens; store them in Secrets Manager (`dezolver/<env>/judge0-auth-token`); grant read only to the submission worker task role and host bootstrap.
-6. Set `judge0.conf` per 06 §4.3: `ENABLE_NETWORK=false`, `ALLOW_ENABLE_NETWORK=false`, `AUTHN_TOKEN`/`AUTHZ_TOKEN` set, `ENABLE_WAIT_RESULT=false`, `ENABLE_COMPILER_OPTIONS=false`, `ENABLE_COMMAND_LINE_ARGUMENTS=false`, `ENABLE_SUBMISSION_DELETE` per adapter design, `MAX_MEMORY_LIMIT` ≥ 256000, `MAX_QUEUE_SIZE` from the load test. `MAX_CPU_TIME_LIMIT=15`, `MAX_WALL_TIME_LIMIT` ≥ the largest wall-time limit the adapter sends (OWN-12.9); `MAX_FILE_SIZE` about 2048 KB and `MAX_MAX_FILE_SIZE` ≥ that value (OWN-12.10).
+6. Set `judge0.conf` per 06 §4.3: `ENABLE_NETWORK=false`, `ALLOW_ENABLE_NETWORK=false`, `AUTHN_TOKEN`/`AUTHZ_TOKEN` set, `ENABLE_WAIT_RESULT=false`, `ENABLE_COMPILER_OPTIONS=false`, `ENABLE_COMMAND_LINE_ARGUMENTS=false`, `ENABLE_SUBMISSION_DELETE=true` (OWN-13.8; authorised delete only after results are persisted, plus fallback cleanup, 06 §4.8), `MAX_MEMORY_LIMIT` ≥ 256000, `MAX_QUEUE_SIZE` from the load test. `MAX_CPU_TIME_LIMIT=15`, `MAX_WALL_TIME_LIMIT` ≥ the largest wall-time limit the adapter sends (OWN-12.9); `MAX_FILE_SIZE` about 2048 KB and `MAX_MAX_FILE_SIZE` ≥ that value (OWN-12.10).
 7. Start Judge0 with Docker Compose; ship logs to CloudWatch.
 8. From a submission worker task, verify: `GET /version` and `GET /isolate` (pinned release), `GET /config_info` (network off, auth on, memory/queue values), `GET /workers` (workers idle, none failed), `GET /statuses`.
 9. Read `GET /languages` and load the IDs for C++, Java, JavaScript and Python into backend configuration (OWN-2.3, OWN-2.8); do not hard-code them.
 10. Set the backend's configurable Judge0 endpoint to the private host; confirm the public CE endpoint is no longer configured for any environment holding real data.
 11. Verify unauthenticated requests are rejected and that the host is unreachable from the API, platform worker and internet.
-12. Test: network call from student code fails; memory limit 256000 KB accepted for all four languages; HTTP 503 at `MAX_QUEUE_SIZE` is throttled and retried by the worker; worker crash during a run recovers via lease expiry; duplicate claim does not double-score.
+12. Test: network call from student code fails; memory limit 256000 KB accepted for all four languages; HTTP 503 at `MAX_QUEUE_SIZE` is throttled and retried by the worker; worker crash during a run recovers via lease expiry; duplicate claim does not double-score; after a run's result commits, its Judge0 submissions are deleted with the authorised call and `GET /submissions/{token}` no longer returns them; an interrupted run's tokens are removed by the fallback cleanup (OWN-13.8).
 
 ## Phase 8 — DNS, TLS, email and WAF
 
@@ -139,7 +139,7 @@ The PostgreSQL queue needs no AWS resource beyond RDS (OWN-1.4); its tables come
 8. Run a worker crash / lease-expiry / dead-letter replay exercise on the PostgreSQL queue.
 9. Document backup/restore/DR against the pilot targets RPO 24 h and RTO 8 h (OWN-5.4) and name the incident owner before the real-data pilot.
 10. Record the audit production-readiness gate (Object Lock, KMS, access restrictions, retention) as a blocking item before production onboarding (OWN-3.5; owner Dinesh (CTO), before the first paid College goes live, OWN-12.13).
-11. Run the load and stress test before the first live College (OWN-5.4): up to 300 concurrent Students in one contest; report p50/p95/p99 for submission result (target 15 s p95) and API (target 500 ms p95); use it to size `MAX_QUEUE_SIZE`, the Judge0 instance and the platform worker (R-G09).
+11. Run the load and stress test before the first live College (OWN-5.4): demo target **500 active users and 150 simultaneous submission requests** (OWN-14.2); up to 300 concurrent Students in one contest; report p50/p95/p99 for submission result (target 15 s p95) and API (target 500 ms p95); use it to confirm or change the provisional API (2 × 1 vCPU / 2 GiB), RDS (`db.t4g.medium` or larger) and Judge0 (≥ 8 vCPU compute-optimised) sizes (OWN-14.2) and to size `MAX_QUEUE_SIZE` and the platform worker (R-G09).
 
 ## Phase 10 — Demo acceptance tests
 

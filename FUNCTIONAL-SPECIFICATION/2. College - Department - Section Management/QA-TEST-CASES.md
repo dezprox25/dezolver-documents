@@ -2,7 +2,7 @@
 ## QA Test Cases
 
 **Document ID:** DEZ-ORG-QA-002  
-**Version:** 0.3 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.4, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
+**Version:** 0.4 — Addendum Section 12 applied (OWN-13.6; ORG-QA-095–096 added, 2026-11-23); earlier: addendum 2026-11-16 (OWN-2.4, OWN-7.7, OWN-7.11, OWN-7.12, OWN-7.14)  
 **Status:** QA draft aligned to adopted ORG-D01–ORG-D43; schema and cross-module dependencies remain gated  
 **Specification:** [Module 2 README](./README.md)
 
@@ -104,6 +104,8 @@
 | ORG-QA-092 | Manager Section assignment authority | FINANCE_TEAM creates Manager M at College A + Department A; HOD of Department A; HOD of Department B | 1. FINANCE_TEAM tries to assign M to Section A1. 2. HOD A assigns M to Sections A1 and A2. 3. HOD B tries to assign M to Section B1. 4. HOD A assigns A1 again. | 1: denied (no Section-level permission). 2: allowed; M sees only A1/A2 and permitted Groups; audited; M's sessions refreshed. 3: denied (out of scope). 4: rejected as duplicate | ORG-F017, D29/D34 (amended by OWN-2.4/OWN-7.11) |
 | ORG-QA-093 | HOD/Manager assignment notification | Department A with HOD H1; replacement HOD H2; Module 13 delivery can be made to fail | 1. Replace H1 with H2. 2. Repeat with Module 13 delivery failing. | In-app notifications to the affected HODs only; no email. With delivery failing the assignment still succeeds and is audited | ORG-F016, D40 (amended by OWN-7.12); AUTH-D33 |
 | ORG-QA-094 | Pagination on organisation lists | 130 Colleges; 130 Departments in one College | 1. List without paging parameters. 2. Request page size 50. 3. Request page size 500. 4. Apply a filter and move to page 2. | 1: 20 records, newest first, with total records/page/page size/total pages. 2: 50 records. 3: rejected or capped at 100 by the backend. 4: filter and sort preserved | ORG-F002/F005/F009/F013, D21 (amended by OWN-7.14) |
+| ORG-QA-095 | College cannot be created without an APPROVED onboarding record | SUPER_ADMIN session; onboarding records in SUBMITTED, UNDER_REVIEW, NEEDS_INFORMATION and REJECTED; no onboarding record for a third College | 1. Call Create College for each non-APPROVED record. 2. Call the College-create API with College fields only and no onboarding reference. | All rejected; no College created; no collegeId link set. There is no direct-create path. | ORG-F004, D07/D11 (amended by OWN-13.6) |
+| ORG-QA-096 | Streamlined single administrative interface keeps the approval step | SUPER_ADMIN session; single-screen onboarding-to-College flow enabled | 1. Capture onboarding, then try to create the College before approving it. 2. Approve, then create. 3. Inspect onboarding status history and audit. | 1: rejected. 2: College created ACTIVE and linked to the APPROVED record atomically. 3: SUBMITTED → UNDER_REVIEW → APPROVED review actions and the creation are each recorded and audited. | ORG-F003/F004, D03/D04/D11 (amended by OWN-13.6) |
 
 ## QA execution note
 

@@ -1,7 +1,7 @@
 # Module 7 — Test Case Evaluation QA Test Cases
 
 **Version:** 1.0 — Adopted target baseline QA companion  
-**Status:** 205 target cases (EVAL-QA-201–205 added for the 2026-11-16 Addendum); implementation execution not yet performed  
+**Status:** 206 target cases (EVAL-QA-201–205 added for the 2026-11-16 Addendum; EVAL-QA-206 added 2026-11-23 for round half up, OWN-13.13); implementation execution not yet performed  
 **Specification:** [Module 7 — Test Case Evaluation](./README.md)
 
 ## Test conventions
@@ -219,9 +219,10 @@
 | EVAL-QA-203 | Compiler message shown once | Compilation error across all cases | Student opens result | One compiler message, not one per case; withheld if it would reveal hidden data | TEST-F018/F024; EVAL-D28 (OWN-8.1) |
 | EVAL-QA-204 | Memory overrun mapping | Program exceeds 256000 KB | Evaluate | Mapped from Judge0's returned status (Runtime Error); `MEMORY_LIMIT_EXCEEDED` never produced | TEST-F007; EVAL-D03/EVAL-D13 (OWN-2.10 S7) |
 | EVAL-QA-205 | Oversized program output | Output exceeds the application output cap | Evaluate | Output rejected safely; never silently truncated and treated as valid | TEST-F024; EVAL-D17/EVAL-D25 (OWN-12.10) |
+| EVAL-QA-206 | Round half up at the exact midpoint | ProblemVersion with 32 official cases | Finalize runs with 1 of 32 and 5 of 32 passing | 3.13 and 15.63 stored and returned (round half up; not 3.12/15.62); computed from exact counts | TEST-F014; EVAL-D18 (OWN-13.13) |
 
 ## QA review notes
-- EVAL-QA-001–205 trace to TEST-F001–TEST-F025 and EVAL-D01–EVAL-D28.
+- EVAL-QA-001–206 trace to TEST-F001–TEST-F025 and EVAL-D01–EVAL-D28.
 - Product decisions are adopted; cases define target expectations, not execution evidence.
 - Legacy audit-verification rows document the old snapshot only; they do not approve legacy behavior.
 - Do not mark a case passed until executed against implementation with evidence recorded.

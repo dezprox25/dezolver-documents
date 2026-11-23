@@ -57,7 +57,7 @@
 | AUD-QA-034 | F005 | Cursor contains invalid format | Defined cursor error; no unscoped fallback | Module 18 |
 | AUD-QA-035 | F005 | Cursor copied from a different user/scope | Cannot reveal data outside current authorization | Security |
 | AUD-QA-036 | F005 | Cursor used with changed filters | Apply approved cursor/filter consistency behavior | AUD-D12 |
-| AUD-QA-037 | F005 | Page size exceeds maximum | Enforce approved maximum | AUD-D12 |
+| AUD-QA-037 | F005 | Page size exceeds maximum | Enforce the approved maximum of 100 (AUD-D12; OWN-13.7) | AUD-D12 (amended by OWN-13.7, 2026-11-23) |
 | AUD-QA-038 | F005 | Concurrent new audit entries are inserted while paging | Behavior matches approved consistency strategy | Module 18 |
 | AUD-QA-039 | F006 | Authorized user opens entry detail | Correct permitted event fields are returned | AUD-D16 |
 | AUD-QA-040 | F006/F009 | User guesses an entry ID whose affected target is outside viewer's scope, even when actor belongs to viewer's scope | Deny/safe not-found; actor membership does not grant access to an out-of-scope target | AUD-D05 |
@@ -150,11 +150,11 @@
 | AUD-QA-120 | F006 | UI expects actorEmail/actorRole but query returns raw audit rows without user/person join | Do not assume actor enrichment; define an approved target projection and privacy boundary | AUD-D16 |
 | AUD-QA-121 | F009 | Audit query has no tenantId field but attempts legacy tenantId filtering | Enforce target-resource scope through authoritative target relationships, bounded by viewer active membership; no new AuditLog scope column is assumed | AUD-D01/D05/D17 |
 | AUD-QA-122 | F002/F011 | IP/user-agent values are accepted using legacy field limits (varchar(50) / varchar(500)) | Validate against target schema (varchar(255) / varchar(1000)) and approved trusted-proxy/privacy policy | AUD-D01/D06/D10/D15 |
-| AUD-QA-123 | F003/F004 | Query layer adopts legacy actorUserId, from, to, limit=50, and substring action filters as target API semantics | Use AUD-D12 filters (time, actor, action/eventType, target type/ID, outcome) and cursor pagination (max 100; default subject to the open AUD-D12/OWN-7.14 conflict); do not adopt legacy semantics | AUD-D12 |
+| AUD-QA-123 | F003/F004 | Query layer adopts legacy actorUserId, from, to, limit=50, and substring action filters as target API semantics | Use AUD-D12 filters (time, actor, action/eventType, target type/ID, outcome) and cursor pagination (default 50, max 100; approved exception to OWN-7.14 by OWN-13.7); do not adopt legacy semantics | AUD-D12 (amended by OWN-13.7, 2026-11-23) |
 
 ## Coverage summary
 
-131 documented cases (AUD-QA-001–131) cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, integrity, and historical implementation regression guards.
+132 documented cases (AUD-QA-001–132; AUD-QA-132 added 2026-11-23 for OWN-13.7) cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, integrity, and historical implementation regression guards.
 
 ### Decision-dependent QA gates
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
@@ -165,7 +165,8 @@
 - **AUD-D06 is adopted:** strict per-event metadata allowlist with default deny; unknown/unapproved fields, raw request bodies and prohibited secret/payment/source/test content are never persisted. Personal data is minimized and the same rule applies to interceptor/manual/worker/provider writers. Viewer masking remains AUD-D16; IP/user-agent handling AUD-D15; exact event key/envelope AUD-D17.
 - **OWN-11.3 limits are adopted:** metadata ≤ 8 KB and nesting depth ≤ 3; oversized or invalid payloads are rejected, never truncated. Event-specific keys/value shapes are collected in the central audit event manifest (OWN-11.3), which has **not yet been drafted**; QA cases that depend on exact per-event keys remain blocked until it is approved.
 - **AUD-D07–D21 are adopted** (Baseline 2026-11-11). AUD-D07's failure rule is amended by **OWN-3.1 selective fail-closed**; AUD-D09 timing by **OWN-3.5** (no Object Lock/KMS in the pilot; production gate: owner Dinesh (CTO, Security), deadline before the first paid (non-DEMO/TRIAL) College goes live (OWN-12.13)).
-- Tests whose expected outcome depends on the central manifest, or the AUD-D12/OWN-7.14 pagination-default conflict are **blocked / policy-dependent**, not failed and not approved.
+- Tests whose expected outcome depends on the central manifest are **blocked / policy-dependent**, not failed and not approved. The former AUD-D12/OWN-7.14 pagination-default conflict is resolved: AUD-D12 is an approved exception (OWN-13.7, 2026-11-23).
+- **No impersonation in v1** (OWN-13.20, 2026-11-23): impersonation cases (AUD-QA-011, 054, 087, 088, 111, 113) are deferred to the version that builds impersonation; they are not executed against v1 and are not failures.
 - Security tests for cross-tenant, cross-department, cross-section, and student access denial are mandatory regardless of unresolved presentation/retention choices.
 
 
@@ -186,3 +187,9 @@
 | AUD-QA-129 | F010 | An ordinary (not on the managed list) audited action succeeds while the audit store is temporarily unavailable | The action is committed; the audit event goes to durable, de-duplicated retry and is stored exactly once after recovery; it is never silently discarded | OWN-3.1; AUD-D07/D08 |
 | AUD-QA-130 | F011 | Metadata of exactly 8 KB with nesting depth 3, then 8 KB + 1 byte, then depth 4 | The first payload is accepted; the oversized and too-deep payloads are rejected, never truncated | OWN-11.3; AUD-D06 |
 | AUD-QA-131 | F013 | Pilot environment without S3 Object Lock: application or operator attempts UPDATE/DELETE on an AuditLog row | Operation denied; record unchanged; absence of Object Lock never permits modification or deletion. The production-readiness gate (Object Lock, KMS, access restrictions, retention) is checked before production onboarding — gate: owner Dinesh (CTO, Security), deadline before the first paid (non-DEMO/TRIAL) College goes live (OWN-12.13) | OWN-3.5; AUD-D09 |
+
+## Audit pagination exception — OWN-13.7 (added 2026-11-23)
+
+| Test ID | Function | Scenario / steps | Expected result | Trace |
+|---|---|---|---|---|
+| AUD-QA-132 | F005 | Authorized viewer lists audit entries without a page size, then follows the next cursor, over a dataset of 120 in-scope entries | First response returns the 50 newest in-scope entries and a next cursor; following the cursor returns the remaining entries without duplicates or gaps; the audit list does not use the OWN-7.14 default of 20 (cursor-based approved exception); a page size above 100 is never served (AUD-QA-037) | AUD-D12; OWN-13.7 (added by OWN-13.7, 2026-11-23) |

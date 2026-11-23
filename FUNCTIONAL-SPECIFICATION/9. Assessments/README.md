@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16); engineering and QA execution pending  
+**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Assessments  
 **Related modules:** College / Department / Section Management, Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Labs & Lab Scoring, Groups, Contests, Notifications, Audit Logging, Student Analytics, Functional State Machines, Edge Cases & Failure Handling
 
@@ -243,7 +243,7 @@ The association supports multiple Problems and ordering conceptually.
 
 **Open target design questions:**
 - Is the association unique per Assessment–Problem pair?
-- Should it contain Problem weight, required/optional flag, max score, or per-Problem settings?
+- Should it contain Problem weight, required/optional flag, max score, or per-Problem settings? **[Resolved: no — all Problems required and equally weighted (ASMT-D05); Assessments are percentage-based with no max score (ASMT-D37, OWN-13.12).]**
 - Is randomization supported?
 - Is a Problem revision/snapshot reference required?
 - Should duplicate Problems within one Assessment be allowed?
@@ -736,11 +736,11 @@ All previously open Assessment decisions are resolved in ASMT-D01–ASMT-D36. No
 |---|---|
 | Role/scope | SUPER_ADMIN/HOD manage; Manager drafts within Section only; Finance denied; Student own access |
 | Assessment content | CODING only; multi-Problem ordered AssessmentProblem; equal weighting, no optional/duplicate Problems |
-| Audience | One College+Department Assessment; optional one Group and explicit Section targets; no individual assignments |
+| Audience | One College+Department Assessment; optional one Group and explicit Section targets; no individual assignments; no GLOBAL audience (OWN-13.11) |
 | Lifecycle/versioning | DRAFT/PUBLISHED/ARCHIVED; immutable AssessmentRevision and pinned ProblemVersions |
 | Attempt | Full AssessmentAttempt session; created at explicit Start; maxAttempts default 1, at most 10; resume does not consume another; one HOD/SUPER_ADMIN disruption extra attempt per request (OWN-9.3) |
 | Timer | Server starts timer; deadline=min(start+duration, endsAt); inclusive submission cutoff; no auto-submit unsent editor code |
-| Scoring | Per-Problem Module 7 percent; equal average; unanswered=0; infra/pending blocks finalization; round 2 decimals |
+| Scoring | Per-Problem Module 7 percent; equal average; unanswered=0; infra/pending blocks finalization; round half up to 2 decimals (OWN-13.13); percentage-based, no max score (OWN-13.12) |
 | Official score | Highest completed valid attempt; latest attempt breaks ties |
 | Result release | AFTER_CLOSE default, released per Student once closed and final (OWN-9.4); IMMEDIATE_SAFE and STAFF_RELEASE optional; neutral statuses only during the exam (OWN-12.8) |
 | Integrity | Minimal telemetry off by default; disclosed review signal only; no automatic penalties or proctoring |
@@ -763,7 +763,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 ## 24. Function-level specification and QA companion
 
 - [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.
-- [QA Test Cases](./QA-TEST-CASES.md) — 188 scenarios ASMT-QA-001–ASMT-QA-188.
+- [QA Test Cases](./QA-TEST-CASES.md) — 191 scenarios ASMT-QA-001–ASMT-QA-191.
 
 ## 25. Source references
 
@@ -786,7 +786,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 
 ---
 
-**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 188 QA target cases are defined. Engineering and QA execution remain pending.
+**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 191 QA target cases are defined. Engineering and QA execution remain pending.
 
 ## 26. Adopted target contract and authority
 
@@ -796,6 +796,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Audience and eligibility
 - Assessment belongs to one College and Department. A single optional groupId and zero or more AssessmentSection rows define the audience. With no AssessmentSection rows, the entire active Section audience of the owning Department is eligible; when rows exist, only listed active Sections qualify.
+- There is no GLOBAL audience for Assessments in v1 (ASMT-D06, amended by OWN-13.11): the audience never extends beyond the owning College and Department, and a GLOBAL or College-wide audience value is rejected for every role.
 - When groupId is set, active Group membership is an additional eligibility requirement. Group membership does not replace College/Department/Section checks. Individual Student assignment and multi-Group Assessment assignment are out of v1.
 - Eligibility requires active Student membership, active College, active included Section and an active same-College/Department Group when assigned. CourseEnrollment is not required because the conceptual Assessment has no courseId.
 - Recheck eligibility at list, detail and Start. A membership change after an attempt starts does not invalidate that attempt; the Student cannot start a new attempt after removal. Keep the Student's historical records read-only.
@@ -824,7 +825,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 - Explicit Start is accepted at/after startsAt and strictly before endsAt. Server records startedAt and deadlineAt=min(startedAt+durationMinutes, endsAt when present). Submission acceptance is inclusive at deadlineAt.
 - durationMinutes is 5–480 (OWN-9.6). Timer display uses server-derived remaining time; browser/localStorage countdown cannot extend a session. Pause and individual time extensions are not supported in v1.
 - Server-side draft autosave about every 30 seconds per Student per Problem per Assessment attempt, separate from submissions; never graded or auto-submitted; restored on return; saved/failed indicator; access-controlled; does not extend deadlines or change attempt limits (OWN-9.2).
-- No Assessment-level language narrowing in v1 (OWN-9.5); description ≤ 10,000 characters (OWN-9.6).
+- No Assessment-level language narrowing in v1 (OWN-9.5); description ≤ 10,000 characters (OWN-9.6). No max score field: the OWN-9.6 "max score ≤ 1,000" limit applies to Labs only (ASMT-D37, OWN-13.12).
 - At Finish/deadline, lock the attempt. Do not auto-submit unsent browser/editor code. Retain the last accepted CodeSubmission per Problem; an unanswered Problem contributes 0. Accepted submissions awaiting Module 7 remain pending; infrastructure failures are RECOVERY_REQUIRED, not 0; one automatic recovery run follows and, if it fails, the Student may resubmit without consuming an attempt (OWN-8.3). A run unresolved for more than 5 minutes is shown as stale — a display indicator calculated from timestamps, not a stored status (OWN-9.6, OWN-12.12).
 - Assessment duration is never passed to Judge0 as CPU/memory limits. ProblemVersion's Module 5/6 limits apply to each execution.
 
@@ -832,7 +833,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Score and pass
 - Module 7 owns per-Problem testcase execution/verdict and returns the stored 2-decimal evaluation percentage, which is the official value (OWN-2.9, OWN-12.11). Module 9 selects the best completed submission per Problem within the attempt.
-- Attempt score is the equal arithmetic mean of selected percentages for every Problem in the revision, with unanswered Problems treated as 0 after Finish/deadline. Round half-up once to two decimals.
+- Attempt score is the equal arithmetic mean of selected percentages for every Problem in the revision, with unanswered Problems treated as 0 after Finish/deadline. Round half-up once to two decimals (OWN-13.13). Assessments are percentage-based; there is no max score (OWN-13.12).
 - A pending/incomplete/unknown/infrastructure evaluation for an accepted submission blocks final attempt finalization until recovered/reconciled; it is not converted to 0. A completed 0% code result is valid and contributes 0.
 - passingPercentage is decimal 0.00–100.00, default 50.00. A finalized attempt passes when scorePercent >= passingPercentage; equality passes.
 - Official Assessment score is the highest finalized valid attempt; the latest started attempt breaks ties. Preserve all attempts; do not average attempts.
@@ -894,7 +895,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 ### Release readiness
 - [x] 22 function specifications retained (ASMT-F001–ASMT-F022).
 - [x] 37 product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16).
-- [x] 188 target QA cases defined (ASMT-QA-001–ASMT-QA-188).
+- [x] 191 target QA cases defined (ASMT-QA-001–ASMT-QA-191).
 - [ ] Schema migrations/indexes and API/UI implemented.
 - [ ] Modules 4–8 and 10 integrations implemented.
 - [ ] Module 13/15/16/17/18 contracts implemented.

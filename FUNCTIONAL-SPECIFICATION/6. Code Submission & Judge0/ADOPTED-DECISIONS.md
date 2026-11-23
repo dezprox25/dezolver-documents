@@ -4,11 +4,13 @@
 **Version:** 1.0  
 **Status:** Adopted target product baseline  
 **Architecture:** Option B — CodeSubmission + SubmissionRun + JudgeRun  
-**Decision range:** SUBMIT-D01–SUBMIT-D31 (SUBMIT-D29–D31 added 2026-11-16)
+**Decision range:** SUBMIT-D01–SUBMIT-D33 (SUBMIT-D29–D31 added 2026-11-16; SUBMIT-D32–D33 added 2026-11-23)
 
 Adopted by explicit user direction on 2026-11-07. Option B selected and recommended defaults applied to all remaining decisions. README Sections 25–29 are normative.
 
 **2026-11-16 amendments:** rows changed by the [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), including its Section 11 follow-up resolutions (OWN-12.x), end with "(amended by OWN-x.y, 2026-11-16)"; new rows say "(added by …)". The Addendum takes precedence (OWN-1.12). Module 6 requirement and rule IDs formerly written `SUB-001`–`SUB-015`, `SUB-R01`–`SUB-R20` and `SUB-V01`–`SUB-V28` are now `SUBMIT-001`–`SUBMIT-015`, `SUBMIT-R01`–`SUBMIT-R20` and `SUBMIT-V01`–`SUBMIT-V31`, because the `SUB-` prefix belongs to Module 3 (R-C03).
+
+**2026-11-23 amendments:** Addendum Section 12 adds SUBMIT-D32 (OWN-13.8) and SUBMIT-D33 (OWN-13.10). OWN-13.14 renumbers the duplicated validation IDs: README Section 8 keeps `SUBMIT-V01`–`SUBMIT-V15`; the Section 19 set formerly `SUBMIT-V01`–`SUBMIT-V15` is now `SUBMIT-V32`–`SUBMIT-V46`; new validation rows start at `SUBMIT-V47`.
 
 | ID | Topic | Adopted decision |
 |---|---|---|
@@ -43,6 +45,8 @@ Adopted by explicit user direction on 2026-11-07. Option B selected and recommen
 | SUBMIT-D29 | Loaded ProblemVersion validation | The client sends the ProblemVersion it loaded; the backend validates it. Practice/Course: if the Problem was republished since loading → HTTP 409 "Problem updated, please reload." Lab/Assessment/Contest: the activity's pinned version is authoritative. Never grade against a version the Student was not assigned; never trust an arbitrary client version (added by OWN-8.4, 2026-11-16). |
 | SUBMIT-D30 | Starter-code templates | Default starter-code template per language on the language configuration (Java uses `public class Main`); loaded when the Student picks a language; Student edits never change the template; no per-Problem starter code in v1 (added by OWN-8.8, 2026-11-16). |
 | SUBMIT-D31 | Plagiarism / similarity | Plagiarism and similarity detection are out of scope for v1: no detection, flags or penalties. A future feature needs its own Product Owner decision (added by OWN-8.10, 2026-11-16). |
+| SUBMIT-D32 | Judge0 cleanup | Temporary execution data on the Judge0 server is deleted **only after the results are safely persisted** in DEZOLVER (the JudgeRun result is committed), through an authorised delete call (requires `ENABLE_SUBMISSION_DELETE` on the instance; delete authorisation held server-side). **Fallback cleanup** removes Judge0 data of failed or interrupted executions once the run is terminal in DEZOLVER; tokens of a run still being polled, reconciled or recovered are never deleted. Cleanup failures are retried and never change a result. DEZOLVER's own retention (SUBMIT-D19) is unaffected (added by OWN-13.8, 2026-11-23). |
+| SUBMIT-D33 | Idempotency and optimistic concurrency | **Mandatory idempotency for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations.** In Module 6: submissions (SUBMIT-D10, unchanged), SUPER_ADMIN rejudge requests and privileged pre-handoff cancellation (same key + same payload → original outcome; same key + different payload → HTTP 409). **Optimistic concurrency** (version check, HTTP 409 on stale) for ordinary updates such as the language configuration. Consistent with ERR-D02/D05/D06; extends OWN-3.7 (added by OWN-13.10, 2026-11-23). |
 
 ## Source reconciliation
 - Business Flow original/v2 shows Course/Problem, Lab/Problem and Contest/Problem Submit flows through DEZOLVER/Judge0.
@@ -64,6 +68,7 @@ One CodeSubmission represents one Student formal submission with one immutable P
 5. Integrate Module 7 immutable testcase snapshots and result aggregation.
 6. Integrate activity authorization Modules 4/8/9/10/11.
 7. Integrate Modules 17/18/13/15.
-8. Execute 194 QA cases plus load (OWN-12.15)/security/fault-injection testing.
+8. Implement Judge0 cleanup after persistence plus fallback cleanup (SUBMIT-D32) and the OWN-13.10 idempotency/optimistic-concurrency rules (SUBMIT-D33).
+9. Execute 199 QA cases plus load (OWN-12.15)/security/fault-injection testing.
 
-**Approval boundary:** all 31 product decisions are adopted (several amended 2026-11-16). Schema, runtime, deployed Judge0 verification, integrations and QA execution remain incomplete pending evidence.
+**Approval boundary:** all 33 product decisions are adopted (several amended 2026-11-16; SUBMIT-D32/D33 added 2026-11-23). Schema, runtime, deployed Judge0 verification, integrations and QA execution remain incomplete pending evidence.

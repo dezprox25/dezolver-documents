@@ -2,12 +2,12 @@
 
 **Document type:** Functional Specification  
 **Document ID:** DEZ-SUB-FS-003  
-**Version:** 0.5 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.2, OWN-7.1, OWN-7.2, OWN-12.5)  
-**Status:** Product baseline adopted (SUB-D01–SUB-D42; SUB-D11/D19/D20/D21/D24 amended 2026-11-16); schema and cross-module implementation pending  
+**Version:** 0.6 — Addendum Section 12 applied (OWN-13.2, OWN-13.3, 2026-11-23); earlier: addendum 2026-11-16 (OWN-2.2, OWN-7.1, OWN-7.2, OWN-12.5)  
+**Status:** Product baseline adopted (SUB-D01–SUB-D43; SUB-D11/D19/D20/D21/D24 amended 2026-11-16; SUB-D41 amended and SUB-D43 added 2026-11-23); schema and cross-module implementation pending  
 **Scope:** Plan catalogue, college subscription, subscription periods and renewal, pricing quotes, invoices, payment transactions, and seat purchase / allocation / usage  
 **QA companion:** [SUB QA Test Cases](./QA-TEST-CASES.md)
 
-> **Evidence boundary:** Original and v2 Business Flow, original and v2 Page–DB Mapping, RBAC and schema are target evidence. Legacy Module 03 is historical functional evidence only. The product owner selected fixed College packages with custom quotes and SUPER_ADMIN-editable commercial settings. SUB-D01–SUB-D42 are adopted target decisions, including the [Product Decision Baseline addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (DEMO/TRIAL entitlements, optional Department allocation, invitation-time reservations); engineering implementation is separate.
+> **Evidence boundary:** Original and v2 Business Flow, original and v2 Page–DB Mapping, RBAC and schema are target evidence. Legacy Module 03 is historical functional evidence only. The product owner selected fixed College packages with custom quotes and SUPER_ADMIN-editable commercial settings. SUB-D01–SUB-D43 are adopted target decisions, including the [Product Decision Baseline addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (DEMO/TRIAL entitlements, optional Department allocation, invitation-time reservations); engineering implementation is separate.
 
 ---
 
@@ -30,7 +30,7 @@ DEZOLVER uses a **fixed College package** model. A standard Plan has a configure
 
 **SUPER_ADMIN owns the commercial configuration.** The Super Admin can edit standard plans, included seats, feature entitlements, package prices, currencies, duration, add-on seat rates, supported gateways, tax policy, invoice settings, renewal reminders and grace-period settings. The Super Admin can approve custom quotes and explicitly migrate existing subscriptions.
 
-**DEMO and TRIAL entitlements (SUB-D41, OWN-2.2).** Before any payment, SUPER_ADMIN may activate a free DEMO entitlement for a College with a configurable seat limit and duration, then a time-limited TRIAL (e.g. 30 days). After the trial the College converts to a paid subscription (plan → invoice → payment → seat allocation); College data and configuration are preserved. The DEMO/TRIAL feature set and the behavior when the duration ends without conversion are not stated by OWN-2.2 (Open).
+**DEMO and TRIAL entitlements (SUB-D41, OWN-2.2).** Before any payment, SUPER_ADMIN may activate a free DEMO entitlement for a College with a configurable seat limit and duration, then a time-limited TRIAL (e.g. 30 days). After the trial the College converts to a paid subscription (plan → invoice → payment → seat allocation); College data and configuration are preserved. **DEMO/TRIAL end without conversion (OWN-13.2):** a DEMO/TRIAL entitlement includes all v1 features. When it ends without conversion to a paid subscription, the College becomes **read-only for 30 days** (users can log in and view; no new submissions or content), then the entitlement becomes **SUSPENDED**; all data is preserved; SUPER_ADMIN may extend. These are entitlement/subscription access states: College.status (Module 2) is not rewritten, because College and Subscription statuses stay independent (SUB-D15, FSM-D03). Lowering a DEMO/TRIAL seat limit below current usage is rejected with HTTP 409 (SUB-D43, OWN-13.3).
 
 A plan edit creates a new version for future purchases. Existing Colleges retain the contract and feature/seat snapshot they accepted until renewal, unless SUPER_ADMIN performs a separately confirmed migration. This keeps the commercial model flexible without silently changing a paid agreement.
 
@@ -780,11 +780,11 @@ The detail below follows the Standard’s required questions. Function-specific 
 - **Entry:** Finance Team Billing & Subscription after College setup, or SUPER_ADMIN Subscription Management.
 - **Inputs:** collegeId, planId/quoteId, accepted package version, included/add-on seat terms, billing contact and payment method; period/status are system-controlled.
 - **Flow:** select College and Plan → input approved quantity/period fields → validate College/Plan/actor scope → create record → return subscription reference.
-- **Rules:** retain multiple historical subscriptions but only one current effective primary subscription. Initial status is PENDING; ACTIVE requires trusted payment confirmation. Separately, SUPER_ADMIN may activate a DEMO or TRIAL entitlement without payment; conversion to the paid subscription preserves College data and configuration (SUB-D41, OWN-2.2).
+- **Rules:** retain multiple historical subscriptions but only one current effective primary subscription. Initial status is PENDING; ACTIVE requires trusted payment confirmation. Separately, SUPER_ADMIN may activate a DEMO or TRIAL entitlement without payment; conversion to the paid subscription preserves College data and configuration (SUB-D41, OWN-2.2). A DEMO/TRIAL entitlement includes all v1 features; when it ends without conversion the College is read-only for 30 days, then the entitlement is SUSPENDED; data preserved; SUPER_ADMIN may extend (SUB-D41, amended by OWN-13.2). A DEMO/TRIAL seat limit cannot be lowered below current usage (HTTP 409, SUB-D43, OWN-13.3).
 - **Data:** create Subscription; College counters update only according to Module 3 seat accounting decision.
 - **Failure:** missing parent, inactive Plan, expired/reused quote, duplicate current subscription, payment failure or gateway timeout rejects/retains pending state without activation.
 - **Acceptance:** no invalid College/Plan reference; creation follows approved activation ordering; Finance Team scoped to its College.
-- **QA:** SUB-QA-016–020.
+- **QA:** SUB-QA-016–020; DEMO/TRIAL: SUB-QA-133–135, SUB-QA-142–146.
 - **Adopted decision reference:** [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md); use the function behavior overlay in Section 21 for the authoritative target rule.
 
 ### SUB-F005 — Update subscription
@@ -1007,9 +1007,9 @@ The detail below follows the Standard’s required questions. Function-specific 
 - **Actor:** system, relying on approved entitlement policy.
 - **Inputs:** subscription status, period dates, College status, seat usage, feature entitlement.
 - **Flow:** protected product feature requests entitlement check → resolve subscription/College → apply approved status/seat policy → allow/deny with approved response.
-- **Rules:** apply the adopted status/period/feature policy; College status is evaluated independently; no paid feature is available when the subscription entitlement is suspended/cancelled.
+- **Rules:** apply the adopted status/period/feature policy; College status is evaluated independently; no paid feature is available when the subscription entitlement is suspended/cancelled. An active DEMO/TRIAL entitlement grants all v1 features; in the 30-day read-only window after it ends without conversion, users may log in and view but every new submission or content create/update is denied; after the window the entitlement is SUSPENDED and SUB-D25 SUSPENDED gating applies; no data is deleted (SUB-D41, amended by OWN-13.2).
 - **Acceptance:** gating matches the adopted SUB-D25 policy (and SUB-D41 for DEMO/TRIAL entitlements) and is consistent across modules.
-- **QA:** SUB-QA-110–114.
+- **QA:** SUB-QA-110–114; DEMO/TRIAL end: SUB-QA-142–144.
 - **Adopted decision reference:** [ADOPTED-DECISIONS.md](./ADOPTED-DECISIONS.md); use the function behavior overlay in Section 21 for the authoritative target rule.
 
 ### SUB-F024 — Audit billing/subscription changes
@@ -1041,6 +1041,8 @@ The detail below follows the Standard’s required questions. Function-specific 
 | SUB-R11 | Student invitations check College capacity and any explicit Department allocation, counting active seats plus pending reservations, atomically (SUB-D24/D42). |
 | SUB-R12 | Department allocation is optional; without it Students use College capacity (SUB-D21). |
 | SUB-R13 | DEMO/TRIAL entitlements are activated only by SUPER_ADMIN, need no payment, and convert to a paid subscription without losing College data (SUB-D41). |
+| SUB-R14 | DEMO/TRIAL includes all v1 features; ending without conversion → 30 days read-only (log in and view only) → entitlement SUSPENDED; data preserved; SUPER_ADMIN may extend; College.status unchanged (SUB-D41, amended by OWN-13.2; SUB-D15). |
+| SUB-R15 | A DEMO/TRIAL seat limit cannot be lowered below current usage (HTTP 409) (SUB-D43, OWN-13.3). |
 
 ### 16.2 Validation matrix
 
@@ -1058,6 +1060,8 @@ The detail below follows the Standard’s required questions. Function-specific 
 | SUB-V10 | College status and Subscription status differ | Evaluate each independent gate; do not mutate one from the other. |
 | SUB-V11 | Student invitation would exceed College capacity or an explicit Department allocation (active + reserved) | Reject the invitation; no reservation; SUPER_ADMIN audited override only. |
 | SUB-V12 | Allocation set below current active usage, or explicit allocations exceeding College capacity | Reject; no Student is deactivated and no valid invitation revoked. |
+| SUB-V13 | DEMO/TRIAL seat limit set below current usage | Reject with HTTP 409; limit unchanged; no Student deactivated, no valid invitation revoked (SUB-D43, OWN-13.3). |
+| SUB-V14 | New submission or content create/update while the College is in the DEMO/TRIAL read-only window or the entitlement is SUSPENDED | Deny; viewing and login remain allowed during the read-only window; no data changed (SUB-D41, OWN-13.2). |
 
 ## 17. Edge cases and failure handling
 
@@ -1072,6 +1076,8 @@ The detail below follows the Standard’s required questions. Function-specific 
 - Subscription is cancelled while renewal is being processed.
 - Seat count changes while a purchase/renewal is pending.
 - Department allocation is reduced below current usage.
+- DEMO/TRIAL ends without conversion while Students have runs queued or drafts open (read-only window starts; no new submissions are accepted; SUB-D41, OWN-13.2).
+- DEMO/TRIAL seat limit is lowered below current usage (rejected, 409; SUB-D43).
 - College/Department seat counters diverge from Subscription purchasedSeats.
 - Student/Finance Team access changes while billing page is open.
 - Invoice PDF URL is guessed/shared across College tenants.
@@ -1105,8 +1111,8 @@ Module 3 product baseline is accepted when:
 - [x] Subscription, renewal, grace, cancellation and access behavior is adopted.
 - [x] Seat counting, department allocation and enforcement behavior is adopted.
 - [x] Finance Team, HOD, Manager and Student billing visibility boundaries are adopted.
-- [x] SUB-D01–SUB-D42 are recorded in the decision register.
-- [x] DEMO/TRIAL entitlement path adopted (SUB-D41); its feature set and end-of-duration behavior remain Open.
+- [x] SUB-D01–SUB-D43 are recorded in the decision register.
+- [x] DEMO/TRIAL entitlement path adopted (SUB-D41); feature set (all v1 features) and end-of-duration behavior (30 days read-only → SUSPENDED) decided by OWN-13.2; seat-limit floor by OWN-13.3 (SUB-D43).
 - [ ] Schema changes, indexes, seat ledger and immutable financial snapshots are implemented.
 - [ ] Canonical RBAC and Module 1/2/4 contracts are aligned.
 - [ ] Gateway/webhook, invoice/PDF, audit, notification and state-machine integrations are implemented.
@@ -1142,7 +1148,7 @@ This is the authoritative behavior overlay for SUB-F001–SUB-F024. It resolves 
 | SUB-F020 — Payment result | Verify webhook signature and event identity; process once; reconcile. SUPER_ADMIN confirms manual bank transfer. | Missing/invalid secret fails closed; duplicate/out-of-order events idempotent; failures retry safely. |
 | SUB-F021 — Record links | Link payment to relevant College, invoice, subscription and/or quote by transaction type. | Validate every FK and same-College/same-currency relationship. |
 | SUB-F022 — Scope | SUPER_ADMIN global; Finance Team assigned College; HOD seat summary only; Manager/Student no billing resources. | Backend enforces role, membership and resource scope on list/detail/export/PDF/mutation. |
-| SUB-F023 — Entitlement | ACTIVE in-period subscription (or active DEMO/TRIAL entitlement, SUB-D41) plus ACTIVE College grants contracted features. GRACE preserves existing features; SUSPENDED/CANCELLED block paid academic features but retain limited billing settlement/support. | Check seat capacity at Student invitation (active + reserved, SUB-D42); no new seats during grace; Module 2 College gate remains independent. |
+| SUB-F023 — Entitlement | ACTIVE in-period subscription (or active DEMO/TRIAL entitlement, SUB-D41, which grants all v1 features) plus ACTIVE College grants contracted features. A DEMO/TRIAL that ends without conversion is read-only for 30 days (login and view only), then SUSPENDED; data preserved; SUPER_ADMIN may extend (OWN-13.2). GRACE preserves existing features; SUSPENDED/CANCELLED block paid academic features but retain limited billing settlement/support. | Check seat capacity at Student invitation (active + reserved, SUB-D42); no new seats during grace; Module 2 College gate remains independent. |
 | SUB-F024 — Audit | Log Plan versions, quotes, subscription changes, invoices, payment attempts/confirmation/refunds, seat purchases/allocations/overrides and entitlement impact. | Actor, target, College, action, timestamp, effective date/reason; no secrets; Module 15 defines retention. |
 
 ## 22. Implementation and review gate
@@ -1154,4 +1160,4 @@ This is the authoritative behavior overlay for SUB-F001–SUB-F024. It resolves 
 5. Integrate invoice/PDF, webhook verification, reconciliation, audit, notifications and state machines.
 6. Execute QA against the implementation. A document commit is not proof that code, gateway credentials, tax configuration or financial operations are live.
 
-**Review gate:** Fixed College packages, custom quotes, SUPER_ADMIN editability, DEMO/TRIAL entitlements and invitation-time reservations are adopted. SUB-D01–SUB-D42 product decisions are complete except the two Open SUB-D41 details; engineering/schema/cross-module prerequisites remain open.
+**Review gate:** Fixed College packages, custom quotes, SUPER_ADMIN editability, DEMO/TRIAL entitlements and invitation-time reservations are adopted. SUB-D01–SUB-D43 product decisions are complete (the SUB-D41 details were decided by OWN-13.2 on 2026-11-23); engineering/schema/cross-module prerequisites remain open.

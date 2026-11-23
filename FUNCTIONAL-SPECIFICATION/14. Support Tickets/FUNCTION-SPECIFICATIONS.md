@@ -4,7 +4,7 @@
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Module overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
-> Function behavior follows the adopted decisions in the [Decision log](#decision-log). Two details remain Open for Product Owner clarification: the status a reopened ticket returns to, and whether an SLA breach sets the escalation flag automatically.
+> Function behavior follows the adopted decisions in the [Decision log](#decision-log). The two details formerly Open are decided (2026-11-23): a reopened ticket returns to IN_PROGRESS if it still has an assignee, otherwise OPEN (OWN-13.15); missing a target never sets the escalation flag automatically (OWN-13.16).
 
 ## Shared permissions and scope
 
@@ -52,11 +52,11 @@ The former specification's implementation blueprint is a proposal, not evidence 
 | TicketPriority | LOW, NORMAL, HIGH, URGENT; default NORMAL; requester may choose LOW or NORMAL only | TICKET-D02, TICKET-D08 |
 | TicketCategory | GENERAL, ACCOUNT, BILLING, ACADEMIC, BUG, FEATURE_REQUEST | TICKET-D08 |
 | Escalation | Not a status: escalation flag + mandatory reason + history entry; lifecycle status unchanged | OWN-10.12 |
-| Reopen | Requester may reopen once within 7 calendar days of resolution; later or second reopen creates a new linked ticket | TICKET-D01, TICKET-D11 |
+| Reopen | Requester may reopen once within 7 calendar days of resolution; later or second reopen creates a new linked ticket. A reopened ticket returns to **IN_PROGRESS** if it still has an assignee, otherwise **OPEN** | TICKET-D01, TICKET-D11; OWN-13.15 (amended by OWN-13.15, 2026-11-23) |
 | Auto-close | RESOLVED auto-closes after 7 days unless the requester confirms earlier; never auto-closed for missing a resolution target | TICKET-D10; OWN-10.11 |
-| Source values withdrawn | SUBMITTED, ESCALATED, MORE_INFO_REQUESTED, REOPENED (status); MEDIUM (priority); TECHNICAL (category). Migration of any existing values is a Schema Migration Register item | TICKET-D01/D08; FSM-D25 |
+| Source values withdrawn | SUBMITTED, ESCALATED, MORE_INFO_REQUESTED, REOPENED (status); MEDIUM (priority); TECHNICAL (category). Legacy value mapping is **not applicable — clean start**: no data is migrated from the old application in v1 | TICKET-D01/D08; OWN-13.18 (amended by OWN-13.18, 2026-11-23) |
 
-The status a reopened ticket returns to is not stated by TICKET-D01/D11; **Open** — recorded for Product Owner clarification and the central state-transition catalogue (OWN-11.4); implementers must not invent it.
+**Reopen target status (decided, OWN-13.15, 2026-11-23):** a reopened ticket returns to IN_PROGRESS if it still has an assignee, otherwise OPEN. The central state-transition catalogue (OWN-11.4) carries this transition.
 
 ## TICKET-F001 — Submit/create support ticket
 **Status:** Adopted (TICKET-D02, D03, D08, D15, D23; OWN-10.11, OWN-11.6). **Actors:** any active user for own ticket; staff for another user only within scope and with requester identity recorded (TICKET-D03). **Entry:** Help & Support/API.
@@ -170,14 +170,14 @@ The status a reopened ticket returns to is not stated by TICKET-D01/D11; **Open*
 
 **Flow:** staff resolves with resolution notes → RESOLVED, resolvedAt set (staff work complete) → requester confirms → CLOSED (closedAt), or system auto-closes after 7 days → requester may reopen **once within 7 calendar days**; a later or second reopen creates a new linked ticket; history retained (TICKET-D01/D10/D11) → `resolved`, `reopened`, `closed` events (TICKET-D16).
 
-**Rules:** RESOLVED and CLOSED are distinct with separate timestamps (TICKET-D10). Missing a resolution target never auto-closes a ticket (OWN-10.11). Reopened target status: see the note in the adopted-lifecycle table.
+**Rules:** RESOLVED and CLOSED are distinct with separate timestamps (TICKET-D10). Missing a resolution target never auto-closes a ticket (OWN-10.11). Reopen returns the ticket to IN_PROGRESS if it still has an assignee, otherwise OPEN (OWN-13.15, 2026-11-23).
 
 **Failures:** disallowed transition reject; reopen after 7 days or second reopen → linked new ticket; unauthorized deny. **Acceptance:** graph enforced; timestamps consistent. **QA:** TICKET-QA-065–072.
 
 ## TICKET-F011 — Escalate ticket
 **Status:** Adopted (OWN-10.12; TICKET-D16, D17). Kept as an **escalation flag, not a status**. **Actors:** RBAC-restricted scoped staff (assignee or scoped HOD/Finance/SUPER_ADMIN under TICKET-D05/D06); the exact role list is not set beyond "RBAC-restricted".
 
-**Flow:** invoke escalation → check actor/scope → **mandatory reason** → set escalation flag, append a history entry (actor, time, reason) → lifecycle status unchanged → notify the higher-level owner (HOD or SUPER_ADMIN per scope) through Module 13 → audit.
+**Flow:** invoke escalation → check actor/scope → **mandatory reason** → set escalation flag, append a history entry (actor, time, reason) → lifecycle status unchanged → notify the higher-level owner (HOD or SUPER_ADMIN per scope) through Module 13 → audit. Escalation is always a manual action: missing a resolution target never sets the flag automatically (OWN-13.16, 2026-11-23).
 
 **Source fields:** escalatedAt and escalationNotes may hold the latest escalation time and reason; full history lives in the history entries (OWN-10.12; TICKET-D22). The source status value ESCALATED is withdrawn.
 
@@ -208,27 +208,27 @@ The status a reopened ticket returns to is not stated by TICKET-D01/D11; **Open*
 | Business calendar | Mon–Fri 09:00–18:00 (TICKET-D12) in the **College's timezone** (OWN-10.11; default Asia/Kolkata), excluding the national holiday calendar maintained by SUPER_ADMIN (OWN-10.11) |
 | Measurement | First response and resolution measured separately; pause only in WAITING_FOR_REQUESTER or outside support hours (TICKET-D18) |
 | Tracked times | created, assigned, first-response and resolved times; target date and within/beyond shown (OWN-10.11) |
-| Breach | `SLA-breached` event; HOD/SUPER_ADMIN alerted (TICKET-D12/D16); tickets are never auto-closed for missing a target (OWN-10.11) |
+| Breach | `SLA-breached` event; HOD/SUPER_ADMIN alerted (TICKET-D12/D16); tickets are never auto-closed for missing a target (OWN-10.11); the escalation flag is **not** set automatically — the ticket shows "beyond target" and escalation stays manual (OWN-13.16) (amended by OWN-13.16, 2026-11-23) |
 | Retention | No hard delete; closed tickets archive after 3 years unless legal hold/owner policy extends (TICKET-D19); legal holds and statutory retention apply first (OWN-11.2) |
 
-Whether an SLA breach also sets the manual escalation flag automatically is not stated by OWN-10.12 (which defines manual escalation) or TICKET-D12. **Open** — not decided by the Baselines; recorded for Product Owner clarification (the breach event and HOD/SUPER_ADMIN alert are adopted either way).
+**Escalation on a missed target (decided, OWN-13.16, 2026-11-23):** missing a resolution target does not set the escalation flag automatically; the ticket shows "beyond target"; escalation stays manual (OWN-10.12). The breach event and HOD/SUPER_ADMIN alert remain as adopted.
 
 ## Decision log
 
 | ID | Question / conflict | Impact | Status / adopted v1 decision |
 |---|---|---|---|
-| TICKET-D01 | Full lifecycle and transition graph? | Workflow | **Adopted** — OPEN → IN_PROGRESS ↔ WAITING_FOR_REQUESTER → RESOLVED → CLOSED; requester may reopen within 7 calendar days, otherwise new linked ticket (Baseline 2026-11-11). Escalation is a flag, not a status (OWN-10.12). Status after reopen not stated — Open (see function specs). |
+| TICKET-D01 | Full lifecycle and transition graph? | Workflow | **Adopted** — OPEN → IN_PROGRESS ↔ WAITING_FOR_REQUESTER → RESOLVED → CLOSED; requester may reopen within 7 calendar days, otherwise new linked ticket (Baseline 2026-11-11). Escalation is a flag, not a status (OWN-10.12). A reopened ticket returns to IN_PROGRESS if it still has an assignee, otherwise OPEN (amended by OWN-13.15, 2026-11-23) |
 | TICKET-D02 | Initial status/default category/priority; required fields? | Create contract | **Adopted** — Subject 5–160 chars, description 20–10,000 chars, category/priority required; default NORMAL/OPEN; requester/College from active membership (Baseline 2026-11-11). New tickets limited to 10/day per user (OWN-11.6). |
 | TICKET-D03 | Ticket creation eligibility by role/category? | Access | **Adopted** — Active user may create own ticket; staff may create for another user only within scope and with requester identity (Baseline 2026-11-11). |
 | TICKET-D04 | Can requester comment, edit, close, reopen, or cancel? | Student workflow | **Adopted** — Requester may reply/close/reopen; cannot change category/priority/assignee/resolve; description edit only before first staff reply and within 15 minutes (Baseline 2026-11-11). |
 | TICKET-D05 | Staff visibility: own, assigned, queue, or all within scope? | Privacy | **Adopted** — Requester own tickets; SUPER_ADMIN global; Finance billing tickets in College; HOD Department; Manager Section (Baseline 2026-11-11). |
 | TICKET-D06 | Assignment rights, eligible assignee roles, unassign/reassign? | Routing | **Adopted** — SUPER_ADMIN assigns globally; HOD within Department; Finance billing tickets within College; Manager cannot assign/transfer (Baseline 2026-11-11). Default routing ACADEMIC → HOD, BILLING → FINANCE_TEAM, others → SUPER_ADMIN; reassignment allowed (OWN-10.11). |
 | TICKET-D07 | TicketComment permissions and public/internal visibility? | Confidentiality | **Adopted** — PUBLIC/INTERNAL comments; requester sees PUBLIC only; internal notes never appear in public API/email/notifications (Baseline 2026-11-11). |
-| TICKET-D08 | Category/priority defaults and who can change them? | Triage | **Adopted** — Categories GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST; priority LOW/NORMAL/HIGH/URGENT; requester chooses LOW/NORMAL (Baseline 2026-11-11). Replaces source enums TECHNICAL and MEDIUM (migration via Schema Migration Register). |
+| TICKET-D08 | Category/priority defaults and who can change them? | Triage | **Adopted** — Categories GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST; priority LOW/NORMAL/HIGH/URGENT; requester chooses LOW/NORMAL (Baseline 2026-11-11). Replaces source enums TECHNICAL and MEDIUM. No legacy data migration in v1 (clean start), so legacy value mapping is not applicable (amended by OWN-13.18, 2026-11-23) |
 | TICKET-D09 | MORE_INFO_REQUESTED flow and next status? | Response process | **Adopted** — More-info sets WAITING_FOR_REQUESTER; requester reply returns to IN_PROGRESS if assigned else OPEN; SLA pauses (Baseline 2026-11-11). |
 | TICKET-D10 | RESOLVED vs CLOSED semantics, notes and timestamps? | Lifecycle | **Adopted** — RESOLVED means staff work complete; CLOSED means requester confirms or 7-day auto-close; separate resolvedAt/closedAt (Baseline 2026-11-11). Never auto-closed for missing a resolution target (OWN-10.11). |
-| TICKET-D11 | Reopen eligibility, window, limit, and transitions? | Lifecycle | **Adopted** — One reopen within 7 days; later/second reopen creates linked ticket; history retained (Baseline 2026-11-11). |
-| TICKET-D12 | Escalation destination, reason, trigger, SLA, timer? | Operations | **Adopted (amended by OWN-10.11 2026-11-16)** — Support calendar Mon–Fri 09:00–18:00 in the **College's timezone** (default Asia/Kolkata), excluding the national holiday calendar maintained by SUPER_ADMIN; first response URGENT 1h, HIGH 4h, NORMAL 1 business day, LOW 2 business days (Baseline 2026-11-11); resolution targets URGENT 1, HIGH 3, NORMAL 5, LOW 10 business days (OWN-10.11); overdue alerts HOD/SUPER_ADMIN (Baseline 2026-11-11); manual escalation per OWN-10.12. |
+| TICKET-D11 | Reopen eligibility, window, limit, and transitions? | Lifecycle | **Adopted** — One reopen within 7 days; later/second reopen creates linked ticket; history retained (Baseline 2026-11-11). Reopen transition: → IN_PROGRESS if the ticket still has an assignee, otherwise → OPEN (amended by OWN-13.15, 2026-11-23) |
+| TICKET-D12 | Escalation destination, reason, trigger, SLA, timer? | Operations | **Adopted (amended by OWN-10.11 2026-11-16)** — Support calendar Mon–Fri 09:00–18:00 in the **College's timezone** (default Asia/Kolkata), excluding the national holiday calendar maintained by SUPER_ADMIN; first response URGENT 1h, HIGH 4h, NORMAL 1 business day, LOW 2 business days (Baseline 2026-11-11); resolution targets URGENT 1, HIGH 3, NORMAL 5, LOW 10 business days (OWN-10.11); overdue alerts HOD/SUPER_ADMIN (Baseline 2026-11-11); manual escalation per OWN-10.12. A missed target never sets the escalation flag automatically; the ticket shows "beyond target" (amended by OWN-13.16, 2026-11-23) |
 | TICKET-D13 | HOD Ticket Verification meaning, action, fields? | Page/schema | **Adopted** — HOD Ticket Verification is scoped verification of resolved Department ACADEMIC tickets; record verifier/time/outcome; does not close for requester (Baseline 2026-11-11). |
 | TICKET-D14 | Help & Support vs My Tickets page behavior? | UX | **Adopted** — Help & Support scoped list/create; My Tickets requester-only; staff queues are scoped; PUBLIC/INTERNAL comment projection (Baseline 2026-11-11). |
 | TICKET-D15 | Attachments, limits, scanning, access? | Security/data | **Adopted** — Max 5 attachments/comment, 10 MiB each, PDF/PNG/JPEG/TXT only; private storage, malware scan, short-lived access URL (Baseline 2026-11-11). |

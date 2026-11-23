@@ -1,7 +1,7 @@
 # Module 6 — Code Submission & Judge0 QA Test Cases
 
 **Version:** 1.0 — Adopted target baseline QA companion  
-**Status:** 194 target cases (SUBMIT-QA-181–194 added for the 2026-11-16 Addendum); implementation execution not yet performed  
+**Status:** 199 target cases (SUBMIT-QA-181–194 added for the 2026-11-16 Addendum; SUBMIT-QA-195–199 added 2026-11-23 for Judge0 cleanup and idempotency/optimistic concurrency, OWN-13.8/13.10); implementation execution not yet performed  
 **Spec:** [Module 6](./README.md)
 
 ## Execution conventions
@@ -204,7 +204,12 @@ Use SUPER_ADMIN, Finance, HOD-A, Manager-A, Student-A and Student-B with immutab
 | SUBMIT-QA-192 | Concurrent queue claims | Two workers poll the PostgreSQL queue at once | Claim jobs | Each job claimed by one worker (`FOR UPDATE SKIP LOCKED`); expired lease reclaimed once | SUBMIT-F008; SUBMIT-D03 (OWN-1.4) |
 | SUBMIT-QA-193 | Oversized program output | Program prints more than the application output cap | Evaluate | Oversized output rejected safely; never silently truncated and treated as valid; Judge0 `max_file_size` ≥ 1024 KB | SUBMIT-F010/SUBMIT-F023; SUBMIT-D15 (OWN-12.10) |
 | SUBMIT-QA-194 | Stale is not stored | Run unresolved for 6 minutes | Inspect database and API | No stored STALE status; API/UI derives the stale indicator from timestamps | SUBMIT-F013; SUBMIT-D14 (OWN-12.12) |
+| SUBMIT-QA-195 | Judge0 data deleted only after persistence | Self-hosted Judge0 with `ENABLE_SUBMISSION_DELETE` enabled; Student-A submits a 3-case Problem | 1. Let the run complete. 2. Repeat, but make the DEZOLVER result commit fail for one JudgeRun. | 1: each token's Judge0 data is deleted only after its JudgeRun result is committed; results unchanged. 2: that token is not deleted until its result is persisted | SUBMIT-F012/SUBMIT-F025; SUBMIT-D32 (OWN-13.8) |
+| SUBMIT-QA-196 | Fallback cleanup for failed or interrupted runs | Run A: worker killed after dispatch and run later marked FAILED; Run B: 15-minute hard cap reached; Run C: unresolved for 6 minutes (stale) and still recoverable | Run the fallback cleanup job | Judge0 data for Run A and Run B tokens deleted after they are terminal; Run C tokens kept until its recovery ends | SUBMIT-F014/SUBMIT-F025; SUBMIT-D14/SUBMIT-D32 (OWN-13.8) |
+| SUBMIT-QA-197 | Cleanup failure is harmless | Judge0 delete returns an error or deletion is disabled | Complete a run; inspect result and operations log | Student result and history unaffected; cleanup retried and reported operationally; no token or credential in client responses or logs | SUBMIT-F023/SUBMIT-F025; SUBMIT-D23/SUBMIT-D32 (OWN-13.8) |
+| SUBMIT-QA-198 | Rejudge request idempotency | Completed submission; SUPER_ADMIN | Send the same rejudge request (same key, same reason) twice; then same key with a different reason; then no key | One REJUDGE run created; the repeat returns it; different payload → HTTP 409; no key → rejected | SUBMIT-F019; SUBMIT-D20/SUBMIT-D33 (OWN-13.10) |
+| SUBMIT-QA-199 | Optimistic concurrency on ordinary updates | Two SUPER_ADMIN sessions load the same language configuration version | Both save a change to the Java starter template | First save succeeds; second returns HTTP 409 (stale version); no lost update | SUBMIT-F009; SUBMIT-D33 (OWN-13.10) |
 
 ## QA review notes
 
-SUBMIT-QA-001–194 map to SUBMIT-F001–SUBMIT-F025 and SUBMIT-D01–SUBMIT-D31. Product decisions are adopted; implementation execution remains pending. Do not mark cases passed until executed against the implementation with evidence recorded.
+SUBMIT-QA-001–199 map to SUBMIT-F001–SUBMIT-F025 and SUBMIT-D01–SUBMIT-D33. Product decisions are adopted; implementation execution remains pending. Do not mark cases passed until executed against the implementation with evidence recorded.

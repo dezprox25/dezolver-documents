@@ -4,7 +4,7 @@
 
 ## 1. What should be asynchronous
 
-Use workers for slow, retryable, bursty or external-provider work: code execution, evaluation orchestration, notification delivery, certificate rendering, analytics projection rebuilds and scheduled maintenance.
+Use workers for slow, retryable, bursty or external-provider work: code execution, evaluation orchestration, notification delivery, certificate rendering, Problem bulk import (platform worker, OWN-14.1), Judge0 cleanup after results are persisted (submission worker, OWN-13.8), analytics projection rebuilds and scheduled maintenance.
 
 Do not queue every internal method. Short operations that must complete within one owner transaction are simpler as in-process application calls.
 

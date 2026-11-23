@@ -10,7 +10,7 @@
 | Core API | Authentication, authorization, validation, synchronous commands and queries | One trusted entry point and simple request flow |
 | Domain modules | Own business rules, authoritative state and persistence contracts | Prevents business logic and data ownership from becoming tangled |
 | Submission/evaluation worker | Runs submission orchestration and coordinates Judge0/M7 evaluation | Isolates slow, bursty and resource-sensitive work |
-| Platform worker | Notification delivery (in-app/email), file checks, certificates, maintenance and approved scheduled jobs | Provider and scheduled work stay away from request-serving threads; two workers in the pilot (OWN-1.7) |
+| Platform worker | Notification delivery (in-app/email), file checks, certificates, Problem bulk import jobs (OWN-14.1), maintenance and approved scheduled jobs | Provider and scheduled work stay away from request-serving threads; two workers in the pilot (OWN-1.7) |
 | Relational database (PostgreSQL 17) | Authoritative business records, transactional outbox and the submission/job queue tables | Transactions and integrity; PostgreSQL is the only durable store (OWN-1.4, OWN-1.9, OWN-1.10) |
 | Cache (deferred) | No Redis initially; rate limiting is PostgreSQL-backed and atomic. Adapters stay Redis-ready for later | Add only when traffic or performance justifies it (OWN-1.9) |
 | Judge0 | Executes untrusted student code in a sandbox | Isolated execution boundary |
@@ -45,7 +45,7 @@ flowchart TB
   DB[(PostgreSQL 17 - business state, outbox, queue)]
   subgraph WORKERS[Separately deployable worker processes]
     SW[Submission / evaluation worker]
-    PW[Platform worker - notifications, files, certificates, schedules]
+    PW[Platform worker - notifications, files, certificates, bulk imports, schedules]
   end
   J[Judge0 isolated execution]
   OBJ[(Object storage)]
@@ -71,7 +71,7 @@ flowchart TB
   PW --> OBS
 ```
 
-The diagram is logical. Decided by the Product Owner: AWS `ap-south-1` hosting (OWN-1.6), PostgreSQL-backed queue (OWN-1.4), two workers (OWN-1.7), REST polling only (OWN-1.8), no Redis initially (OWN-1.9), Amazon SES for email (OWN-10.8). Instance counts and the final event catalogue are not decided here.
+The diagram is logical. Decided by the Product Owner: AWS `ap-south-1` hosting (OWN-1.6), PostgreSQL-backed queue (OWN-1.4), two workers (OWN-1.7), REST polling only (OWN-1.8), no Redis initially (OWN-1.9), Amazon SES for email (OWN-10.8). Problem bulk import (ZIP + manifest, ≤ 100 Problems, DRAFT-only, atomic) runs as a background job on the platform worker with job status and a downloadable error report (OWN-14.1). Instance counts and the final event catalogue are not decided here; the demo infrastructure sizes are provisional until load-tested (OWN-14.2, STARTER-INFRASTRUCTURE).
 
 ## 3. Logical groups are not services
 

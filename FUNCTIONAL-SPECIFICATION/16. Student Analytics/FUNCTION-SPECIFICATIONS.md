@@ -66,7 +66,7 @@ Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a
 **Entry:** Select path; legacy report references GET /me/paths/:id/progress.
 **Inputs:** Path ID; user and tenant from auth context.
 **Flow:** Validate path/access → query progress scoped to user/tenant → return count, percentage, activity/completion timestamps as approved → render.
-**Rules:** No cross-user progress. Inclusion, rounding, denominator, and missing-progress behavior TBD.
+**Rules:** No cross-user progress. Percentages use 2 decimals (OWN-2.9) with **round half up** (OWN-13.13, 2026-11-23). Inclusion, denominator, and missing-progress behavior TBD.
 **Failures:** Inaccessible path safe denial/not-found; missing progress follows initialization policy; stale aggregation follows freshness policy.
 **Acceptance:** Scope enforced; percentage/counts match approved metric definition; missing data handled consistently.
 **QA:** ANA-QA-007–012. **Decisions:** ANA-D01, D04, D07, D20.

@@ -178,7 +178,7 @@ Retrieve authorized audit events for investigation and compliance review.
 
 ### Inputs
 - Query filters, pagination/cursor, date range, action, actor, target, and category fields as permitted by final design.
-- AUD-D12 filters: time, actor, action/eventType, target type/ID, outcome; cursor pagination default 50, maximum 100 (see the pagination conflict note in AUD-F005).
+- AUD-D12 filters: time, actor, action/eventType, target type/ID, outcome; cursor pagination default 50, maximum 100 — an approved exception to the platform-wide OWN-7.14 rule (OWN-13.7, 2026-11-23).
 
 ### Candidate flow
 1. User opens Audit Logs.
@@ -260,7 +260,7 @@ AUD-QA-025–031, AUD-QA-123. **Adopted:** AUD-D12, D13. **Open:** filter-combin
 ## AUD-F005 — Paginate and order audit results
 
 **Evidence/status:** Archived backend uses an ID cursor while sorting by `occurredAt DESC` without an explicit tie-break field. Target: AUD-D12 cursor pagination, default 50, maximum 100, scope before pagination.  
-**Open conflict:** OWN-7.14 (2026-11-16) sets platform-wide pagination to default 20, choices 20/50/100, maximum 100, with total-records/page/total-pages metadata; AUD-D12 (2026-11-11) sets cursor pagination default 50. Whether AUD-D12 counts as an approved exception is not stated — **Open, pending Product Owner clarification** (not yet a Session 12 follow-up).  
+**Approved exception (OWN-13.7, 2026-11-23):** audit log pagination is cursor-based with default 50 and maximum 100, as in AUD-D12. This is an approved exception to the platform-wide OWN-7.14 rule (default 20, choices 20/50/100). Retention is defined separately (AUD-D10).  
 **Actors:** Authorized viewer; API client.
 
 ### Purpose
@@ -268,7 +268,7 @@ Navigate large audit datasets without omissions or duplicates.
 
 ### Inputs
 - Cursor token (shape TBD).
-- Page size/limit: maximum 100 (AUD-D12 and OWN-7.14); default 50 (AUD-D12) vs 20 (OWN-7.14) — Open conflict above.
+- Page size/limit: default 50, maximum 100, backend-enforced (AUD-D12; approved exception to OWN-7.14 by OWN-13.7, 2026-11-23).
 - Ordering: newest first (OWN-7.14); stable tie-breaker field is an Open technical detail.
 
 ### Candidate flow
@@ -295,7 +295,7 @@ Concurrent inserts and changes in sort keys require a chosen consistency strateg
 - Cursor validation and invalid-cursor response are defined.
 
 ### QA trace
-AUD-QA-032–038, AUD-QA-115, AUD-QA-118. **Adopted:** AUD-D05, AUD-D12. **Open:** tie-break ordering and the AUD-D12/OWN-7.14 pagination-default conflict.
+AUD-QA-032–038, AUD-QA-115, AUD-QA-118, AUD-QA-132. **Adopted:** AUD-D05, AUD-D12 (approved exception to OWN-7.14, OWN-13.7). **Open:** tie-break ordering (technical detail).
 
 ---
 
@@ -529,7 +529,8 @@ Provide traceability for security-sensitive identity lifecycle actions.
 
 ### Adopted event scope and remaining catalogue detail
 - AUTH-D15 requires successful/failed login, logout/session revocation, password/MFA changes, user create/update/suspend/deactivate, role/scope changes, impersonation, and profile changes.
-- AUTH-D15 does not itself enable MFA; MFA events apply when the feature is available.
+- AUTH-D15 does not itself enable MFA; MFA events apply when the feature is available. Authenticator-app (TOTP) MFA with recovery codes is mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live (OWN-13.20, 2026-11-23), so MFA enrolment, challenge and recovery-code events are in scope for v1; secrets and recovery codes are never stored in audit metadata (AUD-D06).
+- **No impersonation in v1** (OWN-13.20, 2026-11-23, narrowing AUTH-D14): the impersonation event and actor/subject rules below (AUD-D04/AUD-D19) stay approved for the later version that builds impersonation; v1 has no impersonation events to record.
 - Specific authorization-denial events are included only when the relevant owner module classifies the failure as required; not every 403 is audited.
 - AUD-D04 adopts the identity model: actorId is the actual initiating authenticated principal; impersonated subject is separate context; target remains the affected resource. The subject attribute may persist only when explicitly included in the event's AUD-D06 allowlist; exact key/encoding and outcome representation remain AUD-D17. Exact event names remain AUD-D13. Anonymous/system actor handling remains to be detailed.
 
@@ -602,5 +603,5 @@ AUD-QA-091–098, AUD-QA-119, AUD-QA-131. **Adopted:** AUD-D09, D10, D11, D20; O
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01–D21 adopted; OWN-3.1/3.5/11.3 applied (2026-11-16). OWN-12.13 gate owner/deadline set. Open: central audit event manifest (OWN-11.3) not yet drafted; AUD-D12 vs OWN-7.14 pagination default |
+| Product/security decisions | AUD-D01–D21 adopted; OWN-3.1/3.5/11.3 applied (2026-11-16). OWN-12.13 gate owner/deadline set. AUD-D12 pagination confirmed as an approved exception to OWN-7.14 (OWN-13.7); no impersonation in v1 (OWN-13.20). Open: central audit event manifest (OWN-11.3) not yet drafted (amended by OWN-13.7/13.20, 2026-11-23) |
 | Implementation readiness | Not implementation-ready: central manifest, physical schema/migration, security/privacy sign-off and QA execution pending |

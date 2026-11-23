@@ -6,6 +6,8 @@ This is a resource specification, not a fixed quote. AWS prices vary by region, 
 
 The pilot engineering targets (OWN-5.4; not contractual SLAs) are: 1–3 Colleges; up to 2,000 Students per College; up to 300 concurrent Students in one live contest; submission result within 15 s (p95) under the validated target workload; API under 500 ms (p95); 99.5% uptime in term time; RPO 24 h; RTO 8 h. These are not technical ceilings. The resources below are a modest first deployment; their sizing is not a guarantee until the load and stress test before the first live College (reporting p50/p95/p99) has passed. Reassess before going beyond three Colleges.
 
+**Demo load-test target (OWN-14.2):** 500 active users and 150 simultaneous submission requests. Price the **provisional** profile: API 2 tasks × 1 vCPU / 2 GiB; RDS `db.t4g.medium` or larger; Judge0 on one compute-optimised EC2 host of ≥ 8 vCPU. All three stay provisional until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency.
+
 ## 2. Cost drivers to include in the estimate
 
 | Service | Cost dimension | Why it matters |
@@ -15,7 +17,7 @@ The pilot engineering targets (OWN-5.4; not contractual SLAs) are: 1–3 College
 | NAT Gateway | Gateway hours + each GB processed | One of the notable fixed/variable network costs |
 | Public IPv4 addresses | Hourly charge per public IPv4 address, including addresses on the ALB, the NAT Gateway Elastic IP and any task with a public IP | Applies even when traffic is low; avoid public IPs on tasks and hosts |
 | RDS | Instance hours, allocated storage, backups beyond included allowance, I/O depending on storage/config | Runs continuously unless stopped where supported; storage persists; also carries the job queue (OWN-1.4) |
-| EC2 (Judge0 host) | Instance hours and EBS volumes | Required before real data (OWN-1.5); size from the load test |
+| EC2 (Judge0 host) | Instance hours and EBS volumes | Required before real data (OWN-1.5); provisional one compute-optimised host of ≥ 8 vCPU (OWN-14.2), confirmed by the load test |
 | ElastiCache (only if added later) | Node hours (and replicas) | Not provisioned initially (OWN-1.9) |
 | S3 | GB-month, PUT/GET/LIST requests, retrieval, lifecycle transitions, data transfer | File volume and downloads drive cost; certificates are delivered through S3 pre-signed URLs |
 | CloudFront | Data transfer, requests, invalidations/other optional features | Frontend delivery (certificates are not distributed through CloudFront) |
@@ -30,7 +32,7 @@ NAT Gateway is charged per hour and per GB processed. Use an S3 Gateway VPC Endp
 ## 3. Demo cost controls
 
 - Use Single-AZ RDS only for disposable demo; no real records.
-- Start with one API task and one task per worker (two workers: submission, platform; OWN-1.7).
+- Start with the provisional two API tasks (OWN-14.2) and one task per worker (two workers: submission, platform; OWN-1.7).
 - Defer the platform worker only if no platform jobs (notifications, files, certificates) are used; do not run idle background workers without purpose.
 - Do not provision ElastiCache; Redis is deferred (OWN-1.9).
 - Keep CloudWatch log retention at 14 days for demo; use INFO/WARN in normal operation and temporary DEBUG only during investigation.
@@ -67,7 +69,7 @@ Do not scale merely because enrollment count grows. Scale when the measured metr
 ## 6. Autoscaling starting policy
 
 After load testing:
-- API service: min 1, max 2 demo safety limit; average CPU target around 60%, memory around 70% if metrics are enabled and appropriate. A single-task demo is not highly available.
+- API service: start at the provisional 2 tasks (OWN-14.2); set min/max from the load-test results; average CPU target around 60%, memory around 70% if metrics are enabled and appropriate.
 - Submission worker: min 1 while submissions are enabled; scale using the PostgreSQL queue's oldest pending age/backlog (custom metrics) with bounded execution concurrency, FIFO within each College and round-robin across Colleges (OWN-3.4, OWN-12.15). Total in-flight Judge0 submissions must stay within Judge0 capacity and `MAX_QUEUE_SIZE`.
 - Platform worker: min 0 or 1 depending on scheduled work; scale from its queue backlog.
 - Production: remove arbitrary demo max only after budget/quotas and capacity tests approve a larger range. A max task count remains a cost/operational guardrail, not a student count limit.
@@ -78,7 +80,7 @@ Scale-in must stop new job claims, complete or release in-flight work and exit g
 
 | Capability | Demo | Real-data pilot / production |
 |---|---|---|
-| API | 1 ECS task | At least 2 tasks across AZs |
+| API | 2 ECS tasks, provisional (OWN-14.2) | At least 2 tasks across AZs, sized from the load test |
 | ALB | 2 public subnets | 2+ AZs, WAF and healthy target monitoring |
 | RDS | Single-AZ | Multi-AZ and deletion protection |
 | Cache | None (OWN-1.9) | Optional later; replica/Multi-AZ if adopted |

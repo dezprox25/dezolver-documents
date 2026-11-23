@@ -5,7 +5,7 @@
 **Primary region:** Asia Pacific (Mumbai) — `ap-south-1`  
 **Architecture:** Modular monolith + ECS workers + managed PostgreSQL 17 (including the job queue) + private object storage + self-hosted Judge0 CE on EC2  
 **Status:** Recommended starter baseline — validate prices, quotas and service availability in the AWS account before provisioning  
-**Reviewed:** 11 November 2026; realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), which takes precedence over this folder (OWN-1.12). Session 12 follow-ups resolved by OWN-12.1–OWN-12.16 and OWN-12.3a (Baseline §11).
+**Reviewed:** 11 November 2026; realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), which takes precedence over this folder (OWN-1.12). Session 12 follow-ups resolved by OWN-12.1–OWN-12.16 and OWN-12.3a (Baseline §11). Updated 23 November 2026 for Baseline §12: provisional demo sizing and load-test target (OWN-14.2), Judge0 cleanup after persistence (OWN-13.8).
 
 ## 1. Purpose
 
@@ -35,12 +35,12 @@ It is deliberately a **small starting profile**, not a fixed capacity limit. The
 | AWS region | `ap-south-1` (Mumbai) |
 | Frontend | React + Vite + TypeScript SPA (Tailwind CSS + shadcn/ui) on private S3 origin + CloudFront + Origin Access Control (OWN-1.11) |
 | API | NestJS on Amazon ECS on AWS Fargate; Linux container (OWN-1.2) |
-| API task | 0.5 vCPU / 1 GiB memory; desired count 1 |
+| API task | 1 vCPU / 2 GiB memory; desired count 2 (**provisional**, OWN-14.2) |
 | Load balancer | Application Load Balancer; HTTPS listener |
 | Workers | Two ECS Fargate services: submission worker; platform worker (notifications, files, certificates) (OWN-1.7) |
 | Submission worker task | 0.5 vCPU / 1 GiB; desired count 1 |
 | Platform worker task | 0.25 vCPU / 0.5 GiB; desired count 1 (likely insufficient for ClamAV/PDF work — validate in the load test; see 01 §3) |
-| Database | Amazon RDS for PostgreSQL 17 (latest minor), `db.t4g.small`, 20 GiB gp3 (OWN-1.10) |
+| Database | Amazon RDS for PostgreSQL 17 (latest minor), `db.t4g.medium` or larger (**provisional**, OWN-14.2), 20 GiB gp3 (OWN-1.10) |
 | Database availability | Single-AZ for disposable demo; Multi-AZ before real-data production |
 | Database storage autoscaling | Enabled; 100 GiB maximum threshold |
 | Cache | None initially; rate limiting is PostgreSQL-backed and atomic. Amazon ElastiCache for Valkey optional/later (OWN-1.9) |
@@ -51,7 +51,9 @@ It is deliberately a **small starting profile**, not a fixed capacity limit. The
 | Secrets | AWS Secrets Manager |
 | Encryption keys | AWS KMS / AWS-managed encryption keys as appropriate |
 | Monitoring | CloudWatch Logs, metrics and alarms |
-| Code execution | Public Judge0 CE for dummy, non-sensitive data only during early development; official Judge0 CE self-hosted on an EC2 instance in a private subnet before any real College data (OWN-1.5, OWN-2.8, OWN-12.2) |
+| Code execution | Public Judge0 CE for dummy, non-sensitive data only during early development; official Judge0 CE self-hosted on one compute-optimised EC2 instance of ≥ 8 vCPU (**provisional**, OWN-14.2) in a private subnet before any real College data (OWN-1.5, OWN-2.8, OWN-12.2); `ENABLE_SUBMISSION_DELETE=true` with an authorised delete after results are persisted, plus fallback cleanup (OWN-13.8) |
+
+**Demo load-test target (OWN-14.2):** 500 active users and 150 simultaneous submission requests. The API, RDS and Judge0 sizes above are **provisional** until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency.
 
 These sizes are a starter profile, not a load-test guarantee. AWS Fargate CPU/memory combinations, RDS instance and EC2 instance availability must be confirmed in the selected account/region at provisioning time.
 
@@ -78,7 +80,7 @@ Before production deployment:
 
 ## 6. Demo versus real student-data pilot
 
-The disposable demo can use single-AZ RDS, one API task and one task per worker. Do not mistake this for a production availability posture.
+The disposable demo can use single-AZ RDS, the provisional two API tasks (OWN-14.2) and one task per worker. Do not mistake this for a production availability posture.
 
 Before storing real student identity documents, academic records or production assessment data, complete the security, backup, privacy, retention, vendor and incident-readiness checklist in this folder. Enable the pilot upgrades documented in the relevant sections, including Multi-AZ database availability, private app networking, proper Judge0 isolation, managed secrets, file scanning and operational alerts.
 

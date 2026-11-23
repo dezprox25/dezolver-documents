@@ -1,6 +1,6 @@
 # DEZOLVER — Product Decision Baseline Addendum (16 November 2026)
 
-**Status:** Product Owner decisions recorded from the owner answers to [BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) (Sessions 1–11).
+**Status:** Product Owner decisions (Sessions 1–14; Section 12 added 23 Nov 2026) recorded from the owner answers to [BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) (Sessions 1–11).
 **Relationship to the 11 November Baseline:** this addendum **extends and, where stated, supersedes** [PRODUCT-DECISION-BASELINE-2026-11-11.md](PRODUCT-DECISION-BASELINE-2026-11-11.md). Where the two disagree, this addendum wins.
 **Boundary:** decisions, not evidence of implementation. Items marked **⏳ F-n** were follow-up clarifications (Session 12 of the questions file); **all are resolved in Section 11**, and the Section 11 resolution wins over the marked row.
 **Decision IDs:** `OWN-<session>.<item>`, matching the questions file.
@@ -206,3 +206,45 @@ These resolve the ⏳ markers above. Where a resolution changes an earlier OWN r
 | OWN-12.3a | OWN-12.3 sender | Email sender address **`no-reply@dezprox.com`** (domain `dezprox.com`) confirmed. |
 
 **All Session 1–12 questions are now decided.** No ⏳ marker in this addendum remains open.
+
+---
+
+## 12. Decisions of 23 November 2026 (Sessions 13 and 14)
+
+Recorded from the Product Owner's approval of the ★ recommendations for Sessions 13 and 14, with the owner's refinements. Within this addendum, **Section 12 wins over earlier sections** where they differ. The owner instructed: do not reopen previously adopted decisions, and cross-check every item against the functional specifications, target schema, RBAC and cross-module contracts before the build plan is finalised. Cross-check notes are given per row.
+
+### 12.1 Session 14: demo-blocking items
+
+| ID | Decision | Cross-check |
+|---|---|---|
+| OWN-14.1 | **Bulk Problem import (v1).** One upload: a ZIP containing a `problems.csv` or `problems.xlsx` manifest (Problem fields: title, statement, difficulty, tags, limits, allowed languages, audience) plus one folder of paired `.in`/`.out` test files per Problem. **Maximum 100 Problems per file.** Every row and file is **fully validated before any record is created**: fields, limits (OWN-8.5, OWN-12.9), canonical language catalogue (OWN-2.3), audience and Section relationships, at least one visible test case (OWN-8.7). Creation is **atomic**: an invalid import creates nothing. Runs as a **background job** on the platform worker, with job status and a **downloadable row-by-row error report**. **Duplicate-import protection** through a mandatory idempotency key and a file-content hash. All imported Problems are created as **DRAFT only**; nothing is published, archived or restored by the import. **Permissions:** SUPER_ADMIN across Colleges and Departments (platform authorisation); HOD within the assigned College and Department; MANAGER only `SECTION_ONLY` Problems for their explicitly assigned Section(s), with no Department-wide or College-wide Problems and no publish/archive/restore; FINANCE_TEAM and STUDENT have no access. **The backend derives identity, College, Department and Section scope from the authenticated membership and never trusts scope or creator values in the ZIP or spreadsheet.** | Consistent with PROB-D01 (Manager Create/Update for SECTION_ONLY in assigned Section; only HOD/SUPER_ADMIN publish/archive/restore; no Finance access). No new privilege. Extends PROB-D12 (test case ZIP import). |
+| OWN-14.2 | **Demo load-test target: 500 active users and 150 simultaneous submission requests.** Proposed infrastructure is **provisional** until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency: API 2 tasks × 1 vCPU/2 GiB; RDS `db.t4g.medium` or larger; Judge0 on one compute-optimised host of ≥ 8 vCPU. | Extends OWN-5.4 / OWN-12.15 (bounded concurrency, per-College round-robin, p95 proven by test). |
+| OWN-14.3 | **The planner produces a complete error-code catalogue** (code, HTTP status, safe message, endpoints) together with the OpenAPI contract in Step 2, for Product Owner approval. | Within ERR-D01–D04 envelope and HTTP mapping. |
+
+### 12.2 Session 13: follow-ups
+
+| ID | Decision | Cross-check |
+|---|---|---|
+| OWN-13.1 | "Remember me" is **7 days**, STUDENT only. | Confirms OWN-7.8 / amended AUTH-D08. |
+| OWN-13.2 | **DEMO/TRIAL include all v1 features.** When one ends without conversion, the College becomes **read-only for 30 days** (users can log in and view; no new submissions or content), then **SUSPENDED**; all data is preserved; SUPER_ADMIN may extend. | Extends SUB-D41 / OWN-2.2; College and Subscription statuses stay independent (FSM-D03). |
+| OWN-13.3 | Lowering a DEMO/TRIAL seat limit below current usage is **rejected (HTTP 409)**. | Same rule as OWN-7.1 allocations. |
+| OWN-13.4 | **Only SUPER_ADMIN reactivates a DEACTIVATED User** (→ ACTIVE). Restoring an **ARCHIVED** User returns it to **DEACTIVATED**; reactivation is a separate, explicit step. | Complements OWN-7.10 (memberships). |
+| OWN-13.5 | **Nobody can suspend, deactivate, archive or demote themselves; the last active SUPER_ADMIN cannot be deactivated.** | New safeguard; no conflict. |
+| OWN-13.6 | **College creation keeps the adopted Module 2 workflow: SUPER_ADMIN onboarding, review, approval and explicit College creation.** A streamlined single administrative interface is acceptable, but **creation must not bypass approval**. | Preserves ORG-D11. Supersedes the Demo Pack's "SUPER_ADMIN creates a College directly" wording; OWN-2.4's College management stays, through this workflow. |
+| OWN-13.7 | **Audit log pagination: default 50, maximum 100** (cursor-based, as in AUD-D12). Retention is defined separately (AUD-D10). | Confirms AUD-D12 as an approved exception to OWN-7.14. |
+| OWN-13.8 | **Judge0 cleanup:** delete temporary execution data on the Judge0 server **only after results are safely persisted** in DEZOLVER; provide **fallback cleanup** for failed or interrupted executions. | Requires `ENABLE_SUBMISSION_DELETE` and an authorised delete call; complements OWN-2.8. |
+| OWN-13.9 | Each published ProblemVersion **freezes its Section audience**; an audience-only change **automatically creates a new version** with unchanged content. | Consistent with PROB-D17 versioning and OWN-8.9 pinning. |
+| OWN-13.10 | **Mandatory idempotency for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; optimistic concurrency (version check, HTTP 409 on stale) for ordinary updates.** | Consistent with ERR-D05/D06 and ERR-D02 (409 stale). Extends OWN-3.7. |
+| OWN-13.11 | **No GLOBAL audience for Labs and Assessments in v1** (same reasoning as OWN-3.6). | Amends LAB-D32 and the Assessment audience wording. |
+| OWN-13.12 | "Max score ≤ 1,000" (OWN-9.6) applies **to Labs only**; Assessments remain percentage-based. | Clarifies OWN-9.6. |
+| OWN-13.13 | **Round half up** for all 2-decimal values. | Matches LAB-D08, ASMT-D21; applies to EVAL-D18 and Module 11. |
+| OWN-13.14 | **Renumber the duplicated Module 6 validation IDs** (`SUBMIT-V01–V15` defined twice): the §19 set moves to the next free numbers. | Mechanical; no behaviour change. |
+| OWN-13.15 | A reopened ticket returns to **IN_PROGRESS** if it still has an assignee, otherwise **OPEN**. | Within TICKET-D01 statuses. |
+| OWN-13.16 | Missing a resolution target **does not** set the escalation flag automatically; the ticket shows "beyond target"; escalation stays manual. | Consistent with OWN-10.12. |
+| OWN-13.17 | **FINANCE_TEAM cannot send announcements.** | Consistent with OWN-10.10. |
+| OWN-13.18 | **No data migration from the old application in v1** (clean start). | Consistent with OWN-1.1. |
+| OWN-13.19 | Certificate template titles are **unique per Department**. | Amends CERT-D07 to match OWN-3.3. |
+| OWN-13.20 | **Mandatory authenticator-app (TOTP) MFA for SUPER_ADMIN and FINANCE_TEAM before go-live**, with **secure recovery codes** and **backend enforcement**. **No login-as-another-user (impersonation) functionality in v1.** "Go-live" means before any real College or real Student data. | Amends AUTH-D07 (MFA no longer open-ended). **Narrows AUTH-D14**: the impersonation concept stays approved for a later version, but is not built in v1. |
+| OWN-13.21 | The planner proposes **field-level defaults, validation rules and edge cases** for the remaining small details (contest title requiredness, Group Department transfer, member-field visibility, ticket resolution notes, name validation, SUPER_ADMIN profile page, session visibility) **in the build plan, for approval before implementation**. | Build-plan input. |
+
+**All Session 1–14 questions are now decided.**

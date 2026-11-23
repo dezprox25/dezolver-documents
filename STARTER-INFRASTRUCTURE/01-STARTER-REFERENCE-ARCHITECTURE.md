@@ -1,6 +1,6 @@
 # 01 — Starter Reference Architecture
 
-**Status:** Recommended starter baseline for demo and first college pilot. Realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md): PostgreSQL-backed queue instead of SQS (OWN-1.4), two workers (OWN-1.7), no Socket.IO (OWN-1.8), ElastiCache optional/deferred (OWN-1.9), PostgreSQL 17 (OWN-1.10), self-hosted Judge0 CE on EC2 before real data (OWN-1.5).
+**Status:** Recommended starter baseline for demo and first college pilot. Realigned 16 November 2026 to the [Product Decision Baseline 2026-11-16](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md): PostgreSQL-backed queue instead of SQS (OWN-1.4), two workers (OWN-1.7), no Socket.IO (OWN-1.8), ElastiCache optional/deferred (OWN-1.9), PostgreSQL 17 (OWN-1.10), self-hosted Judge0 CE on EC2 before real data (OWN-1.5). Updated 23 November 2026 for Baseline §12: provisional demo sizing and load-test target (OWN-14.2), Judge0 cleanup (OWN-13.8).
 
 ## 1. Architecture objective
 
@@ -17,7 +17,7 @@ flowchart TB
   ALB[Public Application Load Balancer]
   subgraph VPC[AWS Mumbai VPC]
     subgraph APP[Private application subnets]
-      API[ECS Fargate API - 1 task]
+      API[ECS Fargate API - 2 tasks]
       SUB[ECS Fargate submission worker - 1 task]
       PLATFORM[ECS Fargate platform worker - 1 task]
     end
@@ -72,16 +72,16 @@ There is no ElastiCache node and no SQS queue in the starter: the job queue and 
 | Region | `ap-south-1` | Mumbai region for India-based users |
 | Availability zones | Two AZs for the VPC/ALB/database subnet groups | ALB requires subnets from at least two AZs; RDS subnet group spans AZs |
 | ECS cluster | One cluster: `dezolver-demo` | Shared container placement/control plane |
-| API service | Fargate, Linux x86_64, 0.5 vCPU, 1 GiB, desired 1 | Small Node API baseline |
+| API service | Fargate, Linux x86_64, 1 vCPU, 2 GiB, desired 2 (**provisional**, OWN-14.2) | Demo load-test target of 500 active users and 150 simultaneous submission requests |
 | Submission worker | Fargate, Linux x86_64, 0.5 vCPU, 1 GiB, desired 1 | Isolate Judge0 job processing |
 | Platform worker | Fargate, Linux x86_64, 0.25 vCPU, 0.5 GiB, desired 1 | Notifications, file scans, scheduled and certificate jobs |
 | ALB | Internet-facing, HTTPS 443, HTTP 80 redirects to HTTPS | Stable API endpoint and TLS termination |
-| RDS PostgreSQL | PostgreSQL 17 (latest minor), `db.t4g.small`, Single-AZ initially (OWN-1.10) | 2 vCPU / 2 GiB baseline class |
+| RDS PostgreSQL | PostgreSQL 17 (latest minor), `db.t4g.medium` or larger (**provisional**, OWN-14.2), Single-AZ initially (OWN-1.10) | 2 vCPU / 4 GiB minimum class for the demo load-test target |
 | RDS storage | 20 GiB General Purpose SSD gp3 | Initial durable database volume |
 | RDS storage autoscaling | Enabled, max threshold 100 GiB | Automatic storage headroom with an explicit cost guard |
 | Job queue | PostgreSQL tables in RDS; `FOR UPDATE SKIP LOCKED` claim with renewable lease; submissions claimed round-robin per College (OWN-1.4, OWN-3.4) | Durable async processing without a separate queue service |
 | Redis-compatible cache | Not provisioned initially; ElastiCache Valkey optional/later (OWN-1.9) | Rate limiting and OTP/request tracking are PostgreSQL-backed and atomic |
-| Judge0 host | EC2 instance in a private subnet running official Judge0 CE via Docker Compose; required before real data (OWN-1.5, OWN-2.8) | Fargate cannot run the privileged containers Judge0 needs; see 06 §4 |
+| Judge0 host | One compute-optimised EC2 instance of ≥ 8 vCPU (**provisional**, OWN-14.2) in a private subnet running official Judge0 CE via Docker Compose; required before real data (OWN-1.5, OWN-2.8) | Fargate cannot run the privileged containers Judge0 needs; see 06 §4 |
 | S3 frontend | Private bucket, CloudFront OAC | Static web hosting without public S3 access |
 | S3 files | Private bucket, versioning and encryption | Student documents, certificates, learning files and attachments |
 | S3 execution data | Separate private bucket/prefix restricted to execution workers | Hidden testcase assets and private execution artifacts |
@@ -89,7 +89,9 @@ There is no ElastiCache node and no SQS queue in the starter: the job queue and 
 | Secrets Manager | Database and provider/Judge0 secrets | No committed or frontend secrets |
 | Budgets | Monthly cost budget with 50%, 80%, 100% alerts | Cost visibility before scale |
 
-Fargate's valid Linux task sizes include 0.25 vCPU/0.5 GiB and 0.5 vCPU/1 GiB. The actual application memory use must be load-tested before finalizing these values.
+Fargate's valid Linux task sizes include 0.25 vCPU/0.5 GiB, 0.5 vCPU/1 GiB and 1 vCPU/2 GiB. The actual application memory use must be load-tested before finalizing these values.
+
+**Demo load-test target and provisional sizes (OWN-14.2):** the demo is load-tested at **500 active users and 150 simultaneous submission requests**. The API (2 tasks × 1 vCPU / 2 GiB), RDS (`db.t4g.medium` or larger) and Judge0 (one compute-optimised host of ≥ 8 vCPU) sizes above are **provisional** until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency. Bounded execution concurrency and per-College round-robin still apply, and the p95 targets must be proven by test (OWN-5.4, OWN-12.15). Worker sizes are not set by OWN-14.2 and stay as listed.
 
 **Platform worker sizing note (R-G09):** 0.25 vCPU / 0.5 GiB is likely insufficient for ClamAV malware scanning and PDF certificate rendering. The value is not changed here; it must be validated in the load test before the first live College (OWN-5.4) and resized from measured memory and CPU.
 
@@ -124,7 +126,7 @@ For a disposable, non-sensitive demo where the NAT fixed cost is unacceptable, a
 ## 6. Starter deployment and scale behavior
 
 At launch:
-- API desired task count = 1.
+- API desired task count = 2 (provisional, OWN-14.2).
 - Submission worker desired task count = 1.
 - Platform worker desired task count = 1.
 - No application-level student cap.

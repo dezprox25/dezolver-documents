@@ -1,7 +1,7 @@
 # DEZOLVER — Canonical Target Schema Blueprint
 
 **Review ID:** DEZ-CMR-001 / Target schema workstream  
-**Version:** 0.2 — Product Decision Baselines applied (2026-11-16)  
+**Version:** 0.3 — Product Decision Baselines applied (2026-11-16); addendum Section 12 (OWN-13.x, OWN-14.x) applied (2026-11-23)  
 **Baseline:** `docs/source-text/scheema.md` plus adopted decisions in Modules 1–9, the [Product Decision Baseline 2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and its [addendum of 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN decisions)  
 **Status:** Design consolidation only — NOT an approved ERD, DDL, migration, or implementation  
 **Scope:** Logical target requirements and known schema deltas from the 18-module specification set
@@ -19,6 +19,7 @@
 7. Module 3 uses `SUB-D` / `SUB-QA`; Module 6 uses `SUBMIT-D` / `SUBMIT-QA` (see QA-AND-ID-TRACEABILITY). Identifier namespaces are not database naming instructions.
 8. No SQL or migration is authorized by this blueprint. SQL migration files are the schema source of truth with a Kysely typed query layer (OWN-1.3, OWN-12.1); target database PostgreSQL 17 (OWN-1.10).
 9. **Precedence (OWN-1.12):** the Product Decision Baselines rank above this blueprint; module ADOPTED-DECISIONS rank above it too; this blueprint ranks above module README/function/QA files.
+10. **Clean start (OWN-13.18):** no data is migrated from the old application in v1. Wherever this blueprint mentions backfill or legacy-row mapping, that work is not applicable for v1; the entries remain as target-schema changes against the source conceptual schema (added by OWN-13.18, 2026-11-23).
 
 ## 2. Global identity and organization
 
@@ -32,7 +33,8 @@
 | Invitation | Not present | Single-use activation token valid 7 days (stored securely, never logged); accepting it verifies the invited email (OWN-12.4); **seat reservation** counted against College and (where set) Department capacity until ACTIVE, released on expiry/cancel/revoke (OWN-2.1, OWN-7.2) | Logical entity adopted; physical design pending |
 | Manager–Section assignment | Not present | FINANCE_TEAM or SUPER_ADMIN creates the Manager at College + Department level; the HOD assigns one or more Sections within the Department; changes audited; no duplicate or out-of-scope assignment (OWN-7.11) | Logical relation adopted; physical design pending |
 | Role | Role enum omits FINANCE_TEAM | SUPER_ADMIN remains platform-wide; FINANCE_TEAM/HOD/MANAGER/STUDENT are tenant roles resolved from membership | FINANCE_TEAM role adoption clear; exact role enum and compatibility migration pending |
-| RefreshSession | userId, tokenHash, expiry, revoked flag and impersonation context | Session must support revocation of affected membership sessions while preserving unrelated memberships | Membership/workspace reference or equivalent secure server-validated context remains a design choice |
+| RefreshSession | userId, tokenHash, expiry, revoked flag and impersonation context | Session must support revocation of affected membership sessions while preserving unrelated memberships. **No impersonation in v1** (OWN-13.20, narrowing AUTH-D14): the impersonation context is not built in v1; the concept stays approved for a later version | Membership/workspace reference or equivalent secure server-validated context remains a design choice (amended by OWN-13.20, 2026-11-23) |
+| MFA | User has unspecified mfa fields | **Mandatory authenticator-app (TOTP) MFA for SUPER_ADMIN and FINANCE_TEAM before go-live** (before any real College or Student data), backend-enforced, with secure recovery codes (OWN-13.20). Logical fields: **TOTP secret reference**, **recovery code hashes** (never plain text), **MFA enforced flag**. Secrets and recovery codes are never logged or stored in audit metadata (AUD-D06) | Logical fields adopted; column names/types and secret-storage design pending (added by OWN-13.20, 2026-11-23) |
 
 **Rules:** global account status, membership status and College/Department/Section status are separate gates. Direct legacy User organization fields must not authorize tenant access. Only active membership and active organization ancestors grant scoped action. HOD assignment remains one Department.hodId reference; the target HOD must have an ACTIVE HOD membership for the same College and Department. Resolve whether Department.hodId references User or UserMembership in the physical ERD; do not silently change the adopted relationship. **No `academicBatch` field or entity in v1** (OWN-7.5); use College → Department → Section and Groups.
 
@@ -93,6 +95,8 @@ CourseSection remains the audience association. CourseProblem is unordered and c
 | Draft test case | **Draft test cases are stored against the Problem** (not a ProblemVersion); publishing copies the complete ordered set into the new ProblemVersion (OWN-2.5). ≤ 50 cases per version; input and expected output ≤ 1 MiB each; ≤ 10 MiB combined; ZIP bulk import of paired `.in`/`.out` files fully validated (OWN-8.5, OWN-12.10). |
 | Language configuration | Supported languages C++, Java, JavaScript, Python (OWN-2.3); Judge0 language IDs and versions read from `GET /languages` and stored in backend configuration (OWN-2.8); per-language time multipliers C++ ×1, Java ×2, JavaScript ×1, Python ×3 (OWN-8.6, OWN-12.9); default starter-code template per language (OWN-8.8). |
 | ProblemVersion | Add immutable published snapshot for Problem metadata, allowed language/runtime limits and complete ordered TestCase set. Every publish creates a new version; published content is never edited in place. |
+| ProblemVersion audience | **Each published ProblemVersion freezes its Section audience** (demo schema `problem_version_section`); an audience-only change **automatically creates a new version** with unchanged content. Consistent with PROB-D17 versioning and OWN-8.9 pinning (OWN-13.9) (added by OWN-13.9, 2026-11-23) |
+| Bulk Problem import job | New entity for the OWN-14.1 background import: **status** (illustrative PENDING/VALIDATING/COMPLETED/FAILED — names not adopted; final names from the central state-transition catalogue, OWN-11.4), **error report reference** (downloadable row-by-row report), **idempotency key** (mandatory, OWN-13.10), **file-content hash** (duplicate-import protection), **actor**, and **scope** (College, Department and, for MANAGER, Section(s), derived from the authenticated membership, never from the ZIP or spreadsheet). One ZIP with a `problems.csv`/`problems.xlsx` manifest, ≤ 100 Problems; full validation before any record is created; atomic creation; every created Problem is DRAFT (added by OWN-14.1, 2026-11-23) |
 | Versioned TestCase snapshot | Preserve stable TestCase identity, input, expectedOutput, isHidden and zero-based orderIndex. Evaluation binds to exact ProblemVersion; ordering is unique and contiguous. |
 
 No TestCase weight or isSample field is added in Module 5 v1. Hidden contents must not leak to Student projections, logs, events, exports or diagnostics. CodeSubmission binds to the exact ProblemVersion accepted for the submission.
@@ -132,6 +136,7 @@ The exact normalized evaluation-result fields and whether they live entirely on 
 - Add append-only LabScoreHistory for score changes through rejudge/reconciliation. Derive best/final score from finalized attempts; do not add LabProgress.
 - Enforce unique LabSubmission.codeSubmissionId: one-to-one link for one LAB-context CodeSubmission. Each attempt is a separate CodeSubmission/LabSubmission pair.
 - Keep Module 7 testcase scoring authoritative; Module 8 converts finalized percentage to Lab score using the pinned revision maxScore.
+- **No GLOBAL audience for Labs in v1** (OWN-13.11, amends LAB-D32): Lab scope is DEPT_WIDE or SECTION_ONLY. Course ContentScope keeps GLOBAL (COURSE-D07), so if the scope type stays shared, Labs need a constrained domain (CHECK constraint or separate type) — physical design (added by OWN-13.11, 2026-11-23).
 
 ## 8. Assessments — Module 9
 
@@ -145,11 +150,15 @@ The exact normalized evaluation-result fields and whether they live entirely on 
 - Add/represent maxAttempts per AssessmentRevision, attempt status/timing, server deadline, resultReleasePolicy and attempt uniqueness. Exact field types and full state set need M9/M17 field-level review.
 - Every Assessment CodeSubmission uses context=ASSESSMENT and contextId=AssessmentAttempt.id, and pins the AssessmentRevisionProblem's ProblemVersion.
 - No Course relationship or CourseEnrollment start prerequisite is added in v1.
+- **No GLOBAL audience for Assessments in v1** (OWN-13.11): the audience stays within the owning Department (all active Sections, explicit AssessmentSection rows, or the optional Group — ASMT-D06); no GLOBAL scope value is accepted (added by OWN-13.11, 2026-11-23).
 
 ## 9. Audit and shared infrastructure boundaries
 
 ### 9.1 AuditLog — Module 15
 AUD-D01–D21 are adopted. Retain the canonical AuditLog field names and the metadata JSON container. Actor, impersonated subject and target remain semantically distinct; target-resource scope governs visibility bounded by the viewer's active membership. AUD-D06 requires per-event allowlist/default-deny metadata (≤ 8 KB, nesting depth ≤ 3, reject never truncate — OWN-11.3). **Adopted columns:** required **`outcome`** enum SUCCESS/FAILURE/DENIED/ERROR (AUD-D21) and persisted eventId (unique), eventType, schemaVersion and correlationId (AUD-D08/D17). Do **not** add subjectId or tenantId columns (AUD-D17). Append-only with database grants/trigger and SHA-256 event hash (AUD-D09); S3 Object Lock/KMS deferred for the pilot behind a production gate owned by Dinesh (CTO), due before the first paid College goes live (OWN-3.5, OWN-12.13). AuditOutbox in the same transaction; selective fail-closed (OWN-3.1).
+
+### 9.3 Idempotency and optimistic concurrency (OWN-13.10)
+Duplicate-sensitive operations — submissions, payments, refunds, bulk imports and others — require a mandatory idempotency record (see §10, ERR-D25, OWN-3.7). Ordinary updates use **optimistic concurrency**: each entity changed through ordinary updates carries a **version column** that the update checks; a stale version returns HTTP 409 and changes nothing (ERR-D02; FSM-D16). Column name/type and the per-entity list are physical design (added by OWN-13.10, 2026-11-23).
 
 ### 9.2 Outbox, consumed-event and delivery model
 The conceptual schema has no OutboxEvent/ConsumedEvent/DLQ model. The **transactional outbox is adopted** (Baseline 2026-11-11 platform rules; FSM-D14/D15; OWN-2.6): a source mutation and its outbox record commit in one PostgreSQL transaction; outbox states PENDING/PROCESSING/RETRY/DELIVERED/DEAD_LETTER with lease; consumers dedupe by eventId and acknowledge after commit; DLQ keeps eventId/hash/attempts/safe error for 90 days; delivered events archive after 30 days (ERR-D13/D14/D21/D29/D30). The submission queue is PostgreSQL-backed (`FOR UPDATE SKIP LOCKED`, renewable lease; OWN-1.4) with round-robin claiming across Colleges and FIFO within a College (OWN-3.4, OWN-12.15). Redis is deferred (OWN-1.9). Physical table design is pending.
@@ -167,9 +176,9 @@ Modules 10–18 are no longer deferred: their decisions are adopted in the [Prod
 | Contest | `status` DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; `isActive` removed; explicit College/Department/Section audience relations; UTC schedule; nullable **`resultsFinalisedAt`** plus finalising actor and excluded-run list | CON-D01/D04/D05/D17; OWN-10.1 |
 | ContestProblem | Ordered, pinned ProblemVersion per problem; points weight | CON-D11/D15 |
 | ContestParticipant | Unique Contest/Student; eligibility snapshot at registration; registration and unregistration timestamps | CON-D10/D21; OWN-10.4 |
-| **Contest per-problem result** | One row per participant and problem: best score (2 decimals), time the final best score was first achieved, attempt count; contest totals built from stored problem scores | OWN-2.10 (S1/S3/S4); OWN-12.11; CON-D15/D19 |
+| **Contest per-problem result** | One row per participant and problem: best score (2 decimals, round half up — OWN-13.13), time the final best score was first achieved, attempt count; contest totals built from stored problem scores | OWN-2.10 (S1/S3/S4); OWN-12.11; OWN-13.13; CON-D15/D19 (amended by OWN-13.13, 2026-11-23) |
 | Certificate | `status` PENDING/ISSUED/REVOKED/EXPIRED/FAILED with status history; exactly one of courseId/contestId; issuer, revocation reason/actor/time; template-version snapshot; 26-character Base32 verification code | OWN-3.2; CERT-D12/D13/D14/D16/D28 |
-| CertificateTemplate | DRAFT/PUBLISHED/ARCHIVED; immutable versions; **Department-scoped** (not creator-owned); built-in A4 templates with form fields; logo/signature assets in private storage | CERT-D27; OWN-3.3/10.6 |
+| CertificateTemplate | DRAFT/PUBLISHED/ARCHIVED; immutable versions; **Department-scoped** (not creator-owned); title unique case-insensitively among non-archived templates **per Department** (CERT-D07 as amended by OWN-13.19); built-in A4 templates with form fields; logo/signature assets in private storage | CERT-D07/D27; OWN-3.3/10.6/13.19 (amended by OWN-13.19, 2026-11-23) |
 | Notification / NotificationDelivery | Inbox row with senderId/readAt; NotificationDelivery per channel PENDING/SENT/RETRYING/FAILED, attempt count, nextRetryAt, provider reference, safe error code | NOTIF-D19/D28 |
 | Announcement | Scoped in-app announcement: content, **sender, audience** (individuals, Groups, Sections or Department), time and delivery | OWN-10.10; NOTIF-D04 |
 | SupportTicket | `status` OPEN/IN_PROGRESS/WAITING_FOR_REQUESTER/RESOLVED/CLOSED; priority LOW/NORMAL/HIGH/URGENT; category GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST; ticketNumber; Department/Section scope; status and assignment history; SLA timestamps (created, assigned, first response, resolved, closed); **escalation flag** with reason and history entry (no ESCALATED status); private attachment entity | TICKET-D01/D08/D22; OWN-10.11/10.12 |
@@ -177,7 +186,8 @@ Modules 10–18 are no longer deferred: their decisions are adopted in the [Prod
 | Roadmap | Roadmap, RoadmapStep, StudentRoadmap, RoadmapStepProgress (NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED) | ANA-D04/D23 |
 | State history | Append-only record: entity, prior, new, actor, reason, time, correlationId, eventId | FSM-D20 |
 | Outbox / consumed event / DLQ | See §9.2 | FSM-D14; ERR-D13/D14/D29/D30 |
-| Idempotency record | Unique key over principal/membership/route/context/key with fingerprint and status; 24-hour validity | ERR-D25; OWN-3.7 |
+| Idempotency record | Unique key over principal/membership/route/context/key with fingerprint and status; 24-hour validity; **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations | ERR-D25; OWN-3.7; OWN-13.10 (amended by OWN-13.10, 2026-11-23) |
+| Optimistic concurrency version | Version column on entities changed through ordinary updates; stale version → HTTP 409 (see §9.3) | OWN-13.10; ERR-D02; FSM-D16 (added by OWN-13.10, 2026-11-23) |
 | **Rate-limit storage** | PostgreSQL-backed atomic counters (no Redis in the demo phase); configurable limits | OWN-1.9/11.6; ERR-D10 |
 
 ### 10.1 Demo schema alignment (IMPLEMENTATION/demo, 16 November 2026)
@@ -213,8 +223,10 @@ This draft may become the master target ERD only after:
 - Foreign keys, same-College consistency, unique constraints, indexes and delete/retention rules are explicit.
 - Module 6/7 result persistence is reconciled at field level.
 - Modules 10–18 logical requirements (§10) are translated into field-level definitions; transitions not covered by the central state-transition catalogue (OWN-11.4) stay OPEN.
-- The legacy identity and academic data backfill approach is reviewed.
+- ~~The legacy identity and academic data backfill approach is reviewed.~~ Not applicable: no data migration from the old application in v1 (clean start) (amended by OWN-13.18, 2026-11-23).
 - Physical outbox/audit/rate-limit tables are designed from the adopted decisions (§9).
 - Security/privacy, architecture and QA review are recorded.
 
 **Current status: DESIGN DRAFT — NOT IMPLEMENTATION-READY.**
+
+**JudgeRun cleanup tracking (OWN-13.8, added 23 Nov 2026):** JudgeRun gains a nullable `judge0DeletedAt` timestamp. It is set only after the run's results are persisted in DEZOLVER and the Judge0 submission is deleted. An index on runs that are completed but not yet deleted supports fallback cleanup of failed or interrupted executions (demo schema: `judge_run.judge0_deleted_at`).

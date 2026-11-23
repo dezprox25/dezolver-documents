@@ -3,7 +3,7 @@
 **Version:** 0.3 | **Status:** Detailed QA draft; expected results updated to TICKET-D01–D23 (Baseline 2026-11-11) and OWN-10.11, 10.12, 11.2, 11.6 (2026-11-16)  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
-> Expected results follow the adopted decisions in the [decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). Two details remain Open (reopen target status; automatic escalation flag on SLA breach); affected cases say so.
+> Expected results follow the adopted decisions in the [decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). The two formerly Open details are decided (2026-11-23): reopen target status (OWN-13.15) and no automatic escalation flag on a missed target (OWN-13.16); TICKET-QA-069 and TICKET-QA-078 reflect them.
 
 ## Test fixtures
 - SUPER_ADMIN global.
@@ -88,7 +88,7 @@
 | TICKET-QA-066 | F010 | Resolve without required resolution notes | Resolution notes requiredness is not set by the Baselines (recommendation: required) | TICKET-D10 |
 | TICKET-QA-067 | F010 | Actor closes ticket directly from disallowed state | Reject | D01/D10 |
 | TICKET-QA-068 | F010 | Requester closes ticket | Allowed: requester confirms → CLOSED with closedAt (TICKET-D04/D10) | TICKET-D04/D10 |
-| TICKET-QA-069 | F010 | Requester reopens resolved/closed ticket | Allowed once within 7 calendar days of resolution (TICKET-D01/D11); target status after reopen is Open — see function specifications | TICKET-D11 |
+| TICKET-QA-069 | F010 | Requester reopens resolved/closed ticket | Allowed once within 7 calendar days of resolution (TICKET-D01/D11); a ticket that still has an assignee returns to IN_PROGRESS, an unassigned ticket returns to OPEN (OWN-13.15); history entry recorded | TICKET-D11; OWN-13.15 (amended by OWN-13.15, 2026-11-23) |
 | TICKET-QA-070 | F010 | Reopen outside allowed window | After 7 days a new linked ticket is created instead (TICKET-D01/D11) | TICKET-D11 |
 | TICKET-QA-071 | F010 | Reopen a ticket repeatedly | Second reopen creates a new linked ticket; history retained (TICKET-D11) | TICKET-D11 |
 | TICKET-QA-072 | F010 | Concurrent resolve/reopen actions | One transition succeeds; stale request HTTP 409 (TICKET-D23; FSM-D16) | TICKET-D23 |
@@ -97,7 +97,7 @@
 | TICKET-QA-075 | F011 | Escalation from invalid state | Status is never changed by escalation (OWN-10.12); escalation of a CLOSED ticket is not set by the Baselines (recommendation: reject) | OWN-10.12 |
 | TICKET-QA-076 | F011 | Escalation without required reason | Rejected; reason mandatory (OWN-10.12) | OWN-10.12 |
 | TICKET-QA-077 | F011 | Escalation target unavailable | Notice goes to the HOD or SUPER_ADMIN per scope through Module 13; delivery failure does not undo the flag (OWN-10.12) | OWN-10.12 |
-| TICKET-QA-078 | F011 | Automatic SLA escalation threshold | SLA breach emits SLA-breached event and alerts HOD/SUPER_ADMIN (TICKET-D12/D16); automatic setting of the escalation flag is Open (not decided) | TICKET-D12 |
+| TICKET-QA-078 | F011 | Automatic SLA escalation threshold | SLA breach emits SLA-breached event and alerts HOD/SUPER_ADMIN (TICKET-D12/D16); the escalation flag is **not** set automatically; the ticket shows "beyond target"; escalation stays manual (OWN-13.16) | TICKET-D12; OWN-13.16 (amended by OWN-13.16, 2026-11-23) |
 | TICKET-QA-079 | F011 | Escalation notification fails | Ticket escalation and delivery status handled separately | D16 |
 | TICKET-QA-080 | F012 | HOD-A opens Ticket Verification page | Access limited to HOD; shows resolved Department ACADEMIC tickets (TICKET-D13) | TICKET-D13 |
 | TICKET-QA-081 | F012 | Manager opens HOD Ticket Verification | Deny unless explicitly authorized | RBAC |
@@ -153,4 +153,4 @@
 | TICKET-QA-124 | F005 | SUPER_ADMIN maintains the national holiday calendar; HOD attempts to edit it | SUPER_ADMIN change saved and audited; HOD denied | OWN-10.11 |
 
 ## Coverage summary
-124 documented cases cover target ticket functions, role/scope and ownership controls, schema/lifecycle validation, and 25 historical-blueprint regression guards. TICKET-QA-118–124 (added in version 0.3) cover OWN-10.11, OWN-10.12 and OWN-11.6. TICKET-QA-050 is not applicable in v1 (ESCALATED is no longer a status). Cases have not been executed.
+124 documented cases cover target ticket functions, role/scope and ownership controls, schema/lifecycle validation, and 25 historical-blueprint regression guards. TICKET-QA-118–124 (added in version 0.3) cover OWN-10.11, OWN-10.12 and OWN-11.6. TICKET-QA-050 is not applicable in v1 (ESCALATED is no longer a status). TICKET-QA-069 and TICKET-QA-078 were amended on 2026-11-23 for OWN-13.15 and OWN-13.16 (no new cases). Cases have not been executed.

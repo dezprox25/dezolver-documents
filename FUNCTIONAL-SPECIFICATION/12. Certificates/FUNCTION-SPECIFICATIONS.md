@@ -109,7 +109,7 @@ RBAC resource-level Certificate permissions do not separate template CRUD from i
 |---|---|---|---|---|
 | collegeId / departmentId | Context | varchar | System/context | Server scope; never trust client (OWN-3.3) |
 | createdById | Auth context | varchar | System | Recorded for audit only; grants no authority (OWN-3.3) |
-| title | Form | varchar(255) | Yes | Trimmed, 3–120 characters, case-insensitive unique among non-archived templates per College (CERT-D07) |
+| title | Form | varchar(255) | Yes | Trimmed, 3–120 characters, case-insensitive unique among non-archived templates **per Department** (CERT-D07; OWN-13.19) (amended by OWN-13.19, 2026-11-23) |
 | built-in design | Selection | enum | Yes | One of 2–3 built-in A4 landscape designs (OWN-10.6) |
 | form fields | Form | text/structured | As designed | Title, body, name format, signatories, institution/Department details (OWN-10.6); placeholders limited to studentName, collegeName, courseTitle, contestTitle, issuedAt, certificateCode, resolved server-side and HTML-escaped (CERT-D10) |
 | logo / signature images | Upload | image | Optional | Private storage; type/size validation (OWN-10.6) |
@@ -128,11 +128,11 @@ RBAC resource-level Certificate permissions do not separate template CRUD from i
 
 **Rules:** Only PUBLISHED templates can issue; publish creates an immutable version (CERT-D27). Template management and issuance are separate audited actions (CERT-D04, CERT-D21).
 
-**Failure:** Permission/scope denial creates no row; invalid input rejected; duplicate active title rejected (CERT-D07); retry follows ERR-D05/D07 idempotency; DB failure must not show false success.
+**Failure:** Permission/scope denial creates no row; invalid input rejected; duplicate active title within the same Department rejected (CERT-D07; OWN-13.19); retry follows ERR-D05/D07 idempotency; DB failure must not show false success.
 
 **Acceptance:** Only authorized HOD (own Department) / Super Admin can create; no raw HTML/JS accepted; invalid stylesConfig rejected; unauthorized attempts create no record.
 
-**QA:** CERT-QA-007–014.
+**QA:** CERT-QA-007–014, CERT-QA-099.
 
 ## CERT-F003 — Update Certificate Template
 
@@ -353,7 +353,7 @@ RBAC resource-level Certificate permissions do not separate template CRUD from i
 | CERT-D04 | HOD create/update: template vs certificate | **Adopted** — HOD may manage templates and issue eligible certificates within scope; template management and issuance are separate audited actions (Baseline 2026-11-11). |
 | CERT-D05 | College/Department/Student scope details | **Adopted** — Validate Student, source and template College ownership; HOD restricted to College+Department (Baseline 2026-11-11). Templates are Department-scoped (OWN-3.3). |
 | CERT-D06 | Manager view access: template, certificate, or both | **Adopted** — Manager has no Certificate admin/list page; Student sees own; HOD sees scoped templates/issuances (Baseline 2026-11-11). |
-| CERT-D07 | Title requiredness/uniqueness/normalization | **Adopted** — Template title required, trimmed, 3–120 chars, case-insensitive unique among non-archived templates per College (Baseline 2026-11-11). |
+| CERT-D07 | Title requiredness/uniqueness/normalization | **Adopted** — Template title required, trimmed, 3–120 chars, case-insensitive unique among non-archived templates (Baseline 2026-11-11). Uniqueness scope is the **Department**, not the College, matching Department-scoped templates (OWN-3.3) (amended by OWN-13.19, 2026-11-23) |
 | CERT-D08 | HTML allowlist/sanitization/script policy | **Adopted** — Strict HTML tag/attribute allowlist; reject scripts, handlers, iframe/object/embed, executable SVG, forms and remote loads (Baseline 2026-11-11). In v1 no raw HTML/JavaScript is authored: 2–3 built-in A4 landscape templates with form-based editing (OWN-10.6 2026-11-16); the allowlist remains the safeguard for built-in template content. |
 | CERT-D09 | stylesConfig schema | **Adopted** — stylesConfig uses versioned JSON schema for supported typography/spacing/borders/colors; reject arbitrary CSS/imports/URLs (Baseline 2026-11-11). Form-based editing of title, body, name format, signatories, institution/Department details; logo and signature uploads to private storage with validation (OWN-10.6). |
 | CERT-D10 | Placeholders/value resolution/escaping | **Adopted** — Allow only studentName, collegeName, courseTitle, contestTitle, issuedAt and certificateCode; resolve server-side and HTML-escape (Baseline 2026-11-11). |

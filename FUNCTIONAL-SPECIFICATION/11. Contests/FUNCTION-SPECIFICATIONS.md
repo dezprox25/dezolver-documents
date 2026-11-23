@@ -280,7 +280,7 @@ contestId, problemId, pointsWeight (decimal 6,2; the problem's maximum points, C
 ### Rules
 - ContestProblem has id, contestId, problemId, pointsWeight, orderIndex, createdAt.
 - Problem itself is not copied/modified.
-- Problem score = pointsWeight × evaluationPercent / 100, 2 decimals (CON-D15).
+- Problem score = pointsWeight × evaluationPercent / 100, 2 decimals, round half up (CON-D15; OWN-13.13, 2026-11-23).
 - Publish pins the ordered ProblemVersion per ContestProblem; a live Contest never silently adopts later Problem edits (CON-D11; OWN-8.9).
 - Contest/Problem association and order are unique (CON-D23).
 - Problem list, order and weights are frozen at publish; changes are allowed only in DRAFT (derived from CON-D11; no live change).

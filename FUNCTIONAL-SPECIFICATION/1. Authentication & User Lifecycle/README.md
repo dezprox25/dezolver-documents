@@ -2,8 +2,8 @@
 
 **Document ID:** DEZ-AUTH-FS-001  
 **Document type:** Functional Specification  
-**Version:** 0.7 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.1, OWN-7.3/7.4/7.6/7.8–7.13, OWN-11.1/11.2)  
-**Status:** Product decisions AUTH-D01–AUTH-D33 approved (AUTH-D05/D08/D11/D12/D16/D18/D21/D22/D24 amended 2026-11-16; AUTH-D26/D28/D32 refined by Session 12 resolutions OWN-12.3/12.4/12.5); implementation details and cross-module integration remain subject to technical review  
+**Version:** 0.8 — Product Decision Baseline addendum Section 12 applied (OWN-13.1, OWN-13.4, OWN-13.5, OWN-13.20; 2026-11-23); earlier: addendum 2026-11-16 (OWN-2.1, OWN-7.3/7.4/7.6/7.8–7.13, OWN-11.1/11.2)  
+**Status:** Product decisions AUTH-D01–AUTH-D35 approved (AUTH-D05/D08/D11/D12/D16/D18/D21/D22/D24 amended 2026-11-16; AUTH-D26/D28/D32 refined by Session 12 resolutions OWN-12.3/12.4/12.5; AUTH-D07/D14/D22/D31 amended and AUTH-D34/D35 added 2026-11-23 by OWN-13.4/13.5/13.20; AUTH-D08 confirmed by OWN-13.1); implementation details and cross-module integration remain subject to technical review  
 **Repository target:** `FUNCTIONAL-SPECIFICATION/1. Authentication & User Lifecycle/README.md`  
 **Review basis:** Functional Specification Standard v1.0; Business Flow (original and v2); Page-to-DB Mapping (original and v2); RBAC; schema
 
@@ -39,18 +39,19 @@ The decisions in Section 16 are approved target requirements. This section is th
 - Password policy: minimum 12 characters; maximum at least 64; no mandatory character-class combinations; allow spaces and password managers/paste; block commonly used/compromised passwords; password history blocks last 5; use Argon2id (preferred) or appropriately configured bcrypt.
 - Login protection: 5 consecutive failed attempts triggers 15-minute account lockout; 10 attempts per IP per 15 minutes; reset consecutive failure count on successful authentication while continuing to monitor repeated abuse.
 - Password-reset token: single-use, expires after 15 minutes. Password reset/change revokes all sessions.
-- MFA policy is role-based and DEFERRED FROM DEMO: mandatory for SUPER_ADMIN and FINANCE_TEAM in production; recommended for HOD/MANAGER; standard password protection for STUDENT.
+- MFA policy is role-based (AUTH-D07, amended by OWN-13.20): **authenticator-app (TOTP) MFA is mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live** (before any real College or real Student data), with secure recovery codes and backend enforcement; recommended for HOD/MANAGER; standard password protection for STUDENT. See AUTH-F012.
 - Shared login, backend authorization, account status, membership scope, and ownership checks must be enforced server-side.
 
 ### Status, sessions, and membership lifecycle
 - User status enum: INVITED, ACTIVE, SUSPENDED, DEACTIVATED, ARCHIVED. Only ACTIVE global users may authenticate. INVITED, SUSPENDED, DEACTIVATED, and ARCHIVED cannot log in.
 - status is authoritative; remove redundant isActive. Email verification, MFA state, and mustChangePassword (if introduced) are independent properties, not account lifecycle status.
-- Sessions: 15-minute access token; 7-day refresh session; automatic refresh before access token expiry; multiple concurrent devices allowed; users can log out all devices; logout invalidates immediately. Idle timeout: 30 minutes for admin-class users — SUPER_ADMIN, FINANCE_TEAM, HOD and MANAGER; 7 days for STUDENT. Remember-me (7 days) is available to STUDENT only (AUTH-D08, amended by OWN-7.8).
+- Sessions: 15-minute access token; 7-day refresh session; automatic refresh before access token expiry; multiple concurrent devices allowed; users can log out all devices; logout invalidates immediately. Idle timeout: 30 minutes for admin-class users — SUPER_ADMIN, FINANCE_TEAM, HOD and MANAGER; 7 days for STUDENT. Remember-me (7 days) is available to STUDENT only (AUTH-D08, amended by OWN-7.8; confirmed by OWN-13.1).
 - **UserMembership status (AUTH-D28, OWN-7.4):** PENDING / ACTIVE / SUSPENDED / ENDED, independent of User.status. PENDING consumes no seat; an ACTIVE Student membership consumes one seat; SUSPENDED keeps the seat and blocks only that membership; ENDED is terminal and releases the seat once. FINANCE_TEAM has no Student membership management and no Student detail, only College-level seat allocation/utilisation information (OWN-12.5).
-- **Reactivation, restore and transfer (AUTH-D31, OWN-7.10):** see Section 12.1.
+- **Reactivation, restore and transfer (AUTH-D31, OWN-7.10):** see Section 12.1. Only SUPER_ADMIN reactivates a DEACTIVATED User (→ ACTIVE); restoring an ARCHIVED User returns it to DEACTIVATED, and reactivation is a separate, explicit step (AUTH-D34, OWN-13.4).
+- **Self-action and last-SUPER_ADMIN safeguards (AUTH-D35, OWN-13.5):** nobody can suspend, deactivate, archive or demote themselves; the last active SUPER_ADMIN cannot be deactivated.
 - User can view active sessions and revoke individual sessions.
 - Invalidation: password change/reset, email change, and account suspension/deactivation/archive/invitation revoke all sessions. Email change requires verification. Role/department/section change revokes sessions for the affected membership; membership suspension/removal revokes that membership’s sessions. Name/profile-photo changes do not revoke sessions.
-- Impersonation is allowed only with a reason, audit trail, and restricted actions. Detailed restriction matrix, disclosure, and termination behavior must be specified before implementation.
+- **No impersonation (login-as-another-user) functionality in v1** (AUTH-D14, narrowed by OWN-13.20). The concept (reason, audit trail, restricted actions) stays approved for a later version; its restriction matrix, disclosure and termination behavior must be specified before that version.
 - No permanent account deletion as an operational action. User removal from operational use is by deactivation/archive only; preserve historical attribution and apply retention rules by status/data type. A verified data-protection erasure request is handled by removing or irreversibly anonymising personal identifiers where legally permitted; archived accounts are anonymised after 3 years unless a legal or institutional retention requirement prevents it (AUTH-D18/D24, amended by OWN-11.1/OWN-11.2).
 
 ### User permissions, profile, audit, and notifications
@@ -58,7 +59,7 @@ The decisions in Section 16 are approved target requirements. This section is th
 - Self-editable: full name, email (verify new email and revoke sessions), phone (verify if used for auth/recovery), profile photo (type/size validation), password (current-password verification or secure recovery), and explicitly approved personal fields. Role, college, department, section, register/roll number, and account status are admin-controlled. There is no academic batch in v1 (OWN-7.5). The register/roll number is optional, held on UserMembership, unique per College when present, editable only by authorised staff and audited (AUTH-D16, amended by OWN-7.5/OWN-7.6; AUTH-D29).
 - Email is globally unique, normalized (trim + case-insensitive comparison), and database-enforced. Email changes require verification.
 - Audit all listed events: successful/failed login, logout/session revocation, password/MFA changes, user creation/update/suspension/deactivation, role/scope changes, impersonation, and profile changes. Apply Module 15 event schema, privacy controls, retention, and exceptions; never log secrets.
-- Security-sensitive email notifications: password changed/reset and email changed. Invitation (activation-link) emails are also permitted (AUTH-D26, OWN-2.1), as are the notice to an existing email owner when a membership in another College is created for them (AUTH-D30, OWN-7.9) and the notice after a SUPER_ADMIN recovery (AUTH-D32, OWN-7.13). HOD and Manager assignment changes produce an in-app notification only (AUTH-D33, OWN-7.12). Do not email for MFA enable/disable (MFA is deferred in demo), role/scope change, account suspension/deactivation, or new-device login (AUTH-D22, amended by OWN-2.1/OWN-7.12).
+- Security-sensitive email notifications: password changed/reset and email changed. Invitation (activation-link) emails are also permitted (AUTH-D26, OWN-2.1), as are the notice to an existing email owner when a membership in another College is created for them (AUTH-D30, OWN-7.9) and the notice after a SUPER_ADMIN recovery (AUTH-D32, OWN-7.13). HOD and Manager assignment changes produce an in-app notification only (AUTH-D33, OWN-7.12). Do not email for MFA enable/disable, role/scope change, account suspension/deactivation, or new-device login (AUTH-D22, amended by OWN-2.1/OWN-7.12).
 - Field-level permissions should be defined for sensitive fields; ordinary CRUD/action permissions remain role/scope-based.
 - Retention varies by account status and data type; no permanent deletion except lawful erasure/anonymisation under OWN-11.1. Platform defaults per OWN-11.2 (archived accounts: personal identifiers anonymised after 3 years unless a legal or institutional requirement prevents it); detailed category retention belongs to applicable data/governance modules.
 
@@ -78,7 +79,7 @@ The module outcome is a reliable authenticated identity and an authorization con
 - Profile & Settings page mapping.
 - Account status fields and lifecycle decisions.
 - Session records, expiry/revocation fields, and Security / Sessions page mapping.
-- MFA fields are present but MFA remains deferred from demo. AUTH-D14 approves the impersonation concept; its detailed technical controls remain pending and schema fields alone do not enable the workflow.
+- MFA: TOTP enrolment, challenge and recovery codes; mandatory and backend-enforced for SUPER_ADMIN and FINANCE_TEAM before go-live (AUTH-D07, amended by OWN-13.20). Impersonation is not built in v1; AUTH-D14 keeps the concept approved for a later version, and schema fields alone do not enable the workflow (OWN-13.20).
 - User/account/security audit context.
 - College onboarding context insofar as it affects Finance Team/user provisioning.
 
@@ -163,7 +164,7 @@ The module outcome is a reliable authenticated identity and an authorization con
 | Account status | `User.status` enum value from schema. |
 | Active flag | Deprecated/redundant `User.isActive`; remove it. `User.status` is the lifecycle source of truth. |
 | Refresh session | `RefreshSession` schema record associated with a User. |
-| Impersonation | Approved feature requiring reason, audit, and restricted actions; detailed operational controls remain to be specified. |
+| Impersonation | Concept approved for a later version (reason, audit, restricted actions); not built in v1 (AUTH-D14, narrowed by OWN-13.20). |
 
 ## 6. Actors, roles, permissions, and scope
 
@@ -274,10 +275,10 @@ Do not specify visual styling or exact UI copy unless approved.
 | AUTH-F009 | Change account status | SUPER_ADMIN (all); HOD/MANAGER for Student memberships in scope (MANAGER cannot reactivate) | User Management | Lifecycle | EntityStatus + isActive schema | Approved target (AUTH-D09/D10/D28/D31; FINANCE_TEAM excluded from Student memberships, OWN-12.5) |
 | AUTH-F010 | View/update own profile and settings | All mapped roles; Super Admin profile availability TBD | Profile & Settings | Read/Update | RBAC + page mapping | Approved target (AUTH-D16/D17); Super Admin profile page mapping open |
 | AUTH-F011 | Credential setup, change, recovery, verification | User (own credential); second active SUPER_ADMIN for SUPER_ADMIN recovery | Invitation link, recovery link, Profile & Settings | Workflow/security | Email/passwordHash schema only | Approved target (AUTH-D05/D06/D26/D32; OWN-12.3/12.4) |
-| AUTH-F012 | MFA enrollment/challenge/recovery | User/admin TBD | Entry points not mapped | Security workflow | mfaEnabled/mfaSecret schema only | Deferred from demo (AUTH-D07); production design open |
+| AUTH-F012 | MFA enrollment/challenge/recovery | Account holder; mandatory for SUPER_ADMIN and FINANCE_TEAM | Login (challenge/enrolment); Profile & Settings / Security | Security workflow | mfaEnabled/mfaSecret schema only | Approved target (AUTH-D07, amended by OWN-13.20): TOTP + recovery codes, backend-enforced, before go-live |
 | AUTH-F013 | View/manage sessions | Every user (own sessions, AUTH-D19); SUPER_ADMIN Security / Sessions | Security / Sessions; Profile & Settings entity mapping | Read/revoke | Page mapping + RefreshSession | Approved target (AUTH-D08/D19); SUPER_ADMIN global session-view scope open |
 | AUTH-F014 | Audit authentication/account/security actions | System; audit readers per RBAC | System events; Audit Logs page | System/audit | AuditLog schema + RBAC audit guidance | Event scope approved (AUTH-D15); selective fail-closed (OWN-3.1); event manifest pending approval (OWN-11.3) |
-| AUTH-F015 | Impersonation session handling | SUPER_ADMIN (AUTH-D14) | No source page specified | Security workflow | RefreshSession fields only | Concept approved (AUTH-D14); technical controls open |
+| AUTH-F015 | Impersonation session handling | SUPER_ADMIN (AUTH-D14) | None in v1 | Security workflow | RefreshSession fields only | Not built in v1 (AUTH-D14, narrowed by OWN-13.20); concept approved for a later version |
 | AUTH-F016 | Remove user from active use (deactivate/archive; no permanent deletion) | SUPER_ADMIN per CRUD matrix; other roles not granted delete in source matrix | User Management; exact action/control is UI design | Lifecycle | RBAC CRUD matrix; User schema | Approved (AUTH-D24, amended by OWN-11.1: lawful erasure/anonymisation only; AUTH-D18 retention amended by OWN-11.2) |
 
 ## 9. Detailed function specifications
@@ -320,7 +321,7 @@ Source only confirms a Super Admin Login page. Identifier field, password/SSO co
 |---|---|---|---|---|---|---|
 | Login identifier | TBD | TBD | TBD | TBD | Must match approved identity method | Schema includes email; does not prove email is the login identifier. |
 | Credential / identity proof | TBD | TBD | TBD | TBD | Approved authentication protocol | Schema includes passwordHash; authentication mechanism is not specified. |
-| MFA challenge | Schema fields only | TBD | Conditional if MFA approved | TBD | MFA decision/policy | AUTH-D07. |
+| MFA challenge (TOTP code or recovery code) | Authenticator app / recovery code | String | Required when the account has MFA enrolled, and always for SUPER_ADMIN/FINANCE_TEAM | 6-digit TOTP or single-use recovery code (format: security design) | Verified server-side (AUTH-F012) | AUTH-D07, amended by OWN-13.20. |
 
 #### 9.7 Main flow
 1. User opens an approved login entry point.
@@ -329,7 +330,7 @@ Source only confirms a Super Admin Login page. Identifier field, password/SSO co
 4. System locates the account using the approved identity method.
 5. System verifies the credential using the approved authentication method.
 6. System evaluates account status using the approved account-state policy.
-7. If MFA is required, system performs the approved challenge flow.
+7. If MFA is required (AUTH-F012; mandatory for SUPER_ADMIN/FINANCE_TEAM, OWN-13.20), the system performs the TOTP challenge, or starts enrolment when a mandatory-MFA account has none; no authenticated session is issued until it succeeds.
 8. System establishes authenticated identity and role/scope context.
 9. System creates/updates session data according to approved session policy.
 10. UI navigates to the approved post-login destination.
@@ -340,7 +341,7 @@ Steps 4–10 describe the required decision points, not an already source-confir
 - AUTH-BR-001: Protected operations require authentication (derived from RBAC security flow).
 - AUTH-BR-002: Role and scope are resolved from trusted authenticated account context, not arbitrary client values (source-confirmed RBAC).
 - AUTH-BR-003: Only ACTIVE global users may authenticate (AUTH-D09/D10); access to a College workspace additionally requires an ACTIVE membership (AUTH-D28); unverified staff cannot log in (AUTH-D32).
-- AUTH-BR-004: Email + password authentication (AUTH-D03/D27); globally unique normalized email (AUTH-D17); MFA deferred from demo (AUTH-D07); lockout and rate limits per AUTH-D06.
+- AUTH-BR-004: Email + password authentication (AUTH-D03/D27); globally unique normalized email (AUTH-D17); TOTP MFA mandatory and backend-enforced for SUPER_ADMIN and FINANCE_TEAM before go-live (AUTH-D07, amended by OWN-13.20); lockout and rate limits per AUTH-D06.
 
 #### 9.9 Validation and feedback
 
@@ -349,7 +350,7 @@ Steps 4–10 describe the required decision points, not an already source-confir
 | AUTH-V001 | Missing required identifier/credential | Submit; requiredness TBD | Reject request without creating session | Message TBD |
 | AUTH-V002 | Invalid identity proof | Server | Reject authentication; no authenticated session | Generic error wording TBD |
 | AUTH-V003 | Account status disallows login | Server | Reject per approved status policy | Feedback TBD |
-| AUTH-V004 | Required MFA challenge fails | Server | Reject or retry per approved MFA policy | TBD |
+| AUTH-V004 | Required MFA challenge fails | Server | Reject; no authenticated session; failures count toward the AUTH-D06 lockout/rate limits (MFA-V002) | Generic MFA failure message; exact copy is UI design |
 
 #### 9.10 System/backend behavior
 - Validate credentials using the approved auth mechanism.
@@ -369,7 +370,7 @@ Authenticated context established and user redirected according to approved role
 - Invalid credentials: deny; no authenticated access.
 - Unknown account: deny without revealing account existence (security recommendation; pending review).
 - Suspended/deactivated/archived account: behavior depends on AUTH-D09.
-- MFA failure: policy TBD.
+- MFA failure: denied; no session (AUTH-F012, OWN-13.20).
 - Authentication provider/network failure: shared Module 18 handling.
 - Duplicate/replayed requests: session idempotency behavior TBD.
 
@@ -397,7 +398,7 @@ Audit event and success/failure logging are TBD under AUTH-D15 / Module 15. Neve
 | AUTH-QA-002 | Invalid credential | Existing account | Submit invalid credential | Denied; no session | AUTH-D03 |
 | AUTH-QA-003 | Account blocked by status | INVITED/SUSPENDED/DEACTIVATED/ARCHIVED account | Attempt login | Denied; no session (AUTH-D09) | AUTH-D09 |
 | AUTH-QA-004 | Role/scope spoof attempt | Client sends forged role/college/department | Attempt login/request | Server identity/scope unaffected | AUTH-BR-002 |
-| AUTH-QA-005 | MFA required but invalid | MFA enabled/policy approved | Submit invalid challenge | Denied per MFA policy | AUTH-D07 |
+| AUTH-QA-005 | MFA required but invalid | SUPER_ADMIN/FINANCE_TEAM with TOTP enrolled | Submit invalid challenge | Denied; no session | AUTH-D07 (amended by OWN-13.20) |
 
 #### 9.18 Unresolved items
 AUTH-D01–D09, D17; login route, authentication method, provisioning, status policy, MFA, and routing.
@@ -750,7 +751,7 @@ Actor has approved create permission; target college/department/section exists a
 | sectionId | Membership Section | ID | Optional for Students at provisioning (ORG-D33, amended by OWN-7.7) | Must be in department scope; once assigned, one active Department + Section per College |
 | registerNumber | UserMembership (AUTH-D29) | Text | Optional | Unique per College when present; never blocks activation |
 | passwordHash | Schema field | Credential hash | System only | Must not be supplied as plaintext DB field by user/admin |
-| MFA fields | Schema | Boolean/secret | — | Deferred from demo (AUTH-D07) |
+| MFA fields | Schema | Boolean/secret | — | Not set at provisioning; the account holder enrols in AUTH-F012 (mandatory for SUPER_ADMIN/FINANCE_TEAM, OWN-13.20) |
 
 Academic batch is not collected in v1 (OWN-7.5).
 
@@ -946,9 +947,10 @@ User Management/account administration; exact route/control TBD.
 - Role/scope change revokes the affected membership sessions (AUTH-D13); history is preserved (AUTH-D18).
 - A Student has at most one active Department + Section per College; a transfer ends the old assignment and starts the new one, with history kept, audit and session revocation. HOD moves Students between Sections within the Department; SUPER_ADMIN moves Students between Departments or Colleges; MANAGER cannot reassign (AUTH-D31; ORG-D33 amended by OWN-7.7).
 - Manager Section assignment is made by the HOD within the Department; FINANCE_TEAM has no Section-level permission (AUTH-D21, amended by OWN-7.11).
+- Nobody can demote themselves (change their own membership to a lower role or remove their own role); the last active SUPER_ADMIN cannot lose SUPER_ADMIN through deactivation (AUTH-D35, OWN-13.5).
 
 #### Validation/failure
-Invalid role; role not in enum; department/college mismatch; section/department mismatch; actor unauthorized; target record stale. No partial assignment.
+Self-demotion (AUTH-V020); invalid role; role not in enum; department/college mismatch; section/department mismatch; actor unauthorized; target record stale. No partial assignment.
 
 #### Data/state
 Update the membership role and College/Department/Section scope (AUTH-D11); the source schema's single User.collegeId/departmentId/sectionId fields are replaced by membership records. There is no academicBatch in v1 (OWN-7.5).
@@ -964,6 +966,7 @@ Assignment respects scope hierarchy; unauthorized actors cannot elevate roles or
 | AUTH-QA-038 | HOD assigns user to foreign department | Denied | RBAC |
 | AUTH-QA-039 | Manager attempts role escalation | Denied | RBAC |
 | AUTH-QA-040 | Change role while session active | Affected membership sessions revoked | AUTH-D13 |
+| AUTH-QA-078 | Actor tries to demote own role | Denied; no change | AUTH-D35 (OWN-13.5) |
 
 #### Unresolved
 AUTH-D01, D11, D12, D13, D18; authority matrix and assignment audit.
@@ -1021,13 +1024,20 @@ User or membership ID, requested status, and a reason (required for reactivation
 #### Business rules
 - Login/access behavior per status: AUTH-D09 (User) and AUTH-D28 (membership).
 - `status` is authoritative; `isActive` is removed (AUTH-D10).
-- Allowed transitions, reactivation, restore and transfer authority are defined in Section 12.1 (AUTH-D28/D31). ENDED memberships cannot be reactivated. ARCHIVED is read-only and only SUPER_ADMIN restores it.
+- Allowed transitions, reactivation, restore and transfer authority are defined in Section 12.1 (AUTH-D28/D31/D34). ENDED memberships cannot be reactivated. ARCHIVED is read-only and only SUPER_ADMIN restores it; a restored User returns to DEACTIVATED, and only SUPER_ADMIN reactivates a DEACTIVATED User (→ ACTIVE) as a separate, explicit step (AUTH-D34, OWN-13.4).
+- Nobody can suspend, deactivate or archive their own User or membership; the last active SUPER_ADMIN cannot be deactivated. The check is made in the same transaction as the change, so concurrent requests cannot leave no active SUPER_ADMIN (AUTH-D35, OWN-13.5).
 - Seat effects: SUSPENDED keeps the seat; reactivation consumes no extra seat; deactivation/archival/ENDED releases it exactly once (SUB-D19, amended by OWN-7.2).
 - Every status change is audited with reason and revokes the affected sessions (AUTH-D13/D31); account activation/deactivation is a fail-closed audit event (OWN-3.1).
 - Account status must not delete academic/financial/audit history without an explicit retention policy.
 
 #### Validation/system/data
 Reject unknown status and unauthorized transitions. Data update and session effects follow Section 12.1 and AUTH-D13; Module 17 records the canonical state machine.
+
+| Validation ID | Condition | Expected behavior | Trace |
+|---|---|---|---|
+| AUTH-V020 | Actor targets their own User or membership with suspend, deactivate, archive or demote | Reject; no change; denial audited | AUTH-D35 (OWN-13.5) |
+| AUTH-V021 | Deactivation would leave no active SUPER_ADMIN | Reject with HTTP 409; no change | AUTH-D35 (OWN-13.5) |
+| AUTH-V022 | Non-SUPER_ADMIN reactivates a DEACTIVATED User, or a restore targets a status other than DEACTIVATED | Reject; no change | AUTH-D34 (OWN-13.4) |
 
 #### Success/failure/edge
 Repeated same-status action; concurrent status change; active sessions; archived user restoration; user owns historical submissions/certificates.
@@ -1042,9 +1052,13 @@ Only approved status transitions are available; account access follows approved 
 | AUTH-QA-042 | Suspended account requests login | Denied; no session | AUTH-D09 |
 | AUTH-QA-043 | isActive field removed | Only status governs lifecycle | AUTH-D10 |
 | AUTH-QA-044 | Archive user with historical data | History preserved and attributable | AUTH-D18/D24 |
+| AUTH-QA-079 | Reactivate a DEACTIVATED User | SUPER_ADMIN only → ACTIVE; HOD/MANAGER/FINANCE_TEAM denied | AUTH-D34 (OWN-13.4) |
+| AUTH-QA-080 | Restore an ARCHIVED User | Returns to DEACTIVATED, not ACTIVE; separate reactivation needed | AUTH-D34 (OWN-13.4) |
+| AUTH-QA-081 | Actor suspends/deactivates/archives self | Denied; no change | AUTH-D35 (OWN-13.5) |
+| AUTH-QA-082 | Deactivate the last active SUPER_ADMIN | Rejected (409), including concurrent cross-deactivation | AUTH-D35 (OWN-13.5) |
 
 #### Unresolved
-FINANCE_TEAM authority over Student memberships is decided: none (OWN-12.5). Reactivation of a DEACTIVATED account and the target status of an ARCHIVED-account restore are not stated by OWN-7.10 — Open (see Section 12.1).
+FINANCE_TEAM authority over Student memberships is decided: none (OWN-12.5). Reactivation of a DEACTIVATED account and the target status of an ARCHIVED-account restore are decided by AUTH-D34 (OWN-13.4). Whether reactivating a DEACTIVATED Student is rejected when the College or Department has no free seat is not stated by OWN-13.4 — Open (the seat is consumed again by an ACTIVE Student membership under SUB-D19/OWN-7.2).
 
 
 #### Standard-template clarifications
@@ -1053,7 +1067,7 @@ FINANCE_TEAM authority over Student memberships is decided: none (OWN-12.5). Rea
 - **System/data:** Validate transition against Section 12.1 and the Module 17 canonical state machine; `status` is authoritative (AUTH-D10).
 - **Success result:** User status and session/access effects reflect the approved transition.
 - **Alternate/failure:** Invalid transition, already-in-target-state, concurrent status change, or missing reason (if required) does not produce partial state.
-- **Edge cases:** Last admin, own account, active sessions, and status change during login/refresh.
+- **Edge cases:** Last active SUPER_ADMIN and own account are blocked (AUTH-D35, OWN-13.5); active sessions; status change during login/refresh.
 
 ---
 
@@ -1206,80 +1220,89 @@ None at product level: email transport (OWN-12.3/12.3a) and invitation-as-verifi
 ### AUTH-F012 — MFA enrollment, challenge, and recovery
 
 #### Preconditions
-- MFA is explicitly approved for the target product/release and the account is eligible under AUTH-D07.
-- Supported method, actor authority, and recovery policy are approved.
+- The account holder is authenticated with email + password (AUTH-F001) and the account is ACTIVE.
+- MFA is mandatory for every User with an active SUPER_ADMIN or FINANCE_TEAM role and must be enforced before go-live, i.e. before any real College or real Student data (AUTH-D07, amended by OWN-13.20).
 
-**Requirement status:** MFA fields source-confirmed; workflow not source-specified.  
-**Specification status:** MFA policy AUTH-D07 approved and deferred from the demo; enrollment, challenge and recovery design remains a production security task.
+**Requirement status:** MFA fields source-confirmed; workflow approved by OWN-13.20 (23 Nov 2026).
+**Specification status:** Approved target (AUTH-D07, amended by OWN-13.20): authenticator-app (TOTP) MFA with secure recovery codes and backend enforcement. Secret storage, TOTP parameters and recovery-code format are Security design.
 
-**Primary actor(s):** User/account holder; authorized administrator only if approved.
-**Supporting/system actor(s):** Authentication/MFA service; security/audit subsystem.
-**Priority:** TBD (not agreed).
+**Primary actor(s):** Account holder (own factor). MFA is mandatory for SUPER_ADMIN and FINANCE_TEAM, recommended (not enforced) for HOD and MANAGER; STUDENT keeps the standard password baseline (AUTH-D07).
+**Supporting/system actor(s):** Authentication/MFA service; security/audit subsystem (Module 15).
+**Priority:** Required before go-live (OWN-13.20).
 
 #### Purpose/outcome
-If MFA is approved for DEZOLVER, enroll and verify an additional factor according to policy.
+Protect privileged accounts with a second factor: enrol an authenticator app (TOTP), challenge it at every sign-in, and allow controlled recovery through single-use recovery codes.
 
 #### Evidence
-User schema includes `mfaEnabled` and `mfaSecret`. The source does not define MFA method, requirement, enrollment, challenge, backup/recovery, or secret protection.
+User schema includes `mfaEnabled` and `mfaSecret`. The source does not define the method; OWN-13.20 sets it to authenticator-app TOTP with secure recovery codes. No recovery-code field exists in the source schema (Section 11.6).
 
 #### Actors/entry
-User/admin actors, entry point, and enforcement conditions TBD.
+- Enrolment: at sign-in, when a mandatory-MFA account has no enrolled factor; and from Profile & Settings / Security for any eligible user. Exact screens are UI design.
+- Challenge: at sign-in (AUTH-F001 step 7) for every account with MFA enrolled.
 
 #### Inputs
-MFA enrollment proof, challenge response, recovery proof, and factor secret are TBD.
+| Input | Type | Required | Validation |
+|---|---|---|---|
+| TOTP enrolment code | 6-digit code from the authenticator app | Yes, to complete enrolment | Must verify against the newly generated secret before MFA is enabled |
+| TOTP challenge code | 6-digit code | Yes at sign-in when MFA is enrolled | Verified server-side; failures count toward AUTH-D06 lockout/rate limits |
+| Recovery code | Single-use code issued at enrolment | Alternative to the TOTP code | Valid, unused and belonging to the account; consumed on success |
 
 #### Main flow
-No source-confirmed or approved MFA flow exists. A target flow must be authored after AUTH-D07; until then, this function is not implementation-ready. The minimum decision-gated sequence is: (1) user/admin opens an approved MFA action, (2) system verifies actor/account eligibility, (3) system performs the approved enrollment/challenge/recovery proof, (4) system updates MFA state only after successful proof, and (5) system returns the approved result. This sequence is a review scaffold, not an approved target flow.
+1. **Enrolment.** The backend generates a TOTP secret, shows it once (QR code / key) and asks for a current code. Only after the code verifies does it set `mfaEnabled=true`, store the secret protected, and issue a set of recovery codes shown once to the user.
+2. **Challenge.** After a valid password, an account with MFA enrolled must pass the TOTP or recovery-code challenge before any session is issued.
+3. **Backend enforcement.** For SUPER_ADMIN and FINANCE_TEAM, the backend issues no full session and allows no protected operation until enrolment is complete and, afterwards, until the challenge succeeds. Hiding UI controls is not enforcement; direct API calls are denied.
+4. **Recovery.** A valid unused recovery code may replace a TOTP code once; it is consumed on use.
+5. Every enrolment, challenge failure, recovery-code use and factor change is audited without secret material (AUTH-D15).
 
 #### Validation and feedback
 | Validation | Condition | Expected behavior | Feedback |
 |---|---|---|---|
-| MFA-V001 | MFA not approved or actor not eligible | Do not start MFA workflow | Product/security decision required. |
-| MFA-V002 | Invalid challenge/enrollment proof | Reject according to approved MFA policy; do not mark MFA enabled | Exact retry/lockout feedback TBD. |
-| MFA-V003 | Recovery proof invalid/expired/reused | Reject according to approved recovery policy | Feedback and rate limit TBD. |
-| MFA-V004 | MFA secret is missing/malformed or cannot be safely stored | Do not complete enrollment | Technical/security handling TBD. |
+| MFA-V001 | Mandatory-MFA account (SUPER_ADMIN/FINANCE_TEAM) has no enrolled factor | No full session; only the enrolment step is reachable; other API calls denied | Prompt to set up the authenticator app |
+| MFA-V002 | Invalid challenge or enrolment code | Reject; do not mark MFA enabled; count toward AUTH-D06 lockout/rate limits | Generic MFA failure; exact copy is UI design |
+| MFA-V003 | Recovery code invalid, already used or not the account's | Reject; no session | Generic MFA failure |
+| MFA-V004 | MFA secret missing/malformed or cannot be safely stored | Do not complete enrolment | Generic error; technical handling per Module 18 |
+| MFA-V005 | Attempt to disable MFA on a mandatory-MFA account | Reject | MFA is required for this role (OWN-13.20) |
 
 #### Flow
-Cannot be finalized until AUTH-D07 is approved. The product must determine:
-- Optional vs mandatory MFA; role-specific enforcement.
-- Supported method(s).
-- Enrollment and verification process.
-- Recovery/backup process.
-- Lost-device handling.
-- Session challenge behavior.
-- MFA disable/reset authority.
+Decided by OWN-13.20: mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live; method authenticator-app TOTP; recovery through secure recovery codes; backend enforcement. Still to be designed by Security: TOTP parameters and clock tolerance, number and format of recovery codes, secret encryption, regeneration of recovery codes.
 
 #### Rules/data
-- `mfaEnabled` boolean and `mfaSecret` field exist.
-- No secret should be displayed or logged.
-- Whether the schema field is encrypted/managed securely is a technical/security decision.
+- `mfaEnabled` boolean and `mfaSecret` field exist; `mfaEnabled` becomes true only after a verified enrolment code.
+- Recovery codes are single-use, shown once and stored only as hashes (derived from "secure recovery codes", OWN-13.20); the target schema needs a recovery-code store.
+- No secret or recovery code is displayed after enrolment, returned by an API or logged.
+- MFA is a property of the global User identity: a User holding any active SUPER_ADMIN or FINANCE_TEAM role must use it.
 - MFA should not be treated as enabled merely because the schema fields exist.
 
 #### Failure/edge
-Invalid challenge, recovery, lost factor, admin reset, MFA setup interrupted, secret leakage.
+Invalid challenge, reused recovery code, lost factor, MFA setup interrupted (no partial enablement), secret leakage, role change granting SUPER_ADMIN/FINANCE_TEAM to a User without MFA (enrolment required at next sign-in).
 
 #### Acceptance criteria
-MFA is enforced only according to approved policy; secret material is protected; invalid proof cannot complete challenge/enrollment; recovery is controlled.
+SUPER_ADMIN and FINANCE_TEAM cannot obtain a session or call protected APIs without completed TOTP enrolment and a successful challenge; secret material and recovery codes are protected and never exposed; invalid proof cannot complete challenge or enrolment; each recovery code works once.
 
 #### QA
 | Test ID | Scenario | Expected result | Trace |
 |---|---|---|---|
-| AUTH-QA-053 | MFA enrollment | Follows approved method | AUTH-D07 |
-| AUTH-QA-054 | Invalid MFA challenge | Denied | AUTH-D07 |
-| AUTH-QA-055 | Lost MFA factor | Approved recovery path only | AUTH-D07 |
+| AUTH-QA-053 | MFA enrollment | TOTP enrolment completes only after a valid code; recovery codes shown once | AUTH-D07 (OWN-13.20) |
+| AUTH-QA-054 | Invalid MFA challenge | Denied; no session | AUTH-D07 (OWN-13.20) |
+| AUTH-QA-055 | Lost MFA factor | Recovery code accepted once; otherwise denied | AUTH-D07 (OWN-13.20) |
 | AUTH-QA-056 | MFA secret returned/logged | Must not expose | AUTH-D07 |
+| AUTH-QA-076 | SUPER_ADMIN/FINANCE_TEAM without MFA signs in | Forced to enrol; no full session until done | AUTH-D07 (OWN-13.20) |
+| AUTH-QA-077 | Direct API call before MFA completes | Denied (backend enforcement) | AUTH-D07 (OWN-13.20) |
+| AUTH-QA-084 | Recovery code reused | Second use rejected | AUTH-D07 (OWN-13.20) |
+| AUTH-QA-085 | HOD/MANAGER/STUDENT sign-in | MFA not forced | AUTH-D07 |
+| AUTH-QA-086 | MFA events audited | Audited; no secret or recovery code in audit | AUTH-D07/D15 |
 
 #### Unresolved
-AUTH-D07 and security review.
+Reset of a lost factor when no recovery code remains (authority and procedure) is not decided by OWN-13.20 — Open. TOTP parameters, recovery-code count/regeneration and secret encryption are Security design.
 
 
 #### Standard-template clarifications
-- **Permissions/scope:** No MFA actor, enforcement, or reset permission is source-confirmed; all depend on AUTH-D07.
-- **UI behavior:** Enrollment, challenge, disable, and recovery UI are TBD; do not expose raw secret values.
-- **System/data:** If approved, validate proof and update MFA state only after enrollment verification; `mfaEnabled`/`mfaSecret` fields do not prove that workflow exists.
-- **Success result:** MFA status changes only under approved policy.
-- **Alternate/failure:** Invalid proof, interrupted enrollment, lost factor, reset by unauthorized admin, or recovery failure must not bypass the approved security policy.
-- **Edge cases:** MFA setup in multiple tabs, factor reset during active session, and account recovery when MFA is required.
+- **Permissions/scope:** Each account holder manages only their own factor. MFA is mandatory for SUPER_ADMIN and FINANCE_TEAM (OWN-13.20); no administrator can read another user's secret or recovery codes.
+- **UI behavior:** Enrolment (QR code/key), challenge and recovery-code screens are UI design; raw secret and recovery codes are shown only once at enrolment.
+- **System/data:** Validate proof and update MFA state only after enrolment verification; enforce MFA in the backend for every session issuance and protected request of a mandatory-MFA account.
+- **Success result:** MFA enabled after verified enrolment; sign-in succeeds only after a valid TOTP or unused recovery code.
+- **Alternate/failure:** Invalid proof, interrupted enrolment, reused recovery code or disabling MFA on a mandatory account must not bypass the policy.
+- **Edge cases:** MFA setup in multiple tabs, factor change during an active session, a role change that makes MFA mandatory, and loss of both factor and recovery codes (Open).
 
 ---
 
@@ -1443,15 +1466,17 @@ AUTH-D15; Module 15 event catalog, retention, audit-failure policy.
 
 ### AUTH-F015 — Impersonation session handling
 
-#### Preconditions
-- AUTH-D14 approves the impersonation concept for SUPER_ADMIN with a reason, audit logging, and restricted actions. The detailed permission/action matrix, target scope, disclosure, session linkage, and termination mechanics remain pending; do not implement the workflow until those technical controls are approved.
+> **v1 scope (OWN-13.20, 2026-11-23):** **No login-as-another-user (impersonation) functionality is built in v1.** No endpoint, UI control or session may set `isImpersonation=true`; any such request is rejected. AUTH-D14 is narrowed: the concept stays approved for a later version, and the content below is retained as the decision-gated draft for that version.
 
-**Requirement status:** Impersonation concept approved under AUTH-D14; detailed workflow and technical controls remain pending.  
-**Specification status:** Decision-gated technical draft; not implementation-ready until AUTH-D14 controls are specified and security-reviewed.
+#### Preconditions
+- AUTH-D14 approves the impersonation concept for SUPER_ADMIN with a reason, audit logging, and restricted actions. The detailed permission/action matrix, target scope, disclosure, session linkage, and termination mechanics remain pending; do not implement the workflow until those technical controls are approved, and not in v1 (OWN-13.20).
+
+**Requirement status:** Impersonation concept approved under AUTH-D14 for a later version; not built in v1 (OWN-13.20).  
+**Specification status:** Out of v1 scope; decision-gated technical draft for a later version, not implementation-ready until AUTH-D14 controls are specified and security-reviewed.
 
 **Primary actor(s):** SUPER_ADMIN (concept approved by AUTH-D14); exact permission boundaries and eligible target scope remain pending.
 **Supporting/system actor(s):** Session/authentication service; audit/security subsystem if feature approved.
-**Priority:** Concept approved; implementation priority/release remains subject to product/engineering planning.
+**Priority:** Not in v1 (OWN-13.20); later-version release remains subject to product/engineering planning.
 
 #### Evidence
 RefreshSession includes `isImpersonation` and `actorId`. These fields alone do not prove impersonation is supported or enabled.
@@ -1485,10 +1510,10 @@ AUTH-D14 approves the concept but does not provide a complete implementation flo
 RefreshSession.isImpersonation/actorId fields do not grant permission by themselves. AUTH-D14 keeps the initiating SUPER_ADMIN as the actor; AUD-D04 requires the impersonated identity to be separate subject context in audit events and the affected resource to remain an independent target. No AuditLog subjectId column is added. Any subject field must be explicitly allowlisted for that event under AUD-D06; exact key/envelope encoding follows AUD-D17; session-to-audit linkage follows AUD-D19.
 
 #### Acceptance/QA
-No implementation acceptance criteria can be approved until the remaining AUTH-D14 technical controls are specified and security-reviewed. The concept itself is approved; the decision-gated tests must verify the AUD-D04 actor/subject/target distinction. See AUTH-QA-067 and AUTH-QA-068 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
+v1 acceptance: no impersonation entry point exists and no session is created with `isImpersonation=true` (AUTH-QA-083). No later-version acceptance criteria can be approved until the remaining AUTH-D14 technical controls are specified and security-reviewed; the deferred tests must verify the AUD-D04 actor/subject/target distinction. See AUTH-QA-067, AUTH-QA-068 and AUTH-QA-083 in [QA-TEST-CASES.md](./QA-TEST-CASES.md).
 
 #### Unresolved
-AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06 strict per-event metadata allowlist; AUD-D17 key/envelope encoding; AUD-D19 session linkage.
+None for v1 (not built, OWN-13.20). For a later version: AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target event attribution; AUD-D06 strict per-event metadata allowlist; AUD-D17 key/envelope encoding; AUD-D19 session linkage.
 
 
 #### Standard-template clarifications
@@ -1496,7 +1521,7 @@ AUTH-D14 technical controls and Security review; AUD-D04 actor/subject/target ev
 - **Preconditions/flow:** Before implementation, specify SUPER_ADMIN authorization, target scope, reason, restricted actions, separate session context, disclosure, termination, expiry and revocation. During audit, actorId remains the authenticated admin, the represented user is separate subject context, and the affected resource is the independent target (AUD-D04).
 - **UI behavior:** No source page, banner, notice, or control is mapped. All are TBD.
 - **System/data:** `isImpersonation` and `actorId` are schema fields, not authorization by themselves. The session actor must preserve the initiating administrator; audit event subject context follows AUD-D04/D06/D17 without adding a subjectId AuditLog column.
-- **Success/failure:** The impersonation concept is approved, but success/failure behavior remains implementation-gated until the technical control set is approved; unauthorized or out-of-scope requests must be denied.
+- **Success/failure:** In v1 every impersonation request is rejected (OWN-13.20). For a later version, success/failure behavior remains implementation-gated until the technical control set is approved; unauthorized or out-of-scope requests must be denied.
 - **Edge cases:** actor loses permission, target changes role/scope/status, sensitive action during impersonation, and session termination.
 
 ---
@@ -1598,10 +1623,10 @@ RBAC identifies User deletion as a sensitive audit candidate. Event name, before
 - Audit and session effects follow approved Module 15/13/17 decisions.
 
 #### QA
-See AUTH-QA-065 and AUTH-QA-066 in [QA-TEST-CASES.md](./QA-TEST-CASES.md). AUTH-D24 is approved; both cases are ready.
+See AUTH-QA-065 and AUTH-QA-066 in [QA-TEST-CASES.md](./QA-TEST-CASES.md). AUTH-D24 is approved; both cases are ready. Self-action and last-SUPER_ADMIN safeguards: AUTH-QA-081 and AUTH-QA-082 (AUTH-D35, OWN-13.5).
 
 #### Unresolved items
-Last-admin and self-deactivation safeguards are not decided. Retention defaults are set by OWN-11.2 (archived accounts anonymised after 3 years unless a requirement prevents it); restore of ARCHIVED is SUPER_ADMIN-only (AUTH-D31). Legal review is required before real students are onboarded (OWN-11.1).
+Last-admin and self-deactivation safeguards are decided: nobody can deactivate or archive themselves, and the last active SUPER_ADMIN cannot be deactivated (AUTH-D35, OWN-13.5; AUTH-V020/V021). Retention defaults are set by OWN-11.2 (archived accounts anonymised after 3 years unless a requirement prevents it); restore of ARCHIVED is SUPER_ADMIN-only (AUTH-D31). Legal review is required before real students are onboarded (OWN-11.1).
 
 
 #### Standard-template clarifications
@@ -1609,7 +1634,7 @@ Last-admin and self-deactivation safeguards are not decided. Retention defaults 
 - **UI behavior:** No delete control/confirmation screen is source-mapped.
 - **System/data:** No physical delete or cascade (AUTH-D24). Deactivation/archive is the operational path. Anonymisation is permitted only through a verified data-protection erasure request or the archived-account retention rule (AUTH-D18/D24, amended by OWN-11.1/OWN-11.2).
 - **Success/failure:** The account is deactivated or archived; unauthorized requests must not mutate records.
-- **Edge cases:** self-delete, last platform admin, active sessions, and historical user-owned records.
+- **Edge cases:** self-deactivation/archive and deactivating the last active SUPER_ADMIN are rejected (AUTH-D35, OWN-13.5); active sessions; historical user-owned records.
 
 ---
 
@@ -1622,7 +1647,7 @@ Last-admin and self-deactivation safeguards are not decided. Retention defaults 
 | AUTH-BR-001 | Protected operations require authenticated identity. | Derived from RBAC authorization flow |
 | AUTH-BR-002 | Role/scope come from trusted account context, not arbitrary client values. | Source-confirmed RBAC principle |
 | AUTH-BR-003 | Only ACTIVE global users may log in; a College workspace also requires an ACTIVE membership; unverified staff cannot log in. | Approved — AUTH-D09/D10/D28/D32 |
-| AUTH-BR-004 | Email + password; globally unique normalized email; MFA deferred from demo; lockout/rate limits and recovery per AUTH-D06/D05. | Approved — AUTH-D03/D05/D06/D07/D17/D27 |
+| AUTH-BR-004 | Email + password; globally unique normalized email; TOTP MFA mandatory and backend-enforced for SUPER_ADMIN/FINANCE_TEAM before go-live; lockout/rate limits and recovery per AUTH-D06/D05. | Approved — AUTH-D03/D05/D06/D07/D17/D27 (AUTH-D07 amended by OWN-13.20) |
 | AUTH-BR-005 | Permission + scope + ownership checks must pass before protected operation. | Source-confirmed RBAC |
 | AUTH-BR-006 | Frontend visibility is not security enforcement. | Source-confirmed RBAC |
 | AUTH-BR-007 | Student private records use authenticated ownership. | Source-confirmed RBAC |
@@ -1635,6 +1660,9 @@ Last-admin and self-deactivation safeguards are not decided. Retention defaults 
 | AUTH-BR-014 | Historical user-owned records must not be silently cascade-deleted by an unapproved account deletion workflow. | Derived safety requirement; retention decision AUTH-D24 |
 | AUTH-BR-015 | User Management Delete is source-listed only for SUPER_ADMIN. | RBAC platform/page/API matrices |
 | AUTH-BR-016 | Delete and account-status change are separate functions until approved otherwise. | Source/schema distinction; AUTH-D24 |
+| AUTH-BR-017 | Nobody can suspend, deactivate, archive or demote themselves; the last active SUPER_ADMIN cannot be deactivated. | Approved — AUTH-D35 (OWN-13.5) |
+| AUTH-BR-018 | Only SUPER_ADMIN reactivates a DEACTIVATED User; an ARCHIVED restore returns the User to DEACTIVATED. | Approved — AUTH-D34 (OWN-13.4) |
+| AUTH-BR-019 | No impersonation in v1. | Approved — AUTH-D14 (narrowed by OWN-13.20) |
 
 ## 11. Data and state reference
 
@@ -1649,8 +1677,8 @@ Last-admin and self-deactivation safeguards are not decided. Retention defaults 
 | role | Role enum / membership role | Role authorization | Add FINANCE_TEAM; target role/scope resides on membership for tenant roles |
 | status | UserStatus | Global account lifecycle | INVITED, ACTIVE, SUSPENDED, DEACTIVATED, ARCHIVED; only ACTIVE authenticates |
 | isActive | boolean | Redundant lifecycle flag | Remove from target schema; status is authoritative |
-| mfaEnabled | boolean | MFA state flag | MFA deferred from demo; role-based policy for production (AUTH-D07) |
-| mfaSecret | varchar(255) | MFA secret field | Method/storage protection: production security design (AUTH-D07); never exposed |
+| mfaEnabled | boolean | MFA state flag | Set only after verified TOTP enrolment; required for SUPER_ADMIN/FINANCE_TEAM before go-live (AUTH-D07, amended by OWN-13.20) |
+| mfaSecret | varchar(255) | MFA secret field | TOTP secret; encrypted at rest (storage design is Security work); never exposed or logged (AUTH-D07, OWN-13.20) |
 | collegeId | varchar | Source single-college scope | Move tenant scope to membership relation in target identity model |
 | departmentId | varchar | Source single-department scope | Move department scope to membership relation in target identity model |
 | sectionId | varchar | Source single-section scope | Move section scope to membership relation in target identity model |
@@ -1685,7 +1713,7 @@ Approved AUTH-D09/D10: `status` is authoritative; remove `isActive`. Only ACTIVE
 | tokenHash | varchar(255) | Token hash | Never return/log; rotation/storage is engineering design under AUTH-D08 |
 | expiresAt | timestamp | Expiry timestamp | Refresh session 7 days; access token 15 minutes; idle expiry 30 minutes for SUPER_ADMIN/FINANCE_TEAM/HOD/MANAGER and 7 days for STUDENT; remember-me 7 days, STUDENT only (AUTH-D08, amended by OWN-7.8) |
 | isRevoked | boolean | Revocation flag | Revoked on logout (immediate), individual revoke, and AUTH-D13 events; revoked sessions cannot refresh (AUTH-D08/D13/D19) |
-| isImpersonation | boolean | Impersonation flag | Concept approved (AUTH-D14); technical controls open |
+| isImpersonation | boolean | Impersonation flag | Always false in v1 (AUTH-D14, narrowed by OWN-13.20); concept approved for a later version |
 | actorId | varchar | Actor associated with impersonation | Actual SUPER_ADMIN actor (AUTH-D14, AUD-D04); controls open |
 | createdAt | timestamp | Creation timestamp | System-managed |
 | updatedAt | timestamp | Update timestamp | System-managed |
@@ -1711,7 +1739,7 @@ Approved AUTH-D09/D10: `status` is authoritative; remove `isActive`. Only ACTIVE
 - No account lockout/failure counter field is shown.
 - No explicit session device/name/last-used fields are shown.
 - No canonical impersonation authorization relation is shown.
-- No MFA recovery/backup-code fields are shown.
+- No MFA recovery/backup-code fields are shown; OWN-13.20 requires secure recovery codes, so a recovery-code store (hashed, single-use) is needed in the target schema.
 - Conceptual schema does not establish whether constraints exist in the deployed database.
 
 ## 12. State and lifecycle reference
@@ -1728,8 +1756,10 @@ Approved AUTH-D09/D10: `status` is authoritative; remove `isActive`. Only ACTIVE
 | ACTIVE | Deactivate | DEACTIVATED | Login blocked; all sessions revoked; Student seat released once | Approved — AUTH-D09/D13/D24, SUB-D19 |
 | ACTIVE / SUSPENDED / DEACTIVATED | Archive | ARCHIVED | Read-only; login blocked; all sessions revoked; seat released once if held | Approved — AUTH-D24/D31 |
 | SUSPENDED | Reactivate — SUPER_ADMIN (anywhere) | ACTIVE | Login allowed; no extra seat consumed | Approved — AUTH-D31 |
-| DEACTIVATED | Reactivate | — | Not addressed by OWN-7.10 | Open — not decided |
-| ARCHIVED | Restore — SUPER_ADMIN only, after validating account, membership, College and seats | Not stated by OWN-7.10 | Restore does not reactivate SUSPENDED or ENDED memberships | Approved actor and rules — AUTH-D31; target status Open |
+| DEACTIVATED | Reactivate — SUPER_ADMIN only (separate, explicit step) | ACTIVE | Login allowed; an ACTIVE Student membership consumes a seat again (SUB-D19); behaviour when no seat is free is Open | Approved — AUTH-D34 (OWN-13.4) |
+| ARCHIVED | Restore — SUPER_ADMIN only, after validating account, membership, College and seats | DEACTIVATED | Login still blocked until a separate reactivation; restore does not reactivate SUSPENDED or ENDED memberships | Approved — AUTH-D31; target status AUTH-D34 (OWN-13.4) |
+| Any | Actor targets own account (suspend, deactivate, archive) | — | Rejected | Approved — AUTH-D35 (OWN-13.5) |
+| ACTIVE (SUPER_ADMIN) | Deactivate the last active SUPER_ADMIN | — | Rejected (HTTP 409) | Approved — AUTH-D35 (OWN-13.5) |
 
 **UserMembership status (AUTH-D28/D31; OWN-7.4, OWN-7.7, OWN-7.10).** SUPER_ADMIN manages all memberships; HOD and MANAGER manage Student memberships in their scope; Students cannot change their own. FINANCE_TEAM has no Student membership authority and sees only College-level seat allocation/utilisation (OWN-12.5).
 
@@ -1753,7 +1783,7 @@ Module 17 records the canonical state machine; these rows are the Module 1 produ
 | Valid | expiresAt in future and isRevoked=false | Access token 15 minutes, refreshed automatically; idle expiry 30 minutes for SUPER_ADMIN/FINANCE_TEAM/HOD/MANAGER and 7 days for STUDENT; remember-me (7 days) STUDENT only (AUTH-D08, amended by OWN-7.8) |
 | Expired | expiresAt reached | Renewal denied; user signs in again (AUTH-D08) |
 | Revoked | isRevoked=true | Reuse denied. Revoked by logout (immediate), individual revoke, logout-all, and AUTH-D13 events (AUTH-D08/D13/D19) |
-| Impersonation | isImpersonation=true | Concept approved (AUTH-D14); technical controls open |
+| Impersonation | isImpersonation=true | Never created in v1 (AUTH-D14, narrowed by OWN-13.20); concept approved for a later version |
 
 ## 13. Audit, notifications, and privacy
 
@@ -1807,11 +1837,13 @@ Business Flow/Page mapping does not specify auth notification triggers or recipi
 | Student provisioned without email | Cannot be invited or activated; stays pending | AUTH-D27 |
 | MFA secret or tokenHash returned/logged | Must not expose | Security requirement derived from sensitive schema |
 | Audit write failure | Privileged/security-sensitive events (account activation/deactivation, role/permission changes) fail the action; ordinary events retry durably | OWN-3.1 |
-| Impersonation field present but feature disabled | Do not enable feature by inference | Source/schema caution |
+| Impersonation field present but feature disabled | Do not enable feature by inference; no impersonation in v1 | Source/schema caution; OWN-13.20 |
+| SUPER_ADMIN/FINANCE_TEAM without enrolled MFA signs in | No full session until TOTP enrolment completes; direct API calls denied | AUTH-D07 (OWN-13.20) |
+| Actor suspends/deactivates/archives/demotes self, or deactivates the last active SUPER_ADMIN | Rejected; no change | AUTH-D35 (OWN-13.5) |
 
 ## 16. Decision log
 
-**Decision owner:** Product Owner. AUTH-D01–AUTH-D25 were approved by the Product Owner on 2026-11-05. The [Product Decision Baseline addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) amended several rows (marked “amended by OWN-x.y”) and added AUTH-D26–AUTH-D33. Cross-module implementation details are noted where applicable.
+**Decision owner:** Product Owner. AUTH-D01–AUTH-D25 were approved by the Product Owner on 2026-11-05. The [Product Decision Baseline addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) amended several rows (marked “amended by OWN-x.y”) and added AUTH-D26–AUTH-D33. Section 12 of the addendum (23 Nov 2026) amended AUTH-D07/D14/D22/D31, confirmed AUTH-D08 and added AUTH-D34–AUTH-D35. Cross-module implementation details are noted where applicable.
 
 | Decision ID | Approved target decision | Impact / implementation note | Status |
 |---|---|---|---|
@@ -1821,14 +1853,14 @@ Business Flow/Page mapping does not specify auth notification triggers or recipi
 | AUTH-D04 | Account creation authority varies by creator role. See creator matrix below. | Enforce role + college/department/section scope server-side. | Approved |
 | AUTH-D05 | Email verification required for SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER; email address and verification required for every Student account. Email reset for all; Super Admin also has admin recovery, through another active SUPER_ADMIN (AUTH-D32). | Notification delivery/templates belong to Module 13. Accepting an invitation sent to the exact normalised address counts as verification (OWN-12.4). | Approved (amended by OWN-7.3/7.13/12.4, 2026-11-16) |
 | AUTH-D06 | Password/security defaults: min 12 chars; max at least 64; no character-class requirements; allow spaces/paste/password managers; reject common/compromised passwords; 5 consecutive failures → 15-minute lockout; IP limit 10 attempts/15 minutes; last 5 passwords blocked; reset token single-use/15 minutes; Argon2id preferred; password reset invalidates all sessions. | Engineering/Security must implement lockout/rate-limit safely and avoid account-enumeration leakage. | Approved |
-| AUTH-D07 | Role-based MFA: mandatory for SUPER_ADMIN/FINANCE_TEAM in production; recommended for HOD/MANAGER; student standard password baseline. MFA is deferred from demo. | MFA design/enrollment/recovery is a later release/security task. | Approved |
-| AUTH-D08 | Access token 15 minutes; refresh session 7 days; automatic refresh; multiple devices allowed; logout all devices supported; logout invalidates immediately. Idle timeout 30 minutes for admin-class users (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER) and 7 days for students. Remember-me (7 days) for STUDENT only; the earlier 30-day remember-me value is superseded by OWN-7.8. | Refresh rotation, cookie/storage implementation, and session risk controls require Engineering/Security design. | Approved (amended by OWN-7.8, 2026-11-16) |
+| AUTH-D07 | Role-based MFA: **authenticator-app (TOTP) MFA mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live** (before any real College or real Student data), with secure recovery codes and backend enforcement; recommended for HOD/MANAGER; student standard password baseline. | MFA is no longer open-ended; enrolment, challenge and recovery are specified in AUTH-F012. Secret storage and TOTP parameters are Security design. | Approved (amended by OWN-13.20, 2026-11-23) |
+| AUTH-D08 | Access token 15 minutes; refresh session 7 days; automatic refresh; multiple devices allowed; logout all devices supported; logout invalidates immediately. Idle timeout 30 minutes for admin-class users (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER) and 7 days for students. Remember-me (7 days) for STUDENT only; the earlier 30-day remember-me value is superseded by OWN-7.8. | Refresh rotation, cookie/storage implementation, and session risk controls require Engineering/Security design. | Approved (amended by OWN-7.8, 2026-11-16; remember-me 7 days, STUDENT only, confirmed by OWN-13.1, 2026-11-23) |
 | AUTH-D09 | User lifecycle status includes INVITED, ACTIVE, SUSPENDED, DEACTIVATED, ARCHIVED. Only ACTIVE global users may authenticate. | Membership status separately governs a particular college membership. | Approved |
 | AUTH-D10 | status is the single authoritative global lifecycle field; remove redundant isActive. | Update target schema/migration; emailVerifiedAt/MFA remain independent. | Approved |
 | AUTH-D11 | Global User identity + multiple organizational memberships; one global normalized email/credential; membership holds role, scope and status (PENDING / ACTIVE / SUSPENDED / ENDED, AUTH-D28); user can belong to multiple colleges and switch memberships. SUPER_ADMIN is platform-wide. | Introduce conceptual UserMembership relation; exact DB shape/migration is Engineering design. | Approved (amended by OWN-7.4, 2026-11-16) |
 | AUTH-D12 | Manager can view/create individual students, edit student details, suspend and deactivate within scope. Bulk import is not in v1. Email changes, password reset, reactivation, and department-section reassignment restricted; cannot delete, change role, or transfer college. | Sensitive actions require explicit higher authority; reactivation and transfer authority per AUTH-D31. | Approved (amended by OWN-2.1/7.10, 2026-11-16) |
 | AUTH-D13 | Password change/reset, account status to suspended/deactivated/archived/invited, and email change revoke all sessions. Email change also requires verification. Role/department/section changes revoke affected membership sessions; membership suspend/remove revokes its sessions. Name/photo edits do not revoke sessions. | Membership-scoped session invalidation must be represented in target session model. | Approved |
-| AUTH-D14 | Super Admin impersonation allowed with reason, audit logging, and restricted actions. | Allowed action list, disclosure, actor/target separation, and termination mechanics must be detailed before implementation. | Approved (concept; technical controls pending) |
+| AUTH-D14 | Super Admin impersonation allowed with reason, audit logging, and restricted actions — **concept approved for a later version; no login-as-another-user functionality is built in v1**. | Allowed action list, disclosure, actor/target separation, and termination mechanics must be detailed before a later version implements it. | Approved (concept; not in v1) (amended by OWN-13.20, 2026-11-23) |
 | AUTH-D15 | Audit all: successful/failed login, logout/session revocation, password/MFA changes, user create/update/suspend/deactivate, role/scope changes, impersonation, and profile changes. | Module 15 defines canonical events, privacy/redaction, retention, and failure policy. | Approved (event scope) |
 | AUTH-D16 | Self-edit full name, email, phone, photo, password, and only explicitly approved personal fields. Role, college, department, section, register/roll number (on UserMembership, AUTH-D29), and account status are admin-controlled. There is no academic batch in v1. | Email verification/session invalidation follows D13/D17. | Approved (amended by OWN-7.5/7.6, 2026-11-16) |
 | AUTH-D17 | Email globally unique, normalized by trim + case-insensitive comparison, database-enforced. New email requires verification. | Use one identity across memberships; no duplicate account per college. | Approved |
@@ -1836,7 +1868,7 @@ Business Flow/Page mapping does not specify auth notification triggers or recipi
 | AUTH-D19 | Users can view active sessions and revoke individual sessions. | Session UI exposes safe metadata only; never tokenHash/raw tokens. | Approved |
 | AUTH-D20 | Role-specific default dashboards; return to originally requested authorized page where appropriate. | SUPER_ADMIN/Finance/HOD/Manager/Student each have their own dashboard. | Approved |
 | AUTH-D21 | Finance Team manages college subscription/plan/financial relationship, creates HODs and Managers at College + Department level, and assigns HODs to Departments; Super Admin may create HODs/Managers on college request. The HOD assigns a Manager's Sections (one or more) within the Department; Finance Team has no Section-level permission. | Align with Business Flow v2 and Module 2/3 provisioning dependencies (ORG-D29/D34). | Approved (amended by OWN-2.4/7.11, 2026-11-16) |
-| AUTH-D22 | Email notifications for password changed/reset, email changed, and invitation/activation emails (AUTH-D26); also the notices in AUTH-D30 and AUTH-D32. HOD/Manager assignment changes notify in-app only (AUTH-D33). No notifications for MFA enable/disable (MFA deferred), general role/scope changes, suspension/deactivation, or new-device login. | Module 13 owns delivery and templates. Email transport: Amazon SES (ap-south-1), sender `no-reply@dezprox.com` (OWN-12.3/12.3a). | Approved (amended by OWN-2.1/7.12/12.3, 2026-11-16) |
+| AUTH-D22 | Email notifications for password changed/reset, email changed, and invitation/activation emails (AUTH-D26); also the notices in AUTH-D30 and AUTH-D32. HOD/Manager assignment changes notify in-app only (AUTH-D33). No notifications for MFA enable/disable, general role/scope changes, suspension/deactivation, or new-device login. | Module 13 owns delivery and templates. Email transport: Amazon SES (ap-south-1), sender `no-reply@dezprox.com` (OWN-12.3/12.3a). The former “(MFA deferred)” rationale is removed; the no-notification rule for MFA is unchanged. | Approved (amended by OWN-2.1/7.12/12.3, 2026-11-16) (amended by OWN-13.20, 2026-11-23) |
 | AUTH-D23 | Define field-level permissions for sensitive fields only; ordinary fields follow role/action/scope permissions. | Do not create a blanket field-by-field matrix for every ordinary field. | Approved |
 | AUTH-D24 | No permanent deletion as an operational action. Deactivate/archive only. A verified data-protection erasure request removes or irreversibly anonymises personal identifiers where legally permitted; academic, financial and audit records are kept only where a documented legal or institutional retention requirement applies. | Replace source CRUD Delete affordance with deactivate/archive; retain historical records and apply status/data-type retention. Legal review required before onboarding real students. | Approved (amended by OWN-11.1, 2026-11-16) |
 | AUTH-D25 | Finance Team is college-scoped: subscription/plan and college↔Super Admin financial management; create HOD/Manager accounts per department. | Detailed billing/financial capabilities remain in Module 3 and related finance specs; creator matrix applies. FINANCE_TEAM has no Student membership management and no Student detail, only College-level seat allocation/utilisation information (OWN-12.5); staff (HOD/Manager) provisioning unchanged. | Approved (scope; cross-module detail pending) |
@@ -1845,9 +1877,11 @@ Business Flow/Page mapping does not specify auth notification triggers or recipi
 | AUTH-D28 | UserMembership.status = PENDING / ACTIVE / SUSPENDED / ENDED, independent of User.status. PENDING consumes no seat; ACTIVE Student consumes one; SUSPENDED keeps the seat and blocks access to that membership only; ENDED is terminal (new membership needed) and releases the seat once. SUPER_ADMIN manages all memberships; HOD (Department) and MANAGER (assigned Sections/Groups, no reactivation per AUTH-D12) manage Student provisioning, membership status and Section assignment; Students cannot change their own. FINANCE_TEAM has no Student-level membership management and no unrestricted Student detail, only permitted College-level seat allocation/utilisation information; any expansion needs a new Product Owner decision. Changes are audited and revoke affected membership sessions; no double seat consumption or release. | FINANCE_TEAM staff provisioning (HOD/Manager, AUTH-D21) unchanged. | Approved (OWN-7.4, amended by OWN-12.5, 2026-11-16) |
 | AUTH-D29 | Register/roll number: optional, on UserMembership, unique per College when present (may repeat across Colleges), editable only by authorised staff, audited; never blocks activation; history preserved. | Defines the AUTH-D16 field. | Approved (OWN-7.6, 2026-11-16) |
 | AUTH-D30 | Existing email in another College: reuse the global User identity and create a new College membership; no duplicate user, no password reset; normal activation rules; notify the email owner; the provisioning actor sees only their own scope; responses never reveal other memberships; no duplicate membership in the same College. | Resolves AUTH-V011. | Approved (OWN-7.9, 2026-11-16) |
-| AUTH-D31 | Reactivation and transfers: HOD reactivates SUSPENDED Student memberships and moves Students between Sections within their Department; SUPER_ADMIN reactivates anywhere and moves Students between Departments or Colleges; MANAGER cannot reactivate. ENDED cannot be reactivated. ARCHIVED (User-level) is read-only, blocks login, and only SUPER_ADMIN restores it, with validation of account, membership, College and seats; restore does not reactivate SUSPENDED/ENDED memberships. All actions audited with reason; sessions revoked. | Replaces the “decision required” rows of Section 12.1. Reactivation of DEACTIVATED accounts and the restored status of an ARCHIVED account are not stated — Open. | Approved (OWN-7.10, 2026-11-16) |
+| AUTH-D31 | Reactivation and transfers: HOD reactivates SUSPENDED Student memberships and moves Students between Sections within their Department; SUPER_ADMIN reactivates anywhere and moves Students between Departments or Colleges; MANAGER cannot reactivate. ENDED cannot be reactivated. ARCHIVED (User-level) is read-only, blocks login, and only SUPER_ADMIN restores it, with validation of account, membership, College and seats; restore does not reactivate SUSPENDED/ENDED memberships. All actions audited with reason; sessions revoked. | Replaces the “decision required” rows of Section 12.1. Reactivation of DEACTIVATED accounts and the restored status of an ARCHIVED account are decided by AUTH-D34. | Approved (OWN-7.10, 2026-11-16) (amended by OWN-13.4, 2026-11-23) |
 | AUTH-D32 | Email verification links are single-use and valid 24 hours and are used for email-address changes (an invited address is verified by accepting the invitation, OWN-12.4); resend invalidates the previous link; unverified staff cannot log in (backend-enforced). Verification does not by itself activate a PENDING/INVITED account. SUPER_ADMIN recovery only through another active SUPER_ADMIN, audited (requester, approver, time, outcome); no unaudited direct reset; no privilege change; email notice afterwards. Tokens securely generated, stored and never logged. | No second verification for an invited address (OWN-12.4). | Approved (OWN-7.13, amended by OWN-12.4, 2026-11-16) |
 | AUTH-D33 | In-app notification only (no email) when an HOD is assigned/replaced/removed for a Department or a Manager for a Section. General role/permission change notifications remain prohibited (AUTH-D22). Delivered through Module 13; delivery failure does not roll back the assignment; audit is independent. | Aligns ORG-D40 with AUTH-D22. | Approved (OWN-7.12, 2026-11-16) |
+| AUTH-D34 | Only SUPER_ADMIN reactivates a DEACTIVATED User (→ ACTIVE). Restoring an ARCHIVED User returns it to DEACTIVATED; reactivation is a separate, explicit step. | Complements AUTH-D31 (memberships, OWN-7.10). Audited with reason; sessions stay revoked until reactivation. | Approved (added by OWN-13.4, 2026-11-23) |
+| AUTH-D35 | Nobody can suspend, deactivate, archive or demote themselves; the last active SUPER_ADMIN cannot be deactivated. | Enforced server-side in the same transaction as the change (concurrency-safe); applies to User status, membership status and role changes. | Approved (added by OWN-13.5, 2026-11-23) |
 
 ### 16.1 Creator authority matrix
 
@@ -1879,7 +1913,7 @@ All account creation is restricted to the actor's authorized organizational scop
 13. No source conflict is silently treated as an approved target requirement.
 
 ### 17.2 QA coverage
-Detailed test preconditions, data, steps, expected results, and decision-readiness are maintained in [QA-TEST-CASES.md](./QA-TEST-CASES.md), as permitted by Standard v1.0. The function-level QA tables in this README are the traceability summaries. AUTH-QA-001–075 cover (AUTH-QA-069–075 added 2026-11-16 for invitation activation, mandatory email, membership status, admin-class sessions, invitation-as-verification/email-change verification and FINANCE_TEAM exclusion from Student memberships):
+Detailed test preconditions, data, steps, expected results, and decision-readiness are maintained in [QA-TEST-CASES.md](./QA-TEST-CASES.md), as permitted by Standard v1.0. The function-level QA tables in this README are the traceability summaries. AUTH-QA-001–086 cover (AUTH-QA-069–075 added 2026-11-16 for invitation activation, mandatory email, membership status, admin-class sessions, invitation-as-verification/email-change verification and FINANCE_TEAM exclusion from Student memberships; AUTH-QA-076–086 added 2026-11-23 for TOTP MFA and recovery codes, DEACTIVATED/ARCHIVED rules, self-action and last-SUPER_ADMIN safeguards and no impersonation in v1):
 - Login identity and invalid credentials.
 - Account status and MFA decisions.
 - Authentication context, role/scope/ownership, tenant isolation.
@@ -1907,7 +1941,7 @@ QA cases marked with unresolved decisions become executable only after the linke
 - [x] Finance Team account creation authority/targets and onboarding relationship are approved (AUTH-D21/D25).
 - [x] Account status and removal of `isActive` are approved.
 - [x] Session lifetime, refresh, logout, revocation, and self-service session visibility are approved.
-- [x] Role-based MFA policy and controlled Super Admin impersonation are approved (MFA deferred from demo).
+- [x] Role-based MFA policy is approved: TOTP MFA mandatory for SUPER_ADMIN/FINANCE_TEAM before go-live (OWN-13.20); impersonation concept approved but not built in v1 (OWN-13.20).
 - [x] Sensitive-field permissions and Manager student-management boundaries are approved.
 - [x] Profile editable-field policy is approved.
 - [ ] Audit event and notification dependencies are reviewed by Modules 15 and 13.
@@ -1915,8 +1949,9 @@ QA cases marked with unresolved decisions become executable only after the linke
 - [x] Product Owner approved target decisions AUTH-D01–AUTH-D25 on 2026-11-05.
 - [x] Product Decision Baseline addendum 2026-11-16 applied: AUTH-D26–AUTH-D33 added and AUTH-D05/D08/D11/D12/D16/D18/D21/D22/D24 amended.
 - [x] Session 12 follow-ups resolved and applied: email transport (OWN-12.3/12.3a), invitation as email verification (OWN-12.4), no FINANCE_TEAM Student membership authority (OWN-12.5).
+- [x] Section 12 (23 Nov 2026) applied: remember-me confirmed (OWN-13.1), DEACTIVATED/ARCHIVED rules (OWN-13.4, AUTH-D34), self-action and last-SUPER_ADMIN safeguards (OWN-13.5, AUTH-D35), TOTP MFA and no impersonation in v1 (OWN-13.20, AUTH-D07/D14).
 
-**Readiness status:** Product decisions AUTH-D01–AUTH-D33 are approved, including the Session 12 resolutions. Module 1 is now a target requirements baseline, but not yet implementation-ready until Engineering resolves membership/session schema, detailed impersonation controls, and cross-module integration (Modules 2, 3, 13, 15, 17, and 18).
+**Readiness status:** Product decisions AUTH-D01–AUTH-D35 are approved, including the Session 12 and Section 12 (23 Nov 2026) resolutions. Module 1 is now a target requirements baseline, but not yet implementation-ready until Engineering resolves membership/session schema, MFA secret and recovery-code storage, and cross-module integration (Modules 2, 3, 13, 15, 17, and 18). Impersonation is out of v1 (OWN-13.20).
 
 ## 19. Source references
 

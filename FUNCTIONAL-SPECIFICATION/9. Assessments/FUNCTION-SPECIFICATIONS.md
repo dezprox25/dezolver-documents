@@ -1,7 +1,7 @@
 # Module 9 — Assessments: Function-Level Specifications
 
 **Version:** 1.0 — adopted target baseline  
-**Status:** 22 functions retained; target decisions ASMT-D01–D37 adopted (amended 2026-11-16); engineering/QA execution pending  
+**Status:** 22 functions retained; target decisions ASMT-D01–D37 adopted (amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12); engineering/QA execution pending  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent module:** [Module 9 — Assessments](./README.md)
 
@@ -255,7 +255,7 @@
 - **Inputs:** Module 7 Problem scores; AssessmentProblem list/order; Problem weights (not source schema); passingPercentage; official attempt selection (not source-defined).
 - **Main flow:** determine counted Problems → check completeness → apply approved formula → select official attempt score → compare with threshold → persist/derive outcome → expose only under release policy.
 - **Rules/data:** legacy had no multi-Problem aggregation or pass threshold. AssessmentProblem only contains orderIndex, not weight. Equal average, weighted sum, highest/latest attempt, boundary, rounding, unanswered/problem failure are unresolved. Do not treat pending/infra error as zero unless approved.
-- **Failures:** missing results/invalid config defer or fail calculation according to decision; out-of-range score flagged; rounding TBD.
+- **Failures:** missing results/invalid config defer or fail calculation according to decision; out-of-range score flagged; rounding is round half up to 2 decimals (ASMT-D21, OWN-13.13).
 - **Acceptance:** [ ] formula deterministic; [ ] attempt-selection explicit; [ ] boundary/rounding tested; [ ] incomplete/error states defined.
 
 ### ASMT-F015 — Release and view Student results
@@ -432,7 +432,7 @@ These rules are normative for ASMT-F001–ASMT-F022. Earlier function-level reco
 
 ### 3.1 Roles and audience
 - SUPER_ADMIN global. HOD full Assessment administration within College+Department. MANAGER view/create/update drafts only in assigned Section/permitted Group; no publish/archive/delete. FINANCE_TEAM denied. STUDENT view/attempt and own released result only.
-- Assessment is College+Department owned. One optional groupId and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
+- Assessment is College+Department owned. One optional groupId and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. No GLOBAL audience in v1; a GLOBAL or College-wide audience value is rejected for every role (ASMT-D06, OWN-13.11). Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
 - Active membership, College, Section and Group relationships are rechecked at list/detail/start. Removal blocks future starts, not an existing attempt.
 
 ### 3.2 Content, lifecycle and revisions
@@ -447,10 +447,10 @@ These rules are normative for ASMT-F001–ASMT-F022. Earlier function-level reco
 - Server clock is authoritative. Attempt deadline=min(startedAt+durationMinutes, endsAt when present); due boundary inclusive. No pause, individual extension or auto-submit of unsent browser code. Assessment duration is not a Judge0 CPU limit.
 - At Finish/expiry unanswered Problems contribute 0. Pending/infrastructure-failed submitted Problems block finalization; do not convert those outcomes to 0. One automatic recovery run follows an operational failure; if it fails the Student may resubmit without consuming an attempt (OWN-8.3). A run unresolved for more than 5 minutes is shown as stale — a display indicator from timestamps, not a stored status (OWN-9.6, OWN-12.12).
 - Server-side draft autosave about every 30 seconds per Student per Problem per attempt; separate from submissions; never graded or auto-submitted; restored on return; saved/failed indicator; does not extend deadlines or change attempt limits (OWN-9.2).
-- Limits: description ≤ 10,000 characters; durationMinutes 5–480; maxAttempts ≤ 10 (OWN-9.6). No Assessment-level language narrowing (OWN-9.5). Disruption remedy: one additional attempt per disruption request, granted by HOD (own Department) or SUPER_ADMIN with a mandatory reason, recorded separately and audited (OWN-9.3; ASMT-F022).
+- Limits: description ≤ 10,000 characters; durationMinutes 5–480; maxAttempts ≤ 10 (OWN-9.6). Assessments are percentage-based with no max score; the OWN-9.6 max-score limit applies to Labs only (ASMT-D37, OWN-13.12). No Assessment-level language narrowing (OWN-9.5). Disruption remedy: one additional attempt per disruption request, granted by HOD (own Department) or SUPER_ADMIN with a mandatory reason, recorded separately and audited (OWN-9.3; ASMT-F022).
 
 ### 3.4 Scoring and release
-- AssessmentAttempt score is equal mean of all Problem percentages (stored 2-decimal Module 7 values — OWN-2.9, OWN-12.11), unanswered=0; round half-up to two decimals. passingPercentage defaults 50.00 and range is 0–100; equality passes.
+- AssessmentAttempt score is equal mean of all Problem percentages (stored 2-decimal Module 7 values — OWN-2.9, OWN-12.11), unanswered=0; round half-up to two decimals (OWN-13.13), computed with exact decimal arithmetic. passingPercentage defaults 50.00 and range is 0–100; equality passes.
 - Official score is the highest finalized valid attempt; latest started attempt breaks ties. Preserve all prior attempts/results.
 - During the exam and until release, Students see only neutral statuses (submission received, queued, processing, evaluation completed) and compiler errors where the Assessment configuration permits; no Accepted/Wrong Answer, no visible- or hidden-case pass/fail, no score or percentage (OWN-12.8, revising OWN-9.1). After release: authorised verdict, score and visible-case feedback.
 - Result release defaults AFTER_CLOSE, released per Student once the Assessment has closed and that Student's evaluation is final; pending Students see "pending"; release time recorded per Student (OWN-9.4); optional IMMEDIATE_SAFE or STAFF_RELEASE. Student always sees receipt/pending, but score/pass only when release gate is satisfied. Hidden Module 7 data remains masked.

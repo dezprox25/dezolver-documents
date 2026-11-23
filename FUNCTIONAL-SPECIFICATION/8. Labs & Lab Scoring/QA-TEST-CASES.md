@@ -1,7 +1,7 @@
 # Module 8 — Labs & Lab Scoring QA Test Cases
 
 **Version:** 1.0 — Adopted target baseline QA companion  
-**Status:** 188 target cases defined; implementation execution not yet performed  
+**Status:** 190 target cases defined (LAB-QA-189–190 added 2026-11-23 for OWN-13.11/13.12; LAB-QA-132/183/179 updated for OWN-13.11/13.13); implementation execution not yet performed  
 **Specification:** [Module 8 — Labs & Lab Scoring](./README.md)
 
 > These test cases define the adopted Module 8 target behavior. They are test specifications, not execution evidence. Source/audit history remains separate from the adopted decisions.
@@ -149,7 +149,7 @@
 | LAB-QA-129 | Enrolled but not GroupMember | Current Lab has GroupLab links; Student has no membership in any linked Group | Request Lab | Deny; Group membership is an additional filter when GroupLab links exist | LAB-F017; LAB-D05/D14 |
 | LAB-QA-130 | Student not in Section scope | SECTION_ONLY Lab | Request | Deny under approved scope definition | LAB-F017/D32 |
 | LAB-QA-131 | DEPT_WIDE Lab | Department Student | Request | Access under approved semantics; enum name alone insufficient | LAB-F017/D32 |
-| LAB-QA-132 | GLOBAL Lab in scoped Course | Lab/Problem GLOBAL; Student in another College | Request Lab | Deny; GLOBAL is restricted to active Sections in owning College and all scopes intersect | LAB-F017; LAB-D14/D32 |
+| LAB-QA-132 | GLOBAL Lab in scoped Course | Request or legacy record carries Lab scope GLOBAL; Student in another College | Request Lab | Deny; GLOBAL is not a Lab audience in v1 (OWN-13.11), so no GLOBAL Lab can be created or published and no cross-College access exists; all scopes intersect | LAB-F017; LAB-D14/D32 (amended by OWN-13.11) |
 | LAB-QA-133 | Student removed from Group | Student has prior LabSubmission but current GroupMember absent | Request new Lab attempt and view history | Deny new attempt; retain owner-only historical record | LAB-F017; LAB-D15 |
 | LAB-QA-134 | Group inactive | Group.isActive=false | Student requests linked Lab | Deny new access/submission through inactive Group | LAB-F017; LAB-D05/D14 |
 | LAB-QA-135 | CourseEnrollment.completedAt set | CourseEnrollment.status=COMPLETED | Request Lab | Allow historical/read access only; no new attempt unless a new ENROLLED state is explicitly established by Module 4 | LAB-F017; LAB-D14 |
@@ -197,19 +197,21 @@
 | LAB-QA-176 | Failed rejudge preserves current score | Completed Lab score exists; rejudge fails operationally | Consume failure event | Keep last completed LabSubmission.score; no fabricated score change | LAB-F019; LAB-D21 |
 | LAB-QA-177 | Manual score override blocked | HOD or Manager attempts score override | Call override endpoint | Deny; manual override is not part of v1 | LAB-F015; LAB-D22 |
 | LAB-QA-178 | Score formula exactness | EvaluationScorePercent=75; maxScore=40 | Finalize score | Persist 30.00 and store formula/revision provenance | LAB-F011; LAB-D07/D08/D26 |
-| LAB-QA-179 | Half-up score precision | Computed Lab score is 12.345 from approved input precision | Finalize score | Persist 12.35; round half-up only once at finalization | LAB-F011; LAB-D08 |
+| LAB-QA-179 | Half-up score precision | Computed Lab score is 12.345 from approved input precision | Finalize score | Persist 12.35; round half-up only once at finalization | LAB-F011; LAB-D08 (OWN-13.13) |
 | LAB-QA-180 | Student cannot read foreign LabSubmission | Student B requests Student A's LabSubmission ID | GET result | Deny/not-found-safe; no foreign metadata or score leak | LAB-F012; LAB-D23 |
 | LAB-QA-181 | Manager cannot archive/delete | Manager has Section-scoped Lab | Request archive/delete | Deny; HOD/SUPER_ADMIN own lifecycle actions; no hard delete | LAB-F003/F004; LAB-D06/D11 |
 | LAB-QA-182 | Finance metadata response allowlist | Finance Team views College Lab | GET Lab list/detail | Only Lab/Course/Problem metadata, status, maxScore and dueDate; no Student fields | LAB-F001/F013; LAB-D06/D36 |
-| LAB-QA-183 | Cross-College GLOBAL isolation | Lab scope GLOBAL in College A; Student is in College B | GET/submit | Deny; GLOBAL is College-local, not platform-public | LAB-F017; LAB-D14/D32 |
+| LAB-QA-183 | Cross-College GLOBAL isolation | Forged request or legacy data with Lab scope GLOBAL in College A; Student is in College B | GET/submit | Deny; GLOBAL is not accepted for Labs in v1 (OWN-13.11); no cross-College access | LAB-F017; LAB-D14/D32 (amended by OWN-13.11) |
 | LAB-QA-184 | Lab assignment revision snapshots | Lab R1 published; R2 changes dueDate/maxScore | Inspect submissions for R1/R2 | Each LabSubmission references correct revision snapshot | LAB-F003/F009; LAB-D12/D27 |
 | LAB-QA-185 | Duplicate LabSubmission link event | Same CodeSubmission accepted event delivered twice | Create link | Unique codeSubmissionId/idempotent consumer produces one LabSubmission | LAB-F009/F020; LAB-D19/D35 |
 | LAB-QA-186 | Outbox duplicate score delivery | Same SubmissionGraded event delivered twice | Consume event | One score update/history record; dedupe eventId/sourceRunId | LAB-F020; LAB-D21/D35 |
 | LAB-QA-187 | Course/Problem scope intersection | Course audience narrower than Lab/Problem scope | Resolve Student eligibility | Use intersection; a broader Lab/Problem scope never expands Course audience | LAB-F017; LAB-D14/D32 |
 | LAB-QA-188 | HOD lifecycle scope | HOD has Department A; Lab references Department B | Publish/archive Lab | Deny cross-Department action; HOD remains Department-bound | LAB-F004/F005; LAB-D06/D32 |
+| LAB-QA-189 | GLOBAL Lab rejected for every role | SUPER_ADMIN, HOD-A and Manager-A; valid Course and Problem | Create a Lab with scope GLOBAL; edit an existing Lab to GLOBAL; publish a draft whose scope was set to GLOBAL by direct API | All rejected; no Lab saved or published with GLOBAL; DEPT_WIDE and SECTION_ONLY still accepted | LAB-F002/F003/F004; LAB-V059; LAB-D32 (amended by OWN-13.11) |
+| LAB-QA-190 | Lab maxScore upper boundary | HOD-A; valid Lab draft | Save maxScore 1000; then 1001 | 1000 accepted; 1001 rejected; no clamp | LAB-F002; LAB-V006; LAB-D04 (OWN-9.6, OWN-13.12) |
 
 ## QA review notes
-- LAB-QA-001–188 trace to LAB-F001–LAB-F020 and LAB-D01–LAB-D38.
+- LAB-QA-001–190 trace to LAB-F001–LAB-F020 and LAB-D01–LAB-D39.
 - All cases define adopted target expectations; none are marked passed until executed against the implementation with evidence.
 - Source/legacy audit findings remain historical evidence and are not target implementation proof.
 - Include migration, tenant isolation, idempotency, concurrency, rejudge, outbox and history-reconciliation tests in release validation.

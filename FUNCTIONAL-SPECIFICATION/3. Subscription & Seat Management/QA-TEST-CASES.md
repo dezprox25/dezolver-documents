@@ -2,8 +2,8 @@
 ## Detailed QA Test Cases
 
 **Document ID:** DEZ-SUB-QA-003  
-**Version:** 0.3 — Product Decision Baseline addendum 2026-11-16 applied (OWN-2.2, OWN-7.1, OWN-7.2, OWN-12.5)  
-**Status:** Aligned to adopted SUB-D01–SUB-D42; engineering prerequisites and execution evidence pending  
+**Version:** 0.4 — Addendum Section 12 applied (OWN-13.2, OWN-13.3; SUB-QA-142–146 added, 2026-11-23); earlier: addendum 2026-11-16 (OWN-2.2, OWN-7.1, OWN-7.2, OWN-12.5)  
+**Status:** Aligned to adopted SUB-D01–SUB-D43; engineering prerequisites and execution evidence pending  
 **Specification:** [Module 3 README](./README.md)
 
 | Test ID | Scenario | Preconditions / data | Steps | Expected result | Trace |
@@ -159,7 +159,12 @@
 | SUB-QA-139 | Suspension, reactivation and capacity change | Active Student at full capacity | Suspend, reactivate, then SUPER_ADMIN lowers capacity / Finance attempts allocation below active usage | Seat kept while suspended; reactivation consumes no extra seat; capacity change deactivates no Student and revokes no valid invitation; allocation below active usage rejected | SUB-F016; ADOPTED-DECISIONS.md; SUB-D19/D21/D24 (OWN-7.1/7.2) |
 | SUB-QA-140 | Concurrent invitations at the boundary | One free seat; two HODs invite simultaneously | Submit both invitations in parallel | Exactly one succeeds; the other is rejected; no over-reservation | SUB-F016; ADOPTED-DECISIONS.md; SUB-D40/D42 (OWN-7.2) |
 | SUB-QA-141 | Finance sees no Student-level data | FINANCE_TEAM of College A | Open seat panel; request Student list/detail behind the counts | College-level allocation/utilisation shown; Student-level detail denied | SUB-F014/F022; OWN-12.5 |
+| SUB-QA-142 | DEMO/TRIAL includes all v1 features | College on an active DEMO (then TRIAL) entitlement | Use each v1 feature: Courses, Problems, Labs, Assessments, Contests, Groups, certificates, submissions | Every v1 feature is available; no feature is gated as "paid only" | SUB-F023; SUB-D41 (amended by OWN-13.2) |
+| SUB-QA-143 | DEMO/TRIAL ends without conversion: read-only window | College TRIAL reaches its end date; no paid subscription | 1. Student and HOD log in and open existing Courses, Problems and results. 2. Student submits code; HOD creates a Problem; Manager edits a Lab. 3. Inspect College.status. | 1: login and viewing allowed. 2: all rejected; nothing created or changed. 3: College.status unchanged (independent of the entitlement) | SUB-F023; SUB-D15/D41 (amended by OWN-13.2) |
+| SUB-QA-144 | Read-only window ends: SUSPENDED; data preserved; extension | College 30 days into the read-only window; second College in the window | 1. Let the first College pass 30 days. 2. SUPER_ADMIN extends the second College's entitlement. 3. Finance converts the first College to paid. | 1: entitlement SUSPENDED (SUB-D25 gating); all data preserved. 2: full access restored for the extended period; change audited. 3: paid subscription ACTIVE; all data intact | SUB-F004/F023; SUB-D11/D41 (amended by OWN-13.2) |
+| SUB-QA-145 | Lower DEMO/TRIAL seat limit below usage | DEMO seat limit 50; 40 active Students; 5 pending invitations | 1. SUPER_ADMIN sets the limit to 39. 2. Sets it to 42. | 1: HTTP 409; limit stays 50; no Student deactivated. 2: accepted (≥ 40 active); pending invitations stay valid | SUB-F004; SUB-D43 (OWN-13.3); SUB-D24 |
+| SUB-QA-146 | Lower TRIAL limit to exactly current usage | TRIAL seat limit 30; 25 active Students; no pending invitations | 1. SUPER_ADMIN sets the limit to 25. 2. HOD invites a new Student. | 1: accepted; audited (fail-closed). 2: rejected for capacity (SUB-V11) | SUB-F004/F016; SUB-D24/D43 (OWN-13.3) |
 
 ## QA execution note
 
-SUB-D01–SUB-D42 are adopted; tests are no longer blocked waiting for product pricing decisions. Block a test only when its required schema migration, canonical RBAC change, gateway configuration or dependent-module contract is not implemented. QA execution and sign-off have not yet occurred. Decision references in the Trace column point to the current function IDs and the adopted decision register; obsolete pre-adoption SUB-D numbering has been removed.
+SUB-D01–SUB-D43 are adopted; tests are no longer blocked waiting for product pricing decisions. Block a test only when its required schema migration, canonical RBAC change, gateway configuration or dependent-module contract is not implemented. QA execution and sign-off have not yet occurred. Decision references in the Trace column point to the current function IDs and the adopted decision register; obsolete pre-adoption SUB-D numbering has been removed.

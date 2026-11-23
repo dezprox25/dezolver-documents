@@ -5,6 +5,8 @@
 | [001_demo_schema.sql](001_demo_schema.sql) | Demo schema for PostgreSQL 17 (OWN-1.10). Apply once to an empty database. |
 | [002_demo_seed.sql](002_demo_seed.sql) | Synthetic fixtures. Safe to re-run. |
 
+**Updated 23 November 2026** for the Product Decision Baseline §12: `college_onboarding` (OWN-13.6), `problem_import_job` (OWN-14.1), MFA fields and `mfa_recovery_code` (OWN-13.20), `version` columns (OWN-13.10), `subscription.read_only_until` (OWN-13.2), `judge_run.judge0_deleted_at` (OWN-13.8).
+
 The contract these files implement is the [Demo Implementation Pack](../DEMO-IMPLEMENTATION-PACK.md).
 
 ## Apply
@@ -17,6 +19,8 @@ psql -v ON_ERROR_STOP=1 -d dezolver_demo -v password_hash='<Argon2id hash from t
 
 - Generate the hash with the application's Argon2id service. Never commit a password or a hash.
 - Production migrations are separate, hand-written SQL files used with the Kysely query layer (OWN-12.1).
+- The seeded SUPER_ADMIN and FINANCE_TEAM fixtures have `mfa_enforced = false`. This is allowed **only** for the dummy-data demo; before go-live (any real College or real Student data) TOTP MFA is mandatory and backend-enforced for both roles (OWN-13.20).
+- The seed links the fixture College to an APPROVED `college_onboarding` row; the schema rejects any College without one (OWN-13.6).
 
 ## Enable languages (provisioning step)
 
@@ -39,12 +43,17 @@ Re-running the seed refreshes only time multipliers and starter templates. It ne
 | Operational failure is never a verdict or a score | `submission_run` checks | OWN-8.3, FSM-D06 |
 | Audit log append-only; metadata ≤ 8 KB; outcome required | Triggers and checks | AUD-D09, OWN-11.3, AUD-D21 |
 | Student Section implies Department; Manager Sections inside the Manager's Department | Check + composite foreign keys | OWN-7.7, OWN-7.11 |
+| A College exists only with an APPROVED onboarding record; conversion is one-to-one | Deferred constraint trigger + unique `college_onboarding.college_id` | OWN-13.6, ORG-D06/D07/D11 |
+| Bulk import: actor role/membership consistent; FINANCE_TEAM/STUDENT excluded; all-or-nothing counts; ≤ 100 Problems; no duplicate key or live/imported duplicate file | Composite FK, checks, unique constraint and partial unique index | OWN-14.1, OWN-13.10 |
+| DEMO/TRIAL carry a read-only window ending on or after `ends_at`; PAID has none | `subscription` check | OWN-13.2 |
+| MFA secret reference and enrolment time set together; recovery codes single-use | Checks | OWN-13.20 |
+| Judge0 cleanup recorded only for a stored token | `judge_run` check | OWN-13.8 |
 
-Rules that span rows and depend on locking (seat capacity, allocation sums, attempt sequencing, round-robin claiming) are enforced by the application in one transaction; each one is described in a comment in the schema.
+Rules that span rows and depend on locking (seat capacity, allocation sums, attempt sequencing, round-robin claiming, the self-action and last-SUPER_ADMIN safeguards of OWN-13.5, optimistic-concurrency `version` checks of OWN-13.10, Manager Section scope of an import) are enforced by the application in one transaction; each one is described in a comment in the schema.
 
 ## Validation status
 
-**Reviewed, not executed.** No PostgreSQL server or SQL parser was available, and none was installed. The review covered:
+**Reviewed, not executed.** No PostgreSQL server or SQL parser was available, and none was installed. The 23 November 2026 additions were checked again with a structural script (rewritten for this pass and tested against six deliberately broken copies: missing FK target, wrong enum literal, wrong index column, seed omitting a NOT NULL column, unknown seed column, forward reference); it reported no errors. The review covered:
 
 - statement order and forward references;
 - that every foreign key targets a matching primary key or unique constraint (checked with a structural script, which was itself tested against deliberately broken copies);

@@ -7,6 +7,8 @@
 - **Realtime:** none; REST polling only (OWN-1.8).
 - **Judge0:** public Judge0 CE with dummy data only during early development; official Judge0 CE self-hosted on AWS EC2 before real data (OWN-1.5, OWN-2.8, OWN-12.2). No separate VPS path.
 
+**Updated 23 November 2026** for Baseline §12: Judge0 cleanup only after results are persisted, with fallback cleanup (OWN-13.8, §4.3/§4.8); provisional Judge0 host size and demo load-test target (OWN-14.2, §4.2).
+
 ## 1. Redis-compatible cache: optional, deferred
 
 **No Redis/ElastiCache is provisioned initially** (OWN-1.9). Rate limiting (OWN-11.6) and OTP/request tracking are PostgreSQL-backed and atomic. PostgreSQL remains the only durable store. The application keeps cache and rate-limit access behind adapters so Redis can be added later without changing business logic ("Redis-ready").
@@ -39,7 +41,7 @@ What may later belong in a cache: frequently read configuration and metadata, re
 | Logical queue | Consumer | Contents |
 |---|---|---|
 | Submission queue | Submission worker | One row per SubmissionRun to evaluate, written in the same transaction as the submission/run (HTTP 202 only after commit) |
-| Outbox / platform jobs | Platform worker | Transactional outbox events (adopted: FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) and platform jobs: notifications, file checks, certificates, scheduled tasks |
+| Outbox / platform jobs | Platform worker | Transactional outbox events (adopted: FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) and platform jobs: notifications, file checks, certificates, Problem bulk imports (OWN-14.1), scheduled tasks |
 
 ### Claiming
 
@@ -78,7 +80,7 @@ The business change and its outbox row commit in one PostgreSQL transaction (ado
 
 - Submission job: request worker action for a specific submission/run.
 - Notification job: deliver an approved notification to a recipient/channel (platform worker).
-- Platform job: generate a certificate, scan an upload or run a scheduled task (platform worker).
+- Platform job: generate a certificate, scan an upload, run a Problem bulk import (OWN-14.1) or run a scheduled task (platform worker).
 - Domain event: immutable fact that an owner module committed a business change.
 
 A job is not automatically a domain event. A notification delivery failure must not undo committed course/submission business state where the owner policy treats notification as downstream.
@@ -104,7 +106,7 @@ The Judge0 endpoint URL is backend configuration, never hard-coded (OWN-2.8). Do
 | Software | Official upstream Judge0 CE from the `judge0/judge0` project, deployed with its Docker Compose files (`docker-compose.yml` + `judge0.conf`). Pin one tested release (BUILD-READINESS/03 §8 was written against v1.13.1); record the exact version in configuration; never track `latest` |
 | Components on the host | Judge0 API server and Judge0 workers, plus Judge0's **own internal** PostgreSQL and Redis containers. These are Judge0 implementation details on the Judge0 host only; they are not DEZOLVER's database or cache and hold no DEZOLVER business state |
 | Host OS requirements | Linux host configured for **cgroup v1** (Judge0 1.13.x / isolate requirement; on distributions that default to cgroup v2, switch the host to cgroup v1 as described in the Judge0 deployment instructions) and Docker with **privileged** containers for the Judge0 server and workers |
-| Instance | Single x86_64 EC2 instance for the pilot. Instance type is chosen and validated in the load test before the first live College (OWN-5.4, OWN-12.15); scale workers and EC2 capacity on measured results. No size is fixed here |
+| Instance | Single x86_64 EC2 instance for the pilot: **one compute-optimised host of ≥ 8 vCPU** (provisional, OWN-14.2). The demo load-test target is **500 active users and 150 simultaneous submission requests**; the size stays provisional until realistic load testing confirms Judge0 execution concurrency (with API performance and database capacity) before the first live College (OWN-5.4, OWN-12.15). Scale workers and EC2 capacity on measured results; Judge0 worker count and `MAX_QUEUE_SIZE` are set from the same test |
 | Network placement | Private execution subnet (see 02 §3); no public IP; no public DNS name |
 | Security group | `sg-dezolver-judge0`: inbound only the Judge0 API port (default 2358) from `sg-dezolver-submission-worker`. No inbound from the API, platform worker, ALB or internet. Outbound HTTPS only for image pulls/patching and SSM; no route to RDS, Secrets Manager or internal admin endpoints |
 | Administration | AWS Systems Manager Session Manager; no SSH key exposed to the internet; IMDSv2 required |
@@ -123,7 +125,7 @@ Server-level settings are fixed on the Judge0 host and are **separate from per-s
 | Authentication (`AUTHN_TOKEN` → `X-Auth-Token`; `AUTHZ_TOKEN` → `X-Auth-User`) | Off | **On** | Tokens held only by the DEZOLVER backend in Secrets Manager; prevents direct access to submissions and test data |
 | `ENABLE_WAIT_RESULT` | `true` | **`false`** | DEZOLVER submits and polls tokens asynchronously; synchronous waiting does not scale |
 | `ENABLE_COMPILER_OPTIONS`, `ENABLE_COMMAND_LINE_ARGUMENTS` | `true` | **`false`** | Reduces attack surface; no decision needs them |
-| `ENABLE_SUBMISSION_DELETE` | `false` | Recommended **`true`**, with the adapter deleting each Judge0 submission after DEZOLVER stores the result | Otherwise Judge0 keeps hidden input and expected output readable by anyone with a token (`?fields=*`). Confirm during adapter design |
+| `ENABLE_SUBMISSION_DELETE` | `false` | **`true`** (OWN-13.8). The submission worker sends an authorised `DELETE /submissions/{token}` (with `X-Auth-Token` and the `X-Auth-User` authorisation token) **only after the run's results are safely persisted** in DEZOLVER; fallback cleanup covers failed or interrupted executions (§4.8) | Otherwise Judge0 keeps source, hidden input and expected output readable by anyone with a token (`?fields=*`) |
 | `MAX_MEMORY_LIMIT` | 512000 KB per the v1.13.1 `judge0.conf` comments; 03 §8 lists 256000 KB from `/config_info` | **≥ 256000 KB**, set explicitly and confirmed with `GET /config_info` | Per-submission memory is 256000 KB for all four languages (OWN-2.7, OWN-8.6); either default is compatible |
 | `MEMORY_LIMIT` (default) | 128000 KB | Default only; DEZOLVER always sends the limit per submission | Test Java separately: the limit applies to address space and the JVM reserves extra memory |
 | `MAX_CPU_TIME_LIMIT` / `MAX_WALL_TIME_LIMIT` | 15 s / 20 s | **`MAX_CPU_TIME_LIMIT` = 15 s** (the maximum effective limit); `MAX_WALL_TIME_LIMIT` ≥ the largest wall-time limit the adapter sends (default 20 s) | Problem base ≤ 5 s; effective = MIN(base × multiplier, 15 s) (OWN-12.9) |
@@ -186,15 +188,23 @@ sequenceDiagram
  J-->>W: Execution outcome
  W->>E: Record test case result
  E->>DB: Commit deterministic aggregate and mark queue row complete
- W->>J: Delete Judge0 submission (if ENABLE_SUBMISSION_DELETE)
+ W->>J: Authorised delete of each Judge0 submission, only after that commit (OWN-13.8)
+ W->>DB: Record cleanup per token
 ~~~
 
 Keep processing status separate from the user-code verdict. Judge0 timeout, outage, 503 or incomplete evaluation must not become Wrong Answer (OWN-8.3).
 
+### 4.8 Judge0 cleanup (OWN-13.8)
+
+- **Normal path:** after the transaction that persists the run result (or the operational failure and its recovery run) commits, the submission worker deletes every Judge0 submission of that run with an authorised delete call and records the cleanup time per token. A delete is never sent before the result is persisted, so a lease takeover can still poll stored tokens (Demo Pack §6).
+- **Fallback cleanup:** a scheduled job in the submission worker (the only service allowed to reach Judge0, §4.2) deletes Judge0 submissions left behind by failed or interrupted executions (worker crash, lease expiry, run deadline exceeded, failed delete call): tokens whose run is terminal (COMPLETED or FAILED) and not yet cleaned up. A delete that fails is retried with back-off; a token Judge0 no longer knows is treated as cleaned up. A token whose run is still QUEUED or RUNNING is never deleted.
+- Cleanup failures are operational metrics and alarms; they never change a verdict, a score or a Student attempt.
+- Verify on the pinned release that the delete endpoint, its authorisation and its behaviour for unfinished submissions match the Judge0 API documentation (§4.5 verification run).
+
 ## 5. Queue, cache and Judge0 monitoring
 
 PostgreSQL queue: pending rows and oldest pending age per College, expired leases, retry and dead-letter row counts, outbox lag, claim latency. Publish as custom CloudWatch metrics.
-Judge0: §4.5.
+Judge0: §4.5; plus the count and oldest age of terminal-run tokens not yet cleaned up (§4.8).
 Workers: success/failure counts, processing duration, restarts, concurrency and duplicate-detection count.
 Cache (only if added later): CPU, memory, evictions, connections, latency and failover events.
 
