@@ -246,3 +246,12 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 - **New questions 16.26–16.30:** Lab vs Assessment rules; a "Lab problem" marking kept out of Contests; Assessments using Contest Problems; Manager publishing; several Groups on an Assessment.
 - **Updated:** baseline, questions file, Module 8 (LAB-D14 and amendment banner, README note), Module 4 README, overview (Modules 8 and 9), Demo Pack M8 row, SQL 003 comment.
 - **Not yet rewritten:** the remaining Course wording inside Module 8 (LAB-D01, LAB-D05, LAB-D12, README data model, LAB-F017 text). It is marked as superseded and will be rewritten once 16.26–16.30 are answered.
+
+---
+
+## 11. Update of 24 November 2026: Labs and Assessments (OWN-16.26–16.30)
+
+- **OWN-16.26:** Labs and Assessments keep different rules; a Lab is for solving lab Problems, not ranking. **New question 16.31:** whether Labs keep a score.
+- **OWN-16.27:** no "Lab problem" type. **OWN-16.28:** Problems are shared by Labs, Assessments and Contests; released Contest Problems may be used in Assessments; no Assessment–Contest link. **OWN-16.29:** Manager drafts, HOD publishes.
+- **OWN-16.30:** any number of Groups per Assessment (AssessmentGroup). Amended ASMT-D06, D07, D32, D33 and the Module 9 README; SQL 003: `assessment_revision.group_id` replaced by the immutable `assessment_revision_group` table.
+- **Also fixed:** Demo Pack §10 still said "milestone D2 (Courses)"; now D5 only.

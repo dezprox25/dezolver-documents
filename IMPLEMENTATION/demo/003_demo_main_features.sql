@@ -216,7 +216,8 @@ CREATE TRIGGER trg_lab_score_history_append_only BEFORE UPDATE OR DELETE ON lab_
 -- Assessments — Module 9 (ASMT-D01–D37)
 -- ===========================================================================
 -- Lifecycle DRAFT/PUBLISHED/ARCHIVED only (ASMT-D09); archive is soft; restore returns DRAFT (ASMT-D10).
--- Audience: COLLEGE_WIDE (SUPER_ADMIN only, OWN-15.5), the owning Department, explicit Sections, and/or one Group.
+-- Audience: COLLEGE_WIDE (SUPER_ADMIN only, OWN-15.5), the owning Department, explicit Sections, and/or any number
+-- of Groups (OWN-16.30; Student must be in at least one linked Group). May use released Contest Problems (OWN-16.28).
 CREATE TABLE assessment (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  college_id uuid NOT NULL, department_id uuid NOT NULL,
@@ -238,7 +239,6 @@ CREATE TABLE assessment_revision (
  assessment_id uuid NOT NULL, college_id uuid NOT NULL, department_id uuid NOT NULL,
  revision_number integer NOT NULL CHECK (revision_number > 0),
  college_wide boolean NOT NULL DEFAULT false,
- group_id uuid,
  duration_minutes integer NOT NULL CHECK (duration_minutes BETWEEN 5 AND 480),            -- ASMT-D15
  starts_at timestamptz, ends_at timestamptz,                                               -- ASMT-D14
  max_attempts integer NOT NULL DEFAULT 1 CHECK (max_attempts BETWEEN 1 AND 10),           -- ASMT-D19
@@ -248,8 +248,7 @@ CREATE TABLE assessment_revision (
  published_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
  published_at timestamptz NOT NULL DEFAULT now(),
  FOREIGN KEY (assessment_id, college_id, department_id) REFERENCES assessment(id, college_id, department_id) ON DELETE RESTRICT,
- FOREIGN KEY (group_id, college_id, department_id) REFERENCES student_group(id, college_id, department_id) ON DELETE RESTRICT,
- UNIQUE (assessment_id, revision_number), UNIQUE (id, assessment_id),
+ UNIQUE (assessment_id, revision_number), UNIQUE (id, assessment_id), UNIQUE (id, college_id, department_id),
  CHECK (starts_at IS NULL OR ends_at IS NULL OR starts_at < ends_at)
 );
 ALTER TABLE assessment ADD CONSTRAINT fk_assessment_current_revision
@@ -264,6 +263,17 @@ CREATE TABLE assessment_revision_section (
  PRIMARY KEY (assessment_revision_id, section_id)
 );
 CREATE TRIGGER trg_assessment_revision_section_immutable BEFORE UPDATE OR DELETE ON assessment_revision_section
+ FOR EACH ROW EXECUTE FUNCTION dz_forbid_mutation('ASMT-D11');
+
+-- Any number of Groups per published revision (OWN-16.30, amends ASMT-D06/D32); same College and Department.
+CREATE TABLE assessment_revision_group (
+ assessment_revision_id uuid NOT NULL, group_id uuid NOT NULL,
+ college_id uuid NOT NULL, department_id uuid NOT NULL,
+ PRIMARY KEY (assessment_revision_id, group_id),
+ FOREIGN KEY (assessment_revision_id, college_id, department_id) REFERENCES assessment_revision(id, college_id, department_id) ON DELETE RESTRICT,
+ FOREIGN KEY (group_id, college_id, department_id) REFERENCES student_group(id, college_id, department_id) ON DELETE RESTRICT
+);
+CREATE TRIGGER trg_assessment_revision_group_immutable BEFORE UPDATE OR DELETE ON assessment_revision_group
  FOR EACH ROW EXECUTE FUNCTION dz_forbid_mutation('ASMT-D11');
 
 -- Ordered, equally weighted Problems pinned to a published version (ASMT-D03/D04/D05/D12). Zero-based order.

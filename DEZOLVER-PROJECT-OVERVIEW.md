@@ -357,7 +357,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - Unlimited attempts by default (optional max ≤ 10); best finalised score counts. Operational failures never use an attempt.
 - Audience: College-wide (SUPER_ADMIN only), Department or Sections of the owning College (no cross-College), optionally narrowed by Groups. Max score ≤ 1,000. Due date is inclusive; late policy is a hard cutoff by default, or "accept late, no penalty".
 - Eligibility: active Student in an active Section of the Lab audience, plus membership of a linked Group when Groups are linked. No Course enrolment (OWN-16.25).
-- Open: whether Labs and Assessments share the same rules, and whether "Lab problems" are kept out of Contests (questions 16.26–16.27).
+- Labs and Assessments keep different rules (OWN-16.26). A Lab is for solving lab Problems, not for ranking; whether a Lab keeps a score: question 16.31. Any Problem may be used in a Lab; there is no special "Lab problem" type (OWN-16.27).
 - Manual score override is **disabled in v1**; rejudge is the only recomputation path. No Lab-level language narrowing.
 
 **Functions (20):** [full specification](FUNCTIONAL-SPECIFICATION/8.%20Labs%20%26%20Lab%20Scoring/README.md)
@@ -388,13 +388,13 @@ Each module has a short overview of what it does and the key rules to know, then
 
 ### 4.9 Module 9: Assessments
 
-**What it is:** Timed coding tests (class tests, exams and similar): setup, publishing, student attempts, deadlines, scoring, result release, integrity signals and reports. Not part of any Course; given to a Department, Sections and optionally one Group.
+**What it is:** Timed coding tests (class tests, exams and similar): setup, publishing, student attempts, deadlines, scoring, result release, integrity signals and reports. Not part of any Course or Contest; given to a Department, Sections and optionally any number of Groups. It may use any Problem, including a Contest's Problems once released (OWN-16.28).
 
 **Key rules:**
 - Coding-only, percentage-based. Duration 5–480 min; max attempts ≤ 10. Code **autosaves to the server every ~30 s** (never auto-submitted).
 - **During the exam** students see only neutral statuses (received, queued, processing, completed) and permitted compiler errors. No verdict, pass/fail or score until results are released.
 - Results release **per student** after the Assessment closes. A disrupted student can be granted **one extra attempt** (HOD/SUPER_ADMIN, with reason, audited).
-- Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally one Group (no cross-College). Manager creates and edits drafts only.
+- Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Manager creates and edits drafts only; the HOD publishes (OWN-16.29).
 - Result release: after close, per student (default); other options are immediate (safe details only) or released by staff. Manual score change is disabled in v1.
 
 **Functions (22):** [full specification](FUNCTIONAL-SPECIFICATION/9.%20Assessments/README.md)
