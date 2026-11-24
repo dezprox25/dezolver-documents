@@ -228,3 +228,12 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 - **Updated:** overview, roadmap §2a, Demo Pack, demo README, build plan, READMEs, Modules 1, 4, 13, 14, 15 and 16.
 - **New questions:** 16.21 (what Manager "add"/"remove" means), 16.22 (Manager rule in v1), 16.23 (account emails in the demo); 16.14 rewritten in plain words.
 - **Held by the owner:** 16.10 (Judge0 self-hosting timing), the state-transition catalogue, engineering standards and the test data plan.
+
+---
+
+## 9. Update of 24 November 2026: Courses out of the demo (OWN-16.24)
+
+- **OWN-16.24** (supersedes OWN-16.7): Course & Enrollment is not in the demo; built after it. Certificates in the demo come from Contests only; Group–Course Problem links are not shown.
+- **New question 16.25:** how Labs work without a Course (★ A: no Course link in the demo; audience + optional Groups).
+- **SQL 003:** Course tables removed (course, course_section, course_problem, course_enrollment, group_course_problem); `lab_assignment.course_id` removed; `certificate` keeps a Contest source only in the demo.
+- **Updated:** overview, roadmap §2a, Demo Pack, demo README, build plan, READMEs, Modules 4 and 8.

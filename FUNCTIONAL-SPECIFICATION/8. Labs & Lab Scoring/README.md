@@ -3,6 +3,8 @@
 **Document type:** Functional Specification  
 **Version:** 1.1 — Module 15 AUD-D06 audit metadata cross-reference aligned  
 **Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D39; amended 2026-11-16; LAB-D04/D08/D32 amended 2026-11-23 by OWN-13.11/13.12/13.13; LAB-D32 clarified 2026-11-23 by OWN-15.5); engineering and QA execution pending  
+
+> **Demo note (OWN-16.24, 24 Nov 2026):** Courses are not in the demo, so the Course link and CourseEnrollment check of LAB-D14 cannot apply there. Working assumption until question 16.25 is answered: demo Labs have no Course and reach Students through their own audience and optional Groups.
 **Module owner:** DEZOLVER Academic Activities / Labs  
 **Related modules:** Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Groups, Assessments, Notifications, Audit Logging
 

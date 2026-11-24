@@ -26,14 +26,14 @@ The demo includes the platform's main features in full: Labs, Assessments, Group
 | Demo milestone | Roadmap phase | Modules | Demo is shown when |
 |---|---|---|---|
 | D1 Foundations | 1 | Repository, CI, migrations, auth context, error contract, audit and outbox plumbing | No cross-module writes; architecture and authorisation tests pass in CI |
-| D2 Organisation and people | 2 | M1, M2, M3 (DEMO/TRIAL entitlement and seats), M4 Courses (OWN-16.7) | A College is onboarded through the UI; staff and Students are invited and active |
+| D2 Organisation and people | 2 | M1, M2, M3 (DEMO/TRIAL entitlement and seats) | A College is onboarded through the UI; staff and Students are invited and active |
 | D3 Problems | 2 | M5 (authoring, test cases, versions, bulk import) | The HOD publishes a Problem |
 | D4 Code execution | 3 | M6, M7 | A Student's submission is judged on Judge0 and the result shown with hidden cases masked |
 | D5 Main activities | 4 | M10 Groups, M8 Labs, M9 Assessments, M11 Contests, each with its M15 audit events (OWN-16.17) | A Lab, an Assessment and a Contest each run end to end, with scoring, result release and the contest leaderboard |
 | D6 Results and insight | 5 | M12 Certificates, M16 Student Analytics (definitions OWN-16.15) | Certificates are issued and publicly verified; dashboards show finalised results only |
 | D7 Demo acceptance | 6 (load test only) | All of the above | Load test at 500 active users and 150 simultaneous submissions (OWN-14.2); Demo Pack acceptance checklist passed |
 
-**After the demo:** the rest of Phase 6 (backup restore drills, SLOs, Judge0 security tests, the audit tamper-proofing gate before the first paid College, OWN-12.13), M14 Support Tickets right after the demo (OWN-16.8), M13 Notifications in v1 (OWN-16.16), PAID billing and payments, the audit log viewer, and Phase 7.
+**After the demo:** M4 Courses and Enrollment (OWN-16.24), the rest of Phase 6 (backup restore drills, SLOs, Judge0 security tests, the audit tamper-proofing gate before the first paid College, OWN-12.13), M14 Support Tickets right after the demo (OWN-16.8), M13 Notifications in v1 (OWN-16.16), PAID billing and payments, the audit log viewer, and Phase 7.
 
 ## 3. Phase details and exit criteria
 

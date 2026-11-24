@@ -20,7 +20,7 @@
 | 1–12 | All earlier questions | 105 | ✅ Closed |
 | 13–14 | Follow-ups and gaps from the 22 Nov review | 24 | ✅ Closed 23 Nov 2026 |
 | 15 | Small gaps found while applying Sessions 13–14 | 10 | ✅ Closed 23 Nov 2026 |
-| 16 | Small gaps from Session 15, and **confirming the demo scope** | 13 open (16.6, 16.7–16.9, 16.13 decided; see note) | **Open: none blocks Step 2** |
+| 16 | Small gaps from Session 15, and **confirming the demo scope** | 14 open (16.6–16.9, 16.13, 16.24 decided; see note) | **Open: none blocks Step 2** |
 
 ---
 
@@ -30,7 +30,7 @@ None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all
 
 **16.6 decided 24 November 2026 (OWN-16.6):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are main features and are **in the demo**. Items 16.7–16.14 confirm the rest of the demo scope.
 
-**Answered 24 November 2026** and recorded as OWN-16.7 (Courses in the demo), OWN-16.8 (Support Tickets after the demo), OWN-16.9 (dummy data first), OWN-16.13 (Manager Student actions), OWN-16.15 (simple analytics definitions), OWN-16.16 (no notifications in the demo), OWN-16.17 (main audit events only), OWN-16.18 (write the demo SQL), OWN-16.19 (OpenAPI yes) and OWN-16.20 (Figma given at build time).
+**Answered 24 November 2026** and recorded as OWN-16.7 (Courses in the demo; **reversed the same day by OWN-16.24: Courses are not in the demo**), OWN-16.8 (Support Tickets after the demo), OWN-16.9 (dummy data first), OWN-16.13 (Manager Student actions), OWN-16.15 (simple analytics definitions), OWN-16.16 (no notifications in the demo), OWN-16.17 (main audit events only), OWN-16.18 (write the demo SQL), OWN-16.19 (OpenAPI yes) and OWN-16.20 (Figma given at build time).
 
 **Held by the owner (not yet confirmed):** 16.10 Judge0 self-hosting timing; the state-transition catalogue draft; engineering standards and the test data plan.
 
@@ -48,6 +48,7 @@ None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all
 | 16.21 | **Manager "add" and "remove" Students (OWN-16.13): what exactly?** (a) **Add**: you wrote "after they import the students". Bulk import of Students from a file is not in v1 (OWN-2.1). Does "add" mean inviting Students one by one, or should Managers be allowed a bulk Student import file? (b) **Remove**: take the Student out of the Manager's Section only (the Student stays in the College, the seat stays used, the HOD places them again), or end the Student's membership in the College (seat freed)? | **A ★** Add = invite one Student at a time into an assigned Section; Remove = take the Student out of the Section only (reversible; history kept; audited). **B** Add = bulk Student import file for Managers (reverses OWN-2.1). **C** Remove = end the Student's College membership. Combine as needed, e.g. "A, but C for remove". | | Module 1 AUTH-D12, Module 2, Demo Pack §2/§8, RBAC |
 | 16.22 | **Does the Manager rule (add, remove, view only, no editing) also apply after the demo, in v1?** | **A ★** Yes, it replaces AUTH-D12 for v1 too (one rule everywhere). **B** Demo only; v1 keeps AUTH-D12 (Managers can also edit Student details, suspend and deactivate). | | Module 1 AUTH-D12, RBAC |
 | 16.23 | **Account emails in the demo.** Notifications are out of the demo (OWN-16.16), but invitations work by email: the user clicks a 7-day link to set a password (OWN-2.1). Without the email, nobody can activate an account. | **A ★** Keep these account emails only: invitation link, password reset, email-change link (via SES, OWN-10.8); everything else waits for v1. **B** No emails: the admin copies the invitation link from the screen and sends it manually. | | Module 1, Module 13, Demo Pack |
+| 16.25 | **How do Labs work in the demo without Courses?** In the adopted spec every Lab belongs to a Course, and a Student must be **enrolled** in that Course to see and submit the Lab (LAB-D14, `courseId` required). With Courses out of the demo (OWN-16.24), this link cannot exist. | **A ★** In the demo a Lab is **not linked to a Course**: it reaches Students through its own audience (College-wide by SUPER_ADMIN, Department, or selected Sections) and optional Groups; every other Lab rule stays. The Course link is added when Courses are built. **B** Keep a very small "Course" in the demo only as a folder for Labs (name and Sections, no enrollment screens). **C** Move Labs out of the demo as well. | | Module 8 LAB-D14, Demo Pack §8a, demo SQL 003 |
 
 ---
 

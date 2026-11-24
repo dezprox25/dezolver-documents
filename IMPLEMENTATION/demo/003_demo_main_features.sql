@@ -1,10 +1,11 @@
 -- DEZOLVER demo schema, part 3: the main features — PostgreSQL 17 (OWN-1.10)
--- Courses (M4), Groups (M10), Labs (M8), Assessments (M9), Contests (M11), Certificates (M12), Analytics (M16).
+-- Groups (M10), Labs (M8), Assessments (M9), Contests (M11), Certificates (M12), Analytics (M16).
 -- Apply after 001_demo_schema.sql (it reuses college, department, section, app_user, membership, manager_section,
 -- problem, problem_version, code_submission, submission_run, audit_log, outbox_event and dz_forbid_mutation).
--- Decisions: OWN-16.6 / OWN-16.7 (main features and Courses in the demo), OWN-16.18 (write this SQL),
+-- Decisions: OWN-16.6 (main features in the demo), OWN-16.24 (Courses NOT in the demo; Course tables come later),
+-- OWN-16.18 (write this SQL),
 -- OWN-16.15 (analytics definitions), OWN-16.16 (no notification tables in the demo).
--- Source of the design: TARGET-SCHEMA-BLUEPRINT §4, §7, §8 and §10, and each module's adopted decisions.
+-- Source of the design: TARGET-SCHEMA-BLUEPRINT §7, §8 and §10, and each module's adopted decisions.
 -- Conventions (as 001): uuid keys; tenant integrity through composite foreign keys; `version` for optimistic
 -- concurrency on mutable admin rows (OWN-13.10); UTC timestamptz; scores numeric(…,2) rounded half up once
 -- (OWN-13.13); no hard delete in normal operation; published snapshots immutable by trigger.
@@ -14,11 +15,9 @@
 -- ---------------------------------------------------------------------------
 -- Enumerations
 -- ---------------------------------------------------------------------------
--- Audience of Courses and Labs. COURSE-D07 calls the College-wide value GLOBAL; in DEZOLVER it means all active
+-- Audience of Labs (shared with Courses later). COURSE-D07/LAB-D32 call the College-wide value GLOBAL; in DEZOLVER it means all active
 -- Sections of the owning College only, never cross-College (COURSE-D08, OWN-13.11/15.5). Only SUPER_ADMIN may set it.
 CREATE TYPE activity_scope AS ENUM ('SECTION_ONLY','DEPT_WIDE','COLLEGE_WIDE');
-CREATE TYPE course_enrollment_status AS ENUM ('ENROLLED','COMPLETED','WITHDRAWN');           -- COURSE-D16
-CREATE TYPE course_enrollment_source AS ENUM ('AUTOMATIC','CORRECTION');                     -- COURSE-D11/D12/D18
 CREATE TYPE group_member_status AS ENUM ('ACTIVE','LEFT','REMOVED');                         -- GRP-D17
 CREATE TYPE group_member_source AS ENUM ('DIRECT','BULK_FROM_SECTION','INVITE_CODE');        -- OWN-10.14
 CREATE TYPE lab_status AS ENUM ('DRAFT','PUBLISHED','CLOSED','ARCHIVED');                    -- LAB-D10
@@ -34,80 +33,6 @@ CREATE TYPE roadmap_step_status AS ENUM ('NOT_STARTED','IN_PROGRESS','COMPLETED'
 
 -- FK targets used below already exist in 001: membership UNIQUE(id, college_id, role) (uq_membership_id_college_role)
 -- and problem_version UNIQUE(id, problem_id).
-
--- ===========================================================================
--- Courses — Module 4 (COURSE-D01–D41, OWN-16.7)
--- ===========================================================================
--- Lifecycle (COURSE-D28): create -> DRAFT; DRAFT <-> PUBLISHED; DRAFT/PUBLISHED -> ARCHIVED; ARCHIVED -> DRAFT.
--- Manager: own SECTION_ONLY Courses in assigned Sections only; no publish/archive/restore (COURSE-D03).
-CREATE TABLE course (
- id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
- college_id uuid NOT NULL REFERENCES college(id) ON DELETE RESTRICT,
- department_id uuid NOT NULL,
- title varchar(255) NOT NULL CHECK (btrim(title) <> ''),                                   -- COURSE-D05
- code varchar(50) NOT NULL CHECK (code = upper(btrim(code)) AND code <> ''),               -- COURSE-D05
- description text,
- scope activity_scope NOT NULL,
- status publish_status NOT NULL DEFAULT 'DRAFT',                                          -- COURSE-D22/D28
- created_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
- published_at timestamptz, archived_at timestamptz,
- version integer NOT NULL DEFAULT 1 CHECK (version > 0),
- created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
- FOREIGN KEY (department_id, college_id) REFERENCES department(id, college_id) ON DELETE RESTRICT,
- UNIQUE (id, college_id), UNIQUE (id, college_id, department_id)
-);
--- COURSE-D06: code unique per College, archived codes stay reserved (so no status filter).
-CREATE UNIQUE INDEX uq_course_code ON course(college_id, code);
-CREATE INDEX ix_course_list ON course(college_id, department_id, status, created_at DESC);  -- COURSE-D24
-
--- SECTION_ONLY audience (COURSE-D09). DEPT_WIDE / COLLEGE_WIDE are resolved from active Sections, not stored.
-CREATE TABLE course_section (
- course_id uuid NOT NULL, college_id uuid NOT NULL, department_id uuid NOT NULL, section_id uuid NOT NULL,
- created_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
- created_at timestamptz NOT NULL DEFAULT now(),
- PRIMARY KEY (course_id, section_id),
- FOREIGN KEY (course_id, college_id) REFERENCES course(id, college_id) ON DELETE RESTRICT,
- FOREIGN KEY (department_id, college_id) REFERENCES department(id, college_id) ON DELETE RESTRICT,
- FOREIGN KEY (section_id, department_id) REFERENCES section(id, department_id) ON DELETE RESTRICT
-);
-
--- COURSE-D19/D34: unordered, no weight/due date; same-College Problem; Students always see the latest published
--- version (no pinning in Courses). A never-published Problem may be linked but stays hidden from Students.
--- Contest-reserved Problems are never exposed through Courses (OWN-12.7; enforced by the API).
-CREATE TABLE course_problem (
- course_id uuid NOT NULL, problem_id uuid NOT NULL, college_id uuid NOT NULL,
- added_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
- added_at timestamptz NOT NULL DEFAULT now(),
- PRIMARY KEY (course_id, problem_id),
- FOREIGN KEY (course_id, college_id) REFERENCES course(id, college_id) ON DELETE RESTRICT,
- FOREIGN KEY (problem_id, college_id) REFERENCES problem(id, college_id) ON DELETE RESTRICT
-);
-
--- COURSE-D11/D14/D16/D18/D38: automatic enrollment (outbox-driven, idempotent); one row per Course + Student;
--- staff withdrawal with reason; HOD-verified completion; SUPER_ADMIN correction with reason (audited).
--- Enrollment never changes seat usage (COURSE-D25).
-CREATE TABLE course_enrollment (
- id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
- course_id uuid NOT NULL, college_id uuid NOT NULL,
- student_membership_id uuid NOT NULL, student_role user_role NOT NULL DEFAULT 'STUDENT' CHECK (student_role = 'STUDENT'),
- status course_enrollment_status NOT NULL DEFAULT 'ENROLLED',
- enrollment_source course_enrollment_source NOT NULL DEFAULT 'AUTOMATIC',
- created_by_user_id uuid REFERENCES app_user(id) ON DELETE RESTRICT,            -- NULL = system automation
- enrolled_at timestamptz NOT NULL DEFAULT now(),
- completed_at timestamptz, completed_by_user_id uuid REFERENCES app_user(id) ON DELETE RESTRICT,
- withdrawn_at timestamptz, withdrawn_by_user_id uuid REFERENCES app_user(id) ON DELETE RESTRICT,
- withdrawal_reason text,
- version integer NOT NULL DEFAULT 1 CHECK (version > 0),
- updated_at timestamptz NOT NULL DEFAULT now(),
- FOREIGN KEY (course_id, college_id) REFERENCES course(id, college_id) ON DELETE RESTRICT,
- FOREIGN KEY (student_membership_id, college_id, student_role) REFERENCES membership(id, college_id, role) ON DELETE RESTRICT,
- UNIQUE (course_id, student_membership_id),                                       -- COURSE-D14
- UNIQUE (id, course_id),
- CHECK ((status = 'COMPLETED') = (completed_at IS NOT NULL AND completed_by_user_id IS NOT NULL)),
- CHECK ((status = 'WITHDRAWN') = (withdrawn_at IS NOT NULL AND withdrawn_by_user_id IS NOT NULL
-                                   AND withdrawal_reason IS NOT NULL AND btrim(withdrawal_reason) <> ''))
-);
-CREATE INDEX ix_course_enrollment_student ON course_enrollment(student_membership_id, status);
 
 -- ===========================================================================
 -- Groups — Module 10 (GRP-D01–D17, OWN-10.13, OWN-10.14)
@@ -178,27 +103,18 @@ CREATE TABLE group_invite_code (
 );
 CREATE UNIQUE INDEX uq_group_invite_code_live ON group_invite_code(group_id) WHERE revoked_at IS NULL;
 
--- GRP-D10 / COURSE-D39: association only; creates no enrollment and grants no extra Problem visibility.
-CREATE TABLE group_course_problem (
- group_id uuid NOT NULL, course_id uuid NOT NULL, problem_id uuid NOT NULL, college_id uuid NOT NULL,
- linked_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
- linked_at timestamptz NOT NULL DEFAULT now(),
- PRIMARY KEY (group_id, course_id, problem_id),
- FOREIGN KEY (group_id, college_id) REFERENCES student_group(id, college_id) ON DELETE RESTRICT,
- FOREIGN KEY (course_id, problem_id) REFERENCES course_problem(course_id, problem_id) ON DELETE RESTRICT,
- FOREIGN KEY (course_id, college_id) REFERENCES course(id, college_id) ON DELETE RESTRICT
-);
-
 -- ===========================================================================
 -- Labs — Module 8 (LAB-D01–D39)
 -- ===========================================================================
--- One Problem per Lab (LAB-D03); Lab belongs to a Course (LAB-D14 eligibility needs ENROLLED in that Course).
+-- One Problem per Lab (LAB-D03). DEMO: no Course link (OWN-16.24; question 16.25 working assumption A). In the
+-- adopted spec a Lab belongs to a Course and needs CourseEnrollment (LAB-D14); course_id is added with Module 4.
+-- Demo eligibility: active Student in the Lab audience and, when GroupLab rows exist, in one linked active Group.
 -- Lifecycle (LAB-D11): create -> DRAFT -> PUBLISHED <-> CLOSED; DRAFT/PUBLISHED/CLOSED -> ARCHIVED -> DRAFT.
 -- Editable draft fields live here; every publish snapshots them into lab_assignment_revision (LAB-D12/D27).
 CREATE TABLE lab_assignment (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  college_id uuid NOT NULL, department_id uuid NOT NULL,
- course_id uuid NOT NULL, problem_id uuid NOT NULL,
+ problem_id uuid NOT NULL,
  title varchar(255) NOT NULL CHECK (char_length(btrim(title)) BETWEEN 3 AND 255),        -- LAB-D02
  description text CHECK (description IS NULL OR char_length(description) <= 10000),
  scope activity_scope NOT NULL,                                                            -- LAB-D32
@@ -211,12 +127,12 @@ CREATE TABLE lab_assignment (
  created_by_user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
  version integer NOT NULL DEFAULT 1 CHECK (version > 0),
  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
- FOREIGN KEY (course_id, college_id, department_id) REFERENCES course(id, college_id, department_id) ON DELETE RESTRICT,
+ FOREIGN KEY (department_id, college_id) REFERENCES department(id, college_id) ON DELETE RESTRICT,
  FOREIGN KEY (problem_id, college_id) REFERENCES problem(id, college_id) ON DELETE RESTRICT,
  UNIQUE (id, college_id),
  CHECK (status = 'DRAFT' OR current_revision_id IS NOT NULL)
 );
-CREATE INDEX ix_lab_list ON lab_assignment(college_id, department_id, course_id, status);
+CREATE INDEX ix_lab_list ON lab_assignment(college_id, department_id, status);
 
 -- Immutable published snapshot (LAB-D12/D13/D27). Submissions stay pinned to the revision they used.
 CREATE TABLE lab_assignment_revision (
@@ -240,7 +156,7 @@ CREATE TRIGGER trg_lab_revision_immutable BEFORE UPDATE OR DELETE ON lab_assignm
  FOR EACH ROW EXECUTE FUNCTION dz_forbid_mutation('LAB-D12');
 
 -- SECTION_ONLY audience, frozen per revision (LAB-D32). The API checks each Section belongs to the Lab's
--- Department and to the Course audience (scope intersection, LAB-D14).
+-- Department (scope intersection, LAB-D14; Course part applies once Module 4 exists).
 CREATE TABLE lab_revision_section (
  lab_revision_id uuid NOT NULL REFERENCES lab_assignment_revision(id) ON DELETE RESTRICT,
  section_id uuid NOT NULL REFERENCES section(id) ON DELETE RESTRICT,
@@ -586,13 +502,14 @@ CREATE TRIGGER trg_certificate_template_version_immutable BEFORE UPDATE OR DELET
  FOR EACH ROW EXECUTE FUNCTION dz_forbid_mutation('CERT-D14');
 
 -- OWN-3.2: PENDING -> ISSUED only after the PDF is stored and verified -> REVOKED/EXPIRED; FAILED on generation
--- failure (retry up to 3, CERT-D26). Source XOR (CERT-D12). Manual issue by HOD/SUPER_ADMIN (CERT-D02), bulk from a
--- finalised Contest or a completed Course (OWN-10.5). Idempotent per Student + source + template version (CERT-D13).
+-- failure (retry up to 3, CERT-D26). Manual issue by HOD/SUPER_ADMIN (CERT-D02), bulk from a finalised Contest
+-- (OWN-10.5). DEMO: Contest source only (OWN-16.24); course_id and the course/contest XOR (CERT-D12) are added with
+-- Module 4. Idempotent per Student + source + template version (CERT-D13).
 CREATE TABLE certificate (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  college_id uuid NOT NULL,
  student_membership_id uuid NOT NULL, student_role user_role NOT NULL DEFAULT 'STUDENT' CHECK (student_role = 'STUDENT'),
- course_id uuid, contest_id uuid,
+ contest_id uuid NOT NULL,
  template_version_id uuid NOT NULL REFERENCES certificate_template_version(id) ON DELETE RESTRICT,
  verification_code char(26) NOT NULL UNIQUE CHECK (verification_code ~ '^[A-Z2-7]{26}$'),  -- CERT-D16 Base32
  status certificate_status NOT NULL DEFAULT 'PENDING',
@@ -605,14 +522,12 @@ CREATE TABLE certificate (
  supersedes_certificate_id uuid REFERENCES certificate(id) ON DELETE RESTRICT,
  version integer NOT NULL DEFAULT 1 CHECK (version > 0),
  FOREIGN KEY (student_membership_id, college_id, student_role) REFERENCES membership(id, college_id, role) ON DELETE RESTRICT,
- FOREIGN KEY (course_id, college_id) REFERENCES course(id, college_id) ON DELETE RESTRICT,
  FOREIGN KEY (contest_id, college_id) REFERENCES contest(id, college_id) ON DELETE RESTRICT,
- CHECK ((course_id IS NULL) <> (contest_id IS NULL)),                                     -- CERT-D12
  CHECK (status NOT IN ('ISSUED','REVOKED','EXPIRED') OR (pdf_object_key IS NOT NULL AND issued_at IS NOT NULL)),
  CHECK ((status = 'REVOKED') = (revoked_at IS NOT NULL AND revoked_by_user_id IS NOT NULL
                                  AND revocation_reason IS NOT NULL AND btrim(revocation_reason) <> ''))
 );
-CREATE UNIQUE INDEX uq_certificate_once ON certificate(student_membership_id, coalesce(course_id, contest_id), template_version_id)
+CREATE UNIQUE INDEX uq_certificate_once ON certificate(student_membership_id, contest_id, template_version_id)
  WHERE status IN ('PENDING','ISSUED');
 
 -- Status history (OWN-3.2): append-only.

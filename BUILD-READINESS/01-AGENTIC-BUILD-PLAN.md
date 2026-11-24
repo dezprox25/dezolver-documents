@@ -63,15 +63,14 @@ Readiness checklist:
 6. Code submission and queue (Module 6)
 7. Judge0 worker and evaluation (Modules 6 and 7)
 8. Student result views with hidden-case masking (Module 7)
-9. Courses and Enrollment (Module 4, OWN-16.7)
-10. Groups (Module 10)
-11. Labs and Lab Scoring (Module 8)
-12. Assessments (Module 9)
-13. Contests, scoring, ranking and leaderboard (Module 11)
-14. Certificates (Module 12)
-15. Student Analytics (Module 16, definitions OWN-16.15)
-16. Demo acceptance: load test (500 active users, 150 simultaneous submissions) and the Demo Pack checklist
-17. After the demo: Support Tickets (Module 14) first, then Notifications (Module 13), PAID billing, production readiness, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
+9. Groups (Module 10)
+10. Labs and Lab Scoring (Module 8)
+11. Assessments (Module 9)
+12. Contests, scoring, ranking and leaderboard (Module 11)
+13. Certificates (Module 12)
+14. Student Analytics (Module 16, definitions OWN-16.15)
+15. Demo acceptance: load test (500 active users, 150 simultaneous submissions) and the Demo Pack checklist
+16. After the demo: Courses and Enrollment (Module 4, OWN-16.24) and Support Tickets (Module 14) first, then Notifications (Module 13), PAID billing, production readiness, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
 
 Each feature task includes that feature's main audit events (Module 15, OWN-16.17), state rules (Module 17) and failure handling (Module 18).
 
