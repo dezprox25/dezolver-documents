@@ -106,8 +106,8 @@ CREATE UNIQUE INDEX uq_group_invite_code_live ON group_invite_code(group_id) WHE
 -- ===========================================================================
 -- Labs — Module 8 (LAB-D01–D39)
 -- ===========================================================================
--- One Problem per Lab (LAB-D03). DEMO: no Course link (OWN-16.24; question 16.25 working assumption A). In the
--- adopted spec a Lab belongs to a Course and needs CourseEnrollment (LAB-D14); course_id is added with Module 4.
+-- One Problem per Lab (LAB-D03; question 16.26 may change this). Labs have NO Course link, in the demo and in v1
+-- (OWN-16.25, amends LAB-D14): no course_id column and no CourseEnrollment check.
 -- Demo eligibility: active Student in the Lab audience and, when GroupLab rows exist, in one linked active Group.
 -- Lifecycle (LAB-D11): create -> DRAFT -> PUBLISHED <-> CLOSED; DRAFT/PUBLISHED/CLOSED -> ARCHIVED -> DRAFT.
 -- Editable draft fields live here; every publish snapshots them into lab_assignment_revision (LAB-D12/D27).

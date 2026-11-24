@@ -237,3 +237,12 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 - **New question 16.25:** how Labs work without a Course (★ A: no Course link in the demo; audience + optional Groups).
 - **SQL 003:** Course tables removed (course, course_section, course_problem, course_enrollment, group_course_problem); `lab_assignment.course_id` removed; `certificate` keeps a Contest source only in the demo.
 - **Updated:** overview, roadmap §2a, Demo Pack, demo README, build plan, READMEs, Modules 4 and 8.
+
+---
+
+## 10. Update of 24 November 2026: Labs are not linked to Courses (OWN-16.25)
+
+- **OWN-16.25** (answers question 16.25, extended beyond the demo): Labs never belong to a Course. Lab eligibility is the Student's Section in the Lab audience plus linked Groups; LAB-D14 amended. Labs and Assessments are separate features, each with a short description (Lab = lab exercises, Assessment = tests).
+- **New questions 16.26–16.30:** Lab vs Assessment rules; a "Lab problem" marking kept out of Contests; Assessments using Contest Problems; Manager publishing; several Groups on an Assessment.
+- **Updated:** baseline, questions file, Module 8 (LAB-D14 and amendment banner, README note), Module 4 README, overview (Modules 8 and 9), Demo Pack M8 row, SQL 003 comment.
+- **Not yet rewritten:** the remaining Course wording inside Module 8 (LAB-D01, LAB-D05, LAB-D12, README data model, LAB-F017 text). It is marked as superseded and will be rewritten once 16.26–16.30 are answered.

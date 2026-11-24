@@ -66,7 +66,7 @@ Everything is organised as a hierarchy:
 | 17 | Functional State Machines | The allowed status changes of every entity | ✅ Applies to everything built |
 | 18 | Edge Cases & Failure Handling | Errors, retries, rate limits, outages | ✅ Applies to everything built |
 
-**Demo scope (decision OWN-16.6, 24 November 2026):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are the platform's main features, and the demo includes all of them in full, exactly as specified. They are built **after** the submission and Judge0 pipeline, because students' Lab, Assessment and Contest code runs through it. **Courses are not in the demo** (OWN-16.24), so Certificates come from Contests only and Labs reach Students through their own audience (question 16.25). The demo uses **dummy data with internal testers** (OWN-16.9). The build order is in [Section 6.6](#66-deployment-environments-and-roadmap).
+**Demo scope (decision OWN-16.6, 24 November 2026):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are the platform's main features, and the demo includes all of them in full, exactly as specified. They are built **after** the submission and Judge0 pipeline, because students' Lab, Assessment and Contest code runs through it. **Courses are not in the demo** (OWN-16.24), so Certificates come from Contests only and Labs reach Students through their own audience (OWN-16.25). The demo uses **dummy data with internal testers** (OWN-16.9). The build order is in [Section 6.6](#66-deployment-environments-and-roadmap).
 
 ---
 
@@ -351,12 +351,13 @@ Each module has a short overview of what it does and the key rules to know, then
 
 ### 4.8 Module 8: Labs & Lab Scoring
 
-**What it is:** Graded lab assignments built on Problems: creation, scope, student submission, scoring, review and progress.
+**What it is:** Graded lab exercises built on Problems: creation, scope, student submission, scoring, review and progress. A Lab is **not part of any Course** (OWN-16.25); it is given straight to a Department, Sections or Groups. The app shows Labs and Assessments as separate features, each with a short description of its purpose.
 
 **Key rules:**
 - Unlimited attempts by default (optional max ≤ 10); best finalised score counts. Operational failures never use an attempt.
 - Audience: College-wide (SUPER_ADMIN only), Department or Sections of the owning College (no cross-College), optionally narrowed by Groups. Max score ≤ 1,000. Due date is inclusive; late policy is a hard cutoff by default, or "accept late, no penalty".
-- **Demo:** Courses are not in the demo, so a demo Lab has no Course link (question 16.25, working assumption).
+- Eligibility: active Student in an active Section of the Lab audience, plus membership of a linked Group when Groups are linked. No Course enrolment (OWN-16.25).
+- Open: whether Labs and Assessments share the same rules, and whether "Lab problems" are kept out of Contests (questions 16.26–16.27).
 - Manual score override is **disabled in v1**; rejudge is the only recomputation path. No Lab-level language narrowing.
 
 **Functions (20):** [full specification](FUNCTIONAL-SPECIFICATION/8.%20Labs%20%26%20Lab%20Scoring/README.md)
@@ -379,7 +380,7 @@ Each module has a short overview of what it does and the key rules to know, then
 | LAB-F014 | Record/display feedback | Staff/Student |
 | LAB-F015 | Manual score adjustment (**disabled in v1**; rejudge only) | Authorized staff |
 | LAB-F016 | Enforce dueDate and late policy | System/Student |
-| LAB-F017 | Resolve Course/Section/Group eligibility | System |
+| LAB-F017 | Resolve Section/Group eligibility (no Course, OWN-16.25) | System |
 | LAB-F018 | Track Lab progress/completion | Student/staff/system |
 | LAB-F019 | Rejudge/re-evaluate and refresh Lab score | Staff/system |
 | LAB-F020 | Preserve history and integrate audit/notifications | System |
@@ -387,7 +388,7 @@ Each module has a short overview of what it does and the key rules to know, then
 
 ### 4.9 Module 9: Assessments
 
-**What it is:** Timed coding exams: setup, publishing, student attempts, deadlines, scoring, result release, integrity signals and reports.
+**What it is:** Timed coding tests (class tests, exams and similar): setup, publishing, student attempts, deadlines, scoring, result release, integrity signals and reports. Not part of any Course; given to a Department, Sections and optionally one Group.
 
 **Key rules:**
 - Coding-only, percentage-based. Duration 5–480 min; max attempts ≤ 10. Code **autosaves to the server every ~30 s** (never auto-submitted).
