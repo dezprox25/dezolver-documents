@@ -218,3 +218,13 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
   - [demo/README.md](../IMPLEMENTATION/demo/README.md), [01-AGENTIC-BUILD-PLAN.md](01-AGENTIC-BUILD-PLAN.md) task order, root README, this folder's README
 - **New questions:** 16.7 (Courses in the demo, ★ yes) and 16.8 (Support Tickets, ★ after the demo).
 - **Not done yet:** the demo SQL for the six modules (to be drafted as `003`+ migrations from the Target Schema Blueprint). No SQL executed.
+
+---
+
+## 8. Update of 24 November 2026: demo scope answers (Session 16)
+
+- **Recorded** in the addendum Section 14: OWN-16.7 (Courses in the demo), OWN-16.8 (Support Tickets right after the demo), OWN-16.9 (dummy data and internal testers), OWN-16.13 (Manager add/remove/view Students, no editing), OWN-16.15 (simple analytics definitions), OWN-16.16 (Notifications in v1, not the demo), OWN-16.17 (main audit events only), OWN-16.18 (write the demo SQL), OWN-16.19 (OpenAPI for all demo screens), OWN-16.20 (Figma given at build time).
+- **New:** [DEMO-AUDIT-EVENT-LIST.md](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md) (draft for approval) and [003_demo_main_features.sql](../IMPLEMENTATION/demo/003_demo_main_features.sql) (draft, not executed).
+- **Updated:** overview, roadmap §2a, Demo Pack, demo README, build plan, READMEs, Modules 1, 4, 13, 14, 15 and 16.
+- **New questions:** 16.21 (what Manager "add"/"remove" means), 16.22 (Manager rule in v1), 16.23 (account emails in the demo); 16.14 rewritten in plain words.
+- **Held by the owner:** 16.10 (Judge0 self-hosting timing), the state-transition catalogue, engineering standards and the test data plan.

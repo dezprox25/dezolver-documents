@@ -3,6 +3,8 @@
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
 **Status:** Product decisions adopted (COURSE-D01–COURSE-D41; COURSE-D19/D34 amended by OWN-8.9 and COURSE-D41 added for OWN-7.5 on 2026-11-16); engineering implementation gates remain  
+
+> **Demo scope (OWN-16.7, 24 Nov 2026):** Module 4 is in the demo, built in milestone D2.
 **Scope:** Course creation and management, course scope, section assignment, student enrollment, course visibility, course-problem association, and course completion data
 
 > **Specification principle:** This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, target schema, and reviewed legacy Module 04 documentation. Sections 24–26 and ADOPTED-DECISIONS.md are normative where earlier draft passages retain TBD wording.

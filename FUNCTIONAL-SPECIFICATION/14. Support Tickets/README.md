@@ -3,6 +3,8 @@
 **Document ID:** TICKET-FS-001  
 **Version:** 0.4 — Product Decision Baselines applied  
 **Status:** Detailed draft — TICKET-D01–D23 adopted (Baseline 2026-11-11); OWN-10.11, OWN-10.12, OWN-11.2, OWN-11.6 applied (2026-11-16)  
+
+> **Demo scope (OWN-16.8, 24 Nov 2026):** built right after the demo, not in it.
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; not approval of target behavior.
 

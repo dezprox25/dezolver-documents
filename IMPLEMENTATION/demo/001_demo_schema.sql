@@ -181,6 +181,7 @@ CREATE TABLE membership (
  CONSTRAINT uq_membership_id_user_college UNIQUE(id,user_id,college_id),          -- target of code_submission FK
  CONSTRAINT uq_membership_id_role_department UNIQUE(id,role,department_id),       -- target of manager_section FK
  CONSTRAINT uq_membership_id_user_role UNIQUE(id,user_id,role),                   -- target of problem_import_job FK
+ CONSTRAINT uq_membership_id_college_role UNIQUE(id,college_id,role),             -- target of 003 Student/Manager FKs (OWN-16.18)
  CONSTRAINT ck_membership_scope CHECK (
   (role='SUPER_ADMIN' AND college_id IS NULL AND department_id IS NULL AND section_id IS NULL) OR
   (role='FINANCE_TEAM' AND college_id IS NOT NULL AND department_id IS NULL AND section_id IS NULL) OR

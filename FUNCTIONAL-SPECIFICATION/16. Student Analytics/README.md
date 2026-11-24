@@ -3,6 +3,8 @@
 **Document ID:** STUDENT-ANALYTICS-FS-001  
 **Version:** 0.3 — Product Decision Baselines applied: ANA-D01–D23 (2026-11-11); OWN-7.5, OWN-11.1/11.2 and OWN-11.5 noted (2026-11-16)  
 **Status:** Detailed draft — ANA-D01–D23 adopted; analytics definitions catalogue (OWN-11.5) not yet drafted or approved; implementation pending  
+
+> **Analytics definitions decided 24 Nov 2026 (OWN-16.15), replacing the OWN-11.5 candidates below:** Active Student = membership currently ACTIVE; Inactive = SUSPENDED or ENDED; Solved = at least one finalised submission that passed all test cases (ACCEPTED), counted once per Problem; period = the Student's whole time on the platform (no academic-term setting). Module 16 is in the demo (OWN-16.6).
 **Precedence:** the [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over this document (OWN-1.12).  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Source reconstruction:** Earlier Module 16 forensic specification — archived at commit `3b73b7c`: `functional-spec-from-old code/module-16-analytics/SPECIFICATION.md`

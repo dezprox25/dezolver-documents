@@ -4,12 +4,13 @@
 |---|---|
 | [001_demo_schema.sql](001_demo_schema.sql) | Demo schema for PostgreSQL 17 (OWN-1.10). Apply once to an empty database. |
 | [002_demo_seed.sql](002_demo_seed.sql) | Synthetic fixtures. Safe to re-run. |
+| [003_demo_main_features.sql](003_demo_main_features.sql) | Main features: Courses, Groups, Labs, Assessments, Contests, Certificates, Analytics (OWN-16.18). Apply after 001. Draft, not executed. |
 
 **Updated 23 November 2026** for the Product Decision Baseline §12: `college_onboarding` (OWN-13.6), `problem_import_job` (OWN-14.1), MFA fields and `mfa_recovery_code` (OWN-13.20), `version` columns (OWN-13.10), `subscription.read_only_until` (OWN-13.2), `judge_run.judge0_deleted_at` (OWN-13.8).
 
 **Updated again 23 November 2026** for §13: Subscription `read_only_until` fixed at `ends_at` + 30 days and `suspended_at` (OWN-15.1); allocation and seat-limit floors count live reservations (OWN-15.2, comments); reactivation capacity rule (OWN-15.3, comment); `app_user.mfa_reset_at` / `mfa_reset_by_user_id` and 10-code recovery sets (OWN-15.4); `problem_import_idempotency` (24-hour key), 100 MiB upload limit and job-access rule (OWN-15.6/15.7); Manager SECTION_ONLY authoring rule (OWN-15.8, comment). These approvals do not authorise executing the SQL.
 
-**Scope note, 24 November 2026 (OWN-16.6):** the demo now also includes Labs, Assessments, Groups, Contests, Certificates and Student Analytics. Their tables are **not yet in these files**; they are to be drafted as `003`+ migrations from the Target Schema Blueprint (Demo Pack §8a, §10).
+**Scope note, 24 November 2026 (OWN-16.6):** the demo now also includes Courses, Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6, OWN-16.7). Their tables are in [003_demo_main_features.sql](003_demo_main_features.sql) (draft, not executed; OWN-16.18).
 
 The contract these files implement is the [Demo Implementation Pack](../DEMO-IMPLEMENTATION-PACK.md).
 

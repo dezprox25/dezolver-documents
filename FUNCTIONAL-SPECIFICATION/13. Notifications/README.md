@@ -3,6 +3,8 @@
 **Document ID:** NOTIF-FS-001  
 **Version:** 0.3 — Product Decision Baselines applied  
 **Status:** Detailed draft — NOTIF-D01–D28 adopted (Baseline 2026-11-11); OWN-1.8, 2.1, 7.12, 10.8, 10.9, 10.10, 12.3/12.3a applied (2026-11-16). The notification catalogue is to be drafted for Product Owner approval (OWN-10.9)  
+
+> **Demo scope (OWN-16.16, 24 Nov 2026):** Notifications are not in the demo; they are built in v1 after it (catalogue OWN-10.9, in-app notices, inbox OWN-15.9, reminders). Account emails in the demo: question 16.23.
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; not approval of target behavior.
 
