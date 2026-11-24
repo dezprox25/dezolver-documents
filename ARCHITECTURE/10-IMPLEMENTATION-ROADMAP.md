@@ -21,7 +21,7 @@ flowchart TD
 
 ## 2a. Demo plan (OWN-16.6, 24 November 2026)
 
-The demo includes the platform's main features in full: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6). **Phases 1–5 are therefore all part of the demo**, for the modules below. Phase 6 follows the demo, except the demo load test (OWN-14.2), which is part of demo acceptance. The demo runs on dummy data with internal testers (OWN-16.9). The order keeps the dependencies: every activity runs student code through the Module 6/7 pipeline, Labs and Contests can target Groups, and Certificates and Analytics read finalised activity results.
+The demo includes the platform's main features in full: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6). **Phases 1–5 are therefore part of the demo** for the modules below (Courses and Notifications excepted, OWN-16.24, OWN-16.16). Phase 6 follows the demo, except the demo load test (OWN-14.2), which is part of demo acceptance. The demo runs on dummy data with internal testers (OWN-16.9). The order keeps the dependencies: every activity runs student code through the Module 6/7 pipeline, Labs and Contests can target Groups, and Certificates and Analytics read finalised activity results.
 
 | Demo milestone | Roadmap phase | Modules | Demo is shown when |
 |---|---|---|---|
@@ -33,7 +33,7 @@ The demo includes the platform's main features in full: Labs, Assessments, Group
 | D6 Results and insight | 5 | M12 Certificates, M16 Student Analytics (definitions OWN-16.15) | Certificates are issued and publicly verified; dashboards show finalised results only |
 | D7 Demo acceptance | 6 (load test only) | All of the above | Load test at 500 active users and 150 simultaneous submissions (OWN-14.2); Demo Pack acceptance checklist passed |
 
-**After the demo:** M4 Courses and Enrollment (OWN-16.24), the rest of Phase 6 (backup restore drills, SLOs, Judge0 security tests, the audit tamper-proofing gate before the first paid College, OWN-12.13), M14 Support Tickets right after the demo (OWN-16.8), M13 Notifications in v1 (OWN-16.16), PAID billing and payments, the audit log viewer, and Phase 7.
+**After the demo:** M14 Support Tickets first (OWN-16.8); then M4 Courses and Enrollment (OWN-16.24); the rest of Phase 6 (backup restore drills, SLOs, Judge0 security tests, the audit tamper-proofing gate before the first paid College, OWN-12.13), M13 Notifications in v1 (OWN-16.16), PAID billing and payments, the audit log viewer, and Phase 7.
 
 ## 3. Phase details and exit criteria
 

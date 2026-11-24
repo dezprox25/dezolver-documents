@@ -70,7 +70,7 @@ Readiness checklist:
 13. Certificates (Module 12)
 14. Student Analytics (Module 16, definitions OWN-16.15)
 15. Demo acceptance: load test (500 active users, 150 simultaneous submissions) and the Demo Pack checklist
-16. After the demo: Courses and Enrollment (Module 4, OWN-16.24) and Support Tickets (Module 14) first, then Notifications (Module 13), PAID billing, production readiness, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
+16. After the demo: Support Tickets (Module 14) first (OWN-16.8); then Courses and Enrollment (Module 4, OWN-16.24), Notifications (Module 13), PAID billing, production readiness, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
 
 Each feature task includes that feature's main audit events (Module 15, OWN-16.17), state rules (Module 17) and failure handling (Module 18).
 
