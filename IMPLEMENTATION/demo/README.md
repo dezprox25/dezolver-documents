@@ -9,6 +9,8 @@
 
 **Updated again 23 November 2026** for §13: Subscription `read_only_until` fixed at `ends_at` + 30 days and `suspended_at` (OWN-15.1); allocation and seat-limit floors count live reservations (OWN-15.2, comments); reactivation capacity rule (OWN-15.3, comment); `app_user.mfa_reset_at` / `mfa_reset_by_user_id` and 10-code recovery sets (OWN-15.4); `problem_import_idempotency` (24-hour key), 100 MiB upload limit and job-access rule (OWN-15.6/15.7); Manager SECTION_ONLY authoring rule (OWN-15.8, comment). These approvals do not authorise executing the SQL.
 
+**Scope note, 24 November 2026 (OWN-16.6):** the demo now also includes Labs, Assessments, Groups, Contests, Certificates and Student Analytics. Their tables are **not yet in these files**; they are to be drafted as `003`+ migrations from the Target Schema Blueprint (Demo Pack §8a, §10).
+
 The contract these files implement is the [Demo Implementation Pack](../DEMO-IMPLEMENTATION-PACK.md).
 
 ## Apply

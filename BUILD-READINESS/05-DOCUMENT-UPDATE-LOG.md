@@ -205,3 +205,16 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 - **New:** [DEZOLVER-PROJECT-OVERVIEW.md](../DEZOLVER-PROJECT-OVERVIEW.md). A plain-language overview of the platform, **all 325 functions** (one line each, with who can use them), key platform rules, architecture and infrastructure; linked from the root README.
 - **Session 16** (5 small, non-blocking items) is added to the question file.
 - **Still not done by design:** no implementation and no SQL execution (the owner's approvals do not authorise them).
+
+---
+
+## 7. Update of 24 November 2026: main features in the demo (OWN-16.6)
+
+- **Decision OWN-16.6** recorded in Section 14 of the addendum: Labs, Assessments, Groups, Contests, Certificates and Student Analytics are main features and are in the demo in full; built after the submission pipeline. No adopted functional decision changed.
+- **Updated:**
+  - [DEZOLVER-PROJECT-OVERVIEW.md](../DEZOLVER-PROJECT-OVERVIEW.md): "In the demo?" column, demo scope note, demo plan D1–D7 in §6.6, role-by-role demo scope in §8
+  - [Architecture roadmap](../ARCHITECTURE/10-IMPLEMENTATION-ROADMAP.md): new §2a demo plan (milestones D1–D7 mapped to Phases 1–6)
+  - [Demo Implementation Pack](../IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md): demo path, new §8a (contracts, schema sources and screens for the six modules), §8 scope line, §10 item for the missing SQL, acceptance checklist
+  - [demo/README.md](../IMPLEMENTATION/demo/README.md), [01-AGENTIC-BUILD-PLAN.md](01-AGENTIC-BUILD-PLAN.md) task order, root README, this folder's README
+- **New questions:** 16.7 (Courses in the demo, ★ yes) and 16.8 (Support Tickets, ★ after the demo).
+- **Not done yet:** the demo SQL for the six modules (to be drafted as `003`+ migrations from the Target Schema Blueprint). No SQL executed.

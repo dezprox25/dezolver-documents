@@ -33,11 +33,11 @@ Everything is organised as a hierarchy:
 
 ## 2. How to read this document, and project status
 
-- **Section 3:** all 18 modules on one page. **Section 4:** every function, module by module. **Section 5:** platform-wide rules. **Sections 6–7:** architecture and infrastructure. **Section 8:** what the first demo contains. **Section 9:** glossary. **Section 10:** links to details.
+- **Section 3:** all 18 modules on one page. **Section 4:** every function, module by module. **Section 5:** platform-wide rules. **Sections 6–7:** architecture and infrastructure. **Section 8:** what the demo contains. **Section 9:** glossary. **Section 10:** links to details.
 - IDs like `AUTH-F001` (functions), `PROB-D12` (decisions) or `OWN-8.5` (Product Owner decisions) let you find the full detail in the source documents.
 - **Status:**
   - **Specification stage.** Nothing is built yet; the documents are **not yet implementation-ready**.
-  - All Product Owner decisions so far (Sessions 1–15) are recorded in the [decision baseline addendum](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) and the [11 Nov baseline](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md).
+  - All Product Owner decisions so far (Sessions 1–15, and OWN-16.6 on the demo scope) are recorded in the [decision baseline addendum](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) and the [11 Nov baseline](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md).
   - Next is Step 2: an AI planner produces the build plan. See [BUILD-READINESS](BUILD-READINESS/README.md).
 - **Size of the specification:** 18 modules, **325 functions**, about 2,700 QA test cases, about 700 adopted decisions.
 
@@ -45,26 +45,28 @@ Everything is organised as a hierarchy:
 
 ## 3. The platform at a glance
 
-| # | Module | In one line | First demo? |
+| # | Module | In one line | In the demo? |
 |---|---|---|---|
 | 1 | Authentication & User Lifecycle | Login, sessions, invitations, user accounts, roles, MFA | ✅ Yes |
 | 2 | College / Department / Section | Onboarding and managing the organisation hierarchy | ✅ Yes |
-| 3 | Subscription & Seats | Plans, DEMO/TRIAL, seats, invoices, payments | ✅ Partly (DEMO entitlement and seats) |
-| 4 | Course & Enrollment | Courses, their Problems, and which students are enrolled | ⏳ Later |
+| 3 | Subscription & Seats | Plans, DEMO/TRIAL, seats, invoices, payments | ✅ Partly (DEMO/TRIAL entitlement and seats; PAID billing after the demo) |
+| 4 | Course & Enrollment | Courses, their Problems, and which students are enrolled | ❓ Proposed: yes (question 16.7) |
 | 5 | Problem Management | Coding problems, test cases, versions, bulk import | ✅ Yes |
 | 6 | Code Submission & Judge0 | Accepting student code and running it on Judge0 | ✅ Yes |
 | 7 | Test Case Evaluation | Checking results against test cases, scoring, verdicts | ✅ Yes |
-| 8 | Labs & Lab Scoring | Graded lab assignments | ⏳ Later |
-| 9 | Assessments | Timed coding exams | ⏳ Later |
-| 10 | Groups | Groups of students for targeting activities | ⏳ Later |
-| 11 | Contests | Coding competitions with leaderboards | ⏳ Later |
-| 12 | Certificates | Certificate templates, issuing, public verification | ⏳ Later |
-| 13 | Notifications | In-app notices and emails | ✅ Partly (invitation/verification emails) |
-| 14 | Support Tickets | Help-desk tickets | ⏳ Later |
-| 15 | Audit Logging | Tamper-resistant record of sensitive actions | ✅ Partly (demo events) |
-| 16 | Student Analytics | Progress, dashboards, statistics | ⏳ Later (basic dashboards in demo) |
+| 8 | Labs & Lab Scoring | Graded lab assignments | ✅ Yes: **main feature** |
+| 9 | Assessments | Timed coding exams | ✅ Yes: **main feature** |
+| 10 | Groups | Groups of students for targeting activities | ✅ Yes: **main feature** |
+| 11 | Contests | Coding competitions with leaderboards | ✅ Yes: **main feature** |
+| 12 | Certificates | Certificate templates, issuing, public verification | ✅ Yes: **main feature** |
+| 13 | Notifications | In-app notices and emails | ✅ Yes (emails, plus the in-app notices and inbox the demo features need) |
+| 14 | Support Tickets | Help-desk tickets | ⏳ After the demo (question 16.8) |
+| 15 | Audit Logging | Tamper-resistant record of sensitive actions | ✅ Yes (events of every demo feature; the audit viewer comes later) |
+| 16 | Student Analytics | Progress, dashboards, statistics | ✅ Yes: **main feature** |
 | 17 | Functional State Machines | The allowed status changes of every entity | ✅ Applies to everything built |
 | 18 | Edge Cases & Failure Handling | Errors, retries, rate limits, outages | ✅ Applies to everything built |
+
+**Demo scope (decision OWN-16.6, 24 November 2026):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are the platform's main features, and the demo includes all of them in full, exactly as specified. They are built **after** the submission and Judge0 pipeline, because students' Lab, Assessment and Contest code runs through it. The build order is in [Section 6.6](#66-deployment-environments-and-roadmap).
 
 ---
 
@@ -784,15 +786,20 @@ flowchart LR
 
 - **Environments:** local development (Docker, PostgreSQL 17, public Judge0 with dummy data) → staging → production on AWS.
 - **CI:** lint, type checks, tests and build on every change (GitHub Actions; detailed in the Step 2 engineering standards).
-- **Roadmap:**
-  - Phase 0: decisions (done)
-  - Phase 1: foundations
-  - Phase 2: identity, organisation, subscription
-  - Phase 3: submission, Judge0, evaluation
-  - Phase 4: Labs, Assessments, Groups, Contests
-  - Phase 5: platform services, audit, analytics
-  - Phase 6: production readiness and load testing
-  - Phase 7: extract services only if measured load requires it
+- **Demo plan** (all main features, OWN-16.6; full table in [roadmap §2a](ARCHITECTURE/10-IMPLEMENTATION-ROADMAP.md#2a-demo-plan-own-166-24-november-2026)):
+
+  | Milestone | What is built | Shown when |
+  |---|---|---|
+  | D1 Foundations | Repository, CI, database migrations, login context, error format, audit and outbox plumbing | Architecture tests pass in CI |
+  | D2 Organisation and people | Module 1, Module 2, Module 3 (DEMO/TRIAL and seats); Module 4 Courses if 16.7 = yes | A College is onboarded through the UI; staff and Students are invited and active |
+  | D3 Problems | Module 5: authoring, test cases, versions, bulk import | The HOD publishes a Problem |
+  | D4 Code execution | Modules 6 and 7: submission, queue, Judge0, evaluation | A Student's code is judged and the result shown, hidden cases masked |
+  | D5 Main activities | Groups (10), Labs (8), Assessments (9), Contests (11), each with its notifications and audit events | A Lab, an Assessment and a Contest each run end to end, with scores and the contest leaderboard |
+  | D6 Results and insight | Certificates (12), Student Analytics (16), notification inbox (13) | Certificates are issued and verified; dashboards show finalised results |
+  | D7 Demo acceptance | Load test and acceptance checklist | 500 active users and 150 simultaneous submissions handled (OWN-14.2) |
+
+- **After the demo:** production readiness (backup drills, SLOs, audit tamper-proofing gate before the first paid College), PAID billing and payments, Support Tickets (unless 16.8 says otherwise), and service extraction only if measured load requires it.
+- **Architecture phases** (same order): 0 decisions (done) → 1 foundations → 2 identity, organisation, subscription, Problems → 3 submission, Judge0, evaluation → 4 Labs, Assessments, Groups, Contests → 5 Certificates, Notifications, Audit, Analytics → 6 production readiness → 7 service extraction. Phases 1–5 are all part of the demo.
 - **Still awaiting formal sign-off:** ADR-001 (overall architecture shape) and ADR-010 (service extraction policy), by the sign-off owners below.
 
 **Sign-off owners:**
@@ -875,17 +882,17 @@ One VPC in Mumbai with:
 
 ---
 
-## 8. What the first demo includes
+## 8. What the demo includes
 
-The **demo golden path**: organisation set-up → users → entitlement → Problems → code submission → Judge0 → results.
+The demo covers the **whole core platform**: organisation set-up → users → entitlement → Problems → code submission → Judge0 → results, **plus all the main features**: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6). Courses are proposed too (question 16.7).
 
 | Role | Demo screens and actions |
 |---|---|
-| **SUPER_ADMIN** | Dashboard; College onboarding (record → review → approve → create College) and College management; Departments and Sections; Finance Team accounts; DEMO/TRIAL entitlement and seat limits; Department seat allocation; Problem authoring and bulk import; submission detail with rejudge; user status actions |
-| **FINANCE_TEAM** | Dashboard (College seats and usage; no student details); create HOD and Manager accounts; assign HODs to Departments; Department seat allocation |
-| **HOD** | Dashboard; Sections; invite Students; assign Managers to Sections; Problems (create, edit, draft test cases, ZIP test-case import, **bulk Problem import**, publish); submission review |
-| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create/edit/import; cannot publish) |
-| **STUDENT** | Accept invitation; dashboard; Practice Problems; Problem detail; code editor with starter templates (C++, Java, JavaScript, Python); submit; result (visible-case details only); submission history; profile |
+| **SUPER_ADMIN** | Dashboard; College onboarding (record → review → approve → create College) and College management; Departments and Sections; Finance Team accounts; DEMO/TRIAL entitlement and seat limits; Department seat allocation; Problem authoring and bulk import; submission detail with rejudge; user status actions. **Main features:** Labs and Assessments (including College-wide ones, SUPER_ADMIN only); Groups; Contests; Certificate templates and issuing; platform analytics |
+| **FINANCE_TEAM** | Dashboard (College seats and usage; no student details); create HOD and Manager accounts; assign HODs to Departments; Department seat allocation. No access to Labs, Assessments, Contests or student results (OWN-12.5) |
+| **HOD** | Dashboard; Sections; invite Students; assign Managers to Sections; Problems (create, edit, draft test cases, ZIP test-case import, **bulk Problem import**, publish); submission review. **Main features (own Department):** Labs (create, publish, review, feedback); Assessments (create, publish, roster, release results, grant one extra attempt); Groups (create, invite codes, members, Group Managers); Contests (create, Problems and weights, run, finalise results); Certificate templates and issuing; Department analytics |
+| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create/edit/import; cannot publish). **Main features (assigned Sections, as each specification allows):** Labs; Assessments; Groups and Contests where the Manager is permitted; review of student work; view of Certificates in scope; Section analytics |
+| **STUDENT** | Accept invitation; dashboard; Practice Problems; Problem detail; code editor with starter templates (C++, Java, JavaScript, Python); submit; result (visible-case details only); submission history; profile. **Main features:** Labs (view, submit, scores, feedback); Assessments (start, autosave, submit; neutral statuses until results are released); Groups (join by invite code); Contests (register, submit, live provisional leaderboard, final ranks); Certificates (view, download, public verification link); own dashboard, progress and learning paths; notification inbox |
 
 **Demo data:** synthetic only. MFA may be off for the dummy-data demo; it is mandatory before any real College.
 

@@ -53,7 +53,7 @@ Readiness checklist:
 - the **acceptance tests**: QA IDs from the module QA-TEST-CASES files
 - files and areas it will touch
 
-**Task order follows the demo golden path first:**
+**Task order follows the demo plan** (OWN-16.6; [roadmap §2a](../ARCHITECTURE/10-IMPLEMENTATION-ROADMAP.md#2a-demo-plan-own-166-24-november-2026)). The demo includes all main features:
 
 1. Repository scaffold, CI, database migrations, seed
 2. Authentication and sessions (Module 1)
@@ -63,7 +63,17 @@ Readiness checklist:
 6. Code submission and queue (Module 6)
 7. Judge0 worker and evaluation (Modules 6 and 7)
 8. Student result views with hidden-case masking (Module 7)
-9. Then the remaining modules, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
+9. Courses and Enrollment (Module 4), if question 16.7 = A
+10. Groups (Module 10)
+11. Labs and Lab Scoring (Module 8)
+12. Assessments (Module 9)
+13. Contests, scoring, ranking and leaderboard (Module 11)
+14. Certificates (Module 12)
+15. Student Analytics (Module 16) and the notification inbox (Module 13)
+16. Demo acceptance: load test (500 active users, 150 simultaneous submissions) and the Demo Pack checklist
+17. After the demo: Support Tickets (Module 14), PAID billing, production readiness, in the dependency order of the [Implementation Readiness report](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/IMPLEMENTATION-READINESS.md) (Gates A–E)
+
+Each feature task includes that feature's notifications (Module 13), audit events (Module 15), state rules (Module 17) and failure handling (Module 18).
 
 **Rules for the planner:**
 - If a document gap is found, list it as a question. **Do not answer it.**

@@ -269,3 +269,11 @@ Recorded from the Product Owner's approval of all ★ recommendations for Sessio
 | OWN-15.10 | **Remove the stale RBAC statement that Managers can bulk-import Students.** RBAC reflects the approved Problem-import permissions (OWN-14.1, OWN-15.6, OWN-15.8). | Consistent with OWN-2.1 (no bulk Student import in v1). |
 
 **All Session 1–15 questions are now decided.**
+
+## 14. Decision of 24 November 2026: demo scope (Session 16)
+
+| ID | Decision | Supersedes / updates |
+|---|---|---|
+| OWN-16.6 | **The demo includes the platform's main features in full:** Labs & Lab Scoring (Module 8), Assessments (Module 9), Groups (Module 10), Contests (Module 11), Certificates (Module 12) and Student Analytics (Module 16), each exactly as already specified and adopted, together with the notifications and audit events those specifications require (Modules 13 and 15, including the notification inbox, OWN-15.9) and the state rules and failure handling of Modules 17–18. **Build order is unchanged:** these features run student code through the submission → Judge0 → evaluation pipeline, so they are built after it; the demo is complete only when they are done. No adopted functional decision changes and no privilege is added. | Demo Pack §8 "Outside the demo slice" (these six removed from it); Architecture roadmap Phases 4–5 become part of the demo plan (roadmap §2a); OWN-5.2 demo API set expanded; the demo SQL must be extended from Target Schema Blueprint §7, §8 and §10 (not yet drafted). |
+
+Open follow-ups on the demo scope: Course & Enrollment (Module 4) and Support Tickets (Module 14), Session 16 items 16.7 and 16.8.

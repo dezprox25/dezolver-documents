@@ -20,14 +20,15 @@
 | 1–12 | All earlier questions | 105 | ✅ Closed |
 | 13–14 | Follow-ups and gaps from the 22 Nov review | 24 | ✅ Closed 23 Nov 2026 |
 | 15 | Small gaps found while applying Sessions 13–14 | 10 | ✅ Closed 23 Nov 2026 |
-
-| 16 | Small gaps found while applying Session 15 | 5 | **Open: none blocks Step 2** |
+| 16 | Small gaps found while applying Session 15, and the demo scope | 7 open (16.6 decided) | **Open: none blocks Step 2** |
 
 ---
 
 ## Session 16: Small gaps found while applying Session 15 (added 24 November 2026)
 
 None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all" or list exceptions.
+
+**16.6 decided 24 November 2026 (OWN-16.6):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are main features and are **in the demo**. Items 16.7 and 16.8 follow from it.
 
 | # | Clarification needed from you | Options (★ = recommended) | Your answer | Will be updated after your answer |
 |---|---|---|---|---|
@@ -36,6 +37,8 @@ None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all
 | 16.3 | **Who may set a College-wide audience on an Assessment** (ASMT-D06 currently has no College-wide form)? | **A ★** SUPER_ADMIN only, same as Labs (LAB-D32). **B** HOD as well. | | Module 9 ASMT-D06 |
 | 16.4 | **SUPER_ADMIN seat override and reactivation.** SUB-D24 lets SUPER_ADMIN override capacity for invitations; does that override also apply to reactivating a Student when no seat is free? | **A ★** Yes, SUPER_ADMIN only, with a mandatory reason, audited. **B** No override for reactivation. | | Module 1 AUTH-D34, Module 3 SUB-D24 |
 | 16.5 | **Bulk import duplicate details assumed in the Demo Pack:** duplicate check per College + Department; the same file is also rejected while a job for it is queued or running; "failed job" includes both rejected (validation) and failed (processing) jobs. | **A ★** Confirm all three. **B** Change one: say which. | | Module 5 PROB-D26, Demo Pack |
+| 16.7 | **Course & Enrollment (Module 4) in the demo?** The demo features use it: Labs can be assigned to a Course (LAB-F017), Certificates are issued from Course completion or a Contest (CERT-D01), and Groups link Course Problems (GRP-F010). | **A ★** Include Module 4 in the demo, so these work fully. **B** Leave Courses out: Labs reach Students by College, Department, Section or Group only; Certificates come from Contests only; GRP-F010 is not shown. | | Module 4, Demo Pack, overview, roadmap §2a, build plan |
+| 16.8 | **Support Tickets (Module 14) in the demo?** None of the main features depends on it. | **A ★** Build it right after the demo. **B** Include it in the demo. | | Module 14, Demo Pack, overview, roadmap §2a |
 
 ---
 
