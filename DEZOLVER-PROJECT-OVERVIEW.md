@@ -26,7 +26,7 @@ Everything is organised as a hierarchy:
 | **SUPER_ADMIN** | The DEZOLVER platform team (Dezprox) | Onboard and manage Colleges, subscriptions, platform settings; full oversight |
 | **FINANCE_TEAM** | A College's finance/administration staff | Billing, seats, creating HOD and Manager accounts in their College; **no access to Student details** |
 | **HOD** (Head of Department) | Academic head of a Department | Manages the Department: Sections, Students, Problems, Courses, Labs, Assessments, Contests, certificates |
-| **MANAGER** | Faculty/coordinator assigned to one or more Sections | Works within assigned Sections: Section-only Problems, Labs, Groups, student follow-up (cannot publish broader content) |
+| **MANAGER** | Faculty/coordinator assigned to one or more Sections | Works within assigned Sections: Section-only Problems and drafts of Labs, Assessments and Contests (the HOD publishes; Managers never publish), Groups where assigned, student follow-up |
 | **STUDENT** | A learner | Practises, solves Labs, takes Assessments, joins Contests, sees own results and certificates |
 
 ---
@@ -37,7 +37,7 @@ Everything is organised as a hierarchy:
 - IDs like `AUTH-F001` (functions), `PROB-D12` (decisions) or `OWN-8.5` (Product Owner decisions) let you find the full detail in the source documents.
 - **Status:**
   - **Specification stage.** Nothing is built yet; the documents are **not yet implementation-ready**.
-  - All Product Owner decisions so far (Sessions 1–15, and the Session 16 demo-scope decisions OWN-16.6 … OWN-16.24) are recorded in the [decision baseline addendum](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) and the [11 Nov baseline](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md).
+  - All Product Owner decisions so far (Sessions 1–15, and the Session 16 decisions OWN-16.6 … OWN-16.31 on the demo scope, Labs and Assessments) are recorded in the [decision baseline addendum](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) and the [11 Nov baseline](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md).
   - Next is Step 2: an AI planner produces the build plan. See [BUILD-READINESS](BUILD-READINESS/README.md).
 - **Size of the specification:** 18 modules, **325 functions**, about 2,700 QA test cases, about 700 adopted decisions.
 
@@ -54,8 +54,8 @@ Everything is organised as a hierarchy:
 | 5 | Problem Management | Coding problems, test cases, versions, bulk import | ✅ Yes |
 | 6 | Code Submission & Judge0 | Accepting student code and running it on Judge0 | ✅ Yes |
 | 7 | Test Case Evaluation | Checking results against test cases, scoring, verdicts | ✅ Yes |
-| 8 | Labs & Lab Scoring | Graded lab assignments | ✅ Yes: **main feature** |
-| 9 | Assessments | Timed coding exams | ✅ Yes: **main feature** |
+| 8 | Labs & Lab Scoring | Lab exercises: students solve a lab Problem (not part of any Course) | ✅ Yes: **main feature** |
+| 9 | Assessments | Timed coding tests: class tests, exams (not part of any Course) | ✅ Yes: **main feature** |
 | 10 | Groups | Groups of students for targeting activities | ✅ Yes: **main feature** |
 | 11 | Contests | Coding competitions with leaderboards | ✅ Yes: **main feature** |
 | 12 | Certificates | Certificate templates, issuing, public verification | ✅ Yes: **main feature** |
@@ -186,7 +186,7 @@ Each module has a short overview of what it does and the key rules to know, then
 
 ### 4.4 Module 4: Course & Enrollment
 
-**What it is:** Courses: content containers that group Problems, are assigned to Sections, and track student enrollment and completion.
+**What it is:** Courses: content containers that group Problems, are assigned to Sections, and track student enrollment and completion. **Built after the demo** (OWN-16.24). Courses hold practice Problems only; **Labs are never part of a Course** (OWN-16.25).
 
 **Key rules:**
 - Students are enrolled **automatically through their Section** (adopted option).
@@ -232,7 +232,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - **Draft test cases** live on the Problem. **Publishing** creates an **immutable ProblemVersion** with a copy of all test cases. Changes always go through a new version. An audience-only change also creates a new version automatically.
 - Publish needs complete fields, at least one language (C++, Java, JavaScript, Python) and **at least one visible test case**.
 - Limits:<br>- ≤ 50 test cases; ≤ 1 MiB input and ≤ 1 MiB expected output per case; ≤ 10 MiB per version<br>- statement ≤ 64 KiB; ≤ 10 tags<br>- base time ≤ 5 s (language multiplier, max 15 s); memory 256,000 KB
-- Audience: Department-wide or selected Sections of the owning College. No cross-College (GLOBAL) Problems and no Group targeting in v1. Contest Problems stay hidden from Practice/Courses/Labs until the contest is complete and the HOD releases them.
+- Audience: Department-wide or selected Sections of the owning College. No cross-College (GLOBAL) Problems and no Group targeting in v1. Problems are shared by Labs, Assessments and Contests (OWN-16.28). Contest Problems stay hidden from Practice, Courses, Labs and Assessments until the contest is complete and the HOD releases them; after release they may be used anywhere.
 - **Bulk Problem import:**<br>- ZIP ≤ 100 MiB with a `problems.csv`/`.xlsx` manifest and per-Problem folders of `01.in`/`01.out` test files, a visible-cases column and an optional `statement.md`; up to 100 Problems<br>- everything is validated first, then all-or-nothing creation as **DRAFT**; runs in the background with a downloadable error report; duplicate-file and idempotency protection<br>- who: SUPER_ADMIN; HOD in their Department; Manager only Section-only Problems in their Section<br>- Managers never publish, archive or restore
 
 **Functions (26):** [full specification](FUNCTIONAL-SPECIFICATION/5.%20Problem%20Management/README.md)
@@ -391,9 +391,9 @@ Each module has a short overview of what it does and the key rules to know, then
 **What it is:** Timed coding tests (class tests, exams and similar): setup, publishing, student attempts, deadlines, scoring, result release, integrity signals and reports. Not part of any Course or Contest; given to a Department, Sections and optionally any number of Groups. It may use any Problem, including a Contest's Problems once released (OWN-16.28).
 
 **Key rules:**
-- Coding-only, percentage-based. Duration 5–480 min; max attempts ≤ 10. Code **autosaves to the server every ~30 s** (never auto-submitted).
+- Coding-only, percentage-based. One or more Problems, equally weighted. Duration 5–480 min; 1 attempt by default (max 10); pass mark 50 % by default. Code **autosaves to the server every ~30 s** (never auto-submitted).
 - **During the exam** students see only neutral statuses (received, queued, processing, completed) and permitted compiler errors. No verdict, pass/fail or score until results are released.
-- Results release **per student** after the Assessment closes. A disrupted student can be granted **one extra attempt** (HOD/SUPER_ADMIN, with reason, audited).
+- A disrupted student can be granted **one extra attempt** (HOD/SUPER_ADMIN, with reason, audited).
 - Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Manager creates and edits drafts only; the HOD publishes (OWN-16.29).
 - Result release: after close, per student (default); other options are immediate (safe details only) or released by staff. Manual score change is disabled in v1.
 
@@ -407,7 +407,7 @@ Each module has a short overview of what it does and the key rules to know, then
 | ASMT-F004 | Add/remove/order Assessment Problems | Authorized staff |
 | ASMT-F005 | Configure assignment and eligibility | Authorized staff |
 | ASMT-F006 | Publish Assessment | Authorized staff |
-| ASMT-F007 | Archive, cancel, or reschedule Assessment | Authorized staff |
+| ASMT-F007 | Archive or reschedule Assessment (no CANCELLED status in v1, ASMT-D09) | Authorized staff |
 | ASMT-F008 | Browse Student Assessments and details | STUDENT |
 | ASMT-F009 | Start Assessment attempt | STUDENT |
 | ASMT-F010 | Resume active workspace | STUDENT |
@@ -431,6 +431,7 @@ Each module has a short overview of what it does and the key rules to know, then
 
 **Key rules:**
 - A Group may belong to a Section; Manager-created Groups contain only that Section's students. The HOD assigns Group Managers.
+- A Lab or Assessment may be given to **several Groups**; a student must be in at least one of them, on top of the Section/Department audience (LAB-D05, OWN-16.30). Contests can also be linked to Groups for targeting (CON-D09).
 - Students join by **invite code** (20 characters, 30-day expiry, revocable; max 10 joins/hour) or are **added directly/in bulk from a Section** by staff. A Group is never a team: attempts and scores stay individual.
 
 **Functions (11):** [full specification](FUNCTIONAL-SPECIFICATION/10.%20Groups/README.md)
@@ -446,7 +447,7 @@ Each module has a short overview of what it does and the key rules to know, then
 | GRP-F007 | Join Group by invite code | Student |
 | GRP-F008 | Manage membership / leave Group | Staff/student self |
 | GRP-F009 | Associate Group with Labs and Contests | SUPER_ADMIN/HOD/conditional Manager |
-| GRP-F010 | Associate Course Problems with Group | SUPER_ADMIN/HOD/conditional Manager |
+| GRP-F010 | Associate Course Problems with Group (after the demo, with Courses) | SUPER_ADMIN/HOD/conditional Manager |
 | GRP-F011 | View Group-linked activities and Assessments | Staff/member student |
 
 
@@ -906,6 +907,11 @@ The demo covers the **whole core platform**: organisation set-up → users → e
 
 | Term | Meaning |
 |---|---|
+| **Lab** | An exercise: students solve one Problem by a due date; the score is feedback only, never used for ranking. Not part of any Course |
+| **Assessment** | A timed test (class test, exam) with one or more Problems, a pass mark and result release. Not part of any Course or Contest |
+| **Contest** | A timed competition with points per Problem and a ranked leaderboard; can lead to Certificates |
+| **Group** | A set of students used to narrow who gets a Lab, Assessment or Contest; never a team |
+| **Course** | A container of practice Problems for Sections, with enrolment and HOD-verified completion (after the demo) |
 | **Judge0** | Open-source engine that compiles and runs code safely in a sandbox and reports the output, time and memory |
 | **Test case** | An input plus its expected output. *Visible* (sample) cases are shown to students; *hidden* ones are used for grading only |
 | **Verdict** | The result of a run: Accepted, Wrong Answer, Time Limit Exceeded, Compilation Error, Runtime Error |
