@@ -357,7 +357,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - Unlimited attempts by default (optional max ≤ 10); best finalised score counts. Operational failures never use an attempt.
 - Audience: College-wide (SUPER_ADMIN only), Department or Sections of the owning College (no cross-College), optionally narrowed by Groups. Max score ≤ 1,000. Due date is inclusive; late policy is a hard cutoff by default, or "accept late, no penalty".
 - Eligibility: active Student in an active Section of the Lab audience, plus membership of a linked Group when Groups are linked. No Course enrolment (OWN-16.25).
-- Labs and Assessments keep different rules (OWN-16.26). A Lab is for solving lab Problems, not for ranking; whether a Lab keeps a score: question 16.31. Any Problem may be used in a Lab; there is no special "Lab problem" type (OWN-16.27).
+- Labs and Assessments keep different rules (OWN-16.26). A Lab is for solving lab Problems: its score is feedback for the Student and teacher on that Lab only and is never used for any ranking (OWN-16.31). Any Problem may be used in a Lab; there is no special "Lab problem" type (OWN-16.27).
 - Manual score override is **disabled in v1**; rejudge is the only recomputation path. No Lab-level language narrowing.
 
 **Functions (20):** [full specification](FUNCTIONAL-SPECIFICATION/8.%20Labs%20%26%20Lab%20Scoring/README.md)

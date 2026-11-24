@@ -4,7 +4,7 @@
 **Version:** 1.1 — Module 15 AUD-D06 audit metadata cross-reference aligned  
 **Status:** Product/architecture/security decisions adopted (LAB-D01–LAB-D39; amended 2026-11-16; LAB-D04/D08/D32 amended 2026-11-23 by OWN-13.11/13.12/13.13; LAB-D32 clarified 2026-11-23 by OWN-15.5); engineering and QA execution pending  
 
-> **Decision OWN-16.25 (24 Nov 2026):** Labs are **not linked to Courses**, in the demo and in the full product. A Lab is created on its own and reaches Students through its audience (Department, selected Sections, optionally Groups); no CourseEnrollment is needed (LAB-D14 amended). Course references below are superseded. A Lab is for lab exercises; Assessments (Module 9) are the separate feature for tests. Open follow-ups: questions 16.26–16.30.
+> **Decision OWN-16.25 (24 Nov 2026):** Labs are **not linked to Courses**, in the demo and in the full product. A Lab is created on its own and reaches Students through its audience (Department, selected Sections, optionally Groups); no CourseEnrollment is needed (LAB-D14 amended). Course references below are superseded. A Lab is for lab exercises; Assessments (Module 9) are the separate feature for tests, with their own rules (OWN-16.26). Any Problem may be used in a Lab (OWN-16.27). The Lab score is feedback on that Lab only and is never used for any ranking (OWN-16.31).
 **Module owner:** DEZOLVER Academic Activities / Labs  
 **Related modules:** Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Groups, Assessments, Notifications, Audit Logging
 

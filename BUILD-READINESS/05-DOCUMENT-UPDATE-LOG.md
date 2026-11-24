@@ -255,3 +255,10 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 - **OWN-16.27:** no "Lab problem" type. **OWN-16.28:** Problems are shared by Labs, Assessments and Contests; released Contest Problems may be used in Assessments; no Assessment–Contest link. **OWN-16.29:** Manager drafts, HOD publishes.
 - **OWN-16.30:** any number of Groups per Assessment (AssessmentGroup). Amended ASMT-D06, D07, D32, D33 and the Module 9 README; SQL 003: `assessment_revision.group_id` replaced by the immutable `assessment_revision_group` table.
 - **Also fixed:** Demo Pack §10 still said "milestone D2 (Courses)"; now D5 only.
+
+---
+
+## 12. Update of 24 November 2026: Lab score (OWN-16.31)
+
+- **OWN-16.31:** Labs keep the max score and each Student's best score as feedback on that Lab only; never used for any ranking or Certificate. Updated: baseline, questions file, overview Module 8, Module 8 README note and amendment banner.
+- The remaining Course wording inside Module 8 (LAB-D01, LAB-D05, LAB-D12, README data model, LAB-F017) is still marked superseded by OWN-16.25 rather than rewritten.
