@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product decisions adopted (PROB-D01–PROB-D26; PROB-D12/D17 amended and PROB-D26 added 2026-11-23 by OWN-13.9, OWN-13.10, OWN-14.1); schema and engineering gates remain  
+**Status:** Product decisions adopted (PROB-D01–PROB-D26; PROB-D12/D17 amended and PROB-D26 added 2026-11-23 by OWN-13.9, OWN-13.10, OWN-14.1; PROB-D01/D26 amended 2026-11-23 by OWN-15.6/15.7/15.8); schema and engineering gates remain  
 **Scope:** Problem authoring, metadata, access scope, publication, and TestCase management. Submission execution and evaluation belong to Modules 6–7.
 
 > This baseline reconciles Business Flow (original/v2), Page–DB Mapping (original/v2), RBAC, target schema, Module 4 adopted decisions, Modules 6–7 interfaces, and reviewed legacy Module 05 documentation. Sections 25–27 and ADOPTED-DECISIONS.md are normative where earlier draft passages retain historical source questions. The [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) amends this baseline (OWN-2.3, OWN-2.5, OWN-3.6, OWN-7.5, OWN-8.5–OWN-8.7, OWN-8.9, OWN-9.5, OWN-10.2); amended decisions are marked in ADOPTED-DECISIONS.md. The Session 12 follow-ups of [BUILD-READINESS/04](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) are resolved by OWN-12.6, OWN-12.7, OWN-12.9 and OWN-12.10 and are applied in this document. Addendum Section 12 (23 Nov 2026) adds bulk Problem import (OWN-14.1, PROB-F026/PROB-D26), audience freezing per published version (OWN-13.9) and mandatory idempotency for imports (OWN-13.10).
@@ -563,6 +563,7 @@ The 2026-11-16 Addendum amends PROB-D02, D03, D04, D05, D06, D08, D09, D10, D11,
 - [x] Archive/no-hard-delete and history retention.
 - [x] Search, Practice discovery, submission visibility, notifications and audit.
 - [x] Bulk Problem import (PROB-D26, OWN-14.1) and audience freezing per published version (PROB-D17, OWN-13.9).
+- [x] Import job access, duplicate rule and import format (PROB-D26, OWN-15.6/15.7); Manager manual SECTION_ONLY authoring confirmed per PROB-D01 (OWN-15.8).
 
 **Engineering/release — pending**
 - [ ] Add Problem.status/publishedAt/current version and ProblemSection relation.
@@ -572,7 +573,7 @@ The 2026-11-16 Addendum amends PROB-D02, D03, D04, D05, D06, D08, D09, D10, D11,
 - [ ] Implement atomic TestCase bulk operations, stable order and hidden-field response DTOs.
 - [ ] Integrate activity-version binding in Modules 4/8/9/10/11.
 - [ ] Integrate Module 13 notification events and Module 15 audit.
-- [ ] Execute 224 QA cases, security review and release sign-off.
+- [ ] Execute 231 QA cases, security review and release sign-off.
 
 ## 12. Dependencies and interfaces
 
@@ -650,12 +651,12 @@ This is the adopted v1 authorization baseline. Backend authorization is authorit
 
 - HOD may create/manage SECTION_ONLY and DEPT_WIDE Problems only within assigned College + Department.
 - No role may set GLOBAL on a Problem in v1: every Problem belongs to one College and there is no cross-College sharing (OWN-3.6). There is no Problem → Group targeting in v1 (OWN-12.6).
-- Manager Create/Update* is restricted to SECTION_ONLY Problems within the assigned Section. Manager may manage TestCases only for those Problems. Manager cannot publish, archive, restore, delete, or reparent.
+- Manager Create/Update* is restricted to SECTION_ONLY Problems within the assigned Section(s); no broader-scope Problems (PROB-D01, wording confirmed by OWN-15.8). Manager may manage TestCases only for those Problems. Manager cannot publish, archive, restore, delete, or reparent.
 - Finance platform-level View conflicts with page/API matrices, which omit Problem access. Least-privilege Page/API policy is adopted: no Problem page/API access.
 - Student View/Solve does not expose hidden TestCase values or another Student's submissions.
 - HOD/Manager submission history is separately scoped: HOD assigned Department; Manager assigned Section. Source code/raw output visibility remains Module 6 policy.
 - Every list/search/direct ID/export/API/activity route applies College, Department, Section, status, audience, ownership and context checks server-side.
-- Bulk Problem import (PROB-F026, PROB-D26, OWN-14.1) follows the Create column: SUPER_ADMIN across Colleges/Departments; HOD in the assigned Department; MANAGER SECTION_ONLY in assigned Section(s) only; FINANCE_TEAM and STUDENT none. Imported Problems are DRAFT; scope is derived from the authenticated membership, never from the file.
+- Bulk Problem import (PROB-F026, PROB-D26, OWN-14.1) follows the Create column: SUPER_ADMIN across Colleges/Departments; HOD in the assigned Department; MANAGER SECTION_ONLY in assigned Section(s) only; FINANCE_TEAM and STUDENT none. Imported Problems are DRAFT; scope is derived from the authenticated membership, never from the file. Job status and error reports: the uploader, the HOD of the job's College and Department, and SUPER_ADMIN (OWN-15.6).
 
 ## 17. Functional inventory
 
@@ -922,20 +923,21 @@ Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
 - MANAGER: only SECTION_ONLY Problems for their explicitly assigned Section(s); no DEPT_WIDE or College-wide Problems; no publish, archive or restore.
 - FINANCE_TEAM and STUDENT: no access (page and API denied).
 **Entry:** Problems → Import (UI layout is design work). **Preconditions:** active membership with Problem create permission (PROB-D01); a mandatory idempotency key on the request.
-**Inputs:** one ZIP containing (a) a `problems.csv` or `problems.xlsx` manifest with one row per Problem and the Problem fields title, statement, difficulty, tags, limits, allowed languages and audience; (b) one folder per Problem of paired `.in`/`.out` test files. **Maximum 100 Problems per file.** The manifest carries no College, Department, creator or other scope/ownership value; audience values are requests that are validated against the scope derived from the membership and can never establish or widen it.
-**Flow:** upload ZIP with idempotency key → backend derives actor, College, Department and permitted Sections from the authenticated membership (SUPER_ADMIN: from the authorised request) → computes the file-content hash and checks the idempotency key → creates a background job on the platform worker (OWN-1.7) and returns its ID → job validates **every row and every file before any record is created** → if all are valid, creates all Problems and their draft TestCases in one transaction → job ends with a status and, on failure, a downloadable row-by-row error report.
-**Validation (all before creation):** Problem fields per PROB-D06/D08 (title 3–255, statement ≤ 64 KiB, ≤ 10 tags of ≤ 32 characters, valid difficulty); limits per PROB-D11 and OWN-12.9 (base time 100–5000 ms; memory is fixed at 256000 KB — OWN-2.7); allowed languages from the canonical Module 6 catalogue (PROB-D10, OWN-2.3); audience DEPT_WIDE or SECTION_ONLY only (no GLOBAL, OWN-3.6) with every Section existing in the derived College/Department and, for a Manager, among the assigned Sections; test files per PROB-D12/OWN-8.5 (pairs, names, extensions, ≤ 1 MiB per input and per expected output, ≤ 50 cases and ≤ 10 MiB per Problem); **at least one visible test case per Problem** (OWN-8.7). See PROB-V29–PROB-V37.
+**Inputs:** one ZIP of **at most 100 MiB** (OWN-15.7) containing (a) a `problems.csv` or `problems.xlsx` manifest with one row per Problem and the Problem fields title, statement, difficulty, tags, limits, allowed languages, audience and a **visible-cases column** listing the visible case numbers (at least one, OWN-15.7); (b) one folder per Problem of paired test files `01.in`/`01.out`, `02.in`/`02.out`…, the number setting the case order; (c) optionally a `statement.md` in a Problem's folder for a long statement. **Maximum 100 Problems per file; one College + Department target per job** (OWN-15.6). The exact format is written into the OpenAPI contract (OWN-15.7). The manifest carries no College, Department, creator or other scope/ownership value; audience values are requests that are validated against the scope derived from the membership and can never establish or widen it.
+**Flow:** upload ZIP with idempotency key → backend derives actor, College, Department and permitted Sections from the authenticated membership (SUPER_ADMIN: from the authorised request) → computes the file-content hash and checks the idempotency key → creates a background job on the platform worker (OWN-1.7) and returns its ID → job validates **the complete archive and its structure, every row and every file before any record is created** (OWN-15.7) → if all are valid, creates all Problems and their draft TestCases in one transaction → job ends with a status and, on failure, a downloadable row-by-row error report.
+**Validation (all before creation):** Problem fields per PROB-D06/D08 (title 3–255, statement ≤ 64 KiB, ≤ 10 tags of ≤ 32 characters, valid difficulty); limits per PROB-D11 and OWN-12.9 (base time 100–5000 ms; memory is fixed at 256000 KB — OWN-2.7); allowed languages from the canonical Module 6 catalogue (PROB-D10, OWN-2.3); audience DEPT_WIDE or SECTION_ONLY only (no GLOBAL, OWN-3.6) with every Section existing in the derived College/Department and, for a Manager, among the assigned Sections; test files per PROB-D12/OWN-8.5 (pairs, names, extensions, ≤ 1 MiB per input and per expected output, ≤ 50 cases and ≤ 10 MiB per Problem); **at least one visible test case per Problem** (OWN-8.7), named in the visible-cases column (OWN-15.7); archive size ≤ 100 MiB, folder/manifest correspondence, `NN.in`/`NN.out` pairing and numbering, and an optional `statement.md` within the statement limit (OWN-15.7). See PROB-V29–PROB-V37 and PROB-V38–PROB-V44.
 **Rules:**
 - **Atomic:** an invalid import creates nothing — no Problem, no TestCase, no partial success (all-or-nothing, like PROB-D12).
 - **DRAFT only:** every imported Problem is created as DRAFT with its draft TestCase set on the Problem (OWN-2.5); the import never publishes, archives or restores, creates no ProblemVersion and emits no publish notification. Publishing stays a separate HOD/SUPER_ADMIN action (PROB-F006).
-- **Duplicate protection (OWN-13.10):** the idempotency key is mandatory; the key is bound to the file-content hash. Same key + same file → the original job and its outcome are returned and nothing is imported twice; same key + different file → HTTP 409. Expiry and concurrency follow OWN-3.7, which OWN-13.10 extends.
+- **Duplicate protection (OWN-13.10):** the idempotency key is mandatory; the key is bound to the file-content hash. Same key + same file → the original job and its outcome are returned and nothing is imported twice; same key + different file → HTTP 409. The key is valid for **24 hours** (ERR-D25, OWN-15.6); concurrency follows OWN-3.7, which OWN-13.10 extends.
+- **Duplicate file (OWN-15.6):** a repeated upload of the same file content (hash) for the same College + Department after a **successful** import is rejected with HTTP 409 `DUPLICATE_IMPORT`, referencing the existing job; after a **failed** job (rejected or operationally failed) the same file may be uploaded again.
 - createdById is the authenticated actor; collegeId/departmentId come from the derived scope (PROB-R05, Section 25.1).
-**Job and error report:** job status is visible to the requester and SUPER_ADMIN; the error report lists row number or file path, field and reason for every failure and is downloadable only by the requester and SUPER_ADMIN. It never contains data from outside the actor's scope.
+**Job and error report (OWN-15.6):** job status is visible to the uploader, the HOD of the job's College and Department, and SUPER_ADMIN; the error report lists row number or file path, field and reason for every failure and is downloadable only by the same three. Anyone else is denied (out-of-scope: not found). It never contains data from outside the job's scope.
 **Failure/edge:** worker crash or restart mid-job → no partial records; the job can be resumed or re-run safely under the same key. Row-level errors and file-level errors are reported together. Concurrent imports with the same key → one job.
 **Audit/privacy:** Module 15 records the import job (actor, derived scope, file hash, Problem count, outcome); never test-case contents or full statements (PROB-D25).
 **Acceptance:** valid file → all Problems created as DRAFT in the actor's derived scope; any invalid row or file → nothing created and a complete error report; scope values in the file never change or widen scope; duplicate submissions never create duplicates.
-**Open (for the build plan):** exact manifest column names, audience and Section reference format, the convention that marks each test case visible or hidden and sets its order, job status values, maximum ZIP size, and how a new key with the same file hash as an earlier completed import is handled.
-**QA:** PROB-QA-209–221. **Decisions:** PROB-D01, PROB-D05, PROB-D06, PROB-D08, PROB-D10–PROB-D12, PROB-D23, PROB-D25, PROB-D26.
+**Decided by OWN-15.6/15.7:** visible-case marking and order (visible-cases column; file number = order), maximum ZIP size (100 MiB) and the duplicate rule for a new key with the hash of an earlier successful import (409 `DUPLICATE_IMPORT`). **For the OpenAPI contract (OWN-15.7):** exact manifest column names, audience and Section reference format, and job status values.
+**QA:** PROB-QA-209–221, PROB-QA-225–231. **Decisions:** PROB-D01, PROB-D05, PROB-D06, PROB-D08, PROB-D10–PROB-D12, PROB-D23, PROB-D25, PROB-D26.
 
 
 ## 19. Business rules and validation matrix
@@ -963,6 +965,8 @@ Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
 | PROB-R19 | Bulk Problem import is atomic and creates DRAFT Problems only; it never publishes, archives or restores | PROB-D26 (OWN-14.1) |
 | PROB-R20 | Import scope (College, Department, Sections) and creator are derived from the authenticated membership (SUPER_ADMIN: authorised request), never from file contents | PROB-D26 (OWN-14.1) |
 | PROB-R21 | A published ProblemVersion freezes its Section audience; an audience-only change creates a new version with unchanged content | PROB-D17 (OWN-13.9) |
+| PROB-R22 | Import job status and error reports are available only to the uploader, the HOD of the job's College and Department, and SUPER_ADMIN; one College + Department target per job | PROB-D26 (added by OWN-15.6, 2026-11-23) |
+| PROB-R23 | The same file cannot be imported again into the same target after a successful import (409 `DUPLICATE_IMPORT`); allowed after a failed job; import idempotency keys are valid 24 hours | PROB-D26 (added by OWN-15.6, 2026-11-23) |
 
 | Validation ID | Condition | Expected behavior | Decision |
 |---|---|---|---|
@@ -1003,6 +1007,13 @@ Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
 | PROB-V35 | Import request without an idempotency key | Reject; no job created | PROB-D12/D26 (OWN-13.10) |
 | PROB-V36 | Same idempotency key with a different file-content hash | HTTP 409; no new job | PROB-D12/D26 (OWN-13.10, OWN-3.7) |
 | PROB-V37 | Audience-only change submitted for a PUBLISHED Problem | Never edit the published version in place; create a new version with unchanged content and the new audience | PROB-D17 (OWN-13.9) |
+| PROB-V38 | Import ZIP larger than 100 MiB | Reject the upload; no job created | PROB-D26 (added by OWN-15.7, 2026-11-23) |
+| PROB-V39 | Archive unreadable or structurally invalid: a manifest row without its Problem folder, a folder without a manifest row, test files not named as numbered `NN.in`/`NN.out` pairs, or an input without its output | Reject the whole import before any Problem is created; each problem reported | PROB-D26 (added by OWN-15.7, 2026-11-23) |
+| PROB-V40 | Visible-cases column missing or empty for a row, or naming a case number that has no test-file pair | Reject the whole import; row reported | PROB-D26 (OWN-8.7) (added by OWN-15.7, 2026-11-23) |
+| PROB-V41 | Optional `statement.md` invalid (not UTF-8 Markdown, or over the 64 KiB statement limit) | Reject the whole import; file reported | PROB-D06/D26 (added by OWN-15.7, 2026-11-23) |
+| PROB-V42 | Same file content hash as an earlier successful import for the same College + Department | HTTP 409 `DUPLICATE_IMPORT` referencing the existing job; no new job. After a failed (rejected or operationally failed) job the upload is accepted | PROB-D26 (added by OWN-15.6, 2026-11-23) |
+| PROB-V43 | Job status or error report requested by anyone other than the uploader, the HOD of the job's College and Department, or SUPER_ADMIN | Deny (out of scope: not found); nothing disclosed | PROB-D26 (added by OWN-15.6, 2026-11-23) |
+| PROB-V44 | Import request naming more than one College or Department, or a SUPER_ADMIN request without a target College and Department | Reject; no job created | PROB-D26 (added by OWN-15.6, 2026-11-23) |
 
 ## 20. Data and state reference
 
@@ -1099,7 +1110,7 @@ Adopted: Problem.status uses the PublishStatus values DRAFT/PUBLISHED/ARCHIVED (
 | RBAC | Target policy adopted | Canonical matrix/API updates |
 | Runtime behavior | Specified | Implementation |
 | Cross-module contracts | Defined | Integration with Modules 2, 4, 6–11, 13, 15, 17 and 18 |
-| QA | 224 cases authored | Execute and attach evidence |
+| QA | 231 cases authored | Execute and attach evidence |
 
 ## 24. Review and readiness checklist
 
@@ -1121,7 +1132,7 @@ Adopted: Problem.status uses the PublishStatus values DRAFT/PUBLISHED/ARCHIVED (
 - [ ] Activity version binding and Module 7 evaluation verified.
 - [ ] Notification/audit/concurrency/failure integrations implemented.
 - [ ] Bulk Problem import job, idempotency key/file-hash store and error report implemented (PROB-D26).
-- [ ] All 224 QA cases executed with evidence; security review and release sign-off complete.
+- [ ] All 231 QA cases executed with evidence; security review and release sign-off complete.
 
 **Review gate:** Module 5 product baseline adopted; implementation readiness depends on Section 27 engineering gates.
 
@@ -1245,7 +1256,7 @@ Add immutable version entity or equivalent immutable snapshot:
 The v1 language list (C++, Java, JavaScript, Python), per-language time multipliers and starter-code templates are owned by Module 6's language configuration (OWN-2.3, OWN-8.6, OWN-8.8). Deployment-specific maximum time/memory ceilings are configuration, not free-form client values. No Lab/Assessment narrowing in v1 (OWN-9.5); no activity may expand Problem configuration.
 
 ### 26.6 Bulk Problem import job
-Add an import job record (requester, derived College/Department/Sections, idempotency key, file-content hash, status, counts, timestamps, error-report reference) processed by the platform worker; unique idempotency key per requester scope bound to the file hash (PROB-D26, OWN-14.1, OWN-13.10). The uploaded ZIP and error report are stored privately.
+Add an import job record (requester, derived College/Department/Sections, idempotency key, file-content hash, status, counts, timestamps, error-report reference) processed by the platform worker; idempotency key per requester scope bound to the file hash and valid 24 hours; same-target file hash rejected after a successful import (`DUPLICATE_IMPORT`) (PROB-D26, OWN-14.1, OWN-13.10, OWN-15.6); upload size ≤ 100 MiB (OWN-15.7). The uploaded ZIP and error report are stored privately.
 
 ## 27. Engineering implementation gates (not product decisions)
 1. Add Problem.status/publishedAt/currentPublishedVersionId and migrate existing records to a safe initial status; review per-row, do not assume all existing Problems are published.
@@ -1258,6 +1269,6 @@ Add an import job record (requester, derived College/Department/Sections, idempo
 8. Integrate activity version selection with Modules 4/8/9/10/11; preserve history on archive and relationship removal.
 9. Integrate Module 13 notifications, Module 15 audit, Module 17 transitions and Module 18 concurrency/retry.
 10. Implement the bulk Problem import job, idempotency key/file-hash store, atomic creation and error report (PROB-D26, OWN-14.1, OWN-13.10).
-11. Execute 224 QA cases, security review, migration backfill validation and release sign-off.
+11. Execute 231 QA cases, security review, migration backfill validation and release sign-off.
 
 **Legacy boundary:** legacy Module 05 documentation describes a platform-wide catalog, separate content schema, slug/Markdown-specific columns, isSample and weight TestCase fields, old resource defaults/ranges, publish requiring a TestCase, and no update/delete endpoints. These are historical observations only. The target schema uses College/Department ownership, isPublic, ContentScope, isHidden and orderIndex; no legacy field/API contract is silently imported.

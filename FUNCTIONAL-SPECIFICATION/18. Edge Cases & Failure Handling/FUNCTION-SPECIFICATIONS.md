@@ -35,6 +35,15 @@ Section 12 of the [addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-20
 | ERR-F003 | OWN-13.10: idempotency is **mandatory** for submissions, payments, refunds, bulk imports (OWN-14.1) and other duplicate-sensitive operations; ordinary updates use **optimistic concurrency** (version check; HTTP 409 when the version is stale, ERR-D02). Extends OWN-3.7; consistent with ERR-D05/D06 (added by OWN-13.10, 2026-11-23) |
 | ERR-F005 / ERR-F008 | OWN-14.2: demo load-test target **500 active users and 150 simultaneous submission requests**. The proposed infrastructure is **provisional** until realistic load testing confirms API performance, database capacity and Judge0 execution concurrency: API 2 tasks × 1 vCPU/2 GiB; RDS `db.t4g.medium` or larger; Judge0 on one compute-optimised host of ≥ 8 vCPU. Extends OWN-5.4/OWN-12.15 (bounded concurrency, per-College round-robin, p95 proven by test) (added by OWN-14.2, 2026-11-23) |
 
+## Adopted decisions applied (2026-11-23, Session 15)
+
+Section 13 of the [addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (Session 15) wins over earlier sections and over the function blocks below. These approvals do not authorise implementation or SQL execution.
+
+| Function | Adopted rule |
+|---|---|
+| ERR-F001 | Two owner-decided codes must be included in the Step 2 error-code catalogue (OWN-14.3), both HTTP 409 conflict under ERR-D02: **`DUPLICATE_IMPORT`** — the same bulk-import file (content hash) uploaded into the same College + Department after a successful import; safe `details` reference only the existing job (OWN-15.6); **`SEAT_CAPACITY_EXCEEDED`** — Student reactivation while no seat is available (OWN-15.3); whether other seat-capacity conflicts reuse this code is set in the catalogue. Neither response exposes file contents, test data or other Students' details (added by OWN-15.3/15.6, 2026-11-23) |
+| ERR-F003 | `DUPLICATE_IMPORT` is a business duplicate rule on file content, separate from idempotency: same Idempotency-Key + same payload within 24 hours still replays the original outcome (ERR-D07/D25); a new key, or a key older than 24 hours, with a file already imported successfully into that target returns `DUPLICATE_IMPORT`; after a failed job the same file is accepted as a new job. Seat checks for reactivation are atomic and concurrency-safe (OWN-7.2): two concurrent reactivations for the last seat produce one success and one `SEAT_CAPACITY_EXCEEDED` (added by OWN-15.3/15.6, 2026-11-23) |
+
 ## Shared resilience principles
 
 - Run owner-module authentication, permission, tenant/College scope and domain guards before shared retry handling.
@@ -77,6 +86,7 @@ Section 12 of the [addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-20
 - The legacy rate limiter throws a nested error object; exact normalized target representation remains ERR-D01–D03.
 - Status 402 for feature restriction is legacy-reported; target mapping must align with owner entitlement/error decisions, not be assumed globally.
 - The complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3, 2026-11-23).
+- The catalogue includes HTTP 409 `DUPLICATE_IMPORT` (OWN-15.6) and HTTP 409 `SEAT_CAPACITY_EXCEEDED` (OWN-15.3) with safe messages and allowlisted details (added by OWN-15.3/15.6, 2026-11-23).
 
 **Failure/alternate:** filter receives unknown/non-Error exception; error serialization fails; logging backend unavailable; request correlation malformed; provider returns unsafe message.  
 **Acceptance:** every known error category has an approved status/code; unknown errors remain safe; diagnostics preserve correlation without leaking private values; API consumers receive a versioned response contract.  
@@ -115,12 +125,13 @@ Section 12 of the [addendum](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-20
 - A 30-second processing TTL must not release a still-running operation without a lease/renewal or reconciliation strategy.
 - Anonymous fallback cannot be a shared namespace.
 - Idempotency is mandatory (key required, never silently bypassed) for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; ordinary updates use optimistic concurrency with a version check and HTTP 409 on a stale version (OWN-13.10, 2026-11-23).
+- Bulk import: idempotency replay (same key + same payload, 24 hours) is evaluated before the file-content duplicate rule; a repeated file after a successful import under a new or expired key returns HTTP 409 `DUPLICATE_IMPORT` referencing the existing job; after a failed job it is accepted (added by OWN-15.6, 2026-11-23).
 - Response replay contract must decide body, status code, headers and sensitive-field handling.
 - A post-commit timeout must reconcile the committed result rather than deleting the only key and re-running the mutation.
 
 **Failure/alternate:** Redis unavailable/disabled; claim race; handler fails before/after commit; payload mismatch; key expires while running; same user submits same key in another College.  
 **Acceptance:** one logical mutation has one durable outcome; retries return that outcome only to the same authorized scope; no unsafe duplicate side effect or response disclosure.  
-**QA:** ERR-QA-015–023, ERR-QA-097–104 and ERR-QA-138–139. **Decisions:** ERR-D05–D09/D25/D26; SUBMIT-D10/D28; SUB-D34; OWN-13.10.
+**QA:** ERR-QA-015–023, ERR-QA-097–104, ERR-QA-138–139 and ERR-QA-141–143. **Decisions:** ERR-D05–D09/D25/D26; SUBMIT-D10/D28; SUB-D34; OWN-13.10; OWN-15.3/15.6.
 
 ## ERR-F004 — Enforce API rate limits and quotas
 
@@ -274,4 +285,4 @@ The inspected DLQ job runs every five minutes, selects up to 100 failed rows, at
 
 ## Function coverage
 
-ERR-F001–ERR-F012 drafted. All 32 shared policy decisions are adopted (Baseline 2026-11-11) with the 2026-11-16 amendments. The 96 original QA cases are retained; ERR-QA-097–132 add source-regression and owner-module integration coverage; ERR-QA-133–137 (2026-11-16) cover OWN-1.9/3.4/8.2/8.3/11.6/12.15; ERR-QA-138–140 (2026-11-23) cover OWN-13.10 and OWN-14.2.
+ERR-F001–ERR-F012 drafted. All 32 shared policy decisions are adopted (Baseline 2026-11-11) with the 2026-11-16 amendments. The 96 original QA cases are retained; ERR-QA-097–132 add source-regression and owner-module integration coverage; ERR-QA-133–137 (2026-11-16) cover OWN-1.9/3.4/8.2/8.3/11.6/12.15; ERR-QA-138–140 (2026-11-23) cover OWN-13.10 and OWN-14.2; ERR-QA-141–143 (2026-11-23) cover the `DUPLICATE_IMPORT` and `SEAT_CAPACITY_EXCEEDED` conflicts (OWN-15.3/15.6).

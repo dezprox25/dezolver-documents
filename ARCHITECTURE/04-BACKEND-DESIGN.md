@@ -124,7 +124,7 @@ packages/
 - Use OpenAPI for HTTP contract documentation.
 - Keep DTOs separate from persistence (query-layer) types.
 - Use REST polling for long-running results; no WebSocket in v1 (OWN-1.8).
-- Paginate lists: default 20, choices 20/50/100, maximum 100 (OWN-7.14).
+- Paginate lists: default 20, choices 20/50/100, maximum 100 (OWN-7.14). Approved cursor-based exceptions: the notification inbox ("load more", 20 per page, maximum 100; OWN-15.9) and the audit log (default 50, maximum 100; OWN-13.7) (amended by OWN-15.9, 2026-11-23).
 - Validate all request and provider callback payloads at runtime.
 - Use stable error codes and a consistent response envelope.
 - Use pagination and explicit maximum limits.

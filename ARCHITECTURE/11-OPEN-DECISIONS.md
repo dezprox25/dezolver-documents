@@ -78,7 +78,7 @@
 ## 5. Security and operations gates
 
 - [ ] Confirm role/permission matrix and active membership.
-- [ ] Mandatory TOTP MFA with recovery codes, backend-enforced, for SUPER_ADMIN and FINANCE_TEAM before go-live; no impersonation in v1 (OWN-13.20).
+- [ ] Mandatory TOTP MFA with recovery codes, backend-enforced, for SUPER_ADMIN and FINANCE_TEAM before go-live; no impersonation in v1 (OWN-13.20). 10 single-use hashed recovery codes; audited reset by another active SUPER_ADMIN with re-enrolment (OWN-15.4) (amended by OWN-15.4, 2026-11-23).
 - [ ] Test query-level tenant isolation.
 - [ ] Test department, section, group and ownership enforcement.
 - [ ] Confirm Judge0 sandbox and network restrictions.

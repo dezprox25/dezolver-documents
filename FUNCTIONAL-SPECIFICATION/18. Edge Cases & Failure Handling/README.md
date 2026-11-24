@@ -164,11 +164,11 @@ These are source-level findings, not production exploit demonstrations or proof 
 
 ## 9. Decision log
 
-All decisions below were adopted in the [Product Decision Baseline 2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) and, where stated, amended by the [addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.9, OWN-3.4, OWN-8.2, OWN-8.3, OWN-11.6, OWN-12.15) and, on 23 November 2026, by its Section 12 (OWN-13.10, OWN-14.2, OWN-14.3). The addendum wins where they differ (OWN-1.12).
+All decisions below were adopted in the [Product Decision Baseline 2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) and, where stated, amended by the [addendum of 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.9, OWN-3.4, OWN-8.2, OWN-8.3, OWN-11.6, OWN-12.15) and, on 23 November 2026, by its Section 12 (OWN-13.10, OWN-14.2, OWN-14.3) and Section 13 (OWN-15.3, OWN-15.6). The addendum wins where they differ (OWN-1.12).
 
 | ID | Decision | Considerations | Status |
 |---|---|---|---|
-| ERR-D01 | Canonical error envelope/version | Safe error envelope code/message/requestId/allowlisted details; no stack/SQL/provider payload/secrets. A complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3) | Adopted — 2026-11-11 (amended by OWN-14.3, 2026-11-23) |
+| ERR-D01 | Canonical error envelope/version | Safe error envelope code/message/requestId/allowlisted details; no stack/SQL/provider payload/secrets. A complete error-code catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval (OWN-14.3); it includes HTTP 409 `DUPLICATE_IMPORT` (OWN-15.6) and HTTP 409 `SEAT_CAPACITY_EXCEEDED` (OWN-15.3) | Adopted — 2026-11-11 (amended by OWN-14.3, 2026-11-23) (amended by OWN-15.3/15.6, 2026-11-23) |
 | ERR-D02 | Error-to-HTTP/status mapping | 400 malformed, 401 unauthenticated, 403 in-scope denied, 404 unknown/out-of-scope, 409 conflict/idempotency/stale, 413 size, 422 domain, 429 quota, 502 provider, 503 dependency, 504 timeout | Adopted — 2026-11-11 |
 | ERR-D03 | Error detail/stack exposure | Stable safe client errors; diagnostic cause server-only/redacted/correlated; never disclose user existence/hidden data | Adopted — 2026-11-11 |
 | ERR-D04 | Request/trace correlation propagation | Validate or generate UUID X-Request-Id; propagate request/correlation IDs through HTTP/outbox/worker/Judge0/callback; eventId/runId separate | Adopted — 2026-11-11 |
@@ -288,7 +288,7 @@ There is no safe universal “fail open” or “all operations fail closed” r
 ### 12.4 Required shared decision outputs
 
 The adopted ERR-D01–D32 and OWN decisions settle the policy for each item below; each still needs an engineering design and tests before implementation:
-1. Versioned error code/envelope and safe client/diagnostic detail boundary; the complete error-code catalogue is produced with the OpenAPI contract in Step 2 (OWN-14.3).
+1. Versioned error code/envelope and safe client/diagnostic detail boundary; the complete error-code catalogue is produced with the OpenAPI contract in Step 2 (OWN-14.3), including 409 `DUPLICATE_IMPORT` (OWN-15.6) and 409 `SEAT_CAPACITY_EXCEEDED` (OWN-15.3).
 2. Per-route idempotency requirements (mandatory for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations; optimistic concurrency with HTTP 409 on stale for ordinary updates — OWN-13.10), atomic reservation/store, fingerprint and uncertain-commit behavior.
 3. PostgreSQL-backed rate limiting/OTP tracking (OWN-1.9), degraded/readiness signaling, and the Redis reconnect policy for when Redis is added later.
 4. Rate/quota ownership with clear separation of login protection, submission limits and generic API quotas.

@@ -1,7 +1,7 @@
 # Module 9 — Assessments: Function-Level Specifications
 
 **Version:** 1.0 — adopted target baseline  
-**Status:** 22 functions retained; target decisions ASMT-D01–D37 adopted (amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12); engineering/QA execution pending  
+**Status:** 22 functions retained; target decisions ASMT-D01–D37 adopted (amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12; ASMT-D06 clarified 2026-11-23 by OWN-15.5); engineering/QA execution pending  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent module:** [Module 9 — Assessments](./README.md)
 
@@ -432,7 +432,7 @@ These rules are normative for ASMT-F001–ASMT-F022. Earlier function-level reco
 
 ### 3.1 Roles and audience
 - SUPER_ADMIN global. HOD full Assessment administration within College+Department. MANAGER view/create/update drafts only in assigned Section/permitted Group; no publish/archive/delete. FINANCE_TEAM denied. STUDENT view/attempt and own released result only.
-- Assessment is College+Department owned. One optional groupId and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. No GLOBAL audience in v1; a GLOBAL or College-wide audience value is rejected for every role (ASMT-D06, OWN-13.11). Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
+- Assessment is College+Department owned. One optional groupId and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. Cross-College access is forbidden for every role; a College-wide audience within the owning College is kept (ASMT-D06, OWN-13.11 as clarified by OWN-15.5). Who may set a College-wide audience and how it is represented (the groupId/AssessmentSection model has no College-wide form) are not stated by OWN-15.5 — Open for the Product Owner (Courses and Labs: SUPER_ADMIN only, COURSE-D07/LAB-D32). Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
 - Active membership, College, Section and Group relationships are rechecked at list/detail/start. Removal blocks future starts, not an existing attempt.
 
 ### 3.2 Content, lifecycle and revisions

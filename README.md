@@ -2,6 +2,8 @@
 
 DEZOLVER is a multi-tenant academic coding and learning platform. This repository holds its functional specifications, source-document extracts, architecture decisions, cross-module reviews, deployment guidance, and draft demo implementation contracts. It contains no application code.
 
+> **New here?** Start with the [DEZOLVER Project Overview](./DEZOLVER-PROJECT-OVERVIEW.md): what the platform is, all 325 functions in brief, the architecture and the infrastructure, in plain language.
+
 ## Current status (16 November 2026)
 
 **Overall: NOT IMPLEMENTATION-READY.** Readiness is tracked per area in [BUILD-READINESS](./BUILD-READINESS/README.md) (OWN-6.2). No single score is given.

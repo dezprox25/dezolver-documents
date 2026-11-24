@@ -4,8 +4,8 @@
 **Version:** 1.0  
 **Baseline:** main at d56196203f91be5c07fcc9cd7b47051ff2fc573d  
 **Review status:** Document-level review completed; implementation readiness blocked  
-**Updated:** 16 November 2026 — Product Decision Baselines applied to the review registers. 23 November 2026 — addendum Section 12 (Sessions 13–14) applied.  
-**Decision baselines:** [2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and [addendum 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.1 … OWN-12.16; its Section 12 adds OWN-13.1 … OWN-13.21 and OWN-14.1 … OWN-14.3, 23 November 2026). **Precedence (OWN-1.12):** Baselines (newest first) > module ADOPTED-DECISIONS > TARGET-SCHEMA-BLUEPRINT > module README/FUNCTION-SPECIFICATIONS/QA > Demo Implementation Pack and SQL > ARCHITECTURE > STARTER-INFRASTRUCTURE > `docs/source-text/`.  
+**Updated:** 16 November 2026 — Product Decision Baselines applied to the review registers. 23 November 2026 — addendum Section 12 (Sessions 13–14) applied; addendum Section 13 (Session 15) applied.  
+**Decision baselines:** [2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and [addendum 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN-1.1 … OWN-12.16; its Section 12 adds OWN-13.1 … OWN-13.21 and OWN-14.1 … OWN-14.3, and its Section 13 adds OWN-15.1 … OWN-15.10, both 23 November 2026). **Precedence (OWN-1.12):** Baselines (newest first) > module ADOPTED-DECISIONS > TARGET-SCHEMA-BLUEPRINT > module README/FUNCTION-SPECIFICATIONS/QA > Demo Implementation Pack and SQL > ARCHITECTURE > STARTER-INFRASTRUCTURE > `docs/source-text/`.  
 **Scope:** Modules 1–18, target schema, RBAC, Page–DB Mapping v2, Business Flow v2 and Functional Specification Standard.
 
 > This is a review of repository documents, not an implementation audit. It does not establish that target migrations, APIs, UI, workers or production behavior have shipped. No application code was changed and no QA case was executed during this review.
@@ -18,7 +18,7 @@ The 18 module specifications are present, but their target contracts do not yet 
 |---|---:|
 | Modules reviewed | 18 |
 | Main module-level function IDs | 305 |
-| QA cases documented | 2,692 (recounted 23 Nov 2026) |
+| QA cases documented | 2,729 (recounted 24 Nov 2026) |
 | Adopted decision rows in Modules 1–9 | 301 |
 | Decision rows in Modules 10–18 (all adopted in the Baseline 2026-11-11, plus AUD-D21) | 218 + 1 |
 | Original Module 3 / Module 6 decision ID collision (SUB-D01–SUB-D28) | Resolved: Module 6 uses SUBMIT-D; residual references corrected 16 Nov 2026 |
@@ -27,7 +27,7 @@ The 18 module specifications are present, but their target contracts do not yet 
 | Application code changed | 0 |
 | QA execution performed | No |
 
-The 2,692 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,692 distinct QA identifiers (no duplicates; verified 23 Nov 2026). External test-management references remain to be reconciled.
+The 2,729 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,729 distinct QA identifiers (no duplicates; verified 24 Nov 2026). External test-management references remain to be reconciled.
 
 ## 2. Highest-priority findings
 

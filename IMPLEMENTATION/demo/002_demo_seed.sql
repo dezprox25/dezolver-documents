@@ -57,16 +57,17 @@ ON CONFLICT(id) DO NOTHING;
 
 -- Entitlement: free DEMO activated by SUPER_ADMIN, time-limited, configurable seat limit (OWN-2.2).
 -- Seat limit 100 and 90-day duration are fixture values only. No Department allocation is seeded, so the
--- Student counts against College capacity (OWN-7.1). read_only_until = ends_at + 30 days (OWN-13.2).
+-- Student counts against College capacity (OWN-7.1). read_only_until = ends_at + 30 days (720 hours), as the
+-- schema check requires (OWN-13.2, OWN-15.1).
 INSERT INTO plan(id,code,name,status,included_seats) VALUES
 ('60000000-0000-4000-8000-000000000001','DEMO','DEZOLVER Demo','PUBLISHED',100)
 ON CONFLICT(id) DO UPDATE SET name=excluded.name,status='PUBLISHED';
 INSERT INTO subscription(id,college_id,plan_id,entitlement_type,status,starts_at,ends_at,read_only_until,seat_limit,
  activated_by_user_id) VALUES
 ('70000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',
- 'DEMO','ACTIVE',now()-interval '1 day',now()+interval '90 days',now()+interval '120 days',100,
+ 'DEMO','ACTIVE',now()-interval '1 day',now()+interval '90 days',now()+interval '90 days'+interval '720 hours',100,
  '40000000-0000-4000-8000-000000000001')
-ON CONFLICT(id) DO UPDATE SET status='ACTIVE',entitlement_type='DEMO',seat_limit=excluded.seat_limit;
+ON CONFLICT(id) DO UPDATE SET status='ACTIVE',suspended_at=NULL,entitlement_type='DEMO',seat_limit=excluded.seat_limit;
 
 -- Languages (OWN-2.3). Judge0 ID / name / version / runtime below are EXAMPLES TO VERIFY against GET /languages
 -- of the connected Judge0 CE instance (OWN-2.8, R-B08); they come from the public catalogue and may differ on a

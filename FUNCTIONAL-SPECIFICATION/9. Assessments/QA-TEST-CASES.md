@@ -1,7 +1,7 @@
 # Module 9 — Assessments QA Test Cases
 
 **Version:** 1.0 — adopted target baseline QA companion  
-**Status:** 191 target cases defined (ASMT-QA-189–191 added 2026-11-23 for OWN-13.11/13.12/13.13); implementation execution not yet performed  
+**Status:** 192 target cases defined (ASMT-QA-189–191 added 2026-11-23 for OWN-13.11/13.12/13.13; ASMT-QA-189 updated and ASMT-QA-192 added 2026-11-23 for OWN-15.5); implementation execution not yet performed  
 **Related:** [Module 9 README](./README.md) · [Function Specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > QA cases define the adopted Module 9 target expectations. They are test specifications, not execution evidence; source/legacy observations are preserved separately.
@@ -213,12 +213,13 @@
 | ASMT-QA-186 | F020 | Course completion side effect | Assessment attempt finalized | Process result event | Do not update CourseEnrollment.completedAt or seat usage |
 | ASMT-QA-187 | F021 | Notification event sensitive payload | Assessment published or results released | Emit outbox event | Payload contains IDs/status/time only; no source, Judge0 token, hidden testcase or raw output |
 | ASMT-QA-188 | F022 | Concurrent Start requests | Two Start requests race for last attempt | POST Start twice | Unique/transaction guard creates one attempt and returns same active attempt or conflict |
-| ASMT-QA-189 | F002/F003/F005 | GLOBAL audience rejected: SUPER_ADMIN, HOD-A and Manager-A each try to create, edit or publish an Assessment with a GLOBAL or College-wide audience (UI and direct API) | All rejected; no Assessment saved or published with that audience; Department-wide (no Section rows) and explicit Section audiences still accepted | ASMT-D06 (amended by OWN-13.11) |
+| ASMT-QA-189 | F002/F003/F005 | Cross-College audience rejected: SUPER_ADMIN, HOD-A and Manager-A each try to create, edit or publish a College A Assessment targeting a Section or Group of College B, or any audience beyond College A (UI and direct API) | All rejected for every role; nothing saved or published; Department-wide (no Section rows), explicit Section and College-wide (within College A) audiences are not removed | ASMT-D06 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
 | ASMT-QA-190 | F002/F014 | No max score: create an Assessment with a maxScore field, then finalize an attempt | maxScore is not an accepted field (rejected or not stored); the result is a 0.00–100.00 percentage compared with passingPercentage | ASMT-D05/D37 (amended by OWN-13.12) |
 | ASMT-QA-191 | F014 | Round half up at the exact midpoint: two-Problem Assessment with stored Problem percentages 12.50 and 12.51 | Attempt score 12.51 (mean 12.505 rounded half up, not 12.50); computed with exact decimal arithmetic | ASMT-D21 (amended by OWN-13.13) |
+| ASMT-QA-192 | F002/F005/F006 | College-wide audience stays in the owning College: SUPER_ADMIN publishes a College A Assessment with a College-wide audience; Student-A1 (College A, eligible for its Problems) and Student-B (College B) list, open and start it | Student-A1 eligible; Student-B denied (not found, no disclosure); the audience never includes another College. Authority of HOD/Manager to set College-wide is Open (ASMT-D06) | ASMT-D06 (added by OWN-15.5, 2026-11-23) |
 
 ## QA review notes
-- ASMT-QA-001–191 trace to ASMT-F001–ASMT-F022 and ASMT-D01–ASMT-D37 (amended 2026-11-16 and 2026-11-23).
+- ASMT-QA-001–192 trace to ASMT-F001–ASMT-F022 and ASMT-D01–ASMT-D37 (amended 2026-11-16 and 2026-11-23).
 - All expected results are adopted target requirements; cases are defined, not executed.
 - The legacy Assessment audit remains factual evidence about the older implementation only.
 - Release validation must include schema migration, cross-tenant authorization, timer boundary, attempt concurrency, event idempotency, rejudge and result-release tests.

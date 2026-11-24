@@ -249,9 +249,10 @@ The source RBAC document additionally identifies candidate areas for owner-modul
 
 | Owner / evidence | Adopted or source-defined coverage to carry into the catalogue |
 |---|---|
-| Module 1 — AUTH-D15 | Successful/failed login; logout/session revocation; password/MFA changes; user create/update/suspend/deactivate; role/scope changes; impersonation; profile changes |
+| Module 1 — AUTH-D15 | Successful/failed login; logout/session revocation; password/MFA changes; user create/update/suspend/deactivate; role/scope changes; impersonation; profile changes. MFA recovery, recovery-code use, MFA reset by another active SUPER_ADMIN, and authenticator device replacement/re-enrolment are required; codes and secrets are never recorded (amended by OWN-15.4, 2026-11-23) |
 | Module 2 — ORG-D04, ORG-D22, ORG-D27; RBAC source | Onboarding review actions; controlled College/Department hierarchy migrations explicitly requiring audit; other College/Department/Section mutations remain RBAC candidates pending owner classification |
-| Module 3 — SUB-D37 | Plan versions; quotes; subscription changes; invoices; payment attempts/confirmation/refunds; seat purchases/allocations/overrides; access impact |
+| Module 3 — SUB-D37 | Plan versions; quotes; subscription changes; invoices; payment attempts/confirmation/refunds; seat purchases/allocations/overrides; access impact. DEMO/TRIAL Subscription end-date extension by SUPER_ADMIN (reason required; previous and new end date; College status unchanged) is required (amended by OWN-15.1, 2026-11-23) |
+| Module 5 — OWN-14.1 / OWN-15.6 | Bulk Problem import job creation and terminal outcome; error-report access by the uploader, the HOD of that College and Department, or SUPER_ADMIN; duplicate rejection (HTTP 409 `DUPLICATE_IMPORT`, referencing the existing job). No file contents, statements or test data in metadata (added by OWN-15.6, 2026-11-23) |
 | Remaining owning modules — RBAC source | Course/Lab/academic-resource administration; Assessment/Contest administration; Group membership/access; important configuration and other sensitive administrative operations. Exact event inclusion must be decided and documented by the relevant owner module. |
 
 ### 9.3 Success and failure event coverage — AUD-D03

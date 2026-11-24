@@ -5,6 +5,11 @@
 -- Sessions 13/14 (baseline Section 12, 23 Nov 2026): College onboarding (OWN-13.6), DEMO/TRIAL read-only window
 -- (OWN-13.2), MFA fields (OWN-13.20), version columns (OWN-13.10), Judge0 cleanup (OWN-13.8), Problem bulk
 -- import job (OWN-14.1).
+-- Session 15 (baseline Section 13, 23 Nov 2026): DEMO/TRIAL expiry, read-only window, SUSPENDED and extension on the
+-- Subscription with College status untouched (OWN-15.1); seat usage = active + pending reservations (OWN-15.2);
+-- reactivation without a free seat -> 409 (OWN-15.3); MFA reset attribution and 10 recovery codes (OWN-15.4);
+-- import job access, duplicate rule, 24-hour import key and 100 MiB limit (OWN-15.6/15.7); Manager manual
+-- SECTION_ONLY authoring in the demo (OWN-15.8). These approvals do not authorise executing this SQL.
 -- Status: reviewed manually; NOT executed against a PostgreSQL server (see IMPLEMENTATION/demo/README.md).
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -115,6 +120,13 @@ CREATE UNIQUE INDEX uq_section_code ON section(department_id,upper(code));
 -- OWN-13.4/13.5 (application-enforced, under a lock on the affected rows): only SUPER_ADMIN reactivates a
 -- DEACTIVATED User; restoring an ARCHIVED User returns it to DEACTIVATED; nobody suspends, deactivates,
 -- archives or demotes themselves; the last active SUPER_ADMIN cannot be deactivated.
+-- OWN-15.3: reactivating a DEACTIVATED Student consumes a seat again; under the subscription-row lock (and the
+-- Department allocation row) the same capacity check as an invitation runs (active seats + live reservations + 1
+-- <= limit); when no seat is available the request is rejected with 409 SEAT_CAPACITY_EXCEEDED and nothing changes.
+-- OWN-15.4 MFA recovery: another active, MFA-verified SUPER_ADMIN (never the User themselves) may reset a User's
+-- authenticator access with a reason (audited fail-closed): mfa_totp_secret_ref/mfa_enrolled_at are cleared, unused
+-- recovery codes revoked, sessions revoked, mfa_reset_at/mfa_reset_by_user_id recorded; the User re-enrols at the
+-- next sign-in. Recovery, code use, reset and device replacement (re-enrolment) are audited.
 CREATE TABLE app_user (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email varchar(255) NOT NULL,
  password_hash varchar(255), full_name varchar(255) NOT NULL, phone varchar(30),
@@ -122,16 +134,21 @@ CREATE TABLE app_user (
  mfa_enforced boolean NOT NULL DEFAULT false,                              -- OWN-13.20
  mfa_totp_secret_ref varchar(512),                                         -- OWN-13.20 encrypted secret reference
  mfa_enrolled_at timestamptz,
+ mfa_reset_at timestamptz,                                                 -- OWN-15.4 last reset by another SUPER_ADMIN
+ mfa_reset_by_user_id uuid REFERENCES app_user(id) ON DELETE RESTRICT,     -- OWN-15.4
  version integer NOT NULL DEFAULT 1 CHECK (version>0),                     -- OWN-13.10
  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
  CONSTRAINT ck_app_user_active_has_password CHECK (status <> 'ACTIVE' OR password_hash IS NOT NULL),
- CONSTRAINT ck_app_user_mfa_enrolment CHECK ((mfa_totp_secret_ref IS NULL) = (mfa_enrolled_at IS NULL))
+ CONSTRAINT ck_app_user_mfa_enrolment CHECK ((mfa_totp_secret_ref IS NULL) = (mfa_enrolled_at IS NULL)),
+ CONSTRAINT ck_app_user_mfa_reset CHECK ((mfa_reset_at IS NULL) = (mfa_reset_by_user_id IS NULL)
+  AND (mfa_reset_by_user_id IS NULL OR mfa_reset_by_user_id <> id))         -- OWN-15.4: never a self-reset
 );
 CREATE UNIQUE INDEX uq_user_email_normalized ON app_user(lower(btrim(email)));   -- OWN-7.3 globally unique
 
 -- OWN-13.20 secure recovery codes: shown once at generation, stored only as a slow salted hash (same password
 -- hashing service), single-use (used_at). Regeneration revokes every unused code of the User (revoked_at).
--- The number of codes per set is a build-plan detail (OWN-13.21).
+-- OWN-15.4: each set has exactly 10 codes, inserted in the enrolment/regeneration transaction (application-enforced);
+-- an MFA reset revokes every unused code.
 CREATE TABLE mfa_recovery_code (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE RESTRICT,
@@ -280,17 +297,21 @@ CREATE TABLE plan (
 -- OWN-2.2: DEMO and TRIAL are activated by SUPER_ADMIN without payment, are time-limited and carry a
 -- configurable seat limit. PAID follows plan -> invoice -> payment (outside the demo slice).
 -- seat_limit is the College capacity (SUB-D20). Period is half-open [starts_at, ends_at) (SUB-D10).
--- OWN-13.2: DEMO/TRIAL include all v1 features. When one ends without conversion the College is READ-ONLY until
--- read_only_until (default ends_at + 30 days): users log in and view; no new submissions or content. A scheduled
--- platform-worker job then sets status SUSPENDED; all data is preserved; SUPER_ADMIN may extend. Read-only is
--- derived from these timestamps (not a stored status); College.status is never rewritten (ORG-D18, FSM-D03).
--- OWN-13.3: lowering a DEMO/TRIAL seat_limit below current usage (active seats + live reservations) -> 409.
+-- OWN-13.2 / OWN-15.1: DEMO/TRIAL include all v1 features. Expiry applies to the SUBSCRIPTION, not the College: when
+-- ends_at passes without conversion the Subscription is READ-ONLY until read_only_until (always exactly ends_at + 30 days
+-- = 720 hours, ck_subscription_free_entitlement): users log in and view; no new submissions or content. A scheduled
+-- platform-worker job then sets status SUSPENDED and suspended_at; all data is preserved. Extending = SUPER_ADMIN moves
+-- ends_at (reason required, audited fail-closed); read_only_until moves with it, and a SUSPENDED DEMO/TRIAL whose new
+-- ends_at is in the future returns to ACTIVE (suspended_at cleared). Read-only is derived from these timestamps (not a
+-- stored status); College.status is never read or rewritten by any of this (ORG-D18, FSM-D03, SUB-D15).
+-- OWN-13.3 / OWN-15.2: lowering a DEMO/TRIAL seat_limit below current usage (active seats + live reservations) -> 409.
 CREATE TABLE subscription (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), college_id uuid NOT NULL REFERENCES college(id) ON DELETE RESTRICT,
  plan_id uuid NOT NULL REFERENCES plan(id) ON DELETE RESTRICT,
  entitlement_type entitlement_type NOT NULL, status subscription_status NOT NULL,
  starts_at timestamptz NOT NULL, ends_at timestamptz, seat_limit integer NOT NULL CHECK(seat_limit>=0),
- read_only_until timestamptz,                                              -- OWN-13.2 (DEMO/TRIAL only)
+ read_only_until timestamptz,                                              -- OWN-13.2/15.1 (DEMO/TRIAL only)
+ suspended_at timestamptz,                                                 -- OWN-15.1 set with status SUSPENDED
  activated_by_user_id uuid REFERENCES app_user(id) ON DELETE RESTRICT,
  version integer NOT NULL DEFAULT 1 CHECK (version>0),                     -- OWN-13.10 (SUB-D40)
  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
@@ -298,15 +319,17 @@ CREATE TABLE subscription (
  CONSTRAINT ck_subscription_free_entitlement CHECK (
   (entitlement_type='PAID' AND read_only_until IS NULL) OR
   (entitlement_type IN ('DEMO','TRIAL') AND ends_at IS NOT NULL AND activated_by_user_id IS NOT NULL
-   AND read_only_until IS NOT NULL AND read_only_until >= ends_at)
- )
+   AND read_only_until = ends_at + interval '720 hours')                  -- OWN-15.1: exactly 30 days after the end date
+ ),
+ CONSTRAINT ck_subscription_suspended_at CHECK ((status='SUSPENDED') = (suspended_at IS NOT NULL))
 );
 CREATE UNIQUE INDEX uq_active_subscription ON subscription(college_id) WHERE status='ACTIVE';
 
 -- OWN-7.1: optional Department cap. No row = Students activate against College capacity only.
 -- Enforced in the allocating transaction while holding a lock on the College's active subscription row:
 --  * sum(allocated_seats) per College <= subscription.seat_limit
---  * allocated_seats >= current Department usage (ACTIVE + SUSPENDED Student memberships)
+--  * allocated_seats >= current Department usage = ACTIVE + SUSPENDED Student memberships + live Student invitation
+--    reservations of that Department (OWN-15.2); otherwise 409
 -- Allocation changes never deactivate Students. Department usage is derived, never a stored counter.
 CREATE TABLE department_seat_allocation (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -374,6 +397,10 @@ CREATE TABLE supported_language (
 -- ---------------------------------------------------------------------------
 -- Problems (Module 5)
 -- ---------------------------------------------------------------------------
+-- Authoring (PROB-D01, OWN-15.8, in the demo): SUPER_ADMIN anywhere; HOD in its College + Department; MANAGER creates and
+-- updates only SECTION_ONLY Problems (and their draft test cases and draft audience) whose Sections are all among its
+-- active manager_section rows; never DEPT_WIDE, never publish/archive/restore, never a published audience (OWN-13.9
+-- changes are HOD/SUPER_ADMIN only). Application-enforced in the authoring transaction.
 -- Every Problem belongs to a College (OWN-3.6). Base time limit 100..5000 ms (PROB-D11 lower bound,
 -- OWN-12.9 maximum 5 s). Effective CPU limit per run = MIN(base x language multiplier, 15 s) (OWN-12.9),
 -- pinned on submission_run.effective_time_limit_ms; wall time >= effective CPU limit and within Judge0's
@@ -514,8 +541,10 @@ $$;
 CREATE CONSTRAINT TRIGGER trg_problem_version_publishable AFTER INSERT ON problem_version
  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION dz_check_problem_version_publishable();
 
--- OWN-14.1 bulk Problem import. One upload = one ZIP (problems.csv or problems.xlsx manifest + one folder of paired
--- .in/.out files per Problem), at most 100 Problems. Runs as a background job on the PLATFORM worker (claimed from
+-- OWN-14.1 bulk Problem import. One upload = one ZIP of at most 100 MiB (OWN-15.7) (problems.csv or problems.xlsx
+-- manifest with a visible-cases column + one folder per Problem of numbered pairs 01.in/01.out, 02.in/02.out..., number =
+-- order, optional statement.md), at most 100 Problems. The complete archive and its structure are validated before any
+-- Problem is created (OWN-15.7). One College + Department target per job (OWN-15.6). Runs as a background job on the PLATFORM worker (claimed from
 -- this table with FOR UPDATE SKIP LOCKED + renewable lease, like submission_queue).
 --  * Scope is derived from the authenticated membership, never from the ZIP/spreadsheet: actor_user_id,
 --    actor_membership_id and actor_role come from the session (composite FK keeps them consistent).
@@ -528,9 +557,13 @@ CREATE CONSTRAINT TRIGGER trg_problem_version_publishable AFTER INSERT ON proble
 --  * Creation is atomic: one transaction inserts every problem (status DRAFT, created_by_user_id = actor,
 --    import_job_id = this job), problem_section and problem_test_case rows and sets COMPLETED. Nothing is
 --    published, archived or restored by an import.
---  * Duplicate protection (OWN-14.1, OWN-13.10): mandatory Idempotency-Key, unique per actor membership (same key +
---    same file_sha256 -> the original job; same key + different file -> 409); and the same file content cannot be
---    queued, running or already imported twice for the same College + Department (uq_problem_import_file_live).
+--  * Duplicate protection (OWN-14.1, OWN-13.10, OWN-15.6): mandatory Idempotency-Key per actor membership, valid 24 hours
+--    (ERR-D25), held in problem_import_idempotency (same key + same file_sha256 within 24 h -> the original job; same key +
+--    different file -> 409; after 24 h the key may be reused). The same file content for the same College + Department
+--    is rejected with 409 DUPLICATE_IMPORT (referencing the existing job) after a COMPLETED import, and also while one is
+--    QUEUED or PROCESSING (uq_problem_import_file_live); after a REJECTED or FAILED job it may be uploaded again.
+--  * Job status and error report are readable only by the uploader (actor_user_id), the HOD of (college_id,
+--    department_id) and SUPER_ADMIN (OWN-15.6); application-enforced; others get 404.
 CREATE TABLE problem_import_job (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  actor_user_id uuid NOT NULL, actor_membership_id uuid NOT NULL,
@@ -538,7 +571,7 @@ CREATE TABLE problem_import_job (
  college_id uuid NOT NULL, department_id uuid NOT NULL,
  idempotency_key varchar(128) NOT NULL CHECK (idempotency_key ~ '^[ -~]{16,128}$'),   -- printable ASCII
  file_sha256 char(64) NOT NULL CHECK (file_sha256 ~ '^[0-9a-f]{64}$'),
- file_size_bytes bigint NOT NULL CHECK (file_size_bytes > 0),
+ file_size_bytes bigint NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes <= 104857600),   -- <= 100 MiB (OWN-15.7)
  file_object_key varchar(1024) NOT NULL,                                   -- private upload object
  status import_job_status NOT NULL DEFAULT 'QUEUED',
  problem_count integer CHECK (problem_count >= 0),                         -- manifest rows, NULL until parsed
@@ -553,7 +586,6 @@ CREATE TABLE problem_import_job (
  FOREIGN KEY(actor_membership_id,actor_user_id,actor_role) REFERENCES membership(id,user_id,role) ON DELETE RESTRICT,
  FOREIGN KEY(department_id,college_id) REFERENCES department(id,college_id) ON DELETE RESTRICT,
  UNIQUE(id,college_id),
- CONSTRAINT uq_problem_import_idempotency UNIQUE(actor_membership_id,idempotency_key),
  CHECK ((status='PROCESSING' AND lease_owner IS NOT NULL AND lease_expires_at IS NOT NULL) OR status<>'PROCESSING'),
  CONSTRAINT ck_import_terminal_time CHECK ((status IN ('COMPLETED','REJECTED','FAILED')) = (completed_at IS NOT NULL)),
  CONSTRAINT ck_import_atomic CHECK (
@@ -567,6 +599,28 @@ CREATE UNIQUE INDEX uq_problem_import_file_live ON problem_import_job(college_id
 CREATE INDEX ix_problem_import_claim ON problem_import_job(created_at,id) WHERE status='QUEUED';
 CREATE INDEX ix_problem_import_lease ON problem_import_job(lease_expires_at) WHERE status='PROCESSING';
 CREATE INDEX ix_problem_import_actor ON problem_import_job(actor_membership_id,created_at DESC);
+CREATE INDEX ix_problem_import_target ON problem_import_job(college_id,department_id,created_at DESC);  -- HOD job list
+
+-- OWN-15.6 / ERR-D25: 24-hour import idempotency, same pattern as submission_idempotency (no permanent key):
+--   INSERT ... ON CONFLICT ON CONSTRAINT uq_problem_import_idempotency_scope DO UPDATE
+--     SET file_sha256=EXCLUDED.file_sha256, job_id=EXCLUDED.job_id, created_at=now(), expires_at=now()+interval '24 hours'
+--     WHERE problem_import_idempotency.expires_at <= now() RETURNING id;
+--   row returned -> new/expired key: create the job (same transaction); no row -> live key: same file_sha256 -> return
+--   the original job; different file -> 409. Expired rows are purged by housekeeping.
+CREATE TABLE problem_import_idempotency (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ actor_membership_id uuid NOT NULL REFERENCES membership(id) ON DELETE RESTRICT,
+ idempotency_key varchar(128) NOT NULL CHECK (idempotency_key ~ '^[ -~]{16,128}$'),   -- printable ASCII
+ file_sha256 char(64) NOT NULL CHECK (file_sha256 ~ '^[0-9a-f]{64}$'),
+ job_id uuid NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ expires_at timestamptz NOT NULL DEFAULT now() + interval '24 hours',
+ CONSTRAINT uq_problem_import_idempotency_scope UNIQUE(actor_membership_id,idempotency_key),
+ CONSTRAINT fk_problem_import_idempotency_job FOREIGN KEY(job_id)
+  REFERENCES problem_import_job(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED,
+ CHECK (expires_at > created_at)
+);
+CREATE INDEX ix_problem_import_idempotency_expiry ON problem_import_idempotency(expires_at);
 -- Imported Problems point at their job, in the same College.
 ALTER TABLE problem ADD CONSTRAINT fk_problem_import_job
  FOREIGN KEY(import_job_id,college_id) REFERENCES problem_import_job(id,college_id) ON DELETE RESTRICT;
@@ -863,8 +917,11 @@ COMMENT ON COLUMN supported_language.judge0_language_id IS 'Configured from GET 
 COMMENT ON TYPE judge_verdict IS 'MEMORY_LIMIT_EXCEEDED is unused in v1 (OWN-2.10 S7); Judge0 CE has no MLE status.';
 COMMENT ON COLUMN problem.contest_reserved IS 'Contest-only visibility until the Contest completes and the HOD releases it (OWN-12.7); backend-enforced.';
 COMMENT ON TABLE college_onboarding IS 'SUPER_ADMIN onboarding, review and approval before explicit College creation (ORG-D01-D07/D11, OWN-13.6).';
-COMMENT ON TABLE problem_import_job IS 'Background bulk Problem import on the platform worker; DRAFT-only, atomic, <= 100 Problems (OWN-14.1).';
-COMMENT ON TABLE mfa_recovery_code IS 'Single-use MFA recovery codes, hash only (OWN-13.20).';
+COMMENT ON TABLE problem_import_job IS 'Background bulk Problem import on the platform worker; DRAFT-only, atomic, <= 100 Problems, ZIP <= 100 MiB; one target; DUPLICATE_IMPORT after success (OWN-14.1, OWN-15.6, OWN-15.7).';
+COMMENT ON TABLE problem_import_idempotency IS '24-hour import idempotency key bound to the file hash (OWN-15.6, ERR-D25); reusable after expiry.';
+COMMENT ON TABLE mfa_recovery_code IS 'Single-use MFA recovery codes, hash only, 10 per set (OWN-13.20, OWN-15.4).';
+COMMENT ON COLUMN app_user.mfa_reset_by_user_id IS 'Another active SUPER_ADMIN who last reset this User''s authenticator access; never the User (OWN-15.4).';
 COMMENT ON COLUMN app_user.mfa_enforced IS 'Backend-enforced TOTP MFA; mandatory for SUPER_ADMIN/FINANCE_TEAM before go-live (OWN-13.20).';
-COMMENT ON COLUMN subscription.read_only_until IS 'DEMO/TRIAL read-only window end after ends_at without conversion; then SUSPENDED (OWN-13.2).';
+COMMENT ON COLUMN subscription.read_only_until IS 'DEMO/TRIAL Subscription read-only window end = ends_at + 30 days; then SUSPENDED; extension moves ends_at (OWN-13.2, OWN-15.1).';
+COMMENT ON COLUMN subscription.suspended_at IS 'Set when the Subscription becomes SUSPENDED; College.status is not changed (OWN-15.1).';
 COMMENT ON COLUMN judge_run.judge0_deleted_at IS 'Judge0 submission deleted after the result was persisted, or by fallback cleanup (OWN-13.8).';

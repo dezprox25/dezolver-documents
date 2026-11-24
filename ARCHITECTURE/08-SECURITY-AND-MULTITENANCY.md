@@ -80,7 +80,7 @@ Separate global user identity from college membership where the adopted M1 desig
 
 Verify active membership, context selection, invitation/onboarding state, session invalidation, refresh rotation, suspension/deactivation, multi-college role mapping and least-privilege worker identities. INVITED is settled: FSM-D08 adopts User.status INVITED/ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED, and OWN-2.1 defines invitation-based activation with a single-use 7-day link. Accepting a valid invitation sent to the exact normalised address counts as email verification; a later email change uses the separate 24-hour link (OWN-12.4).
 
-**Privileged-account MFA (OWN-13.20, amends AUTH-D07):** authenticator-app (TOTP) MFA is **mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live**, with secure single-use recovery codes and **backend enforcement** (a session for these roles is not issued until the second factor succeeds; the client cannot skip it). TOTP secrets are encrypted at rest and never returned or logged; recovery codes are stored as hashes only; MFA enrolment, recovery-code use and reset are audited without secret material. "Go-live" means before any real College or real Student data. A demo with dummy data may run without MFA.
+**Privileged-account MFA (OWN-13.20, amends AUTH-D07):** authenticator-app (TOTP) MFA is **mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live**, with secure single-use recovery codes and **backend enforcement** (a session for these roles is not issued until the second factor succeeds; the client cannot skip it). TOTP secrets are encrypted at rest and never returned or logged; recovery codes are stored as hashes only; MFA enrolment, recovery-code use and reset are audited without secret material. **Recovery (OWN-15.4):** each user has **10 single-use recovery codes**, shown once and stored hashed; a user who has lost the authenticator and the codes is recovered only by **another active SUPER_ADMIN**, who resets the authenticator access through an audited recovery process, after which the user re-enrols; recovery, code use, reset and device replacement are audited (amended by OWN-15.4, 2026-11-23). "Go-live" means before any real College or real Student data. A demo with dummy data may run without MFA.
 
 **No impersonation in v1 (OWN-13.20, narrows AUTH-D14):** no login-as-another-user function is built. The concept stays approved for a later version, so existing schema fields (`RefreshSession.isImpersonation`/`actorId`) grant nothing.
 
@@ -113,7 +113,7 @@ Do not place raw request bodies, secrets, payment payload dumps, private source 
 | Section/group | Manager cannot access out-of-scope activity |
 | Ownership | Student cannot read/change another student's private record |
 | Lifecycle | Suspended/inactive actors are blocked where required |
-| MFA | SUPER_ADMIN/FINANCE_TEAM cannot obtain a session without TOTP or a recovery code once enforced; used recovery codes cannot be reused (OWN-13.20) |
+| MFA | SUPER_ADMIN/FINANCE_TEAM cannot obtain a session without TOTP or a recovery code once enforced; used recovery codes cannot be reused (OWN-13.20); exactly 10 codes issued, shown once; a reset needs another active SUPER_ADMIN, is audited and forces re-enrolment before any session (OWN-15.4) (amended by OWN-15.4, 2026-11-23) |
 | Self-action | Self-suspend/deactivate/archive/demote and deactivating the last active SUPER_ADMIN are rejected (OWN-13.5) |
 | Worker | Forged/stale job references cannot bypass owner checks |
 | Judge0 | Hidden test data and secrets cannot leak |

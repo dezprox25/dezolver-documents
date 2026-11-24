@@ -2,7 +2,7 @@
 
 **Document type:** Functional Specification  
 **Version:** 1.0 — Adopted target baseline  
-**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12); engineering and QA execution pending  
+**Status:** Product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16; ASMT-D06/D21/D37 amended 2026-11-23 by OWN-13.11/13.13/13.12; ASMT-D06 clarified 2026-11-23 by OWN-15.5); engineering and QA execution pending  
 **Module owner:** DEZOLVER Academic Activities / Assessments  
 **Related modules:** College / Department / Section Management, Course & Enrollment, Problem Management, Code Submission & Judge0, Test Case Evaluation, Labs & Lab Scoring, Groups, Contests, Notifications, Audit Logging, Student Analytics, Functional State Machines, Edge Cases & Failure Handling
 
@@ -736,7 +736,7 @@ All previously open Assessment decisions are resolved in ASMT-D01–ASMT-D36. No
 |---|---|
 | Role/scope | SUPER_ADMIN/HOD manage; Manager drafts within Section only; Finance denied; Student own access |
 | Assessment content | CODING only; multi-Problem ordered AssessmentProblem; equal weighting, no optional/duplicate Problems |
-| Audience | One College+Department Assessment; optional one Group and explicit Section targets; no individual assignments; no GLOBAL audience (OWN-13.11) |
+| Audience | One College+Department Assessment; optional one Group and explicit Section targets; College-wide audience within the owning College kept; no cross-College audience; no individual assignments (OWN-13.11, OWN-15.5) |
 | Lifecycle/versioning | DRAFT/PUBLISHED/ARCHIVED; immutable AssessmentRevision and pinned ProblemVersions |
 | Attempt | Full AssessmentAttempt session; created at explicit Start; maxAttempts default 1, at most 10; resume does not consume another; one HOD/SUPER_ADMIN disruption extra attempt per request (OWN-9.3) |
 | Timer | Server starts timer; deadline=min(start+duration, endsAt); inclusive submission cutoff; no auto-submit unsent editor code |
@@ -763,7 +763,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 ## 24. Function-level specification and QA companion
 
 - [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.
-- [QA Test Cases](./QA-TEST-CASES.md) — 191 scenarios ASMT-QA-001–ASMT-QA-191.
+- [QA Test Cases](./QA-TEST-CASES.md) — 192 scenarios ASMT-QA-001–ASMT-QA-192.
 
 ## 25. Source references
 
@@ -786,7 +786,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 
 ---
 
-**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 191 QA target cases are defined. Engineering and QA execution remain pending.
+**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 192 QA target cases are defined. Engineering and QA execution remain pending.
 
 ## 26. Adopted target contract and authority
 
@@ -796,7 +796,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Audience and eligibility
 - Assessment belongs to one College and Department. A single optional groupId and zero or more AssessmentSection rows define the audience. With no AssessmentSection rows, the entire active Section audience of the owning Department is eligible; when rows exist, only listed active Sections qualify.
-- There is no GLOBAL audience for Assessments in v1 (ASMT-D06, amended by OWN-13.11): the audience never extends beyond the owning College and Department, and a GLOBAL or College-wide audience value is rejected for every role.
+- Cross-College access is forbidden (ASMT-D06, amended by OWN-13.11 and OWN-15.5): the audience never extends beyond the owning College, for every role. A College-wide audience within the owning College is kept, alongside the Department-wide and Section audiences (OWN-15.5). Who may set a College-wide audience and how it is represented (the groupId/AssessmentSection model has no College-wide form) are not stated by OWN-15.5 — Open for the Product Owner (Courses and Labs: SUPER_ADMIN only, COURSE-D07/LAB-D32).
 - When groupId is set, active Group membership is an additional eligibility requirement. Group membership does not replace College/Department/Section checks. Individual Student assignment and multi-Group Assessment assignment are out of v1.
 - Eligibility requires active Student membership, active College, active included Section and an active same-College/Department Group when assigned. CourseEnrollment is not required because the conceptual Assessment has no courseId.
 - Recheck eligibility at list, detail and Start. A membership change after an attempt starts does not invalidate that attempt; the Student cannot start a new attempt after removal. Keep the Student's historical records read-only.
@@ -895,7 +895,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 ### Release readiness
 - [x] 22 function specifications retained (ASMT-F001–ASMT-F022).
 - [x] 37 product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16).
-- [x] 191 target QA cases defined (ASMT-QA-001–ASMT-QA-191).
+- [x] 192 target QA cases defined (ASMT-QA-001–ASMT-QA-192).
 - [ ] Schema migrations/indexes and API/UI implemented.
 - [ ] Modules 4–8 and 10 integrations implemented.
 - [ ] Module 13/15/16/17/18 contracts implemented.

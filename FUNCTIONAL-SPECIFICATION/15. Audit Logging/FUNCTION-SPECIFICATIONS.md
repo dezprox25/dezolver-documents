@@ -97,6 +97,7 @@ Record an event that can answer who performed what action, against which target,
 ### Success / failure
 - Each successful operation classified as audit-required must produce its defined audit event.
 - A failed operation produces an audit event only when its failure condition is explicitly classified as required by the owning module. Failed login (AUTH-D15) and failed/timed-out payment attempts (SUB-D31/SUB-D37) are adopted examples; generic 4xx/5xx are not automatically logged.
+- **Session 15 audit-required events (added by OWN-15.1/15.6, 2026-11-23):** (1) **Subscription end-date extension** of a DEMO/TRIAL Subscription by SUPER_ADMIN, with mandatory reason; safe context: subscription, previous and new end date, reason; College status is not changed and no College status event is written (OWN-15.1). It is a subscription change on the OWN-3.1 managed list, so the extension fails if its audit record cannot be stored. (2) **Bulk Problem import job** creation and terminal outcome (completed/failed); **error-report access** (download/view by the uploader, the HOD of that College and Department, or SUPER_ADMIN; read access explicitly classified as audit-required); and **duplicate rejection** (HTTP 409 `DUPLICATE_IMPORT`, recorded as an owner-classified failure referencing the existing job). Safe context: job ID, target College/Department, content hash, Problem/error counts, outcome; never file contents, statements or hidden test data (AUD-D06) (OWN-15.6). Module 3 (Subscription) and Module 5 (import) own the exact event names in their catalogues and the central audit event manifest (OWN-11.3).
 - Persist the required AUD-D21 outcome enum on every event. Do not place outcome only in metadata. The audit event is written through the AUD-D07 AuditOutbox in the same PostgreSQL transaction as the business mutation.
 - Audit persistence failure follows OWN-3.1: a privileged/security-sensitive event on the managed list fails the business action; an ordinary event lets the action proceed and goes to durable, de-duplicated retry, never silently discarded. AUD-D08 and Module 18 govern retry and dedupe.
 
@@ -107,7 +108,7 @@ Record an event that can answer who performed what action, against which target,
 - Audit persistence failure follows an explicit policy and is observable.
 
 ### QA trace
-AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109, AUD-QA-128, AUD-QA-129. **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Adopted:** AUD-D02/D03 event coverage and AUD-D04 actor/subject/target separation; AUD-D06 strict per-event metadata allowlist/default deny. **Adopted:** AUD-D07/D08 durability/deduplication and AUD-D17 envelope/outcome context; owner-module event manifests and implementation evidence remain.
+AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109, AUD-QA-128, AUD-QA-129, AUD-QA-137–140 (OWN-15.1/15.6). **AUD-D02/D03 adopted:** central baseline + owner catalogues; successful required actions plus module-classified failures. **Adopted:** AUD-D02/D03 event coverage and AUD-D04 actor/subject/target separation; AUD-D06 strict per-event metadata allowlist/default deny. **Adopted:** AUD-D07/D08 durability/deduplication and AUD-D17 envelope/outcome context; owner-module event manifests and implementation evidence remain.
 
 ---
 
@@ -387,7 +388,7 @@ Inspect security-related actions such as authentication, MFA, session revocation
 ### Rules/gaps
 - RBAC source mentions security-sensitive operations and says failed requests may be recorded where applicable.
 - Exact events, prefixes, and mapping from action strings to security category are AUD-D13.
-- Failed login is required (AUTH-D15/AUD-D03). Inclusion of MFA failures, token revocations, permission denials and session expiry is set per event in the central audit event manifest (OWN-11.3) — **Open** until it is drafted and approved.
+- Failed login is required (AUTH-D15/AUD-D03). MFA recovery, recovery-code use, MFA reset and authenticator device replacement are required security events (OWN-15.4) (amended by OWN-15.4, 2026-11-23). Inclusion of other MFA failures, token revocations, permission denials and session expiry is set per event in the central audit event manifest (OWN-11.3) — **Open** until it is drafted and approved.
 - Legacy prior-audit claim: the frontend filter uses `auth.` but some backend event labels are `user.*`; revalidate before accepting as a defect.
 
 ### Acceptance
@@ -397,7 +398,7 @@ Inspect security-related actions such as authentication, MFA, session revocation
 - Failure event policy is explicit.
 
 ### QA trace
-AUD-QA-050–056, AUD-QA-114. **Adopted:** AUD-D03, D13, D19. **Open:** exact event list (central audit event manifest).
+AUD-QA-050–056, AUD-QA-114, AUD-QA-133–136 (OWN-15.4). **Adopted:** AUD-D03, D13, D19. **Open:** exact event list (central audit event manifest).
 
 ---
 
@@ -530,6 +531,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 ### Adopted event scope and remaining catalogue detail
 - AUTH-D15 requires successful/failed login, logout/session revocation, password/MFA changes, user create/update/suspend/deactivate, role/scope changes, impersonation, and profile changes.
 - AUTH-D15 does not itself enable MFA; MFA events apply when the feature is available. Authenticator-app (TOTP) MFA with recovery codes is mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live (OWN-13.20, 2026-11-23), so MFA enrolment, challenge and recovery-code events are in scope for v1; secrets and recovery codes are never stored in audit metadata (AUD-D06).
+- **MFA recovery events (added by OWN-15.4, 2026-11-23):** each user has **10 single-use recovery codes**, shown once and stored hashed. The following are audit-required: **recovery-code use** (actor = the user; remaining-code count allowed, never the code); **MFA reset** of an administrator's authenticator access by **another active SUPER_ADMIN** through the audited recovery process (actor = resetting SUPER_ADMIN, target = affected user, reason; the affected user re-enrols); the **recovery request and its outcome**; and **authenticator device replacement / re-enrolment** (new secret and new codes never recorded). MFA reset is a privileged security operation on the OWN-3.1 managed list: it fails if its audit record cannot be stored. Same dual-control principle as OWN-7.13.
 - **No impersonation in v1** (OWN-13.20, 2026-11-23, narrowing AUTH-D14): the impersonation event and actor/subject rules below (AUD-D04/AUD-D19) stay approved for the later version that builds impersonation; v1 has no impersonation events to record.
 - Specific authorization-denial events are included only when the relevant owner module classifies the failure as required; not every 403 is audited.
 - AUD-D04 adopts the identity model: actorId is the actual initiating authenticated principal; impersonated subject is separate context; target remains the affected resource. The subject attribute may persist only when explicitly included in the event's AUD-D06 allowlist; exact key/encoding and outcome representation remain AUD-D17. Exact event names remain AUD-D13. Anonymous/system actor handling remains to be detailed.
@@ -556,7 +558,7 @@ Provide traceability for security-sensitive identity lifecycle actions.
 - Failed authentication/security events follow approved coverage.
 
 ### QA trace
-AUD-QA-082–090, AUD-QA-109, AUD-QA-113. **AUD-D03/D04 adopted:** failed login is required; actor/subject/target are distinct; other failures need owner classification. **Adopted:** AUD-D03/D04/D06 — failed-login coverage, actor/subject/target separation, and strict per-event metadata allowlist/default deny. **Adopted:** AUD-D08 deduplication, AUD-D13 taxonomy, AUD-D17 event envelope, AUD-D21 outcome and AUD-D19 session linkage. **Open:** anonymous/system actor serialization (central audit event manifest).
+AUD-QA-082–090, AUD-QA-109, AUD-QA-113, AUD-QA-133–136 (OWN-15.4). **AUD-D03/D04 adopted:** failed login is required; actor/subject/target are distinct; other failures need owner classification. **Adopted:** AUD-D03/D04/D06 — failed-login coverage, actor/subject/target separation, and strict per-event metadata allowlist/default deny. **Adopted:** AUD-D08 deduplication, AUD-D13 taxonomy, AUD-D17 event envelope, AUD-D21 outcome and AUD-D19 session linkage. **Open:** anonymous/system actor serialization (central audit event manifest).
 
 ---
 
@@ -603,5 +605,5 @@ AUD-QA-091–098, AUD-QA-119, AUD-QA-131. **Adopted:** AUD-D09, D10, D11, D20; O
 |---|---|
 | AUD-F001–F013 | Detailed functional drafts prepared |
 | Approved target requirements | None inferred from legacy behavior |
-| Product/security decisions | AUD-D01–D21 adopted; OWN-3.1/3.5/11.3 applied (2026-11-16). OWN-12.13 gate owner/deadline set. AUD-D12 pagination confirmed as an approved exception to OWN-7.14 (OWN-13.7); no impersonation in v1 (OWN-13.20). Open: central audit event manifest (OWN-11.3) not yet drafted (amended by OWN-13.7/13.20, 2026-11-23) |
+| Product/security decisions | AUD-D01–D21 adopted; OWN-3.1/3.5/11.3 applied (2026-11-16). OWN-12.13 gate owner/deadline set. AUD-D12 pagination confirmed as an approved exception to OWN-7.14 (OWN-13.7); no impersonation in v1 (OWN-13.20). Session 15 audit-required events added: MFA recovery, recovery-code use, reset and device replacement (OWN-15.4); Subscription end-date extension (OWN-15.1); import job, error-report access and duplicate rejection (OWN-15.6). Open: central audit event manifest (OWN-11.3) not yet drafted (amended by OWN-13.7/13.20, 2026-11-23; amended by OWN-15.1/15.4/15.6, 2026-11-23) |
 | Implementation readiness | Not implementation-ready: central manifest, physical schema/migration, security/privacy sign-off and QA execution pending |

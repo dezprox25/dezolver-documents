@@ -186,3 +186,22 @@ Main changes:
   - SQL checked structurally (32 tables, no errors); **still not executed**
 
 New small gaps found during this pass are recorded as **Session 15** (10 items, none blocking) in [04-OWNER-QUESTIONS-AND-DECISIONS.md](04-OWNER-QUESTIONS-AND-DECISIONS.md).
+
+---
+
+## 6. Update of 23–24 November 2026: Session 15 applied, and the project overview
+
+- **Session 15 decisions** (OWN-15.1 … OWN-15.10, Section 13 of the addendum) applied to Modules 1, 3, 5, 8, 9, 13, 15, 17, 18, the cross-module reviews, the architecture and the demo pack and schema. These cover:
+  - Subscription-level DEMO/TRIAL expiry
+  - seat usage that includes pending invitations
+  - the reactivation 409 rule
+  - MFA recovery with 10 codes
+  - College-wide Lab/Assessment audience kept
+  - bulk-import access, duplicate rule and format
+  - Manager Problem authoring in the demo
+  - the notification paging exception
+  - removal of the stale RBAC line
+- **QA cases: 2,729** (was 2,692); 0 duplicate IDs. **Links: 0 broken.**
+- **New:** [DEZOLVER-PROJECT-OVERVIEW.md](../DEZOLVER-PROJECT-OVERVIEW.md). A plain-language overview of the platform, **all 325 functions** (one line each, with who can use them), key platform rules, architecture and infrastructure; linked from the root README.
+- **Session 16** (5 small, non-blocking items) is added to the question file.
+- **Still not done by design:** no implementation and no SQL execution (the owner's approvals do not authorise them).

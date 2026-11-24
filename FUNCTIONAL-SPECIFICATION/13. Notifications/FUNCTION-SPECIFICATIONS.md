@@ -63,7 +63,7 @@ Display the authenticated user's own notifications.
 |---|---|---|---|
 | actor identity | Session | System | Server-derived; recipient = authenticated user |
 | recipientId | Query/context | Not accepted | Never used for authorization (NOTIF-D05) |
-| cursor / page size | Query | Optional | Cursor pagination, default 20, max 100 (NOTIF-D08) |
+| cursor / page size | Query | Optional | Cursor ("load more") pagination, default 20, max 100, backend-enforced; approved exception to OWN-7.14 (NOTIF-D08; OWN-15.9) (amended by OWN-15.9, 2026-11-23) |
 | filters | Query | Optional | unread, type (NOTIF-D08) |
 | notificationId | Route for detail | Required for detail | Exists and belongs to the recipient |
 
@@ -74,6 +74,7 @@ Display the authenticated user's own notifications.
 4. Server queries only the actor's own Notification rows, newest first with stable ordering (NOTIF-D08).
 5. Server returns permitted fields.
 6. UI displays the list with explicit loading/empty/error states; inbox and unread count refresh by REST polling every 30 seconds while active; no WebSocket (NOTIF-D22; OWN-1.8).
+7. Server returns up to the page size (default 20, max 100) plus an opaque next cursor; the UI shows a "load more" control that requests the next page with that cursor and appends it without duplicates or gaps; no page-number navigation. API and UI use the same 20/100 values (NOTIF-D08; approved exception to OWN-7.14 by OWN-15.9) (added by OWN-15.9, 2026-11-23).
 
 ### Data
 Read: id, recipientId, title, message, type, linkUrl, isRead, readAt, senderId (announcements), createdAt (NOTIF-D19).
@@ -94,9 +95,10 @@ Read: id, recipientId, title, message, type, linkUrl, isRead, readAt, senderId (
 - No user can list another user's notifications.
 - Forged recipient/scope input does not reveal data.
 - Empty, forbidden and failure responses are distinguishable.
+- "Load more" returns 20 per page by default, never more than 100, without duplicates or gaps (OWN-15.9) (added by OWN-15.9, 2026-11-23).
 
 ### QA
-NOTIF-QA-001–009.
+NOTIF-QA-001–009; NOTIF-QA-100–101 (OWN-15.9).
 
 ## NOTIF-F002 — View notification detail
 
@@ -336,7 +338,7 @@ NOTIF-QA-056–065.
 
 | Target function | Adopted direction | Decisions |
 |---|---|---|
-| NOTIF-F001 / F002 | Recipient-owned inbox; newest first; cursor pagination 20/100; REST polling 30 s | D05/D08/D22 |
+| NOTIF-F001 / F002 | Recipient-owned inbox; newest first; cursor ("load more") pagination 20/100, approved exception to OWN-7.14; REST polling 30 s | D05/D08/D22; OWN-15.9 (amended by OWN-15.9, 2026-11-23) |
 | NOTIF-F003 | Recipient-only read/unread; default unread; opening marks read; readAt stored | D06/D10 |
 | NOTIF-F004 | Event-generated rows plus scoped in-app announcements by HOD/Manager with sender/audience | D01–D04/D07/D19; OWN-10.10 |
 | NOTIF-F005 | Only own unsent drafts editable; delivered rows immutable | D04 |
@@ -392,7 +394,7 @@ Announcements and certificate notices use an existing value per the catalogue (O
 | NOTIF-D05 | Staff list/detail scope: own inbox, scoped users' notifications, or created items? | Visibility | **Adopted** — Inbox/detail recipient-owned only; staff do not get cross-user inbox access from Department/Section authority (Baseline 2026-11-11). |
 | NOTIF-D06 | Who may mark read/unread? Can staff mutate recipient read state? | State permission | **Adopted** — Only recipient marks read/unread/dismiss; admins cannot mutate another user's read state (Baseline 2026-11-11). |
 | NOTIF-D07 | Who creates notifications: user, event service, or both? | Workflow | **Adopted** — Event-generated notifications plus scoped targeted staff messages; no anonymous creation (Baseline 2026-11-11). |
-| NOTIF-D08 | List/detail UX, filters, ordering, pagination, empty states | UX/API | **Adopted** — Newest-first stable ordering; cursor pagination default 20/max 100; unread/type filters and explicit loading/empty/error states (Baseline 2026-11-11; consistent with OWN-7.14 sizes). |
+| NOTIF-D08 | List/detail UX, filters, ordering, pagination, empty states | UX/API | **Adopted** — Newest-first stable ordering; cursor ("load more") pagination default 20/max 100; unread/type filters and explicit loading/empty/error states (Baseline 2026-11-11). Confirmed as an approved exception to OWN-7.14 (OWN-15.9); API and UI behaviour consistent (amended by OWN-15.9, 2026-11-23). |
 | NOTIF-D09 | Row-click vs linkUrl navigation contract | Navigation | **Adopted** — Opening marks read; linkUrl is server-generated same-origin route and destination reauthorizes (Baseline 2026-11-11). |
 | NOTIF-D10 | Auto-read on open, mark unread, and initial isRead default | Read state | **Adopted** — isRead false by default; opening/detail sets readAt; recipient may mark unread; list/hover do not mutate (Baseline 2026-11-11). |
 | NOTIF-D11 | Delivery channels: in-app, email, SMS, push, etc. | Architecture | **Adopted** — In-app default; security/critical billing also email; no SMS/browser push in v1 (Baseline 2026-11-11). Invitation/activation emails permitted (OWN-2.1); HOD/Manager assignment changes in-app only (OWN-7.12); announcements in-app only (OWN-10.10). Email provider: Amazon SES ap-south-1 (OWN-10.8; OWN-12.3). |

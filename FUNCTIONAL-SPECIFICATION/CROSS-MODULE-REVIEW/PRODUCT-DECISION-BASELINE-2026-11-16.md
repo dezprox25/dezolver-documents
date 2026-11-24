@@ -1,6 +1,6 @@
 # DEZOLVER — Product Decision Baseline Addendum (16 November 2026)
 
-**Status:** Product Owner decisions (Sessions 1–14; Section 12 added 23 Nov 2026) recorded from the owner answers to [BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) (Sessions 1–11).
+**Status:** Product Owner decisions (Sessions 1–15; Sections 12–13 added 23 Nov 2026) recorded from the owner answers to [BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md](../../BUILD-READINESS/04-OWNER-QUESTIONS-AND-DECISIONS.md) (Sessions 1–11).
 **Relationship to the 11 November Baseline:** this addendum **extends and, where stated, supersedes** [PRODUCT-DECISION-BASELINE-2026-11-11.md](PRODUCT-DECISION-BASELINE-2026-11-11.md). Where the two disagree, this addendum wins.
 **Boundary:** decisions, not evidence of implementation. Items marked **⏳ F-n** were follow-up clarifications (Session 12 of the questions file); **all are resolved in Section 11**, and the Section 11 resolution wins over the marked row.
 **Decision IDs:** `OWN-<session>.<item>`, matching the questions file.
@@ -248,3 +248,24 @@ Recorded from the Product Owner's approval of the ★ recommendations for Sessio
 | OWN-13.21 | The planner proposes **field-level defaults, validation rules and edge cases** for the remaining small details (contest title requiredness, Group Department transfer, member-field visibility, ticket resolution notes, name validation, SUPER_ADMIN profile page, session visibility) **in the build plan, for approval before implementation**. | Build-plan input. |
 
 **All Session 1–14 questions are now decided.**
+
+---
+
+## 13. Decisions of 23 November 2026, second batch (Session 15)
+
+Recorded from the Product Owner's approval of all ★ recommendations for Session 15, with the owner's implementation clarifications. **Section 13 wins over earlier sections** where they differ. These approvals **do not authorise implementation or SQL execution**; the build-plan and approval gates stay intact.
+
+| ID | Decision | Cross-check |
+|---|---|---|
+| OWN-15.1 | **DEMO/TRIAL expiry applies to the Subscription, not the College.** At the end date the Subscription becomes read-only for 30 days, then SUSPENDED. **Extending = moving the Subscription end date** (SUPER_ADMIN, audited, with reason). **College status is unchanged.** | Clarifies OWN-13.2; keeps FSM-D03 and SUB-D15 (College and Subscription statuses independent). |
+| OWN-15.2 | **Current usage = active seats + pending-invitation reservations.** No seat limit (DEMO/TRIAL limit or Department allocation) may be reduced below that combined count. | Clarifies OWN-13.3 and OWN-7.1; consistent with OWN-7.2 reservations. |
+| OWN-15.3 | **Reactivating a Student is rejected while no seat is available** (HTTP 409 `SEAT_CAPACITY_EXCEEDED`); it succeeds once a seat becomes available. | Clarifies OWN-13.4 and OWN-7.10; seat rules OWN-7.2. |
+| OWN-15.4 | **MFA recovery:** another active SUPER_ADMIN can reset the affected administrator's authenticator access through an **audited recovery process**; the user re-enrols. **10 single-use recovery codes per user**, shown once and stored hashed. **Recovery, code use, reset and device-replacement events are audited.** | Extends OWN-13.20; same dual-control principle as OWN-7.13. |
+| OWN-15.5 | **Labs and Assessments: cross-College access is forbidden; a College-wide audience within the owning College is kept** (plus Department and Section audiences). The OWN-13.11 restriction does **not** remove College-wide access. | Clarifies OWN-13.11; amends LAB-D32 / ASMT-D06 wording accordingly. Course scope unchanged (COURSE-D07). |
+| OWN-15.6 | **Bulk import job and error-report access:** the uploader, the HOD of that College and Department, and SUPER_ADMIN. One College + Department target per job. **A repeated upload of the same file (content hash) after a successful import is rejected** (HTTP 409 `DUPLICATE_IMPORT`, referencing the existing job); allowed again after a failed job. The idempotency key is valid 24 hours (ERR-D25). Atomic-import and idempotency requirements unchanged. | Extends OWN-14.1 and OWN-13.10. |
+| OWN-15.7 | **Bulk import format:** ZIP **up to 100 MiB**; per Problem a folder with paired test files `01.in`/`01.out`, `02.in`/`02.out`… (order = number); a manifest **visible-cases column** listing visible case numbers (at least one); optional `statement.md` for long statements. **The complete archive and its structure are validated before any Problem is created**; an invalid import creates nothing. The exact format is written into the OpenAPI contract. | Extends OWN-14.1, OWN-8.5, OWN-8.7. |
+| OWN-15.8 | **Manager manual Problem authoring is in the demo**, exactly per PROB-D01: create and update only SECTION_ONLY Problems and TestCases within the Manager's assigned Section(s); no publish, archive, restore or broader-scope Problems. | Consistent with PROB-D01; no new privilege. |
+| OWN-15.9 | **Notification inbox: "load more" (cursor) pagination, 20 per page (maximum 100)**, as an explicit exception to OWN-7.14. API and UI behaviour consistent. | Confirms NOTIF-D08 as an approved exception. |
+| OWN-15.10 | **Remove the stale RBAC statement that Managers can bulk-import Students.** RBAC reflects the approved Problem-import permissions (OWN-14.1, OWN-15.6, OWN-15.8). | Consistent with OWN-2.1 (no bulk Student import in v1). |
+
+**All Session 1–15 questions are now decided.**

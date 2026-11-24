@@ -13,6 +13,8 @@ This folder tracks the work needed before DEZOLVER is built with AI agents (spec
 | [05-DOCUMENT-UPDATE-LOG.md](05-DOCUMENT-UPDATE-LOG.md) | What changed when the decisions were applied (16–18 Nov 2026), with verification results | Complete |
 | [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md) | Original questions and options of Sessions 1–12 | Archive |
 
+Plain-language overview of the whole project: [DEZOLVER-PROJECT-OVERVIEW.md](../DEZOLVER-PROJECT-OVERVIEW.md).
+
 ## Current position
 
 **Step 1: Make the documents build-ready: substantially complete (18 Nov 2026).**

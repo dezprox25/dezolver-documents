@@ -195,6 +195,7 @@ The supplied schema has no delivery state. **Adopted target additions (physical 
 | NOTIF-BR-016 | HOD/Manager assignment notices are in-app only; delivery failure does not roll back the assignment | OWN-7.12 |
 | NOTIF-BR-017 | No WebSocket or other real-time channel in v1; inbox and unread count refresh by REST polling every 30 seconds | NOTIF-D22; OWN-1.8 |
 | NOTIF-BR-018 | Production email only through Amazon SES ap-south-1 (API or SMTP endpoint), sender `no-reply@dezprox.com`, after DNS verification | OWN-10.8; OWN-12.3; OWN-12.3a |
+| NOTIF-BR-019 | The inbox uses cursor ("load more") pagination: 20 per page by default, maximum 100, newest first; the UI appends the next page from the returned cursor. This is an approved exception to the platform page-number rule (OWN-7.14) (added by OWN-15.9, 2026-11-23) | NOTIF-D08; OWN-15.9 |
 
 ### Validation table
 
@@ -245,7 +246,7 @@ The supplied schema has no delivery state. **Adopted target additions (physical 
 
 ## 11. Decision log
 
-See [NOTIF decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). NOTIF-D01–D28 are adopted (Baseline 2026-11-11), refined by the 16 November 2026 addendum.
+See [NOTIF decision log](./FUNCTION-SPECIFICATIONS.md#decision-log). NOTIF-D01–D28 are adopted (Baseline 2026-11-11), refined by the 16 November 2026 addendum. NOTIF-D08 inbox pagination (cursor "load more", 20 per page, maximum 100) is an approved exception to OWN-7.14 (OWN-15.9, 2026-11-23).
 
 ## 12. QA coverage and review
 

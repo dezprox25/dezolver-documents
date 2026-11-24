@@ -10,7 +10,7 @@ Adopted by the user's direction to proceed using the established recommended-def
 
 **2026-11-16 amendments:** rows changed by the [Product Decision Baseline Addendum 2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), including its Section 11 resolutions (OWN-12.x), end with "(amended by OWN-x.y, 2026-11-16)"; the new row says "(added by …)". OWN-12.8 revises OWN-9.1 for what Students see during an Assessment. The Addendum takes precedence (OWN-1.12).
 
-**2026-11-23 amendments:** Addendum Section 12 amends ASMT-D06 (OWN-13.11), ASMT-D21 (OWN-13.13) and ASMT-D37 (OWN-13.12); those rows end with "(amended by OWN-x.y, 2026-11-23)".
+**2026-11-23 amendments:** Addendum Section 12 amends ASMT-D06 (OWN-13.11), ASMT-D21 (OWN-13.13) and ASMT-D37 (OWN-13.12); Addendum Section 13 clarifies ASMT-D06 again (OWN-15.5: cross-College access forbidden, College-wide audience kept); those rows end with "(amended by OWN-x.y, 2026-11-23)".
 
 | ID | Topic | Adopted decision |
 |---|---|---|
@@ -19,7 +19,7 @@ Adopted by the user's direction to proceed using the established recommended-def
 | ASMT-D03 | Multi-Problem model | Use the conceptual AssessmentProblem junction. One Assessment revision contains one or more Problems; legacy scalar `problemId` is historical only and is not target cardinality. |
 | ASMT-D04 | Problem ordering and duplicates | AssessmentProblem orderIndex is zero-based, unique and contiguous per published revision. Duplicate Problem IDs within one revision are rejected. Randomized order is not supported in v1. |
 | ASMT-D05 | Problem weights and requiredness | All linked Problems are required and equally weighted in v1. No Problem weight, optional flag, bonus points or per-Problem max score is added. Problem-level evaluation percentage is normalized by Module 7. |
-| ASMT-D06 | Audience model | Assessment belongs to one College and Department. Use an optional single `groupId` and an `AssessmentSection` junction for explicit Section targeting. Without Section rows the audience is all active Sections in the owning Department. No individual Student assignment or multi-Group junction in v1. **No GLOBAL audience for Assessments in v1** (same reasoning as OWN-3.6): the audience never extends beyond the owning College and Department, and a GLOBAL or College-wide audience value is rejected for every role, including SUPER_ADMIN (amended by OWN-13.11, 2026-11-23). |
+| ASMT-D06 | Audience model | Assessment belongs to one College and Department. Use an optional single `groupId` and an `AssessmentSection` junction for explicit Section targeting. Without Section rows the audience is all active Sections in the owning Department. No individual Student assignment or multi-Group junction in v1. **Cross-College access is forbidden** for every role, including SUPER_ADMIN: the audience never extends beyond the owning College (OWN-13.11 as clarified by OWN-15.5). **A College-wide audience within the owning College is kept**, alongside the Department-wide and Section audiences (OWN-15.5). Who may set a College-wide audience and how it is represented (the groupId/AssessmentSection model has no College-wide form) are not stated by OWN-15.5 — Open for the Product Owner (Courses and Labs: SUPER_ADMIN only, COURSE-D07/LAB-D32). (amended by OWN-13.11, 2026-11-23) (amended by OWN-15.5, 2026-11-23) |
 | ASMT-D07 | Student eligibility | Start requires active Student membership, active College, active Section in the Assessment's College/Department, and membership in the assigned Group when groupId is set. No CourseEnrollment requirement is inferred because the conceptual Assessment has no courseId. |
 | ASMT-D08 | Group/Section membership changes | Eligibility is rechecked at list/detail/start. A Student who joins an eligible Section/Group after publication may start while the window remains open. Removal blocks new starts but does not invalidate an already-started attempt; own history remains read-only. |
 | ASMT-D09 | Assessment lifecycle | Use source PublishStatus values DRAFT, PUBLISHED, ARCHIVED. Create as DRAFT; Students cannot discover DRAFT; PUBLISHED is schedule/eligibility-gated; ARCHIVED is history-only and blocks new starts/submissions. No separate CANCELLED/EXPIRED persisted enum in v1. |
@@ -70,6 +70,6 @@ Adopted by the user's direction to proceed using the established recommended-def
 6. Implement equal Problem averaging, passingPercentage, official best-attempt selection and result release policy.
 7. Implement result privacy, disabled manual override, opt-in integrity signals and safe reports.
 8. Integrate Module 13 notifications, Module 15 audit, Module 16 analytics, Module 17 state transitions and Module 18 recovery.
-9. Execute 191 QA cases plus schema migration, cross-tenant security, race/concurrency, load and outbox recovery.
+9. Execute 192 QA cases plus schema migration, cross-tenant security, race/concurrency, load and outbox recovery.
 
 **Approval boundary:** all 37 Module 9 product/architecture/security decisions are adopted (several amended 2026-11-16). Schema migrations, APIs/UI, integrations and QA execution are not claimed to be implemented.

@@ -118,9 +118,11 @@
 | NOTIF-QA-097 | F009 | Contest scheduled; one hour before start; Contest then cancelled for a second run | One "contest starts in 1 hour" reminder per participant; none for the cancelled Contest; no duplicates | OWN-10.9 |
 | NOTIF-QA-098 | F001/F008 | Client keeps the inbox open for 5 minutes | Inbox/unread refreshed by REST polling every 30 seconds; no WebSocket connection is opened | NOTIF-D22; OWN-1.8 |
 | NOTIF-QA-099 | F004 | Student mutes optional announcements, then a security notice and an announcement are generated | Security notice delivered; announcement suppressed for that Student | NOTIF-D15 |
+| NOTIF-QA-100 | F001 | Recipient with 45 notifications opens the inbox without a page size, then selects "load more" twice | First response returns the 20 newest and a next cursor; each "load more" appends the next page from the cursor (20, then 5) without duplicates or gaps; no page-number navigation; the cursor never exposes another recipient's rows | NOTIF-D08; OWN-15.9 (added by OWN-15.9, 2026-11-23) |
+| NOTIF-QA-101 | F001 | Client requests an inbox page size of 101 or more, or a malformed cursor | HTTP 400 (ERR-D02); never more than 100 rows served; the inbox does not fall back to OWN-7.14 page numbers | NOTIF-D08; OWN-15.9 (added by OWN-15.9, 2026-11-23) |
 
 ## Coverage summary
-99 tests cover:
+101 tests cover:
 - recipient/role/scope access;
 - notification detail and read state;
 - creation, update, delete permissions;
@@ -130,4 +132,4 @@
 - event triggers, recipients, delivery channels, retry, and privacy decisions;
 - target persistence vs legacy memory-only behavior, email/SES, WebSocket, outbox/fanout, event-owner alignment, identity security, billing recipient and cross-channel partial-failure regression.
 
-NOTIF-QA-066–090 are target-vs-legacy and cross-module regression cases. NOTIF-QA-091–099 (added in version 0.3) cover OWN-1.8, OWN-2.1, OWN-7.12, OWN-10.8–10.10, OWN-12.3 and NOTIF-D15. 99 cases in total. Test cases are defined only; they have not been executed.
+NOTIF-QA-066–090 are target-vs-legacy and cross-module regression cases. NOTIF-QA-091–099 (added in version 0.3) cover OWN-1.8, OWN-2.1, OWN-7.12, OWN-10.8–10.10, OWN-12.3 and NOTIF-D15. NOTIF-QA-100–101 cover the approved inbox pagination exception (OWN-15.9, 2026-11-23). 101 cases in total. Test cases are defined only; they have not been executed.

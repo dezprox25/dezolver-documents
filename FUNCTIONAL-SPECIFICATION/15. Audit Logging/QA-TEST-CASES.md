@@ -154,7 +154,7 @@
 
 ## Coverage summary
 
-132 documented cases (AUD-QA-001–132; AUD-QA-132 added 2026-11-23 for OWN-13.7) cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, integrity, and historical implementation regression guards.
+140 documented cases (AUD-QA-001–140; AUD-QA-132 added 2026-11-23 for OWN-13.7; AUD-QA-133–140 added 2026-11-23 for OWN-15.1/15.4/15.6) cover audit creation, actor/target attribution, query/filtering, pagination, dashboard, security events, role/scope isolation, durability, redaction, authentication/impersonation, retention, export, integrity, and historical implementation regression guards.
 
 ### Decision-dependent QA gates
 - **AUD-D01 is adopted:** tests must enforce the canonical conceptual AuditLog field names and explicit legacy-to-target mapping; this does not approve a migration or runtime implementation.
@@ -193,3 +193,16 @@
 | Test ID | Function | Scenario / steps | Expected result | Trace |
 |---|---|---|---|---|
 | AUD-QA-132 | F005 | Authorized viewer lists audit entries without a page size, then follows the next cursor, over a dataset of 120 in-scope entries | First response returns the 50 newest in-scope entries and a next cursor; following the cursor returns the remaining entries without duplicates or gaps; the audit list does not use the OWN-7.14 default of 20 (cursor-based approved exception); a page size above 100 is never served (AUD-QA-037) | AUD-D12; OWN-13.7 (added by OWN-13.7, 2026-11-23) |
+
+## MFA recovery, Subscription extension and bulk-import events — OWN-15.1 / OWN-15.4 / OWN-15.6 (added 2026-11-23)
+
+| Test ID | Function | Scenario / steps | Expected result | Trace |
+|---|---|---|---|---|
+| AUD-QA-133 | F012 | SUPER_ADMIN-B resets SUPER_ADMIN-A's authenticator access through the recovery process, with a reason | One MFA-reset event: actor SUPER_ADMIN-B, target SUPER_ADMIN-A, reason and outcome SUCCESS; the recovery request and its outcome are recorded; no TOTP secret or recovery code in metadata; SUPER_ADMIN-A must re-enrol | OWN-15.4; AUD-D04/D06 (added by OWN-15.4, 2026-11-23) |
+| AUD-QA-134 | F010/F012 | MFA reset is requested while the audit record cannot be stored | The reset is not committed (privileged security operation on the OWN-3.1 managed list); safe error; failure observable | OWN-15.4; OWN-3.1 (added by OWN-15.4, 2026-11-23) |
+| AUD-QA-135 | F012 | FINANCE_TEAM-A signs in with one of their 10 recovery codes, then tries the same code again | First use: recovery-code-use event (actor = the user, remaining-code count only, never the code); second attempt rejected because codes are single-use; the code value is never stored in audit metadata | OWN-15.4; AUD-D06 (added by OWN-15.4, 2026-11-23) |
+| AUD-QA-136 | F012 | User replaces the authenticator device and re-enrols, receiving 10 new recovery codes | Device-replacement/re-enrolment event recorded with actor and outcome; new secret and new codes never appear in metadata | OWN-15.4; AUD-D06 (added by OWN-15.4, 2026-11-23) |
+| AUD-QA-137 | F001 | SUPER_ADMIN extends a DEMO/TRIAL Subscription end date with a reason; then retries without a reason; then extends while the audit store is unavailable | First: one audit event (target = Subscription, previous and new end date, reason, SUCCESS); no College status event and College status unchanged. Without reason: rejected (HTTP 400), no change. Audit store unavailable: extension not committed (subscription change on the OWN-3.1 managed list) | OWN-15.1; OWN-3.1; SUB-D37 (added by OWN-15.1, 2026-11-23) |
+| AUD-QA-138 | F001 | MANAGER-A uploads a bulk Problem import that completes; a second import fails validation | Job-created and terminal events for each job (job ID, target College/Department, content hash, counts, outcome); no file contents, statements or hidden test data persisted | OWN-14.1; OWN-15.6; AUD-D06 (added by OWN-15.6, 2026-11-23) |
+| AUD-QA-139 | F001/F009 | The uploader, the HOD of that College and Department, and SUPER_ADMIN each download the error report; MANAGER-B and FINANCE_TEAM-A try | Three access events recorded with actor and job; MANAGER-B and FINANCE_TEAM-A are refused (safe not-found/403 per ERR-D02) and receive no report content | OWN-15.6; AUD-D05 (added by OWN-15.6, 2026-11-23) |
+| AUD-QA-140 | F001 | The same file (same content hash) is uploaded again after a successful import; then after a failed import | After success: HTTP 409 `DUPLICATE_IMPORT` referencing the existing job; no new job; the rejection is audited as an owner-classified failure (outcome FAILURE) referencing the existing job. After failure: accepted as a new job and audited normally | OWN-15.6; AUD-D03/D21 (added by OWN-15.6, 2026-11-23) |
