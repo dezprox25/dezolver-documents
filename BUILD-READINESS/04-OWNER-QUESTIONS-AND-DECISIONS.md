@@ -20,7 +20,7 @@
 | 1–12 | All earlier questions | 105 | ✅ Closed |
 | 13–14 | Follow-ups and gaps from the 22 Nov review | 24 | ✅ Closed 23 Nov 2026 |
 | 15 | Small gaps found while applying Sessions 13–14 | 10 | ✅ Closed 23 Nov 2026 |
-| 16 | Small gaps found while applying Session 15, and the demo scope | 7 open (16.6 decided) | **Open: none blocks Step 2** |
+| 16 | Small gaps from Session 15, and **confirming the demo scope** | 13 open (16.6 decided) | **Open: none blocks Step 2** |
 
 ---
 
@@ -28,7 +28,7 @@
 
 None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all" or list exceptions.
 
-**16.6 decided 24 November 2026 (OWN-16.6):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are main features and are **in the demo**. Items 16.7 and 16.8 follow from it.
+**16.6 decided 24 November 2026 (OWN-16.6):** Labs, Assessments, Groups, Contests, Certificates and Student Analytics are main features and are **in the demo**. Items 16.7–16.14 confirm the rest of the demo scope.
 
 | # | Clarification needed from you | Options (★ = recommended) | Your answer | Will be updated after your answer |
 |---|---|---|---|---|
@@ -39,6 +39,12 @@ None blocks Step 2; the planner uses ★ as a working assumption. Reply "★ all
 | 16.5 | **Bulk import duplicate details assumed in the Demo Pack:** duplicate check per College + Department; the same file is also rejected while a job for it is queued or running; "failed job" includes both rejected (validation) and failed (processing) jobs. | **A ★** Confirm all three. **B** Change one: say which. | | Module 5 PROB-D26, Demo Pack |
 | 16.7 | **Course & Enrollment (Module 4) in the demo?** The demo features use it: Labs can be assigned to a Course (LAB-F017), Certificates are issued from Course completion or a Contest (CERT-D01), and Groups link Course Problems (GRP-F010). | **A ★** Include Module 4 in the demo, so these work fully. **B** Leave Courses out: Labs reach Students by College, Department, Section or Group only; Certificates come from Contests only; GRP-F010 is not shown. | | Module 4, Demo Pack, overview, roadmap §2a, build plan |
 | 16.8 | **Support Tickets (Module 14) in the demo?** None of the main features depends on it. | **A ★** Build it right after the demo. **B** Include it in the demo. | | Module 14, Demo Pack, overview, roadmap §2a |
+| 16.9 | **Who uses the demo: dummy data only, or a real pilot College?** This decides which go-live gates apply before the demo. Real people's data needs MFA on, SES sending verified (SPF/DKIM/DMARC), self-hosted Judge0 on EC2, and the DPDP privacy rules in force (OWN-1.5, OWN-10.8, OWN-13.20). | **A ★** First demo on synthetic data with internal testers; a real pilot College only after those gates pass. **B** The demo is run with a real pilot College from the start, so all gates come before the demo. | | Demo Pack §9/§11, roadmap §2a, Starter Infrastructure |
+| 16.10 | **Judge0 for the demo load test.** Public Judge0 CE is for development with dummy data only; it cannot be used to prove 500 active users and 150 simultaneous submissions (OWN-14.2). | **A ★** Self-host Judge0 CE on EC2 before milestone D7 (load test and demo acceptance); development stays on public CE until then. **B** Self-host from the start of development. | | Roadmap §2a, Starter Infrastructure, Demo Pack §4 |
+| 16.11 | **Paid billing in the demo?** DEMO and TRIAL entitlements work without payment (OWN-2.2). Plans, invoices and payments (Module 3 PAID path, and a payment provider) are outside the demo. | **A ★** Keep PAID billing after the demo. **B** Include invoices and payments in the demo (needs a payment provider choice). | | Module 3, Demo Pack §8, roadmap §2a |
+| 16.12 | **Audit log viewer screen in the demo?** Every demo feature writes audit records, but no screen shows them in the demo. | **A ★** After the demo (records are still written). **B** Include a read-only SUPER_ADMIN audit viewer (cursor paging, 50 per page, max 100, OWN-13.7). | | Module 15, Demo Pack §8 |
+| 16.13 | **Manager Student management in the demo?** In the demo, Managers see their Section's Students read-only; the Module 1 Manager actions (AUTH-D12: invite/suspend within assigned Sections, no reactivation) are not in the demo. | **A ★** Keep read-only for the demo. **B** Include the AUTH-D12 Manager Student actions. | | Module 1, Demo Pack §2/§8 |
+| 16.14 | **Confirm what is not in v1 at all** (no screen, no API): impersonation (OWN-13.20); contest wrong-attempt penalty; platform rating/ELO; analytics CSV/XLSX export; Lab manual score override; bulk Student CSV import (OWN-2.1); SSO and passwordless login; WebSocket live updates (polling instead, OWN-1.8); academic batch (OWN-7.5); paid contest entry. | **A ★** Confirm the list. **B** Move one into the demo: say which. | | Overview §4/§8, Demo Pack §8 |
 
 ---
 
