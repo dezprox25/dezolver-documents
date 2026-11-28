@@ -361,3 +361,10 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Amended:** MIG-29 (final import job state names, `attempts` limit 3, `WORKER_LOST`) and MIG-30 (final MFA state names, recovery code regeneration, break-glass reset) instead of adding duplicate rows.
 - **Noted in the rows (demo SQL not changed):** no limit of 3 on import `attempts`; `ck_app_user_mfa_reset` has no way to record a break-glass reset; no delivery table although the demo account emails use the delivery lifecycle; `student_group.is_active` is still present.
 - This closes the "still need rows in the migration register" item of §17. No SQL was written or run.
+
+---
+
+## 19. Update of 28 November 2026 (fifth batch): restoring a Group whose name is taken
+
+- **OWN-17.15** (baseline §16): the restore asks for a new name when an ACTIVE Group in the Department already has the archived name. The owner asked the agent to choose the best option.
+- **Applied to:** state-transition catalogue §2 and §11 (Q18), Module 10 README (GRP-D05) and migration register MIG-35.

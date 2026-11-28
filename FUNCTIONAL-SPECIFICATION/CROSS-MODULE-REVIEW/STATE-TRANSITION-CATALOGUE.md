@@ -1,13 +1,13 @@
 # DEZOLVER — Central State-Transition Catalogue (OWN-11.4)
 
-**Status:** **Approved by the Product Owner, 28 November 2026 (OWN-17.11).** The owner's answers to the 17 questions of the draft are applied below and listed in §11.
+**Status:** **Approved by the Product Owner, 28 November 2026 (OWN-17.11).** The owner's answers to the 17 questions of the draft are applied below and listed in §11, with Q18, added the same day (OWN-17.15).
 **History:** drafted 28 Nov 2026 by the build agent from commit `4007d3a`; added as a draft in `d2926f5`; approved the same day.
 
 ## 1. Purpose and rules
 
 OWN-11.4 asks for **one central catalogue** for the lifecycles Module 17 left open: **Group, GroupManager, contest participant, roadmap, certificate template and notification delivery**. Module 17 also says the final state names of the **bulk Problem import job** (FSM-D26) and **MFA enrolment/reset** (FSM-D27) are set here, so they are included.
 
-- Every row cites an adopted decision (OWN-, GRP-, CON-, CERT-, ANA-, NOTIF-, ERR-, FSM-), the demo SQL, or an owner answer of 28 Nov 2026 (**Q1–Q17**, §11).
+- Every row cites an adopted decision (OWN-, GRP-, CON-, CERT-, ANA-, NOTIF-, ERR-, FSM-), the demo SQL, or an owner answer of 28 Nov 2026 (**Q1–Q18**, §11).
 - **State names** come from the demo SQL where it defines them (`IMPLEMENTATION/demo/001…003`), otherwise from the owning decision or answer.
 - **Shared rules for every row (FSM-D02, D15–D20, Module 17 §11.3):** server-side authorisation first; the current state and `version` are reloaded and checked; a stale version returns HTTP 409 and nothing changes; the state change, its history row and its outbox event commit in one transaction; audit for privileged and security events is fail-closed (OWN-3.1); state history is append-only (FSM-D20); times are stored in UTC and scheduled in the College time zone (FSM-D19).
 - **Columns:** *From → To* · *Trigger* (command, schedule or event) · *Actor* (who may do it) · *Guards* (must be true) · *Effects* (side effects, audit, events) · *Source*.
@@ -21,9 +21,9 @@ OWN-11.4 asks for **one central catalogue** for the lifecycles Module 17 left op
 | (none) → ACTIVE | Create Group | SUPER_ADMIN (any); HOD (own Department); Manager (own Section only, Group must belong to that Section) | Name trimmed, unique case-insensitively among active Groups in the Department; Section Group contains only that Section's Students | Audit `group created`; creator recorded; a creating Manager becomes its GroupManager (§3) | GRP-D01, D05, D16; OWN-10.13; OWN-16.41(c); Q4 |
 | ACTIVE → ARCHIVED | Archive ("delete") | SUPER_ADMIN; HOD (own Department); Manager (Group in own Section) | — | Blocks new joins and new activity links; members, links and history kept; invite code stops working; audit | GRP-D02, D08; OWN-16.40 |
 | ACTIVE → ARCHIVED | Section deactivated | System (cascade from Module 2) | Group belongs to that Section | Same as above | OWN-16.35(a) |
-| ARCHIVED → ACTIVE | Restore | SUPER_ADMIN; HOD (own Department); Manager (Group in own Section) | Its Section (if any) and Department are active | Members and links return as they were; a new invite code must be generated; audit | Q2 |
+| ARCHIVED → ACTIVE | Restore | SUPER_ADMIN; HOD (own Department); Manager (Group in own Section) | Its Section (if any) and Department are active. If another ACTIVE Group in the Department now has the same name, the restore must supply a new name that passes the Group name rule | Members and links return as they were; a new invite code must be generated; a new name, if supplied, is saved in the same transaction; audit | Q2; Q18; GRP-D05 |
 
-**Invalid:** move a Group to another Department (create a new Group instead, OWN-16.34(a)); hard delete (GRP-D02); any change by FINANCE_TEAM (GRP-D12); restore while its Section is deactivated.
+**Invalid:** restore under a name that an ACTIVE Group in the Department already has; move a Group to another Department (create a new Group instead, OWN-16.34(a)); hard delete (GRP-D02); any change by FINANCE_TEAM (GRP-D12); restore while its Section is deactivated.
 **Effective access:** an inactive parent (College, Department, Section) blocks use but does not rewrite the Group's state (FSM-D18), except the Section rule of OWN-16.35(a).
 
 ### 2.1 Group membership (sub-lifecycle)
@@ -193,3 +193,4 @@ OWN-11.4 asks for **one central catalogue** for the lifecycles Module 17 left op
 | Q15 | Notification retry limit | ERR-D13 values: up to 8 attempts, exponential back-off with jitter, capped at 15 minutes |
 | Q16 | Import job lease expiries before FAILED | 3 (`WORKER_LOST`) |
 | Q17 | Users regenerate their own recovery codes | Yes, after a fresh TOTP check; old codes stop working |
+| Q18 | Restoring an archived Group whose name an ACTIVE Group now has | The restore asks for a new name (OWN-17.15; the owner asked the agent to choose the best option) |
