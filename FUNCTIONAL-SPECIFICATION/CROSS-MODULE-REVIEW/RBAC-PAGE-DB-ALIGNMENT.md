@@ -129,7 +129,7 @@ For every protected request, the application must resolve:
 The owner decisions for Modules 10–18 are adopted (GRP, CON, CERT, NOTIF, TICKET, AUD, ANA, FSM, ERR in the Baseline 2026-11-11; OWN-3.3, 7.10, 7.11, 10.1, 10.10, 10.12, 12.5 in the addendum; OWN-13.4, 13.5, 13.17, 13.20 and 14.1 in its Section 12; OWN-15.1, 15.4, 15.6, 15.8 and 15.10 in its Section 13). What remains is engineering work, not product decisions:
 
 - Encode the adopted Module 10–18 actions in the central matrix (Group/GroupManager, Contest audience and finalisation, Certificate templates/issuance, Announcements, Ticket actions, audit projections, analytics scopes).
-- Per-transition permissions from the central state-transition catalogue (OWN-11.4, drafted 28 Nov 2026, not yet approved); transitions it cannot source stay OPEN.
+- Per-transition permissions from the central state-transition catalogue (OWN-11.4, approved 28 Nov 2026, OWN-17.11); transitions it cannot source stay OPEN.
 - Complete route-by-route API permission coverage in the OpenAPI contract (OWN-5.2), shared policy naming, and automated authorization test mapping.
 
 ### 7.6 Authorization exit checklist

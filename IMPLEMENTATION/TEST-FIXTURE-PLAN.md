@@ -1,30 +1,30 @@
 # DEZOLVER — Test Fixture Plan (R-F07)
 
-**Status:** **DRAFT for owner review (OWN-16.39). Nothing here is approved.**
+**Status:** **Approved by the owner, 28 November 2026 (OWN-17.12).**
 **Drafted:** 28 November 2026, by the build agent, from branch `docs/build-readiness-owner-decisions-2026-11` at commit `4007d3a`.
-**Intended location:** `IMPLEMENTATION/TEST-FIXTURE-PLAN.md` in `dezolver-documents`; the fixtures themselves live in `dezprox25/dezolver-app` (`packages/test-support/`, per the draft engineering standards).
+**Where the fixtures live:** in `dezprox25/dezolver-app` (`packages/test-support/`, per the approved engineering standards, OWN-17.9).
 
 Readiness item R-F07 says: *only one demo seed exists; QA cases need fixtures (multiple Colleges for tenant-isolation tests, hidden and visible cases, rejudge scenarios).* This plan defines those fixtures.
 
-Each rule is tagged: **[Decided]** an existing decision; **[Docs]** already in the documents; **[Proposed]** new here, binding only after approval.
+Each rule is tagged: **[Decided]** an existing decision; **[Docs]** already in the documents; **[Approved]** added by this plan and approved by the owner on 28 Nov 2026 (OWN-17.12).
 
 ## 1. Rules for all test data
 
 | # | Rule | Tag |
 |---|---|---|
 | 1 | Synthetic data only. No real student, staff or College data anywhere, including logs and screenshots | [Decided] OWN-16.9 |
-| 2 | Names are obviously fake ("Test College Alpha", "Student A1"); emails use the reserved `.test` domain (`student.a1@alpha.example.test`) so nothing can be delivered | [Proposed] |
+| 2 | Names are obviously fake ("Test College Alpha", "Student A1"); emails use the reserved `.test` domain (`student.a1@alpha.example.test`) so nothing can be delivered | [Approved] |
 | 3 | No password or password hash is committed. Tests hash a fixed test password at run time with the app's Argon2id service; the value lives in the test environment only | [Docs] demo seed 002 |
-| 4 | Fixed IDs: every fixture row has a stable UUID (UUIDv5 from a fixture name), so tests and failures are repeatable | [Proposed] |
-| 5 | Fixed clock: tests that depend on time (deadlines, expiry, contest start and end) use an injected clock, never the real time | [Proposed] |
-| 6 | Isolation: each integration test runs in a transaction that is rolled back, or on a freshly migrated database; tests never depend on each other's data | [Proposed] |
+| 4 | Fixed IDs: every fixture row has a stable UUID (UUIDv5 from a fixture name), so tests and failures are repeatable | [Approved] |
+| 5 | Fixed clock: tests that depend on time (deadlines, expiry, contest start and end) use an injected clock, never the real time | [Approved] |
+| 6 | Isolation: each integration test runs in a transaction that is rolled back, or on a freshly migrated database; tests never depend on each other's data | [Approved] |
 | 7 | Seeds are idempotent: running one twice changes nothing | [Docs] demo seed 002 |
 | 8 | MFA is off only in dummy-data fixtures; a separate fixture proves MFA enforcement | [Docs] demo seed 002; OWN-13.20 |
 | 9 | Hidden test case content never appears in a Student-facing fixture expectation, snapshot or log assertion except as "masked" | [Decided] plan §5.1 |
 
 ## 2. How fixtures are built
 
-**[Proposed]**
+**[Approved]**
 - **Fixture builders** in `packages/test-support/` (TypeScript, using Kysely): small functions such as `aCollege()`, `aStudent({ section })`, `aPublishedProblem({ visible: 1, hidden: 2 })`. Each returns the created rows and accepts overrides.
 - **Named fixture sets** (§3) are built by combining builders. A test asks for the set it needs: `useFixture("F1-two-colleges")`.
 - **SQL seeds** only for local development and the demo (`packages/db/seeds/`), extending the existing `002_demo_seed.sql`.
@@ -52,21 +52,21 @@ Sets marked F3–F8 extend F1 or F2; the builder adds only what the test needs.
 
 | Test layer | Judge0 used | Tag |
 |---|---|---|
-| Unit and integration | A **fake Judge0 adapter** behind the same port as the real one, returning scripted results per case (F6), including timeouts, HTTP errors and unknown statuses | [Proposed] |
-| Contract | A small number of tests against **public Judge0 CE** with dummy code only, to check the adapter still matches the real API | [Decided] public CE for dummy data only (OWN-1.5); test set [Proposed] |
+| Unit and integration | A **fake Judge0 adapter** behind the same port as the real one, returning scripted results per case (F6), including timeouts, HTTP errors and unknown statuses | [Approved] |
+| Contract | A small number of tests against **public Judge0 CE** with dummy code only, to check the adapter still matches the real API | [Decided] public CE for dummy data only (OWN-1.5); test set [Approved] |
 | Load test (F9) and D7 | **Self-hosted Judge0 CE on EC2** | [Decided] OWN-16.10 |
 | Languages | Judge0 language IDs are verified against the deployed `GET /languages` before a language is enabled; tests never hard-code the public catalogue IDs | [Docs] demo seed 002; R-B08 |
 
 ## 5. Mapping fixtures to QA cases
 
-**[Proposed]**
+**[Approved]**
 - Every automated QA case names its fixture set in the test (`SUBMIT-QA-012 [F6]: …`).
 - The planner's coverage table (`TASK-DECOMPOSITION.md` §9 in the agent skill) gains a "fixture set" column.
 - A QA case that needs data no set provides becomes a card to extend a builder; agents do not create one-off data inside a test without a builder.
 
-## 6. Open items for the owner
+## 6. Owner decisions of 28 November 2026 (OWN-17.12)
 
-1. Approve or change the [Proposed] rules.
-2. Confirm the `.test` email domain rule (rule 2).
-3. Where F9 load-test data runs: a separate AWS environment, or the demo environment before go-live.
-4. Whether the demo seed (`002_demo_seed.sql`) should grow to include F1 (two Colleges) for demos, or stay single-College.
+1. All rules approved.
+2. Test emails use the reserved `.test` domain (rule 2).
+3. The F9 load test runs in the **demo environment** on AWS ap-south-1, with dummy data, before go-live.
+4. The demo seed (`002_demo_seed.sql`) **stays single-College**; the demo onboards a second College live through the UI (OWN-2.4). Two-College data stays in the automated fixtures (F1).

@@ -3,7 +3,7 @@
 **Document ID:** STATE-MACHINES-QA-001 | **Version:** 0.2 | **Status:** QA draft; FSM-D01–D25 and OWN lifecycle decisions applied to target expected results; catalogue-dependent cases blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
-> Fixtures FSM-QA-001–096 use legacy state names from the prior forensic findings; where an adopted decision now decides the outcome, the expected result cites it. Cases that depend on the central state-transition catalogue (OWN-11.4, drafted 28 Nov 2026, not yet approved) remain blocked. Authorization, invalid-transition, idempotency, and integrity tests remain mandatory.
+> Fixtures FSM-QA-001–096 use legacy state names from the prior forensic findings; where an adopted decision now decides the outcome, the expected result cites it. Cases that depend on the central state-transition catalogue (OWN-11.4, approved 28 Nov 2026, OWN-17.11) remain blocked. Authorization, invalid-transition, idempotency, and integrity tests remain mandatory.
 
 ## Fixtures
 - Tenants in pending/trial/active/suspended/expired/cancelled states with different scopes.
@@ -150,7 +150,7 @@
 | FSM-QA-122 | FSM-F001/F007 | College and Subscription statuses differ | College ACTIVE; Subscription SUSPENDED (or vice versa) | Apply each owning module access/entitlement rule; do not silently rewrite the other status | SUB-D15/D25 |
 | FSM-QA-123 | FSM-F002 | Legacy Event states are not ContestStatus | Client requests draft/registration_open/grading/cancelled as target ContestStatus | Target accepts only DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; legacy registration_open/grading are rejected; no reopen after cancellation | CON-D04/D20 |
 | FSM-QA-124 | FSM-F002 | Contest status and isActive conflict | Legacy row has ContestStatus and isActive that disagree | isActive is removed from the target; status is the single canonical lifecycle field; no legacy rows exist in v1 because no data is migrated (clean start, OWN-13.18) | CON-D04; FSM-D23; OWN-13.18 (amended by OWN-13.18, 2026-11-23) |
-| FSM-QA-125 | FSM-F003 | Participant row has no status/payment fields | Inspect target ContestParticipant and request pending_payment/refunded state | Legacy pending_payment/refunded are rejected; v1 entry is free-only; participant states are OPEN until the central catalogue (OWN-11.4) | CON-D07/D10/D26; FSM-D23 |
+| FSM-QA-125 | FSM-F003 | Participant row has no status/payment fields | Inspect target ContestParticipant and request pending_payment/refunded state | Legacy pending_payment/refunded are rejected; v1 entry is free-only; participant states are REGISTERED/UNREGISTERED per the central catalogue (OWN-11.4, approved 28 Nov 2026) | CON-D07/D10/D26; FSM-D23 |
 | FSM-QA-126 | FSM-F004 | Initial submission state | Valid submission is accepted by Module 6 | Parent/run/attempt/outbox commit atomically; initial ProcessingStatus QUEUED and verdict null | SUBMIT-D05 |
 | FSM-QA-127 | FSM-F004 | ProcessingStatus and JudgeVerdict are distinct | Worker reports infrastructure/internal error | Store operational failure/recoverability separately; do not set WRONG_ANSWER or non-existent PARTIAL verdict | SUBMIT-D13/D14; EVAL-D04/D14 |
 | FSM-QA-128 | FSM-F004 | Rejudge preserves run history | SUPER_ADMIN rejudge with reason | New run for same ProblemVersion; prior runs remain; no new Student attempt | SUBMIT-D20; EVAL-D07 |

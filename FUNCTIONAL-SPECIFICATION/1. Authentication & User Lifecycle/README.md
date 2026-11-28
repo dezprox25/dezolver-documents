@@ -1325,7 +1325,7 @@ Reset of a lost factor is decided: another active SUPER_ADMIN resets it through 
 ### AUTH-F013 — View/manage sessions
 
 > **Decided 28 Nov 2026 (OWN-16.37(c)):** each user sees their own active sessions (device, last used) and can sign them out; nobody sees another user's sessions.
-> **To reconcile:** the function table lists a SUPER_ADMIN "Security / Sessions" page; under OWN-16.37(c) it may show only the SUPER_ADMIN's own sessions. Owner to confirm.
+> **Confirmed 28 Nov 2026 (OWN-17.13):** the SUPER_ADMIN "Security / Sessions" page shows only the SUPER_ADMIN's own sessions. To end another user's sessions, SUPER_ADMIN suspends or deactivates that account, which revokes them.
 
 #### Preconditions
 - Actor is authenticated.

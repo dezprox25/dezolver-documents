@@ -333,3 +333,22 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Stale text fixed:** ARCHITECTURE/04 now says pnpm and Node.js 26 LTS (OWN-17.2); "not yet drafted" for the state-transition catalogue replaced across Module 17 and the cross-module reviews.
 - **Drafts added (not approved, OWN-16.39):** [STATE-TRANSITION-CATALOGUE.md](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/STATE-TRANSITION-CATALOGUE.md) (OWN-11.4; 17 OPEN questions) and [TEST-FIXTURE-PLAN.md](../IMPLEMENTATION/TEST-FIXTURE-PLAN.md) (R-F07).
 - **Check:** no "question 16.x" reference remains outside the decision baseline, this log and the archive.
+
+
+---
+
+## 17. Update of 28 November 2026 (third batch): drafts approved, build setup finished
+
+- **Decision baseline §16:** OWN-17.9 to OWN-17.14 added.
+  - OWN-17.9: engineering standards approved (Zod, in-house SQL migration runner, Gitleaks, TanStack Query, React Router, AWS Secrets Manager); closes R-F04.
+  - OWN-17.10: Material Design 3 token spec approved, including the tertiary container `#FF5C2E`.
+  - OWN-17.11: central state-transition catalogue approved with the owner's answers to its 17 questions; closes the Module 17 approval item.
+  - OWN-17.12: test fixture plan approved (`.test` emails, load test in the demo environment, single-College demo seed); closes R-F07.
+  - OWN-17.13: the SUPER_ADMIN "Security / Sessions" page shows only the SUPER_ADMIN's own sessions.
+  - OWN-17.14: the build agents' operating rules (`dezolver-agent-ops`) approved.
+- **STATE-TRANSITION-CATALOGUE.md:** answers applied in place; marked approved.
+- **TEST-FIXTURE-PLAN.md:** marked approved; §6 records the owner's choices.
+- **Module 17 and cross-module reviews:** "drafted, not yet approved" and "OPEN until the central catalogue" replaced with the approved catalogue; Module 17 §9 approval item ticked.
+- **Module 1:** the AUTH-F013 "to reconcile" note replaced by the OWN-17.13 rule.
+- **BUILD-READINESS README and readiness review:** build inputs marked approved.
+- **Still open:** the demo audit event list (OWN-16.17) awaits the owner's review; the full audit manifest (OWN-11.3) is not drafted. Schema follow-ups from the catalogue (Group `status` column, NotificationDelivery with a bounce/complaint flag, template working-draft and versions, MFA fields) still need rows in the migration register.
