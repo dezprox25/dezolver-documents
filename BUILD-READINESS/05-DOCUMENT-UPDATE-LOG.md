@@ -368,3 +368,18 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 
 - **OWN-17.15** (baseline §16): the restore asks for a new name when an ACTIVE Group in the Department already has the archived name. The owner asked the agent to choose the best option.
 - **Applied to:** state-transition catalogue §2 and §11 (Q18), Module 10 README (GRP-D05) and migration register MIG-35.
+
+---
+
+## 20. Update of 28 November 2026 (sixth batch): demo audit event list brought up to date
+
+- **DEMO-AUDIT-EVENT-LIST.md (still a draft):** Courses row removed with a note (OWN-16.24); Group events updated to the catalogue (archived, restored, member added, Group Manager unassigned); certificate template restore and Roadmap archive added; account emails (OWN-16.23) clarified.
+- **Owner answer:** a Roadmap archive is refused when its audit record cannot be saved. The list still awaits the owner's approval (OWN-16.17).
+
+---
+
+## 21. Update of 28 November 2026 (seventh batch): demo audit event list approved
+
+- **OWN-17.16** (baseline §16): the owner approved the demo audit event list as updated in §20.
+- **Status updated in:** the list itself, baseline OWN-16.17, Build Readiness README, project overview, functional specification README, Module 15 README and Demo Implementation Pack.
+- **Still open:** the full v1 audit manifest (OWN-11.3).

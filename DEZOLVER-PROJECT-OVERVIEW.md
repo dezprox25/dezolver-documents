@@ -574,7 +574,7 @@ Each module has a short overview of what it does and the key rules to know, then
 **Key rules:**
 - Each entry has actor, target, scope, action, **outcome** (SUCCESS/FAILURE/DENIED/ERROR), request ID and limited metadata (≤ 8 KB).
 - Privileged and security events **fail closed**. Readers see only their scope. Paging: 50 per page by default, maximum 100 ("load more"). Retention 3 years.
-- Never stores passwords, tokens, source code or hidden test data. The demo records the main events of each area ([draft list](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md), OWN-16.17); the full v1 manifest follows.
+- Never stores passwords, tokens, source code or hidden test data. The demo records the main events of each area ([approved list](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md), OWN-16.17, OWN-17.16); the full v1 manifest follows.
 
 **Functions (13):** [full specification](FUNCTIONAL-SPECIFICATION/15.%20Audit%20Logging/README.md)
 
@@ -951,6 +951,6 @@ The demo covers the **whole core platform**: organisation set-up → users → e
 | Judge0 host design | [06-CACHE-QUEUES-AND-JUDGE0.md](STARTER-INFRASTRUCTURE/06-CACHE-QUEUES-AND-JUDGE0.md) |
 | Demo implementation pack (API, screens, rules) | [DEMO-IMPLEMENTATION-PACK.md](IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md) |
 | Demo database schema and seed | [IMPLEMENTATION/demo/README.md](IMPLEMENTATION/demo/README.md) |
-| Demo audit event list (draft) | [DEMO-AUDIT-EVENT-LIST.md](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md) |
+| Demo audit event list (approved) | [DEMO-AUDIT-EVENT-LIST.md](FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md) |
 | Build plan, readiness, open questions | [BUILD-READINESS/README.md](BUILD-READINESS/README.md) |
 | Original source documents (PDF extracts) | [docs/README.md](docs/README.md) |

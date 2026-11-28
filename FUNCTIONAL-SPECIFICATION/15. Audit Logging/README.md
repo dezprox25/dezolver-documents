@@ -4,7 +4,7 @@
 **Version:** 0.10 — Product Decision Baselines applied: AUD-D07–D21 (2026-11-11); OWN-3.1, OWN-3.5, OWN-11.3 (2026-11-16)  
 **Status:** Detailed draft — AUD-D01–D21 adopted; AUD-D07 amended by OWN-3.1 (selective fail-closed); central audit event manifest, physical schema and implementation pending  
 
-> **Demo scope (OWN-16.17, 24 Nov 2026):** the demo records the main events of each area, not every action; draft list: [DEMO-AUDIT-EVENT-LIST.md](../CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md). OWN-3.1 selective fail-closed is unchanged.
+> **Demo scope (OWN-16.17, 24 Nov 2026):** the demo records the main events of each area, not every action; list (approved 28 Nov 2026, OWN-17.16): [DEMO-AUDIT-EVENT-LIST.md](../CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md). OWN-3.1 selective fail-closed is unchanged.
 **Precedence:** the [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over this document (OWN-1.12).  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Repository inclusion:** Draft only; inclusion/commit does not constitute approval of target behavior.
