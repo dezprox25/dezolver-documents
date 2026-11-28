@@ -18,7 +18,7 @@ The 18 module specifications are present, but their target contracts do not yet 
 |---|---:|
 | Modules reviewed | 18 |
 | Main module-level function IDs | 305 |
-| QA cases documented | 2,729 (recounted 24 Nov 2026) |
+| QA cases documented | 2,732 (recounted 28 Nov 2026) |
 | Adopted decision rows in Modules 1–9 | 301 |
 | Decision rows in Modules 10–18 (all adopted in the Baseline 2026-11-11, plus AUD-D21) | 218 + 1 |
 | Original Module 3 / Module 6 decision ID collision (SUB-D01–SUB-D28) | Resolved: Module 6 uses SUBMIT-D; residual references corrected 16 Nov 2026 |
@@ -27,7 +27,7 @@ The 18 module specifications are present, but their target contracts do not yet 
 | Application code changed | 0 |
 | QA execution performed | No |
 
-The 2,729 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,729 distinct QA identifiers (no duplicates; verified 24 Nov 2026). External test-management references remain to be reconciled.
+The 2,732 QA total is the sum of the 18 module QA inventories. Module 3 retains SUB-QA; Module 6 has been migrated to SUBMIT-QA in this repository, leaving 2,729 distinct QA identifiers (no duplicates; verified 24 Nov 2026). External test-management references remain to be reconciled.
 
 ## 2. Highest-priority findings
 

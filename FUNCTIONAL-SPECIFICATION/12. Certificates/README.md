@@ -97,7 +97,7 @@ RBAC uses `*` to indicate scope restriction. Frontend visibility is not authoriz
 See [Function-level specifications](./FUNCTION-SPECIFICATIONS.md).
 | ID | Function | Actor | Type | Status |
 |---|---|---|---|---|
-| CERT-F001 | List/view templates | HOD/Super Admin; Manager scoped view | Read | Draft |
+| CERT-F001 | List/view templates | HOD/Super Admin (Manager and Finance none, CERT-D06) | Read | Draft |
 | CERT-F002 | Create template | HOD/Super Admin | Create | Draft |
 | CERT-F003 | Update template | HOD/Super Admin | Update | Draft |
 | CERT-F004 | Delete template (archive) | Super Admin; HOD archive in Department | Delete/archive | Adopted (CERT-D19/D27) |

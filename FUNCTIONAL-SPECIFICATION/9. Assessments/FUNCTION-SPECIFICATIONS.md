@@ -24,7 +24,7 @@
 - **[SOURCE—RBAC]** Assessment matrix: SUPER_ADMIN V/C/U/D; FINANCE_TEAM —; HOD V/C/U/D; MANAGER V/C/U*; STUDENT V/ATTEMPT. Asterisk means additional scope restriction.
 - Assessment page visibility does not override role, scope, or ownership.
 - **[ADOPTED]** Backend authorization is mandatory for every operation. Never rely on UI hiding or client-supplied College/Department/Group/Student IDs.
-- Adopted action-level permissions are narrower than broad CRUD: HOD/SUPER_ADMIN own publish/archive/release; Manager is draft-only; Finance denied; rejudge is SUPER_ADMIN-only; manual score override/export disabled in v1.
+- Adopted action-level permissions are narrower than broad CRUD: HOD/SUPER_ADMIN own publish/archive/release, and so does a Manager for Assessments of their own Sections (OWN-16.40); Finance denied; rejudge is SUPER_ADMIN-only; manual score override/export disabled in v1.
 
 ### 1.3 Conceptual data reference
 **[SOURCE—SCHEMA]** Assessment fields: id, collegeId, departmentId, groupId, createdById, title (varchar 255), description (text), type (AssessmentType), durationMinutes (int), passingPercentage (decimal 5,2), startsAt, endsAt, status (PublishStatus), createdAt, updatedAt.
@@ -51,7 +51,7 @@
 | ASMT-F004 | Add/remove/order Problems | Authorized staff | Problem configuration | Workflow | Draft |
 | ASMT-F005 | Configure assignment and eligibility | Authorized staff | Assignment configuration | Workflow | Adopted target policy |
 | ASMT-F006 | Publish Assessment | Authorized staff | Publish action | Lifecycle | Adopted (ASMT-D09–D11) |
-| ASMT-F007 | Archive/cancel/reschedule Assessment | Authorized staff | Lifecycle actions | Lifecycle | Adopted (ASMT-D09–D11) |
+| ASMT-F007 | Archive or reschedule Assessment (no cancel status, ASMT-D09) | Authorized staff | Lifecycle actions | Lifecycle | Adopted (ASMT-D09–D11) |
 | ASMT-F008 | Browse Student Assessments/details | STUDENT | Student Assessments page | Read | Draft |
 | ASMT-F009 | Start Assessment attempt | STUDENT | Start action | Workflow | Attempt policy defined in ASMT-D01–ASMT-D36 |
 | ASMT-F010 | Resume active workspace | STUDENT | Workspace | Workflow | Adopted (ASMT-D18; OWN-9.2 autosave) |
@@ -93,10 +93,10 @@
 **Actors:** SUPER_ADMIN, HOD, MANAGER | **System actor:** backend
 
 - **Purpose:** Create a new Assessment record in the approved initial lifecycle state.
-- **Permissions/scope:** broad RBAC Create for Super Admin/HOD and Manager within scope; exact draft creation permission/action remains to confirm. Finance/Student cannot create.
+- **Permissions/scope:** Create for Super Admin, HOD (Department) and Manager (own Sections, OWN-16.40). Finance/Student cannot create.
 - **Preconditions:** authenticated, scoped create permission, valid College/Department context.
 - **Entry/UI:** Assessment page → Create action; form and post-save route not source-defined.
-- **Inputs:** title (varchar 255); description (text); type (AssessmentType, source currently CODING); collegeId/departmentId (scope); groupId (nullable/schema); createdById (authenticated actor); durationMinutes (int); passingPercentage (decimal 5,2); startsAt/endsAt (timestamps); status (PublishStatus). Requiredness/defaults and field constraints beyond schema types are TBD.
+- **Inputs:** title (varchar 255); description (text); type (AssessmentType, source currently CODING); collegeId/departmentId (scope); Groups (any number, AssessmentGroup, OWN-16.30); createdById (authenticated actor); durationMinutes (int); passingPercentage (decimal 5,2); startsAt/endsAt (timestamps); status (PublishStatus). Requiredness/defaults and field constraints beyond schema types are TBD.
 - **Main flow:** open create form → enter approved fields → server checks permissions/scope/relationships/validation → create Assessment and creator association → return record/ID → show saved state.
 - **Rules/system/data:** initial DRAFT status is a recommendation until lifecycle approval; type must be enum value; createdById must derive from auth context; save must not auto-publish absent approval.
 - **Validation/failure:** invalid enum/foreign scope/relationship rejected; required-field list TBD; duplicate submit/idempotency TBD; persistence failure must not display success.
@@ -109,7 +109,7 @@
 - **Purpose:** Inspect and update allowed Assessment fields.
 - **Permissions/preconditions:** View and Update rights checked separately; actor and Assessment must be in scope; edit restrictions by status/attempt are TBD.
 - **Entry/UI:** select Assessment from list; display configuration and associated Problems; editable fields, save/cancel and confirmation behavior TBD.
-- **Inputs:** Assessment ID; title/description; durationMinutes; passingPercentage; startsAt/endsAt; status; groupId. Type/range/required validation follows source schema plus approved rules.
+- **Inputs:** Assessment ID; title/description; durationMinutes; passingPercentage; startsAt/endsAt; status; Groups (any number, OWN-16.30). Type/range/required validation follows source schema plus approved rules.
 - **Main flow:** request detail → authorize → display record → edit permitted values → backend validates state/scope/relationships → persist → update updatedAt → display saved state.
 - **Rules/data:** updatedAt is source-confirmed. Whether published content can change after first start is unresolved. Recommendation to lock scored content is not approved. Snapshot/revision support is not in schema.
 - **Failures:** not found/out of scope denied; lifecycle lock blocks edits if approved; stale concurrent edit handling TBD; save failure preserves unsaved edits where possible.
@@ -129,15 +129,15 @@
 - **Acceptance:** [ ] links valid records; [ ] UI order reflects orderIndex; [ ] multi-Problem model follows conceptual source; [ ] no implicit score weights.
 
 ### ASMT-F005 — Configure assignment and eligibility
-**Requirement status:** [SOURCE—SCHEMA] collegeId/departmentId/groupId; [SOURCE—RBAC]; assignment behavior TBD  
+**Requirement status:** [SOURCE—SCHEMA] collegeId/departmentId/groupId; [SOURCE—RBAC]; assignment adopted by ASMT-D06/D07 as amended by OWN-16.30  
 **Specification status:** Adopted — see Section 3 (normative) | **Actors:** authorized staff
 
 - **Purpose:** Define who can view/start Assessment.
 - **Permissions/preconditions:** assignment permission approved; Assessment and target entities exist and are in staff scope.
 - **Entry/UI:** Assessment assignment section; target selection UI is TBD.
-- **Inputs:** collegeId, departmentId, groupId; assignment mode/individual Student IDs are not in schema and require approval.
+- **Inputs:** collegeId, departmentId, optional Sections (AssessmentSection), optional Groups (AssessmentGroup, any number), College-wide flag. Individual Student assignment is not in v1 (ASMT-D06).
 - **Main flow:** load authorized target entities → actor selects target under approved assignment model → server validates College/Department/Group relation and staff scope → persist assignment → show target.
-- **Rules/data:** Assessment has one groupId field; this does not establish multi-Group assignment. Section-wide/individual assignment and membership snapshot timing are unresolved. Recommendation to avoid invalidating active attempts on membership changes is not approved.
+- **Rules/data:** Any number of Groups may be linked (OWN-16.30); when Groups are linked a Student must be an active member of at least one, in addition to the Section/Department audience (ASMT-D07). Eligibility is rechecked at list/detail/start; removal blocks new starts but never invalidates an already-started attempt (ASMT-D08). College-wide audience: a College-wide flag on the published revision (demo SQL `assessment_revision.college_wide`); who may set it is question 16.3 (★ SUPER_ADMIN only, as for Labs).
 - **Failures:** foreign/out-of-scope Group rejected; inactive Group behavior TBD; post-publication assignment change TBD.
 - **Acceptance:** [ ] eligibility checked server-side; [ ] client IDs cannot broaden access; [ ] multi-Group/individual assignment not assumed.
 
@@ -154,18 +154,18 @@
 - **Failures:** incomplete configuration/invalid schedule blocks if required by approved rules; unauthorized action denied; already-published idempotency behavior TBD; notification failure follows Module 13/18.
 - **Acceptance:** [ ] publish permission enforced; [ ] readiness checks performed; [ ] status persisted; [ ] student start eligibility separately checked.
 
-### ASMT-F007 — Archive, cancel, or reschedule Assessment
-**Requirement status:** [SOURCE—SCHEMA] ARCHIVED enum; cancellation/reschedule TBD  
+### ASMT-F007 — Archive or reschedule Assessment
+**Requirement status:** [SOURCE—SCHEMA] ARCHIVED enum; adopted by ASMT-D09–D11/D13  
 **Specification status:** Adopted — see Section 3 (normative) | **Actors:** authorized staff
 
 - **Purpose:** Stop or change availability while preserving history per policy.
 - **Preconditions:** Assessment in scope; action permission approved; active attempt effects resolved.
 - **Entry/UI:** lifecycle action from Assessment detail; confirmation/reason fields TBD.
-- **Inputs:** Assessment ID; archive/cancel/reschedule command; new startsAt/endsAt for reschedule; reason (requiredness TBD).
+- **Inputs:** Assessment ID; archive, restore or reschedule command; new startsAt/endsAt for reschedule.
 - **Main flow:** select operation → display current state/impact if supported → confirm → backend validates transition/scope → persist status/date changes → emit audit/event → display updated state.
-- **Rules/data:** ARCHIVED is source enum; CANCELLED is not. Whether cancel is a distinct status or operation is TBD. Recommendation: retain submissions/results, not physical delete.
+- **Rules/data:** No CANCELLED status in v1 (ASMT-D09): to stop an Assessment, archive it; archive blocks new starts/submissions and keeps history; restore returns it to DRAFT (ASMT-D10). Rescheduling changes startsAt/endsAt through a new revision and republish (ASMT-D11/D13); started attempts keep their original revision and deadline. No physical delete.
 - **Failures:** invalid transition/dates rejected; active attempts require approved policy; actor out of scope denied.
-- **Acceptance:** [ ] archive distinct from cancel unless explicitly combined; [ ] historical records retained; [ ] active attempts follow approved rule.
+- **Acceptance:** [ ] no cancel status exists; [ ] archive blocks new starts and keeps history; [ ] reschedule creates a new revision; [ ] started attempts keep their revision and deadline.
 
 ### ASMT-F008 — Browse Student Assessments and details
 **Requirement status:** [SOURCE—PAGE] Student Assessments page is listed in original and v2 mapping  
@@ -358,7 +358,7 @@
 - **Entry/trigger:** Start attempt; completion/abandonment/expiry; optional staff grant action.
 - **Inputs:** Assessment ID; Student auth identity; attempt limit/count (legacy field only); extra count/reason/actor if enabled.
 - **Main flow:** load approved policy → calculate attempts consumed → authorize start or block → persist attempt state → optional authorized exception with reason/audit → display count if allowed.
-- **Adopted rules (ASMT-D18/D19, OWN-8.3, OWN-9.3, OWN-9.6):** an attempt is consumed by successful explicit Start; maxAttempts defaults to 1 and is at most 10; operational failures never count; rejudge never counts. Disruption remedy: an HOD (own Department) or SUPER_ADMIN may grant **one additional attempt** per disruption request to a named Student for a named Assessment with a mandatory reason; the grant is recorded separately from the normal allowance, audited and notified to the Student; earlier attempts are preserved; no individual time extensions in v1; Managers and Students cannot grant.
+- **Adopted rules (ASMT-D18/D19, OWN-8.3, OWN-9.3, OWN-9.6):** an attempt is consumed by successful explicit Start; maxAttempts defaults to 1 and is at most 10; operational failures never count; rejudge never counts. Disruption remedy: an HOD (own Department), a Manager (own Sections, OWN-16.40) or SUPER_ADMIN may grant **one additional attempt** per disruption request to a named Student for a named Assessment with a mandatory reason; the grant is recorded separately from the normal allowance, audited and notified to the Student; earlier attempts are preserved; no individual time extensions in v1; Students cannot grant.
 - **Rules/data (legacy history):** legacy maxAttempts was checked at submission API invocation, not workspace open; maxAttempts is absent from conceptual Assessment schema. Counting at Start vs first submission, multiple submits, infra failure, abandonment, rejudge, and extra attempts remain TBD. Recommendation: rejudge should not count as Student attempt, pending approval.
 - **Failures:** limit reached blocks; client attempt count ignored; unauthorized exception denied; failed persistence cannot increment phantom attempt; duplicate start behavior TBD.
 - **Acceptance:** [ ] attempt count server-authoritative; [ ] counting rule approved; [ ] exceptions auditable; [ ] retry/rejudge not accidentally counted.
@@ -431,8 +431,8 @@ These are gaps—not implicit additions to the target schema.
 These rules are normative for ASMT-F001–ASMT-F022. Earlier function-level recommendations/TBD descriptions are source-review history and must be interpreted through this section and ADOPTED-DECISIONS.md.
 
 ### 3.1 Roles and audience
-- SUPER_ADMIN global. HOD full Assessment administration within College+Department. MANAGER view/create/update drafts only in assigned Section/permitted Group; no publish/archive/delete. FINANCE_TEAM denied. STUDENT view/attempt and own released result only.
-- Assessment is College+Department owned. One optional groupId and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. Cross-College access is forbidden for every role; a College-wide audience within the owning College is kept (ASMT-D06, OWN-13.11 as clarified by OWN-15.5). Who may set a College-wide audience and how it is represented (the groupId/AssessmentSection model has no College-wide form) are not stated by OWN-15.5 — Open for the Product Owner (Courses and Labs: SUPER_ADMIN only, COURSE-D07/LAB-D32). Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
+- SUPER_ADMIN global. HOD full Assessment administration within College+Department. MANAGER the same actions as the HOD, only in assigned Section(s)/permitted Group (OWN-16.40); no hard delete. FINANCE_TEAM denied. STUDENT view/attempt and own released result only.
+- Assessment is College+Department owned. Any number of linked Groups (AssessmentGroup, OWN-16.30) and AssessmentSection rows determine targeting; absent Section rows means active Sections in Department. Cross-College access is forbidden for every role; a College-wide audience within the owning College is kept (ASMT-D06, OWN-13.11 as clarified by OWN-15.5). College-wide audience: a College-wide flag on the published revision (demo SQL `assessment_revision.college_wide`); who may set it is question 16.3 (★ SUPER_ADMIN only, as for Labs). Group membership is additional; active Course enrollment is not required because Assessment has no courseId in conceptual schema.
 - Active membership, College, Section and Group relationships are rechecked at list/detail/start. Removal blocks future starts, not an existing attempt.
 
 ### 3.2 Content, lifecycle and revisions

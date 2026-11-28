@@ -1,6 +1,6 @@
 # Module 16 — Student Analytics: Function-Level Specifications
 
-**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Draft; ANA-D01–D23 adopted (2026-11-11); KPI formulas pending the OWN-11.5 catalogue  
+**Document ID:** STUDENT-ANALYTICS-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Draft; ANA-D01–D23 adopted (2026-11-11); KPI definitions decided by OWN-16.15 (table below)  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
@@ -13,7 +13,7 @@ ANA-D01–D23 were adopted in the [Product Decision Baseline 2026-11-11](../CROS
 | Function(s) | Adopted rule |
 |---|---|
 | ANA-F001–F005 | Target models Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (ANA-D23); states NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED, only required COMPLETED counts, SKIPPED never counts, prerequisites enforced (ANA-D04); no Certificate from Roadmap progress (ANA-D05); zero-required-step Roadmap cannot publish (ANA-D06); synchronous step writes, idempotent outbox recompute, 5-minute freshness target (ANA-D07) |
-| ANA-F006 | KPI list ANA-D08; states loading/empty/stale/unavailable/forbidden/error, no mock fallback (ANA-D21). Formulas: OWN-11.5 catalogue — candidates only, **not adopted until Product Owner approval** (see below) |
+| ANA-F006 | KPI list ANA-D08; states loading/empty/stale/unavailable/forbidden/error, no mock fallback (ANA-D21). Definitions: OWN-16.15 KPI table below |
 | ANA-F007 | Finalized AssessmentAttempt/SubmissionRun only; operational failures excluded from score/pass rate (ANA-D09) |
 | ANA-F008 | Registration/participation/final standings only after M11 release; no attendance metric (ANA-D10) |
 | ANA-F009 | No public global analytics; SUPER_ADMIN platform aggregates with personal detail protected (ANA-D01/D02) |
@@ -22,7 +22,19 @@ ANA-D01–D23 were adopted in the [Product Decision Baseline 2026-11-11](../CROS
 | ANA-F013 | No ELO/platform rating and no rating consumer in v1 (ANA-D13/D14) |
 | ANA-F014 | No CSV/XLSX export in v1 (ANA-D17); retention follows source academic records (ANA-D18) with OWN-11.2 defaults and OWN-11.1 lawful erasure |
 
-**OWN-11.5 candidate definitions — not adopted until Product Owner approval:** an agent drafts an analytics definitions catalogue (formula, source, date basis, filters, exclusions, aggregation, permissions per KPI) for review. Candidates: Active Student = logged in within the preceding 30 days; Accepted = all applicable test cases passed; default period = current academic term. Student dashboard proposal: problems solved, labs completed, upcoming assignments and assessments, recent contest participation and ranks. The catalogue has not been drafted yet.
+**KPI definitions (OWN-16.15, 24 Nov 2026; replaces the OWN-11.5 candidates).** Each row is taken from an adopted decision; nothing new is decided here. Period for every KPI: the Student's whole time on the platform (no academic-term setting).
+
+| KPI (ANA-D08) | Definition | Source decision |
+|---|---|---|
+| Active / inactive Students | Active = Student membership currently ACTIVE; inactive = SUSPENDED or ENDED | OWN-16.15 |
+| Active Sections | Sections whose status is ACTIVE | Module 2 |
+| Published Problems | Problems with at least one published ProblemVersion, in the viewer's scope | Module 5 |
+| Accepted submissions / Problems solved | At least one finalised submission of the Problem that passed all test cases (ACCEPTED), counted once per Student and Problem | OWN-16.15 |
+| Completed Labs | A Lab is COMPLETED for a Student when at least one accepted attempt has a complete evaluation, regardless of score; pending or failed infrastructure runs do not count | LAB-D17 |
+| Finalised Assessment results | Official score = the highest finalised attempt score; passed when score ≥ pass mark; Students see it only after release | ASMT-D21–D24 |
+| Contest participation and ranks | Finalised standings only (after `resultsFinalisedAt`) | OWN-10.1, CON-D18/D19, ANA-D10 |
+
+Analytics read finalised results only; operational failures are excluded; comparisons covering fewer than 10 Students are hidden (ANA-D16).
 
 ## Shared authorization and privacy invariants
 - Personal /me access derives identity from trusted principal, never client user IDs.
@@ -178,4 +190,4 @@ Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a
 **QA:** ANA-QA-097–104. **Decisions:** ANA-D02, D16–D18.
 
 ## Function coverage
-ANA-F001–F014 drafted. ANA-D01–D23 are adopted (see "Adopted decisions applied"). Remaining blockers: OWN-11.5 analytics definitions catalogue (not yet drafted/approved), Roadmap field-level schema, implementation and QA execution.
+ANA-F001–F014 drafted. ANA-D01–D23 are adopted (see "Adopted decisions applied"). Remaining items: Roadmap step details (question 16.38), implementation and QA execution.

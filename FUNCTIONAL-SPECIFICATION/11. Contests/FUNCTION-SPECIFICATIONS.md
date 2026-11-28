@@ -10,7 +10,7 @@
 **Source-confirmed:** Contest schema and enum in docs/source-text/scheema.md; Contest page/entity mappings in both Page-to-DB mappings; high-level workflow in both Business Flow diagrams; role permission/scope in RBAC.md.  
 **Derived:** List/detail/mutation must respect actor scope.  
 **Recommendation:** Backend rechecks permissions/scope for every operation.  
-**Adopted:** explicit College/Department/Section audience relations (CON-D01); Manager draft/create/update in assigned Section only (CON-D02); Finance has no Contest access (CON-D03); canonical status, `isActive` removed (CON-D04); UTC, start inclusive/end exclusive (CON-D05); rules/schedule visible before start, statements at start (CON-D06); registration from publish until contest end (OWN-10.4).
+**Adopted:** explicit College/Department/Section audience relations (CON-D01); Manager manages Contests of own Sections like the HOD (CON-D02 as amended by OWN-16.40); Finance has no Contest access (CON-D03); canonical status, `isActive` removed (CON-D04); UTC, start inclusive/end exclusive (CON-D05); rules/schedule visible before start, statements at start (CON-D06); registration from publish until contest end (OWN-10.4).
 
 ### Shared permission matrix
 | Role | View/list | Create | Update | Delete | Scope |
@@ -18,10 +18,10 @@
 | SUPER_ADMIN | Allow | Allow | Allow | Cancel/archive only; no hard delete (CON-D20) | Global |
 | FINANCE_TEAM | **Deny** — no Contest API/page (CON-D03) | Deny | Deny | Deny | None for Contests |
 | HOD | Allow | Allow | Allow | Cancel/archive only; no hard delete (CON-D20) | College+Department via audience relations (CON-D01) |
-| MANAGER | Allow* (assigned Section audience) | Draft/create in assigned Section (CON-D02) | Update in assigned Section (CON-D02) | Deny; also no publish/cancel/archive/reopen (CON-D02) | Assigned Section |
+| MANAGER | Allow* (assigned Section audience) | Create in assigned Section(s) | Update in assigned Section(s) | No hard delete; publish/cancel/archive/reopen allowed for own Sections (OWN-16.40) | Assigned Section(s) |
 | STUDENT | View/Participate | Deny | Deny | Deny | Own/permitted academic Contest |
 
-RBAC matrices differ on Manager delete; CON-D02 settles it (no Manager delete, publish, cancel, archive or reopen). No Contest is hard-deleted (CON-D20). Frontend visibility is not authorization. Client-supplied role, tenant, Student, or scope IDs are never authoritative.
+RBAC matrices differ on Manager delete; no role hard-deletes (CON-D20); a Manager publishes, cancels, archives and reopens Contests of own Sections (OWN-16.40). No Contest is hard-deleted (CON-D20). Frontend visibility is not authorization. Client-supplied role, tenant, Student, or scope IDs are never authoritative.
 
 ### Conceptual entities
 Contest: id, collegeId, createdById, title, description, startsAt, endsAt, status, isActive, createdAt, updatedAt. ContestStatus: UPCOMING, LIVE, ENDED. **Target:** status DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED, `isActive` removed (CON-D04); nullable `resultsFinalisedAt` (OWN-10.1); explicit audience relations (CON-D01).  
@@ -162,7 +162,7 @@ QA: CON-QA-007–010.
 Create a Contest record in authorized College scope.
 
 ### Permissions/preconditions
-SUPER_ADMIN global; HOD College+Department audience (CON-D01); Manager assigned Section only, cannot publish (CON-D02); Finance/Student deny (CON-D03). Authenticated actor, authorized College, and required eligibility checks. Entry: Contests → Create.
+SUPER_ADMIN global; HOD College+Department audience (CON-D01); Manager assigned Section(s) only, may publish (OWN-16.40); Finance/Student deny (CON-D03). Authenticated actor, authorized College, and required eligibility checks. Entry: Contests → Create.
 
 ### Inputs
 | Field | Type | Required | Source/constraint |
@@ -264,7 +264,7 @@ QA: CON-QA-017–021.
 Maintain Problem association list/order for a Contest.
 
 ### Preconditions/permissions
-Actor can manage Contest and selected Problem. Manager only in assigned Section and only while DRAFT (CON-D02). Entry Contest → Problems.
+Actor can manage Contest and selected Problem. Manager only for Contests of assigned Section(s) (OWN-16.40); Problems are editable only while DRAFT. Entry Contest → Problems.
 
 ### Inputs
 contestId, problemId, pointsWeight (decimal 6,2; the problem's maximum points, CON-D15), orderIndex (integer, unique within Contest, CON-D23), action (add/remove/reorder/edit weight). Positive pointsWeight is a recommendation; no range is adopted.
@@ -312,7 +312,7 @@ QA: CON-QA-022–027.
 Control Contest availability while retaining history.
 
 ### Actors/preconditions
-SUPER_ADMIN/HOD or trusted scheduler; Manager has no lifecycle actions (CON-D02). Contest exists/in scope. Entry lifecycle control or scheduled trigger.
+SUPER_ADMIN/HOD, Manager for own-Section Contests (OWN-16.40), or trusted scheduler. Contest exists/in scope. Entry lifecycle control or scheduled trigger.
 
 ### Inputs
 contestId; requested operation (publish, cancel, archive); reason required for cancel (CON-D20). Client cannot assign arbitrary lifecycle state.

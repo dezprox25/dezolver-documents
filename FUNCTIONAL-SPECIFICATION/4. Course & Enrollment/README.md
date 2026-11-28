@@ -630,7 +630,7 @@ All product decisions COURSE-D01–COURSE-D41 are adopted for Module 4 v1 (COURS
 - **Module 2 — College / Department / Section Management:** course organizational hierarchy and Section assignment.
 - **Module 3 — Subscription & Seat Management:** enrollment seat eligibility and subscription access.
 - **Module 5 — Problem Management:** CourseProblem links and Problem lifecycle.
-- **Module 8 — Labs & Lab Scoring:** course-linked LabAssignment and course completion contribution, if any.
+- **Module 8 — Labs & Lab Scoring:** none: Labs are never part of a Course and never count toward Course completion (OWN-16.25).
 - **Module 9 — Assessments:** assessment participation and completion contribution, if any.
 - **Module 10 — Groups:** GroupCourseProblem behavior.
 - **Module 12 — Certificates:** whether Course completion can issue a certificate.

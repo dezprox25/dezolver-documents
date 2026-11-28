@@ -1079,4 +1079,4 @@ All EVAL-D01–EVAL-D28 are adopted and recorded in ADOPTED-DECISIONS.md (amende
 | 15 — Audit Logging | Audit privileged raw inspection, rejudge and correction without hidden content |
 | 17/18 — State/Edge Cases | Own lifecycle transitions, stuck-job detection, retries, partial batches and recovery |
 
-**Release gate:** pin deployed Judge0 CE version/config; contract-test status mapping, language/config endpoints, batch token mapping and comparator whitespace behavior; then execute all 200 QA cases plus security, concurrency, fault-injection and load tests. These engineering actions remain pending.
+**Release gate:** pin deployed Judge0 CE version/config; contract-test status mapping, language/config endpoints, batch token mapping and comparator whitespace behavior; then execute all 206 QA cases plus security, concurrency, fault-injection and load tests. These engineering actions remain pending.

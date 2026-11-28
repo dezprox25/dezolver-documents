@@ -400,8 +400,8 @@ CREATE TABLE supported_language (
 -- ---------------------------------------------------------------------------
 -- Authoring (PROB-D01, OWN-15.8, in the demo): SUPER_ADMIN anywhere; HOD in its College + Department; MANAGER creates and
 -- updates only SECTION_ONLY Problems (and their draft test cases and draft audience) whose Sections are all among its
--- active manager_section rows; never DEPT_WIDE, never publish/archive/restore, never a published audience (OWN-13.9
--- changes are HOD/SUPER_ADMIN only). Application-enforced in the authoring transaction.
+-- active manager_section rows; never DEPT_WIDE. Since OWN-16.40 the Manager also publishes, archives and restores
+-- those Problems and may change their published audience within its Sections. Application-enforced in the transaction.
 -- Every Problem belongs to a College (OWN-3.6). Base time limit 100..5000 ms (PROB-D11 lower bound,
 -- OWN-12.9 maximum 5 s). Effective CPU limit per run = MIN(base x language multiplier, 15 s) (OWN-12.9),
 -- pinned on submission_run.effective_time_limit_ms; wall time >= effective CPU limit and within Judge0's

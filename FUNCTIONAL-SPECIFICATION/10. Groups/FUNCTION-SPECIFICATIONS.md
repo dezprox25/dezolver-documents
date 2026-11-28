@@ -292,7 +292,7 @@ Select a Group from an authorized list or follow a Group link from a mapped acad
 ### 4.8 Business rules
 - Page mappings confirm Group/GroupMember/User/Department/GroupLab/GroupContest context.
 - Group access does not imply access to Student private submissions, results, or hidden Contest/Assessment information.
-- Assessment.groupId is a schema reference; it does not establish Group attempt/scoring semantics.
+- AssessmentGroup links (any number of Groups, OWN-16.30) are targeting only; they never create Group attempts or scores (GRP-D11).
 - Member name/email/phone exposure is TBD; default recommendation is least-privilege disclosure.
 
 ### 4.9 Validation
@@ -307,7 +307,7 @@ Select a Group from an authorized list or follow a Group link from a mapped acad
 Read Group, Department, allowed GroupMember data, and association records. Re-authorize linked entities under their owning module. No mutations.
 
 ### 4.11 Data/state
-Read-only: Group; GroupMember; Department; GroupLab; GroupContest; GroupCourseProblem if supported by approved UI; Assessment.groupId association if approved. No state transition.
+Read-only: Group; GroupMember; Department; GroupLab; GroupContest; GroupCourseProblem if supported by approved UI; AssessmentGroup links (any number of Groups, OWN-16.30). No state transition.
 
 ### 4.12 Success
 Authorized Group detail is displayed with only fields and linked resources permitted to the actor.
@@ -1118,7 +1118,7 @@ Show authorized Group-linked Lab, Contest, Course Problem, and Assessment refere
 - Group membership is not sufficient to access another Student’s submissions, attempts, results, or hidden testcases.
 
 ### 4.3 Preconditions
-Group exists; actor can view it; association records/Assessment.groupId exist; owning modules provide authorized data.
+Group exists; actor can view it; association records/AssessmentGroup links (any number of Groups, OWN-16.30) exist; owning modules provide authorized data.
 
 ### 4.4 Entry point
 Group detail → Activities; Student My Groups → Group detail; owning module may link back to Group.
@@ -1130,7 +1130,7 @@ Group detail → Activities; Student My Groups → Group detail; owning module m
 - groupId required.
 - activity type/filter optional; supported values TBD.
 - studentId must be auth-derived, not client-supplied.
-- Assessment reference via Assessment.groupId; no special Group assessment behavior is implied.
+- Assessment reference via AssessmentGroup links (any number of Groups, OWN-16.30); no special Group assessment behavior is implied.
 
 ### 4.7 Main flow
 1. Actor opens Group activity view.
@@ -1142,9 +1142,9 @@ Group detail → Activities; Student My Groups → Group detail; owning module m
 7. Opening activity navigates to owning module, which performs fresh authorization.
 
 ### 4.8 Business rules
-- GroupLab/GroupContest/GroupCourseProblem and Assessment.groupId exist in schema.
+- GroupLab/GroupContest/GroupCourseProblem exist in schema; Assessments use AssessmentGroup links (any number of Groups, OWN-16.30).
 - Group membership does not imply Group attempt, shared submission, Group score, or Group rank.
-- Assessment.groupId is only a relationship until Module 9 approves semantics.
+- Assessment Group semantics are adopted by Module 9 (ASMT-D06/D07, OWN-16.30): targeting only.
 - Individual Student submissions, attempts, scores, and results remain protected by owning module and ownership rules.
 - Archived/ended activities follow owning-module rules.
 - Contest eligibility is snapshotted at registration (CON-D21); Assessment eligibility is rechecked at list/detail/start (ASMT-D08); Lab per LAB-D15.
@@ -1155,14 +1155,14 @@ Group detail → Activities; Student My Groups → Group detail; owning module m
 | GRP-F011-V01 | Group outside scope | Deny |
 | GRP-F011-V02 | Linked activity outside scope | Omit/deny according to owner module |
 | GRP-F011-V03 | Student requests another Student’s record | Deny |
-| GRP-F011-V04 | Assessment has groupId | Display only according to Module 9 assignment/visibility rules |
+| GRP-F011-V04 | Assessment linked to the Group | Display only according to Module 9 assignment/visibility rules |
 | GRP-F011-V05 | Client forges activity/student IDs | Re-authorize; auth identity authoritative |
 
 ### 4.10 Backend/system
 Read association data and permitted activity metadata; use owning module for access policy; no writes. Do not expose hidden test cases, code, private submission details, or score fields unless separately authorized.
 
 ### 4.11 Data/state
-Read Group, GroupMember, GroupLab, GroupContest, GroupCourseProblem, and Assessment.groupId relationship. No state changes.
+Read Group, GroupMember, GroupLab, GroupContest, GroupCourseProblem, and AssessmentGroup links (any number of Groups, OWN-16.30). No state changes.
 
 ### 4.12 Success
 Authorized linked activities are displayed and navigable. No unauthorized details are returned.
@@ -1179,7 +1179,7 @@ Read audit policy Module 15. No notification. Hide source code, hidden testcase 
 ### 4.16 Acceptance criteria
 - Only Group and activity metadata authorized for actor are displayed.
 - Group access does not bypass owning module permissions.
-- Assessment.groupId does not imply group scoring or shared attempts.
+- Assessment Group links do not imply group scoring or shared attempts.
 - Student cannot access another Student’s private records.
 - Archived/active activity behavior follows owning module.
 
@@ -1238,7 +1238,7 @@ GRP-D07, GRP-D09–D11; CON-D21 (Contest snapshot at registration); ASMT-D08. Pa
 | 3 Subscription & Seat Management | Student/college eligibility only if product policy requires it; Group source does not specify |
 | 4 Course & Enrollment | Course/Enrollment/CourseProblem eligibility |
 | 8 Labs & Lab Scoring | LabAssignment, Lab submissions, lab lifecycle |
-| 9 Assessments | Assessment.groupId, eligibility, attempts, timing, results |
+| 9 Assessments | AssessmentGroup links (any number of Groups, OWN-16.30), eligibility, attempts, timing, results |
 | 11 Contests (submodules) | Contest assignment, participation, scoring, timing, ranking |
 | 13 Notifications | Group event/recipient policy |
 | 15 Audit Logging | canonical audit events and retention |
@@ -1250,7 +1250,7 @@ GRP-D07, GRP-D09–D11; CON-D21 (Contest snapshot at registration); ASMT-D08. Pa
 - **Module 2:** its organization specification explicitly delegates Group-to-Section/Manager scope to Module 10. The current Group schema has no sectionId or GroupManager relation; GRP-D03/D16 and OWN-10.13 now adopt an optional Group Section and an HOD-assigned GroupManager relation (Baseline 2026-11-11; 2026-11-16)..
 - **Module 4:** GroupCourseProblem appears in Course/Labs page mappings. Group links must not bypass CourseProblem, CourseSection, CourseEnrollment, student eligibility, or existing content-scope rules.
 - **Module 8:** its target baseline states that Module 10 owns GroupLab association writes. Group assignment is distinct from submission/score ownership; the Lab module retains its Student-level submission/scoring contract.
-- **Module 9:** Assessment.groupId exists in the current conceptual schema and Module 9 owns assessment eligibility/attempt/result behavior. Because Module 9 decisions were prematurely marked adopted before the whole-system review, its Group membership effects remain subject to the later cross-module decision pass. This Module 10 draft does not adopt assessment attempt/score semantics.
+- **Module 9:** owns Assessment eligibility/attempt/result behavior. An Assessment may link any number of Groups (OWN-16.30); a Student must be in at least one, in addition to the Section/Department audience (ASMT-D07). Attempts and scores stay individual (GRP-D11).
 - **Module 11:** Module 10 owns GroupContest association writes; Contest participation, scoring, penalties, ranking, and tie-breaking remain with the Contest module.
 - **Modules 13/15/17/18:** notifications, canonical audit events/retention, lifecycle transitions, and shared failure/retry/concurrency policy remain with their owning modules.
 

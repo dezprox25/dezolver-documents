@@ -129,6 +129,7 @@ The exact normalized evaluation-result fields and whether they live entirely on 
 
 **Owner decisions:** LAB-D01–D38. Adopted target deltas:
 
+- **No Course link** (OWN-16.25, amends LAB-D14): drop the source `LabAssignment.courseId`; a Lab reaches Students through its audience (ContentScope + LabSection) and optional GroupLab rows only.
 - Add LabStatus: DRAFT, PUBLISHED, CLOSED, ARCHIVED.
 - Add LabAssignmentRevision. Each published revision snapshots ProblemVersion, maxScore, dueDate, availability, scope, late policy and attempt policy. Existing LabSubmissions stay pinned to the original revision.
 - Add LabSection for explicit Section targeting when SECTION_ONLY is used.
@@ -144,13 +145,17 @@ The exact normalized evaluation-result fields and whether they live entirely on 
 
 - Add AssessmentRevision and ordered AssessmentRevisionProblem. Published revisions are immutable; each linked Problem pins a same-College published ProblemVersion.
 - Add AssessmentAttempt as one Student multi-Problem session, created transactionally on explicit Start; add AssessmentAttemptProblem to correlate each Problem/submission and attempt-level result.
-- Add AssessmentSection for explicit Section audience. Assessment retains its optional single groupId; Module 10 owns Group/GroupMember.
+- Add AssessmentSection for explicit Section audience and **AssessmentGroup** for any number of Groups (OWN-16.30; replaces the source single `groupId`); both are part of the immutable revision. A College-wide audience is a flag on the revision (who may set it: question 16.3). Module 10 owns Group/GroupMember.
 - Add AssessmentScoreHistory and AssessmentIntegritySignal as approved/use-required by the adopted contract. Integrity signals are disabled by default and limited to the adopted review-only telemetry.
 - Persist attempt-level score/pass snapshot. Keep testcase scores in Module 7's result/run boundary.
 - Add/represent maxAttempts per AssessmentRevision, attempt status/timing, server deadline, resultReleasePolicy and attempt uniqueness. Exact field types and full state set need M9/M17 field-level review.
 - Every Assessment CodeSubmission uses context=ASSESSMENT and contextId=AssessmentAttempt.id, and pins the AssessmentRevisionProblem's ProblemVersion.
 - No Course relationship or CourseEnrollment start prerequisite is added in v1.
 - **No cross-College audience for Assessments in v1** (OWN-13.11 as clarified by OWN-15.5, amends ASMT-D06 wording): the audience may be **College-wide within the owning College**, the owning Department (all active Sections), explicit AssessmentSection rows, or the optional Group; no audience ever reaches another College. The audience representation needs a College-wide option in addition to the Department/Section/Group options (added by OWN-13.11, 2026-11-23) (amended by OWN-15.5, 2026-11-23).
+
+### 8.1 Audience naming (25 Nov 2026)
+
+The source `ContentScope` value **`GLOBAL`** means **College-wide within the owning College** (COURSE-D07/D31; OWN-15.5), never cross-College. The demo SQL names the same value **`COLLEGE_WIDE`** for clarity; the two names mean the same thing. New code uses `COLLEGE_WIDE`.
 
 ## 9. Audit and shared infrastructure boundaries
 
@@ -159,6 +164,8 @@ AUD-D01–D21 are adopted. Retain the canonical AuditLog field names and the met
 
 ### 9.3 Idempotency and optimistic concurrency (OWN-13.10)
 Duplicate-sensitive operations — submissions, payments, refunds, bulk imports and others — require a mandatory idempotency record (see §10, ERR-D25, OWN-3.7). Ordinary updates use **optimistic concurrency**: each entity changed through ordinary updates carries a **version column** that the update checks; a stale version returns HTTP 409 and changes nothing (ERR-D02; FSM-D16). Column name/type and the per-entity list are physical design (added by OWN-13.10, 2026-11-23).
+
+**Consolidated idempotency rule (25 Nov 2026; no new decision, a reading of the existing ones):** every side-effecting create, submit, payment, refund, issue or reply request carries an `Idempotency-Key` of 16–128 printable ASCII characters, scoped to principal + membership + route + context (ERR-D05). Records are kept 24 hours; same key + same payload replays the original outcome, same key + different payload returns HTTP 409 (ERR-D06, OWN-3.7). Submissions follow SUBMIT-D10 within that rule; bulk imports also reject a repeated file by content hash (OWN-15.6). Ordinary updates use the version check instead (OWN-13.10). In the demo this covers: code submission, Assessment start (ASMT-D35), invitation create, bulk Problem import, test-case ZIP import, Group bulk add, Lab/Assessment/Contest create, Contest registration, Certificate issue (single and bulk) and the extra-attempt grant.
 
 ### 9.2 Outbox, consumed-event and delivery model
 The conceptual schema has no OutboxEvent/ConsumedEvent/DLQ model. The **transactional outbox is adopted** (Baseline 2026-11-11 platform rules; FSM-D14/D15; OWN-2.6): a source mutation and its outbox record commit in one PostgreSQL transaction; outbox states PENDING/PROCESSING/RETRY/DELIVERED/DEAD_LETTER with lease; consumers dedupe by eventId and acknowledge after commit; DLQ keeps eventId/hash/attempts/safe error for 90 days; delivered events archive after 30 days (ERR-D13/D14/D21/D29/D30). The submission queue is PostgreSQL-backed (`FOR UPDATE SKIP LOCKED`, renewable lease; OWN-1.4) with round-robin claiming across Colleges and FIFO within a College (OWN-3.4, OWN-12.15). Redis is deferred (OWN-1.9). Physical table design is pending.
@@ -183,7 +190,7 @@ Modules 10–18 are no longer deferred: their decisions are adopted in the [Prod
 | Announcement | Scoped in-app announcement: content, **sender, audience** (individuals, Groups, Sections or Department), time and delivery | OWN-10.10; NOTIF-D04 |
 | SupportTicket | `status` OPEN/IN_PROGRESS/WAITING_FOR_REQUESTER/RESOLVED/CLOSED; priority LOW/NORMAL/HIGH/URGENT; category GENERAL/ACCOUNT/BILLING/ACADEMIC/BUG/FEATURE_REQUEST; ticketNumber; Department/Section scope; status and assignment history; SLA timestamps (created, assigned, first response, resolved, closed); **escalation flag** with reason and history entry (no ESCALATED status); private attachment entity | TICKET-D01/D08/D22; OWN-10.11/10.12 |
 | Support calendar | National holiday calendar maintained by SUPER_ADMIN; per-College timezone | OWN-10.11 |
-| Roadmap | Roadmap, RoadmapStep, StudentRoadmap, RoadmapStepProgress (NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED) | ANA-D04/D23 |
+| Roadmap | Roadmap, RoadmapStep (with a required flag: only required COMPLETED steps count, ANA-D04; publish needs at least one required step, ANA-D06), StudentRoadmap, RoadmapStepProgress (NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED). What a step points to and how prerequisites work: question 16.38 | ANA-D04/D06/D23 |
 | State history | Append-only record: entity, prior, new, actor, reason, time, correlationId, eventId | FSM-D20 |
 | Outbox / consumed event / DLQ | See §9.2 | FSM-D14; ERR-D13/D14/D29/D30 |
 | Idempotency record | Unique key over principal/membership/route/context/key with fingerprint and status; 24-hour validity; **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations | ERR-D25; OWN-3.7; OWN-13.10 (amended by OWN-13.10, 2026-11-23) |

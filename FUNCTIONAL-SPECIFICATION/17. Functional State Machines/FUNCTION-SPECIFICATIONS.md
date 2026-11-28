@@ -146,7 +146,7 @@ For every state-changing command/event: authenticate actor where applicable → 
 **Target baseline:** Module 5 PROB-D02/D17/D19: Problem DRAFT/PUBLISHED/ARCHIVED; HOD/SUPER_ADMIN may publish/unpublish/archive/restore; published ProblemVersion snapshots immutable; no hard-delete endpoint. **Legacy evidence:** archived Room status map is draft→review→published→archived.  
 **Actors:** Problem author, HOD/SUPER_ADMIN publisher, content system.  
 **Flow:** author edits a draft → validate required fields, audience/language/limits/TestCases → authorized publisher publishes → create immutable ProblemVersion snapshot → later edits create new draft revision and republish → archive retires Problem without deleting published history.  
-**Rules:** Legacy in_review/approved Room states are not target Problem statuses. Manager may author draft only within approved SECTION_ONLY scope; cannot publish/archive/restore/delete. Target PublishStatus is DRAFT/PUBLISHED/ARCHIVED.  
+**Rules:** Legacy in_review/approved Room states are not target Problem statuses. Manager authors, publishes, archives and restores only within approved SECTION_ONLY scope (OWN-16.40); no hard delete. Target PublishStatus is DRAFT/PUBLISHED/ARCHIVED.  
 **Failures:** unauthorized publish, invalid configuration, stale revision, duplicate ordering, active assessment/contest reference, archive/delete dependency.  
 **Acceptance:** only approved roles publish; submissions remain pinned to exact ProblemVersion; published history is not mutated or hard-deleted.  
 **QA:** FSM-QA-057–064. **Decisions:** FSM-D02/D10/D16/D18/D20; PROB-D01/D02/D17–D19.
@@ -154,11 +154,11 @@ For every state-changing command/event: authenticate actor where applicable → 
 ## FSM-F009 — Assessment and problem lifecycle
 
 **Target baseline:** Module 9 ASMT-D09–D13: Assessment uses DRAFT/PUBLISHED/ARCHIVED; create as DRAFT; PUBLISHED is schedule/eligibility-gated; ARCHIVED is history-only and blocks new starts/submissions; restore returns DRAFT. Module 5 owns Problem publication/versioning.  
-**Actors:** SUPER_ADMIN/HOD publisher; MANAGER draft author only; scheduler; Student for attempts.  
+**Actors:** SUPER_ADMIN/HOD publisher; MANAGER publisher for own Sections (OWN-16.40); scheduler; Student for attempts.  
 **Flow:** author creates/edits draft → validate settings/audience/problem versions → publish immutable AssessmentRevision → permit starts only inside approved schedule and eligibility → archive as soft retirement → restore to DRAFT; existing attempts remain pinned to original revision.  
 **Rules:** PUBLISHED is not an ACTIVE persisted status; active/startable is schedule/eligibility-derived. No separate CANCELLED/EXPIRED persisted Assessment enum in v1. No hard-delete/cascade of attempts/results. Editing published content requires new draft revision and republish.  
 **Failures:** invalid configuration, stale revision, scheduler boundary, active attempt/archive race, missing/archived ProblemVersion, concurrency conflict.  
-**Acceptance:** no active/history attempt is mutated by a later revision; Manager cannot publish/archive; archived Assessment blocks new starts but preserves history.  
+**Acceptance:** no active/history attempt is mutated by a later revision; a Manager publishes/archives only Assessments of own Sections; archived Assessment blocks new starts but preserves history.  
 **QA:** FSM-QA-065–072. **Decisions:** FSM-D02/D11/D15/D16/D18/D19/D20; ASMT-D01/D09–D16.
 
 ## FSM-F010 — Certificate credential
@@ -245,4 +245,4 @@ For every state-changing command/event: authenticate actor where applicable → 
 
 ## Function coverage
 
-FSM-F001–FSM-F016 drafted. The first twelve preserve the legacy inventory with target crosswalks; FSM-F013–F015 add target-owned AssessmentAttempt, SupportTicket and Plan/Quote/Refund lifecycle coverage; FSM-F016 (2026-11-23) adds the bulk Problem import job (OWN-14.1); FSM-F017 (2026-11-23) adds the MFA enrolment, recovery and reset lifecycle (OWN-15.4). FSM-D01–D25 are adopted; the central state-transition catalogue (OWN-11.4) is not yet drafted and its unresolved transitions stay OPEN.
+FSM-F001–FSM-F017 drafted. The first twelve preserve the legacy inventory with target crosswalks; FSM-F013–F015 add target-owned AssessmentAttempt, SupportTicket and Plan/Quote/Refund lifecycle coverage; FSM-F016 (2026-11-23) adds the bulk Problem import job (OWN-14.1); FSM-F017 (2026-11-23) adds the MFA enrolment, recovery and reset lifecycle (OWN-15.4). FSM-D01–D27 are adopted; the central state-transition catalogue (OWN-11.4) is not yet drafted and its unresolved transitions stay OPEN.

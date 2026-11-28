@@ -42,7 +42,7 @@ If a source does not answer a question, mark it as **TBD / Decision Required**. 
 
 ## 2a. Document precedence (OWN-1.12)
 
-When documents disagree, the higher one wins: (1) Product Decision Baselines, newest first ([2026-11-16 addendum](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), then [2026-11-11](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)); (2) module `ADOPTED-DECISIONS.md`; (3) `CROSS-MODULE-REVIEW/TARGET-SCHEMA-BLUEPRINT.md`; (4) module `README.md` / `FUNCTION-SPECIFICATIONS.md` / `QA-TEST-CASES.md`; (5) `IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md` and demo SQL; (6) `ARCHITECTURE/`; (7) `STARTER-INFRASTRUCTURE/`; (8) `docs/source-text/` (read-only source evidence). Do not silently change approved decisions or schema definitions; record unresolved conflicts for Product Owner clarification.
+When documents disagree, the higher one wins: (1) Product Decision Baselines, newest first ([2026-11-16 addendum](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md), then [2026-11-11](./CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md)); (2) the module decision register: `ADOPTED-DECISIONS.md` for Modules 2–9, and the decision-log section of `README.md` for Modules 1 and 10–18 (these modules have no separate file); (3) `CROSS-MODULE-REVIEW/TARGET-SCHEMA-BLUEPRINT.md`; (4) module `README.md` / `FUNCTION-SPECIFICATIONS.md` / `QA-TEST-CASES.md`; (5) `IMPLEMENTATION/DEMO-IMPLEMENTATION-PACK.md` and demo SQL; (6) `ARCHITECTURE/`; (7) `STARTER-INFRASTRUCTURE/`; (8) `docs/source-text/` (read-only source evidence). Do not silently change approved decisions or schema definitions; record unresolved conflicts for Product Owner clarification.
 
 ## 3. Evidence and requirement labels
 

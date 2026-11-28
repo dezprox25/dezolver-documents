@@ -42,7 +42,7 @@
 | ID | Selected v1 decision |
 |---|---|
 | CON-D01 | College-owned Contest targets College, Department or explicit Sections; add explicit audience relations; no cross-College Contest. |
-| CON-D02 | Manager may draft/create/update in assigned Section only; cannot publish/cancel/archive/reopen/delete. HOD manages within Department. |
+| CON-D02 | Manager may draft/create/update in assigned Section only; cannot publish/cancel/archive/reopen/delete. HOD manages within Department. **Superseded 28 Nov 2026 by OWN-16.40:** a Manager manages Contests for their own Sections like the HOD (publish, cancel, archive, reopen, finalise); no hard delete for anyone (CON-D20). |
 | CON-D03 | Finance has no Contest API/page or participant/academic visibility; billing stays in M3. |
 | CON-D04 | Canonical status DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; remove redundant isActive; scheduler authoritative. |
 | CON-D05 | Persist schedules UTC; start inclusive/end exclusive; College timezone for input/display; late jobs reconcile from timestamps. |

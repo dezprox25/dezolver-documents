@@ -224,7 +224,7 @@ All decisions below were adopted in the [Product Decision Baseline 2026-11-11](.
 3. Modules 1, 3, 6, 7, 9, 13, 14, 15 and 17 confirm domain-specific failure/compensation ownership.
 4. Frontend owners align refresh-queue settlement, safe error display and stable mutation identity.
 5. Operations approve health/readiness, telemetry, alerting, replay authority and retention.
-6. QA validates the updated 137-case suite after implementation is available.
+6. QA validates the updated 143-case suite after implementation is available.
 
 
 ## 12. Cross-module resilience reconciliation — owner rules and shared recovery boundary

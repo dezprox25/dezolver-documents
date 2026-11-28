@@ -651,7 +651,7 @@ This is the adopted v1 authorization baseline. Backend authorization is authorit
 
 - HOD may create/manage SECTION_ONLY and DEPT_WIDE Problems only within assigned College + Department.
 - No role may set GLOBAL on a Problem in v1: every Problem belongs to one College and there is no cross-College sharing (OWN-3.6). There is no Problem → Group targeting in v1 (OWN-12.6).
-- Manager Create/Update* is restricted to SECTION_ONLY Problems within the assigned Section(s); no broader-scope Problems (PROB-D01, wording confirmed by OWN-15.8). Manager may manage TestCases only for those Problems. Manager cannot publish, archive, restore, delete, or reparent.
+- Manager Create/Update* is restricted to SECTION_ONLY Problems within the assigned Section(s); no broader-scope Problems (PROB-D01, wording confirmed by OWN-15.8). Manager may manage TestCases only for those Problems. Manager publishes, archives and restores those Problems like the HOD (OWN-16.40); nobody hard-deletes; Manager cannot reparent.
 - Finance platform-level View conflicts with page/API matrices, which omit Problem access. Least-privilege Page/API policy is adopted: no Problem page/API access.
 - Student View/Solve does not expose hidden TestCase values or another Student's submissions.
 - HOD/Manager submission history is separately scoped: HOD assigned Department; Manager assigned Section. Source code/raw output visibility remains Module 6 policy.
@@ -667,8 +667,8 @@ This is the adopted v1 authorization baseline. Backend authorization is authorit
 | PROB-F003 | Update Problem metadata | SUPER_ADMIN/HOD; Manager scoped | Problem edit | Update | Versioned after publish |
 | PROB-F004 | Set College/Department (batch dropped — OWN-7.5) | Authorized editor | Problem form | Configuration | Adopted |
 | PROB-F005 | Set scope/public visibility | SUPER_ADMIN/HOD; Manager Section-limited | Problem access | Configuration | Adopted |
-| PROB-F006 | Publish/unpublish/lifecycle | SUPER_ADMIN/HOD | Problem action | Lifecycle | DRAFT/PUBLISHED/ARCHIVED |
-| PROB-F007 | Archive/restore Problem | SUPER_ADMIN/HOD | Problem action | Lifecycle | No hard delete |
+| PROB-F006 | Publish/unpublish/lifecycle | SUPER_ADMIN/HOD; Manager own SECTION_ONLY (OWN-16.40) | Problem action | Lifecycle | DRAFT/PUBLISHED/ARCHIVED |
+| PROB-F007 | Archive/restore Problem | SUPER_ADMIN/HOD; Manager own SECTION_ONLY (OWN-16.40) | Problem action | Lifecycle | No hard delete |
 | PROB-F008 | Edit statement/content | Authorized editor | Problem editor | Update | Published changes create version |
 | PROB-F009 | Manage difficulty/tags | Authorized editor | Problem editor/list | Update | Adopted |
 | PROB-F010 | Configure languages/resource limits | Authorized editor | Problem editor | Configuration | Module 6/7 aligned |
@@ -749,11 +749,11 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **ContentScope:** SECTION_ONLY requires explicit ProblemSection links; DEPT_WIDE includes active Sections in owning Department; GLOBAL is not accepted for Problems in v1 (OWN-3.6). No Problem → Group targeting (OWN-12.6).
 **isPublic:** true means authenticated Student discovery in Practice Problems, only while PUBLISHED and only within the Problem's College/Department/Section scope. It never grants anonymous access, cross-College access or bypasses activity permissions. False excludes the Problem from Practice discovery but does not prevent an authorized activity link from exposing it to eligible participants.
 **Flow:** authorize scope change → validate hierarchy/Section links → preview access impact → save draft/new published version → invalidate relevant cache/index → audit.
-**Audience versioning (OWN-13.9):** each published ProblemVersion freezes its Section audience (scope + ProblemSection set). Changing only the audience of a PUBLISHED Problem automatically creates a new ProblemVersion whose content is copied unchanged from the current published version (pending draft edits are not included); Practice and Course then use the new version and audience; Lab, Assessment and Contest keep their pinned version and its frozen audience (OWN-8.9). On a DRAFT Problem the audience is edited in the draft and no version is created. Only HOD/SUPER_ADMIN may change a published audience (Section 25.3).
+**Audience versioning (OWN-13.9):** each published ProblemVersion freezes its Section audience (scope + ProblemSection set). Changing only the audience of a PUBLISHED Problem automatically creates a new ProblemVersion whose content is copied unchanged from the current published version (pending draft edits are not included); Practice and Course then use the new version and audience; Lab, Assessment and Contest keep their pinned version and its frozen audience (OWN-8.9). On a DRAFT Problem the audience is edited in the draft and no version is created. Only HOD/SUPER_ADMIN may change a published audience (Section 25.3), and a Manager for own SECTION_ONLY Problems within its assigned Sections (OWN-16.40).
 **QA:** PROB-QA-035–043, 171–174, 199–200, 222–223. **Decisions:** PROB-D03–PROB-D05, PROB-D21, PROB-D23, PROB-D25.
 
 ### PROB-F006 — Publish/unpublish/lifecycle transition
-**Actors:** SUPER_ADMIN/HOD within scope. Manager and Student cannot publish/unpublish.
+**Actors:** SUPER_ADMIN/HOD within scope; Manager for own SECTION_ONLY Problems (OWN-16.40). Student cannot publish/unpublish.
 **Schema delta:** add Problem.status using shared PublishStatus values DRAFT/PUBLISHED/ARCHIVED; new Problems default DRAFT.
 **Publish gate:** valid title/statement/difficulty/College/Department/scope; non-empty allowedLanguages; at least one valid visible TestCase (OWN-8.7; hidden optional); TestCase limits per PROB-D12 (OWN-8.5); valid SECTION_ONLY audience association; valid resource limits. Publish creates an immutable ProblemVersion and copies the complete ordered draft TestCase set from the Problem into it (OWN-2.5), sets PUBLISHED and queues Module 13 events.
 **Unpublish:** PUBLISHED→DRAFT; keeps current and prior versions/history; removes new Student access while DRAFT. Republish creates a new immutable version.
@@ -761,7 +761,7 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **QA:** PROB-QA-044–049, 171–174, 195–198. **Decisions:** PROB-D02, PROB-D06, PROB-D10–PROB-D14, PROB-D17, PROB-D24–PROB-D25.
 
 ### PROB-F007 — Archive/restore Problem
-**Actors:** SUPER_ADMIN platform-wide; HOD within assigned Department. Manager/Student cannot archive, restore or delete.
+**Actors:** SUPER_ADMIN platform-wide; HOD within assigned Department; Manager for own SECTION_ONLY Problems (OWN-16.40). Student cannot archive or restore; nobody hard-deletes.
 **Rules:** ARCHIVED is soft retirement. No hard-delete endpoint for Problem or TestCase. Archive prevents new Practice discovery, new activity attachment and new submissions, but retains activity references, versions, TestCases, CodeSubmissions, verdicts and audit history. Existing history remains available under activity/module policies.
 **Restore:** ARCHIVED→DRAFT, not directly to PUBLISHED. A separate publish activates a version.
 **TestCases:** remove/reorder/edit only in a DRAFT revision. Published version snapshots remain immutable.
@@ -820,13 +820,13 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **Acceptance:** scoped update and no implicit history mutation. **QA:** PROB-QA-085–090. **Decisions:** PROB-D12–PROB-D18.
 
 ### PROB-F013 — Delete TestCase
-**Status:** adopted — removal only from the Problem's draft TestCase set; published version TestCases are never modified or deleted (PROB-D19, OWN-2.5). **Actors:** HOD/SUPER_ADMIN; Manager delete not granted.  
+**Status:** adopted — removal only from the Problem's draft TestCase set; published version TestCases are never modified or deleted (PROB-D19, OWN-2.5). **Actors:** HOD/SUPER_ADMIN; Manager for own SECTION_ONLY Problems (OWN-16.40).  
 **Entry/input:** delete action and TestCase ID; confirmation is UX detail.  
 **Flow:** authorize → inspect active/history references → apply approved delete/version policy → report outcome.  
 **Rules:** no cascade/rejudge or hard delete inferred; Module 7 owns evaluation dependency.  
 **Data:** draft TestCase removed; published copies retained (PROB-D19).  
 **Failure/edge:** active evaluation, historical submission, deleting final TestCase, repeated delete.  
-**Acceptance:** published TestCases cannot be deleted; Manager cannot delete by inference. **QA:** PROB-QA-091–095. **Decisions:** PROB-D01, PROB-D12, PROB-D18, PROB-D19.
+**Acceptance:** published TestCases cannot be deleted; Manager removes draft TestCases only of own SECTION_ONLY Problems. **QA:** PROB-QA-091–095. **Decisions:** PROB-D01, PROB-D12, PROB-D18, PROB-D19.
 
 ### PROB-F014 — Reorder TestCases
 **Actors:** authorized staff. **Entry:** TestCase list. **Inputs:** TestCase IDs/orderIndex values; zero-based, unique and contiguous (PROB-D13).  
@@ -920,7 +920,7 @@ Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
 **Actors and scope (derived server-side from the authenticated membership, never from the file):**
 - SUPER_ADMIN: across Colleges and Departments under platform authorisation; the target College and Department are taken from the authenticated import request (selected in the UI and validated server-side), never from the ZIP or spreadsheet.
 - HOD: only the assigned College and Department; DEPT_WIDE or SECTION_ONLY Problems whose Sections belong to that Department.
-- MANAGER: only SECTION_ONLY Problems for their explicitly assigned Section(s); no DEPT_WIDE or College-wide Problems; no publish, archive or restore.
+- MANAGER: only SECTION_ONLY Problems for their explicitly assigned Section(s); no DEPT_WIDE or College-wide Problems. The import itself never publishes; the Manager publishes afterwards (OWN-16.40).
 - FINANCE_TEAM and STUDENT: no access (page and API denied).
 **Entry:** Problems → Import (UI layout is design work). **Preconditions:** active membership with Problem create permission (PROB-D01); a mandatory idempotency key on the request.
 **Inputs:** one ZIP of **at most 100 MiB** (OWN-15.7) containing (a) a `problems.csv` or `problems.xlsx` manifest with one row per Problem and the Problem fields title, statement, difficulty, tags, limits, allowed languages, audience and a **visible-cases column** listing the visible case numbers (at least one, OWN-15.7); (b) one folder per Problem of paired test files `01.in`/`01.out`, `02.in`/`02.out`…, the number setting the case order; (c) optionally a `statement.md` in a Problem's folder for a long statement. **Maximum 100 Problems per file; one College + Department target per job** (OWN-15.6). The exact format is written into the OpenAPI contract (OWN-15.7). The manifest carries no College, Department, creator or other scope/ownership value; audience values are requests that are validated against the scope derived from the membership and can never establish or widen it.
@@ -991,7 +991,7 @@ Contest Problems stay hidden until the contest is complete (OWN-10.2, OWN-12.7).
 | PROB-V19 | deletion with history/references | Apply retention decision; no cascade assumption | PROB-D19 |
 | PROB-V20 | edit after submissions | Apply version/history policy | PROB-D17/PROB-D18 |
 | PROB-V21 | search/direct URL widens scope | Filter/deny server-side | RBAC |
-| PROB-V22 | Manager delete/publish | Deny unless explicitly approved | PROB-D01 |
+| PROB-V22 | Manager publish/archive outside own Sections; any hard delete | Deny (Manager may publish/archive own SECTION_ONLY Problems, OWN-16.40) | PROB-D01 |
 | PROB-V23 | Finance Problem access | Follow resolved matrix | PROB-D01 |
 | PROB-V24 | activity membership invalid | Deny | Modules 4/8/9/11 |
 | PROB-V25 | audit/notification failure | Follow Modules 13/15/18 | PROB-D24/PROB-D25 |
@@ -1146,7 +1146,7 @@ This section supersedes earlier source-gap/TBD wording where the two differ. Exi
 ### 25.1 Roles and ownership
 - SUPER_ADMIN: platform-wide Problem administration; no GLOBAL Problem audience exists in v1 (OWN-3.6).
 - HOD: full Problem authoring/maintenance within assigned College + Department; may create SECTION_ONLY and DEPT_WIDE.
-- MANAGER: view/create/update Problems and TestCases only for SECTION_ONLY within assigned Section. No publish, archive, restore, delete or reparent.
+- MANAGER: view/create/update/publish/archive/restore Problems and TestCases only for SECTION_ONLY within assigned Section (OWN-16.40). No hard delete or reparent.
 - STUDENT: view/solve Problems after Practice/activity access checks; own submission data only.
 - FINANCE_TEAM: no Problem page/API access in v1 because Page/API matrices omit it despite platform-level View.
 - Creator attribution and tenant/Section identity are server-derived; never trust client-supplied ownership fields.
@@ -1262,7 +1262,7 @@ Add an import job record (requester, derived College/Department/Sections, idempo
 1. Add Problem.status/publishedAt/currentPublishedVersionId and migrate existing records to a safe initial status; review per-row, do not assume all existing Problems are published.
 2. Add ProblemSection and scope resolver for SECTION_ONLY and DEPT_WIDE (no GLOBAL — OWN-3.6); integrate Module 2 active Section/membership authority.
 3. Store draft TestCases against the Problem and copy them into immutable ProblemVersion TestCase rows at publish (OWN-2.5); add CodeSubmission version reference; settle version FK placement in activity association models.
-4. Update canonical RBAC/page/API matrices for Finance denial, Manager SECTION_ONLY Create/Update only, HOD Department scope (no GLOBAL authority — OWN-3.6).
+4. Update canonical RBAC/page/API matrices for Finance denial, Manager SECTION_ONLY create, update, publish, archive and restore (OWN-16.40), HOD Department scope (no GLOBAL authority — OWN-3.6).
 5. Align canonical language keys/Judge0 mapping with Module 6; apply the OWN-8.5 TestCase limits, the OWN-12.9 time bounds and the OWN-12.10 Judge0 output-file setting.
 6. Implement safe Markdown rendering and Student response allowlists; verify hidden fields cannot leak through direct ID/search/errors/logs/client state.
 7. Integrate Module 7 evaluation against pinned versions/stable TestCase IDs/order; no automatic rejudge.

@@ -26,7 +26,7 @@ Everything is organised as a hierarchy:
 | **SUPER_ADMIN** | The DEZOLVER platform team (Dezprox) | Onboard and manage Colleges, subscriptions, platform settings; full oversight |
 | **FINANCE_TEAM** | A College's finance/administration staff | Billing, seats, creating HOD and Manager accounts in their College; **no access to Student details** |
 | **HOD** (Head of Department) | Academic head of a Department | Manages the Department: Sections, Students, Problems, Courses, Labs, Assessments, Contests, certificates |
-| **MANAGER** | Faculty/coordinator assigned to one or more Sections | Works within assigned Sections: Section-only Problems and drafts of Labs, Assessments and Contests (the HOD publishes; Managers never publish), Groups where assigned, student follow-up |
+| **MANAGER** | Faculty/coordinator assigned to one or more Sections | Works within assigned Sections like an HOD (OWN-16.40): creates and **publishes** Section-only Problems, Labs, Assessments and Contests for their Sections; Groups where assigned; student follow-up |
 | **STUDENT** | A learner | Practises, solves Labs, takes Assessments, joins Contests, sees own results and certificates |
 
 ---
@@ -233,7 +233,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - Publish needs complete fields, at least one language (C++, Java, JavaScript, Python) and **at least one visible test case**.
 - Limits:<br>- ≤ 50 test cases; ≤ 1 MiB input and ≤ 1 MiB expected output per case; ≤ 10 MiB per version<br>- statement ≤ 64 KiB; ≤ 10 tags<br>- base time ≤ 5 s (language multiplier, max 15 s); memory 256,000 KB
 - Audience: Department-wide or selected Sections of the owning College. No cross-College (GLOBAL) Problems and no Group targeting in v1. Problems are shared by Labs, Assessments and Contests (OWN-16.28). Contest Problems stay hidden from Practice, Courses, Labs and Assessments until the contest is complete and the HOD releases them; after release they may be used anywhere.
-- **Bulk Problem import:**<br>- ZIP ≤ 100 MiB with a `problems.csv`/`.xlsx` manifest and per-Problem folders of `01.in`/`01.out` test files, a visible-cases column and an optional `statement.md`; up to 100 Problems<br>- everything is validated first, then all-or-nothing creation as **DRAFT**; runs in the background with a downloadable error report; duplicate-file and idempotency protection<br>- who: SUPER_ADMIN; HOD in their Department; Manager only Section-only Problems in their Section<br>- Managers never publish, archive or restore
+- **Bulk Problem import:**<br>- ZIP ≤ 100 MiB with a `problems.csv`/`.xlsx` manifest and per-Problem folders of `01.in`/`01.out` test files, a visible-cases column and an optional `statement.md`; up to 100 Problems<br>- everything is validated first, then all-or-nothing creation as **DRAFT**; runs in the background with a downloadable error report; duplicate-file and idempotency protection<br>- who: SUPER_ADMIN; HOD in their Department; Manager only Section-only Problems in their Section<br>- the import itself never publishes; a Manager then publishes their own Section-only Problems (OWN-16.40)
 
 **Functions (26):** [full specification](FUNCTIONAL-SPECIFICATION/5.%20Problem%20Management/README.md)
 
@@ -244,8 +244,8 @@ Each module has a short overview of what it does and the key rules to know, then
 | PROB-F003 | Update Problem metadata | SUPER_ADMIN/HOD; Manager scoped |
 | PROB-F004 | Set College and Department ownership (academic batch **not used in v1**) | Authorised staff |
 | PROB-F005 | Set scope and public visibility | SUPER_ADMIN/HOD; Manager Section-limited |
-| PROB-F006 | Publish/unpublish/lifecycle transition | SUPER_ADMIN/HOD |
-| PROB-F007 | Archive/restore Problem | SUPER_ADMIN/HOD |
+| PROB-F006 | Publish/unpublish/lifecycle transition | SUPER_ADMIN/HOD; Manager own Section-only (OWN-16.40) |
+| PROB-F007 | Archive/restore Problem | SUPER_ADMIN/HOD; Manager own Section-only (OWN-16.40) |
 | PROB-F008 | Edit Problem statement/content | Authorised staff |
 | PROB-F009 | Manage difficulty and tags | Authorised staff |
 | PROB-F010 | Configure languages and resource limits | Authorised staff |
@@ -393,8 +393,8 @@ Each module has a short overview of what it does and the key rules to know, then
 **Key rules:**
 - Coding-only, percentage-based. One or more Problems, equally weighted. Duration 5–480 min; 1 attempt by default (max 10); pass mark 50 % by default. Code **autosaves to the server every ~30 s** (never auto-submitted).
 - **During the exam** students see only neutral statuses (received, queued, processing, completed) and permitted compiler errors. No verdict, pass/fail or score until results are released.
-- A disrupted student can be granted **one extra attempt** (HOD/SUPER_ADMIN, with reason, audited).
-- Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Manager creates and edits drafts only; the HOD publishes (OWN-16.29).
+- A disrupted student can be granted **one extra attempt** (HOD, the Manager for own Sections, or SUPER_ADMIN; with reason, audited).
+- Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Managers create **and publish** for their own Sections (OWN-16.40, replaces OWN-16.29).
 - Result release: after close, per student (default); other options are immediate (safe details only) or released by staff. Manual score change is disabled in v1.
 
 **Functions (22):** [full specification](FUNCTIONAL-SPECIFICATION/9.%20Assessments/README.md)
@@ -456,9 +456,9 @@ Each module has a short overview of what it does and the key rules to know, then
 **What it is:** Coding competitions: setup, registration, submissions, scoring, ranking and leaderboards.
 
 **Key rules:**
-- Contest statuses: DRAFT → UPCOMING → LIVE → ENDED (plus CANCELLED/ARCHIVED). Students register themselves from publish until the end (unregister only before start); late joiners get no extra time. Free entry only in v1. Managers create drafts in their Sections only; the HOD publishes.
+- Contest statuses: DRAFT → UPCOMING → LIVE → ENDED (plus CANCELLED/ARCHIVED). Students register themselves from publish until the end (unregister only before start); late joiners get no extra time. Free entry only in v1. Managers create and publish Contests for their own Sections only (OWN-16.40).
 - **Scoring:** problem score = points weight × percent ÷ 100, using the student's **best attempt**. **No wrong-attempt penalty in v1.** Total = sum of problem scores.
-- **Ranking:** total score (high to low), then earliest time that final score was reached; exact ties share a rank (1, 1, 3). The live leaderboard is "provisional"; results are finalised automatically when all runs finish, or by the HOD 24 h after close.
+- **Ranking:** total score (high to low), then earliest time that final score was reached; exact ties share a rank (1, 1, 3). The live leaderboard is "provisional"; results are finalised automatically when all runs finish, or by the HOD (or the Contest's Manager) 24 h after close.
 - The full leaderboard (name, rank, score; never code) is visible only to the contest audience. Finance has no contest access. No platform-wide rating (ELO) in v1.
 
 **Functions (24):** [full specification](FUNCTIONAL-SPECIFICATION/11.%20Contests/README.md)
@@ -504,7 +504,7 @@ Each module has a short overview of what it does and the key rules to know, then
 
 | ID | Function | Who |
 |---|---|---|
-| CERT-F001 | List and view Certificate Templates | HOD/Super Admin; Manager scoped view |
+| CERT-F001 | List and view Certificate Templates | HOD/Super Admin (no Manager access, CERT-D06) |
 | CERT-F002 | Create Certificate Template | HOD/Super Admin |
 | CERT-F003 | Update Certificate Template | HOD/Super Admin |
 | CERT-F004 | Archive Certificate Template (**no hard delete**, CERT-D19) | Super Admin; HOD archive in Department |
@@ -896,7 +896,7 @@ The demo covers the **whole core platform**: organisation set-up → users → e
 | **SUPER_ADMIN** | Dashboard; College onboarding (record → review → approve → create College) and College management; Departments and Sections; Finance Team accounts; DEMO/TRIAL entitlement and seat limits; Department seat allocation; Problem authoring and bulk import; submission detail with rejudge; user status actions. **Main features:** Labs and Assessments (including College-wide ones, SUPER_ADMIN only); Groups; Contests; Certificate templates and issuing; platform analytics |
 | **FINANCE_TEAM** | Dashboard (College seats and usage; no student details); create HOD and Manager accounts; assign HODs to Departments; Department seat allocation. Labs and Groups: metadata only, such as titles and status (LAB-D36, GRP-D12); no Assessments or Contests (ASMT-D26, CON-D03); never student results (OWN-12.5) |
 | **HOD** | Dashboard; Sections; invite Students; assign Managers to Sections; Problems (create, edit, draft test cases, ZIP test-case import, **bulk Problem import**, publish); submission review. **Main features (own Department):** Labs (create, publish, review, feedback); Assessments (create, publish, roster, release results, grant one extra attempt); Groups (create, invite codes, members, Group Managers); Contests (create, Problems and weights, run, finalise results); Certificate templates and issuing (from Contests in the demo); Department analytics |
-| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create/edit/import; cannot publish). **Students (OWN-16.13):** add and remove Students in assigned Sections, view Student profiles, no profile editing. **Main features (assigned Sections, as each specification allows):** Labs and Assessments (create and edit drafts; no publishing); Groups where the HOD made them a Group Manager; Contest drafts; review of student work; Section analytics (no Certificate pages, CERT-D06) |
+| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create, edit, import and **publish**, OWN-16.40). **Students (OWN-16.13):** add and remove Students in assigned Sections, view Student profiles, no profile editing. **Main features (assigned Sections, as each specification allows):** Labs, Assessments and Contests for their Sections (create, publish, release results, extra attempts, finalise: the same as the HOD, OWN-16.40); Groups where the HOD made them a Group Manager; review of student work; Section analytics (no Certificate pages, CERT-D06) |
 | **STUDENT** | Accept invitation; dashboard; Practice Problems; Problem detail; code editor with starter templates (C++, Java, JavaScript, Python); submit; result (visible-case details only); submission history; profile. **Main features:** Labs (view, submit, scores, feedback); Assessments (start, autosave, submit; neutral statuses until results are released); Groups (join by invite code); Contests (register, submit, live provisional leaderboard, final ranks); Certificates (view, download, public verification link); own dashboard, progress and learning paths |
 
 **Demo data:** synthetic only, internal testers (OWN-16.9). MFA may be off for the dummy-data demo; it is mandatory before any real College.

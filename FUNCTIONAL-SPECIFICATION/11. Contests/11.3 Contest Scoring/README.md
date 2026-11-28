@@ -86,7 +86,7 @@ Rules: update only from completed SubmissionRuns; operational failures leave the
 ### CSCORE-F003 — Finalize/recompute score
 - **Trigger:** all eligible in-window runs finished after contest end (automatic), HOD finalisation 24 hours after close, or rejudge/authorised correction.
 - **Adopted rules (CON-D17; OWN-10.1):** results are finalised after the contest ends and every eligible in-window run is terminal; `resultsFinalisedAt` is set automatically at that point. If runs are unresolved, the HOD may finalise **24 hours after the contest closes**, excluding the stuck runs, which are listed and audited. HOD finalisation never edits scores. A rejudge recomputes the per-problem result, totalScore and ranks. Manual score correction is SUPER_ADMIN-only with reason and audit. Actor, time and excluded runs are recorded; no duplicate or conflicting finalisation.
-- **Permissions:** system; HOD finalise action only (Department scope); SUPER_ADMIN corrections.
+- **Permissions:** system; HOD finalise action only (Department scope), or the Manager for Contests of own Sections (OWN-16.40); SUPER_ADMIN corrections.
 - **Data:** ContestScoreRank totalScore/completedAt; Contest `resultsFinalisedAt`, finalising actor and excluded runs; per-problem result records; history via Module 15 audit and Module 17 state history.
 - **Edge:** Judge backlog (wait; or HOD finalise after 24 h), rejudge after finalisation (recompute, audited), no submissions (totalScore 0), Contest cancelled (no finalisation; CON-D20), reopen not allowed (CON-D20).
 - **Acceptance:** finalisation criteria explicit; unresolved evaluations handled by the 24-hour HOD rule; corrections traceable; finalisation idempotent.

@@ -10,6 +10,8 @@
 
 > This module covers Contest management and the six index-defined submodules. The source documents confirm conceptual entities, high-level workflows, role permissions, and page mappings, but do not define all operational rules. Product Owner v1 decisions from [PRODUCT-DECISION-BASELINE-2026-11-11](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-11.md) and [PRODUCT-DECISION-BASELINE-2026-11-16](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) are now recorded as **Adopted** in Section 11 and applied to the submodules; where the addendum and the 11 November Baseline differ, the addendum wins (OWN-1.12). Source-evidence sections below are kept as evidence and are not rewritten.
 
+> **28 Nov 2026 (OWN-16.40, replaces OWN-16.29):** a Manager now creates, edits, **publishes**, closes, archives and restores Contests for audiences made of their own assigned Sections only, like the HOD inside the Department. Older text below that says Managers draft only or never publish is superseded. Remaining details: question 16.41.
+
 ## 1. Purpose and outcome
 
 DEZOLVER Contests support a coding activity flow in which a contest is associated with contest problems, students participate, submit code, receive evaluation, and contribute to contest score/rank.
@@ -108,7 +110,7 @@ The historical implementation is an **Event** subsystem. The current target docu
 | Term | Source-grounded meaning / status |
 |---|---|
 | Contest | A coding activity entity with college, creator, title, description, start/end timestamps and ContestStatus. Target: one canonical status DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; source `isActive` removed (CON-D04, FSM-D23); explicit College/Department/Section audience relations (CON-D01). |
-| Contest Problem | A Problem associated with a Contest through ContestProblem; has pointsWeight and orderIndex; publish pins an ordered ProblemVersion (CON-D11). Before the contest is complete, reachable only through the authorised contest, never through Practice, Course or Lab; afterwards the HOD may publish the same immutable version for Practice (OWN-10.2; OWN-12.7). |
+| Contest Problem | A Problem associated with a Contest through ContestProblem; has pointsWeight and orderIndex; publish pins an ordered ProblemVersion (CON-D11). Before the contest is complete, reachable only through the authorised contest, never through Practice, Assessment, Course or Lab; afterwards the HOD may publish the same immutable version for Practice (OWN-10.2; OWN-12.7). |
 | Participant | Student associated with Contest through ContestParticipant; individual only (CON-D09); eligibility snapshot taken at registration (CON-D21). |
 | Group Contest association | GroupContest links Group and Contest. The source does not establish team submission/scoring semantics. |
 | Contest submission | Code submission made in the Contest context. Adopted: CodeSubmission with `context=CONTEST`, `contextId=Contest.id`; no separate ContestSubmission (CON-D12; SUBMIT-D07). |
@@ -148,7 +150,7 @@ The historical implementation is an **Event** subsystem. The current target docu
 | SUPER_ADMIN | Global; cancel/archive; authorised score corrections with reason and audit | CON-D17, CON-D20; OWN-10.1 |
 | FINANCE_TEAM | **No Contest API/page and no participant/academic visibility**; billing stays in Module 3 | CON-D03 |
 | HOD | Manages Contests within the assigned Department, including publish and cancel (with reason). "Manage ranking" means only the finalisation action (24 hours after close when runs are unresolved); never editing scores | CON-D02, CON-D20; OWN-10.1 |
-| MANAGER | Draft/create/update in an assigned Section only; cannot publish, cancel, archive, reopen or delete. Leaderboard view only as part of the contest's authorised audience | CON-D02; OWN-10.3 |
+| MANAGER | Like the HOD for Contests aimed at their own Sections: create, update, publish, cancel, archive, reopen, finalise after 24 h (OWN-16.40); no hard delete. Leaderboard view only as part of the contest's authorised audience | CON-D02; OWN-10.3 |
 | STUDENT | View eligible Contests, self-register, submit, view own results and the full leaderboard of Contests they are in the authorised audience of | CON-D06, CON-D07; OWN-10.3 |
 
 **Backend enforcement:** Every Contest operation must validate authenticated identity, action permission, College/Department/Section/Group scope, membership/eligibility, and ownership where applicable. Frontend visibility is not the security boundary. Do not trust client-supplied role, collegeId, departmentId, sectionId, studentId, or Group membership.
@@ -292,12 +294,12 @@ The source does not define:
 | Item | Adopted rule | Decision |
 |---|---|---|
 | Status values | DRAFT, UPCOMING, LIVE, ENDED, CANCELLED, ARCHIVED; one canonical status; `isActive` removed | CON-D04, FSM-D23 |
-| Transitions | Publish: DRAFT → UPCOMING (HOD/SUPER_ADMIN; Manager cannot publish). Scheduler: UPCOMING → LIVE at startsAt, LIVE → ENDED at endsAt; scheduler authoritative; late jobs reconcile from timestamps. Cancel and archive are explicit actions | CON-D02, CON-D04, CON-D05, FSM-D04 |
+| Transitions | Publish: DRAFT → UPCOMING (HOD/SUPER_ADMIN; Manager for own Sections, OWN-16.40). Scheduler: UPCOMING → LIVE at startsAt, LIVE → ENDED at endsAt; scheduler authoritative; late jobs reconcile from timestamps. Cancel and archive are explicit actions | CON-D02, CON-D04, CON-D05, FSM-D04 |
 | Time boundaries | Persist UTC; start inclusive, end exclusive; College timezone for input/display | CON-D05, FSM-D19 |
 | Pre-start visibility | Eligible Students see rules/schedule before start; Problem statements appear at start | CON-D06 |
 | Registration window | Opens at publish and stays open until the contest ends; late registrants get only the remaining time | OWN-10.4 (refines CON-D10, FSM-D05) |
 | Cancellation | HOD/SUPER_ADMIN may cancel before or during LIVE with a reason; no hard delete, no reopen and no schedule change after LIVE | CON-D20 |
-| Results finalisation | Separate from ENDED: `resultsFinalisedAt` set automatically once every eligible in-window run has finished; if runs are unresolved, HOD may finalise 24 hours after close, excluding stuck runs (audited, listed) | CON-D17; OWN-10.1 |
+| Results finalisation | Separate from ENDED: `resultsFinalisedAt` set automatically once every eligible in-window run has finished; if runs are unresolved, the HOD (or the Manager for a Contest of their own Sections, OWN-16.40) may finalise 24 hours after close, excluding stuck runs (audited, listed) | CON-D17; OWN-10.1 |
 
 Module 17 owns the shared transition mechanics and the central state-transition catalogue (OWN-11.4). The historical Event report describes a different lifecycle (draft, published, registration_open, registration_closed, live, grading, completed, plus cancellation behavior) driven by a 30-second watcher and delayed final grading. Those reported states/timings do not map directly to the target ContestStatus enum and are not imported.
 
@@ -324,7 +326,7 @@ Module 17 owns the shared transition mechanics and the central state-transition 
 | ID | Question / conflict | Impact if unresolved | Status / adopted v1 decision |
 |---|---|---|---|
 | CON-D01 | Contest scope: college-only schema vs HOD Department/Manager Section scope | Authorization/data model | **Adopted** — College-owned Contest targets College, Department or explicit Sections; explicit audience relations; no cross-College Contest (Baseline 2026-11-11). |
-| CON-D02 | Manager Contest permission (CRUD* vs V/C/U*) | Delete and management permissions | **Adopted** — Manager may draft/create/update in assigned Section only; cannot publish/cancel/archive/reopen/delete. HOD manages within Department (Baseline 2026-11-11). |
+| CON-D02 | Manager Contest permission (CRUD* vs V/C/U*) | Delete and management permissions | **Adopted** — ~~Manager may draft/create/update in assigned Section only; cannot publish/cancel/archive/reopen/delete.~~ Manager manages Contests of own Sections like the HOD (OWN-16.40, 28 Nov 2026). HOD manages within Department (Baseline 2026-11-11). |
 | CON-D03 | Finance Contest view: purpose, page, allowed fields | UI/data access | **Adopted** — Finance has no Contest API/page or participant/academic visibility; billing stays in Module 3 (Baseline 2026-11-11). |
 | CON-D04 | Contest status vs isActive precedence and automatic/manual transitions | Lifecycle | **Adopted** — Canonical status DRAFT/UPCOMING/LIVE/ENDED/CANCELLED/ARCHIVED; remove redundant isActive; scheduler authoritative (Baseline 2026-11-11). Results finalisation tracked separately by nullable `resultsFinalisedAt` (OWN-10.1 2026-11-16). |
 | CON-D05 | Start/end time boundaries, timezone, clock source, scheduled transitions | Participation/submission availability | **Adopted** — Persist schedules UTC; start inclusive/end exclusive; College timezone for input/display; late jobs reconcile from timestamps (Baseline 2026-11-11). |

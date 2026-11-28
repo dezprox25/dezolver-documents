@@ -262,3 +262,44 @@ New small gaps found during this pass are recorded as **Session 15** (10 items, 
 
 - **OWN-16.31:** Labs keep the max score and each Student's best score as feedback on that Lab only; never used for any ranking or Certificate. Updated: baseline, questions file, overview Module 8, Module 8 README note and amendment banner.
 - The remaining Course wording inside Module 8 (LAB-D01, LAB-D05, LAB-D12, README data model, LAB-F017) is still marked superseded by OWN-16.25 rather than rewritten.
+
+---
+
+## 13. Update of 25 November 2026: outside review of the documents
+
+An outside agent's review listed missing details (A1–A14, D1–D8), conflicts (B1–B17), overlaps and QA gaps. Outcome of each item:
+
+**Fixed directly (follow from decisions already made):**
+- **B1, B2:** Lab README, decisions (LAB-D01/D05/D12/D32/D33/D36/D38), the fixture list and 30 QA rows rewritten to OWN-16.25 (no Course link, no CourseEnrollment); RBAC alignment now says the source "Courses & Labs" page is split; Blueprint §7 drops `LabAssignment.courseId`; integration matrix and Module 4 updated.
+- **B3:** Assessment function specs, ASMT-QA-161, Groups README/specs/QA (GRP-D11 row), Blueprint §8 and the readiness report now use any number of Groups (OWN-16.30, `AssessmentGroup`).
+- **B4:** Blueprint §8.1 and SQL comment: `COLLEGE_WIDE` = source `GLOBAL` = College-wide within the owning College.
+- **B5:** representation stated (College-wide flag on the revision); who may set it stays question 16.3.
+- **B6, D3:** Module 16 specs/README/QA now use OWN-16.15 plus a KPI table built only from adopted decisions (LAB-D17 completed Labs, ASMT-D21–D24 results, finalised Contest standings).
+- **B7:** CERT-F001 says Manager has no access (CERT-D06) in Module 12 and the overview.
+- **B8–B13:** spec index ranges and counts corrected (AUTH-D35, SUB-D43, PROB-D26 / 26 functions, SUBMIT-D33 / 199 QA, FSM-D27 / 17 functions, ERR-D33); Module 17 says 17 functions; Module 7 says 206 QA; Module 18 says 143 QA; 2,523 totals marked historical (current 2,729).
+- **B14:** SQL `contest_problem.points_weight` is now `numeric(6,2)` (source schema).
+- **B15:** SQL attempt states now IN_PROGRESS / FINALIZING / RECOVERY_REQUIRED / FINALIZED with an end reason (ASMT-D16/D17/D21); names still provisional until the state catalogue.
+- **B16, A10:** no real conflict; one consolidated idempotency rule written in Blueprint §9.3 (ERR-D05/D06, OWN-3.7, OWN-13.10, OWN-15.6) with the demo operation list.
+- **B17:** AUTH-D12 carries the OWN-16.13 demo note; v1 is question 16.22.
+- **A12:** public `/verify/{code}` row added to the RBAC alignment (OWN-10.7, CERT-D17/D25).
+- **D1:** already answered: seat reservation happens in the same database transaction as the invitation (OWN-7.2; demo SQL 001).
+- **D5:** already answered: Labs (OWN-16.25) and Assessments (ASMT-D07) never link to Courses; Course certificates per CERT-D01.
+- **Overlaps:** precedence rule now names the decision register of every module (ADOPTED-DECISIONS.md for 2–9, README decision log for 1 and 10–18); OWN-16.28 noted on PROB-D16 and the Contest README.
+- **A6 (part):** SQL `roadmap_step.is_required` added (ANA-D04/D06).
+- **Readiness review 02:** current-status box added; the 16 Nov verdict is marked historical.
+
+**New owner questions (file 04):** 16.32 Contest "valid score" (D6); 16.33 when Contest Problems are released (D7); 16.34 Group department move and member visibility (A11); 16.35 Section deactivation and Manager removal (D8); 16.36 audit details (A8, A9); 16.37 small field details (A13); 16.38 Roadmap steps and demo scope (A6); 16.39 the three held documents (A3, A5).
+
+**Already covered elsewhere (no change):** A1, D2 (planner deliverables, README); A2 (demo audit list drafted, OWN-16.17); A4, D4 (Notifications v1, OWN-16.16); A7 (question 16.1); A14 (production gate after the demo); one M14 QA row already marks ESCALATED as "not applicable"; Certificate `course_id` (after the demo with Courses).
+
+---
+
+## 14. Update of 28 November 2026: Managers manage like the HOD (OWN-16.40)
+
+- **OWN-16.40** (replaces OWN-16.29): Managers create, edit, publish, close, archive and restore Problems, Labs, Assessments and Contests for their own assigned Sections, like the HOD inside the Department.
+- **Question 16.41:** first asked about five details; the owner then confirmed "same access level as the HOD" (results release, extra attempts, Contest finalising, several Sections). Still open: (c) Groups, (d) Certificates, (f) releasing Contest Problems for reuse.
+- **Updated:** baseline, questions file, overview (roles, Modules 5/9/11, demo screens), banners in Modules 5, 8, 9 and 11, RBAC alignment, roles page. The detailed rewrites were done in the follow-up sweep below.
+- **28 Nov, follow-up sweep:** owner confirmed the same access level as the HOD for Labs, Assessments and Contests (answers 16.41 a, b, e). Updated PROB-D01/D02, LAB-D06/D11, ASMT-D01/D10/D19/D24, CON-D02 (both baselines), OWN-9.3, OWN-10.1, OWN-15.8; the README, function specs and QA cases of Modules 5, 8, 9, 11 and 17 that denied Managers publish, archive, release, extra attempts or finalising (PROB-QA-014/046/093/210/223, LAB-QA-030/181, ASMT-QA-014/033/039/108/162); RBAC alignment; Demo Pack API and screens; SQL comments; overview. Lines that only say "the HOD finalises/releases" stay true and were left. Still open: 16.41 (c) Groups, (d) Certificates.
+- **28 Nov, check after an outside review:** fixed six lines the earlier search missed (it had excluded any line containing "archive/", which also hid "publish/archive/restore"): Demo Pack bulk import, OWN-14.1, PROB-D26, RBAC alignment (import row and MANAGER scope row), Problem README to-do item, Lab README eligibility line. Corrected the OWN-16.40 amendment list (CON-D02, not CON-D03; PROB-D19, LAB-D01 and ASMT-D26 unchanged). Added QA cases CON-QA-158/159 (Manager publishes and finalises own-Section Contests) and ASMT-QA-193 (Manager grants the extra attempt); QA total now 2,732. Added 16.41 (f) releasing Contest Problems for reuse. Readiness status box dated 28 Nov.
+- **28 Nov, second check by the build agent:** RBAC review row "Problems / MANAGER" no longer repeats OWN-15.8's "no publish, archive, restore" (marked replaced by OWN-16.40); ASMT-QA-193 rewritten to the table's five columns with a trace (ASMT-F022, ASMT-D19, OWN-9.3, OWN-16.40); PROB-D01 now opens with the Manager's full Section-only authoring rights; readiness report count note dated 28 Nov.
+- **Same day, table check:** 91 rows of the Assessment QA table had six cells under a five-column header (title and steps in separate cells, from the original document). Title and steps are now joined in the "Scenario / steps" cell; no wording changed. All QA tables now match their headers.

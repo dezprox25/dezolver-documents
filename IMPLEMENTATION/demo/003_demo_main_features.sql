@@ -17,14 +17,18 @@
 -- ---------------------------------------------------------------------------
 -- Audience of Labs (shared with Courses later). COURSE-D07/LAB-D32 call the College-wide value GLOBAL; in DEZOLVER it means all active
 -- Sections of the owning College only, never cross-College (COURSE-D08, OWN-13.11/15.5). Only SUPER_ADMIN may set it.
+-- COLLEGE_WIDE is the source ContentScope value GLOBAL: College-wide within the owning College only (COURSE-D07/D31, OWN-15.5).
 CREATE TYPE activity_scope AS ENUM ('SECTION_ONLY','DEPT_WIDE','COLLEGE_WIDE');
 CREATE TYPE group_member_status AS ENUM ('ACTIVE','LEFT','REMOVED');                         -- GRP-D17
 CREATE TYPE group_member_source AS ENUM ('DIRECT','BULK_FROM_SECTION','INVITE_CODE');        -- OWN-10.14
 CREATE TYPE lab_status AS ENUM ('DRAFT','PUBLISHED','CLOSED','ARCHIVED');                    -- LAB-D10
 CREATE TYPE lab_late_policy AS ENUM ('HARD_CUTOFF','ACCEPT_NO_PENALTY');                     -- LAB-D09
 CREATE TYPE result_release_policy AS ENUM ('AFTER_CLOSE','IMMEDIATE_SAFE','STAFF_RELEASE');   -- ASMT-D24
--- Provisional attempt states (ASMT-D16/D17/D18; full set pending M9/M17 field-level review).
-CREATE TYPE assessment_attempt_status AS ENUM ('IN_PROGRESS','FINISHED','EXPIRED');
+-- Attempt states from ASMT-D16/D17/D18/D21: IN_PROGRESS (active session) -> FINALIZING (locked, waiting for evaluations)
+-- -> FINALIZED (score and pass fixed), or RECOVERY_REQUIRED (an infrastructure failure must be reconciled first).
+-- Names are provisional until the central state-transition catalogue (OWN-11.4) is approved.
+CREATE TYPE assessment_attempt_status AS ENUM ('IN_PROGRESS','FINALIZING','RECOVERY_REQUIRED','FINALIZED');
+CREATE TYPE assessment_attempt_end_reason AS ENUM ('FINISHED_EARLY','DEADLINE');                  -- ASMT-D17
 CREATE TYPE contest_status AS ENUM ('DRAFT','UPCOMING','LIVE','ENDED','CANCELLED','ARCHIVED'); -- CON-D04
 CREATE TYPE contest_audience AS ENUM ('COLLEGE','DEPARTMENT','SECTIONS');                    -- CON-D01
 CREATE TYPE certificate_template_status AS ENUM ('DRAFT','PUBLISHED','ARCHIVED');            -- CERT-D27
@@ -305,6 +309,7 @@ CREATE TABLE assessment_attempt (
  started_at timestamptz NOT NULL DEFAULT now(),
  deadline_at timestamptz NOT NULL,
  finished_at timestamptz,
+ end_reason assessment_attempt_end_reason,
  score_percent numeric(5,2) CHECK (score_percent BETWEEN 0 AND 100),
  passed boolean,
  finalized_at timestamptz,
@@ -315,6 +320,8 @@ CREATE TABLE assessment_attempt (
  UNIQUE (assessment_id, student_membership_id, attempt_number), UNIQUE (id, assessment_revision_id),
  CHECK (deadline_at > started_at),
  CHECK ((status = 'IN_PROGRESS') = (finished_at IS NULL)),
+ CHECK ((finished_at IS NULL) = (end_reason IS NULL)),
+ CHECK ((status = 'FINALIZED') = (finalized_at IS NOT NULL)),
  CHECK (is_extra_attempt = (extra_granted_by_user_id IS NOT NULL)),
  CHECK (NOT is_extra_attempt OR (extra_reason IS NOT NULL AND btrim(extra_reason) <> '')),
  CHECK ((finalized_at IS NULL) = (score_percent IS NULL) AND (score_percent IS NULL) = (passed IS NULL)),
@@ -367,7 +374,7 @@ CREATE INDEX ix_assessment_integrity_attempt ON assessment_integrity_signal(atte
 -- Contests — Module 11 (CON-D01–D28, OWN-2.10, OWN-10.1–10.4, OWN-12.7, OWN-13.13)
 -- ===========================================================================
 -- Status machine CON-D04 (scheduler-driven UPCOMING -> LIVE -> ENDED from UTC times; start inclusive, end
--- exclusive, CON-D05). Manager: drafts in assigned Section only; no publish/cancel/archive (CON-D02).
+-- exclusive, CON-D05). Manager: like the HOD for Contests of its assigned Sections (OWN-16.40).
 -- Finance: no access (CON-D03). Free entry only; no penalty; no ELO (CON-D16/D26/D27, OWN-2.10).
 CREATE TABLE contest (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -407,7 +414,7 @@ CREATE TABLE contest_problem (
  contest_id uuid NOT NULL, college_id uuid NOT NULL,
  problem_id uuid NOT NULL, problem_version_id uuid,                                        -- pinned at publish
  order_index integer NOT NULL CHECK (order_index >= 0),
- points_weight integer NOT NULL CHECK (points_weight > 0),
+ points_weight numeric(6,2) NOT NULL CHECK (points_weight > 0),                          -- source decimal(6,2)
  FOREIGN KEY (contest_id, college_id) REFERENCES contest(id, college_id) ON DELETE RESTRICT,
  FOREIGN KEY (problem_id, college_id) REFERENCES problem(id, college_id) ON DELETE RESTRICT,
  FOREIGN KEY (problem_version_id, problem_id) REFERENCES problem_version(id, problem_id) ON DELETE RESTRICT,
@@ -572,7 +579,8 @@ CREATE TABLE roadmap_step (
  roadmap_id uuid NOT NULL REFERENCES roadmap(id) ON DELETE RESTRICT,
  order_index integer NOT NULL CHECK (order_index >= 0),
  title varchar(255) NOT NULL CHECK (btrim(title) <> ''),
- problem_id uuid REFERENCES problem(id) ON DELETE RESTRICT,
+ is_required boolean NOT NULL DEFAULT true,                 -- ANA-D04: only required COMPLETED steps count
+ problem_id uuid REFERENCES problem(id) ON DELETE RESTRICT,                -- what a step points to: question 16.38
  UNIQUE (roadmap_id, order_index) DEFERRABLE INITIALLY IMMEDIATE
 );
 CREATE TABLE student_roadmap (

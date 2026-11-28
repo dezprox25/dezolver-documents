@@ -76,7 +76,7 @@
 | GRP-QA-045 | F010 | Duplicate GroupCourseProblem relation | Rejected; links unique (GRP-D09) | GRP-D09 |
 | GRP-QA-046 | F011 | Student-A opens permitted Group-linked Lab | Show only if Lab module permits access | Module 8 |
 | GRP-QA-047 | F011 | Student-A requests hidden Contest/Problem resource | Owning module denies/filters | RBAC |
-| GRP-QA-048 | F011 | Assessment has groupId=Group-A | Display/eligibility follows Module 9; no inferred group attempts | GRP-D11 |
+| GRP-QA-048 | F011 | Assessment linked to Group-A (and possibly other Groups, OWN-16.30) | Display/eligibility follows Module 9; no inferred group attempts | GRP-D11 |
 | GRP-QA-049 | F011 | Student-A requests Student-B attempt/result from Group context | Denied | Ownership |
 | GRP-QA-050 | F001 | Finance-A requests Group list | College A Group metadata and counts only; no member list, invite code or academic detail (GRP-D12) | GRP-D12 |
 | GRP-QA-051 | F001 | Student-A searches all Group names | No directory: only own active Groups returned (GRP-D04) | GRP-D04 |
@@ -154,7 +154,7 @@
 | GRP-QA-123 | F010 | Problem removed from Course after Group link | Visibility/cleanup follows Module 4 decision | Cross-module |
 | GRP-QA-124 | F010 | Unassociate Course Problem after submission | Preserve submission/result; unlink after start only by audited SUPER_ADMIN correction (GRP-D09) | GRP-D09 |
 | GRP-QA-125 | F010 | Client supplies foreign courseId/problemId | Backend scope and relationship checks deny | Security |
-| GRP-QA-126 | F011 | Group has Assessment.groupId | Assessment visibility/eligibility follows Module 9 | GRP-D11 |
+| GRP-QA-126 | F011 | Group is linked to an Assessment | Assessment visibility/eligibility follows Module 9 | GRP-D11 |
 | GRP-QA-127 | F011 | Student joins after Assessment start | Eligibility timing follows Module 9 | GRP-D11 |
 | GRP-QA-128 | F011 | Student removed during Assessment attempt | Active attempt behavior follows Module 9 | GRP-D07 |
 | GRP-QA-129 | F011 | Group-linked activity includes hidden testcases | Hidden data not returned | Module 7 |

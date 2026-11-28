@@ -2,7 +2,7 @@
 
 **Document ID:** STUDENT-ANALYTICS-FS-001  
 **Version:** 0.3 — Product Decision Baselines applied: ANA-D01–D23 (2026-11-11); OWN-7.5, OWN-11.1/11.2 and OWN-11.5 noted (2026-11-16)  
-**Status:** Detailed draft — ANA-D01–D23 adopted; analytics definitions catalogue (OWN-11.5) not yet drafted or approved; implementation pending  
+**Status:** Detailed draft — ANA-D01–D23 adopted; analytics definitions decided by OWN-16.15 (KPI table in FUNCTION-SPECIFICATIONS.md); implementation pending  
 
 > **Analytics definitions decided 24 Nov 2026 (OWN-16.15), replacing the OWN-11.5 candidates below:** Active Student = membership currently ACTIVE; Inactive = SUSPENDED or ENDED; Solved = at least one finalised submission that passed all test cases (ACCEPTED), counted once per Problem; period = the Student's whole time on the platform (no academic-term setting). Module 16 is in the demo (OWN-16.6).
 **Precedence:** the [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over this document (OWN-1.12).  
@@ -38,7 +38,7 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 - Global leaderboard and individual standing.
 - Platform rating/ELO calculation references.
 - Authorization, tenant isolation, data integrity, fraud prevention, privacy, and performance.
-- Analytics export, retention, metrics, and learning analytics (decided by ANA-D08/D17/D18 and OWN-11.1/11.2; KPI formulas pending the OWN-11.5 catalogue).
+- Analytics export, retention, metrics, and learning analytics (decided by ANA-D08/D17/D18 and OWN-11.1/11.2; KPI definitions: OWN-16.15).
 
 ### Out of scope
 - Course/path/room content authoring (Modules 4/5).
@@ -107,7 +107,7 @@ The current legacy forensic report describes an incomplete/asymmetric implementa
 | ANA-F003 | Resolve next learning step | Legacy API/source only; target resolver semantics TBD |
 | ANA-F004 | Start, skip, or complete a room | Legacy room-state endpoints verified; target room-progress model and certificate rule are not supplied |
 | ANA-F005 | Aggregate room progress into path progress | Legacy consumer verified; skip/non-room/zero-step behavior is not approved target logic |
-| ANA-F006 | Display student dashboard KPIs and activity | Archived frontend mock service verified; ANA-D08 KPI list adopted; formulas pending the OWN-11.5 definitions catalogue (candidates, not adopted) |
+| ANA-F006 | Display student dashboard KPIs and activity | Archived frontend mock service verified; ANA-D08 KPI list adopted; definitions decided by OWN-16.15 |
 | ANA-F007 | View assessment analytics | Archived frontend derives own-submission statistics; target aggregate metrics and page mapping TBD |
 | ANA-F008 | View event/contest analytics | Archived frontend derives registration statistics; target metrics and lifecycle semantics TBD |
 | ANA-F009 | View platform analytics/growth | Archived frontend derives tenant/subscription metrics; standalone target page is not mapped |
@@ -285,12 +285,12 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | ANA-D17 | Define export capabilities | No CSV/XLSX export in v1 until permission/audit/rate-limit/redaction design | Adopted — 2026-11-11 |
 | ANA-D18 | Define analytics retention and deletion behavior | Follow source academic-record retention; derived aggregates rebuild/remove with source corrections; no independent raw PII copy. Retention defaults OWN-11.2; lawful erasure OWN-11.1 | Adopted — 2026-11-11; OWN-11.1/11.2 apply |
 | ANA-D19 | Define progress and analytics observability | Monitor freshness/outbox lag/recompute failures/source completeness/query latency; alert when freshness exceeds 5 minutes | Adopted — 2026-11-11 |
-| ANA-D20 | Define metric definitions and versioning | Versioned metric formulas; formula version preserved for historical outputs; no silent rewrite. Formula content: OWN-11.5 catalogue (not yet approved) | Adopted — 2026-11-11 |
+| ANA-D20 | Define metric definitions and versioning | Versioned metric formulas; formula version preserved for historical outputs; no silent rewrite. Formula content: OWN-16.15 KPI table | Adopted — 2026-11-11 |
 | ANA-D21 | Define dashboard loading/failure/empty-state contract | States loading/empty/stale/unavailable/forbidden/error; server values only, no mock fallback | Adopted — 2026-11-11 |
 | ANA-D22 | Define cross-module event contract | Shared versioned envelope/outbox with eventId dedupe/checkpoint; domain owner remains source of truth | Adopted — 2026-11-11 |
 | ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Add target Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (new models, not legacy aliases); HOD/SUPER_ADMIN scoped authoring | Adopted — 2026-11-11 |
 
-**OWN-11.5 candidate definitions — not adopted until Product Owner approval:** an agent drafts an analytics definitions catalogue (formula, source, date basis, filters, exclusions, aggregation, permissions per KPI) for review. Candidates: Active Student = logged in within the preceding 30 days; Accepted = all applicable test cases passed; default period = current academic term. Student dashboard proposal: problems solved, labs completed, upcoming assignments and assessments, recent contest participation and ranks. The catalogue has not been drafted yet.
+**OWN-11.5 candidate definitions:** superseded by OWN-16.15 (see the note at the top and the KPI table in FUNCTION-SPECIFICATIONS.md).
 
 ## 13. Review status and readiness
 
@@ -299,13 +299,13 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 - [x] Functional inventory and reported defects captured.
 - [x] Function-level draft and QA companion prepared.
 - [x] Archived backend/frontend source snapshots independently revalidated for the scoped progress, rating, dashboard and analytics UI findings.
-- [x] Permission matrix adopted (ANA-D02). [ ] Metric definitions catalogue drafted and approved (OWN-11.5; not yet drafted).
+- [x] Permission matrix adopted (ANA-D02). [x] Metric definitions decided (OWN-16.15).
 - [x] Completion/certificate rules adopted (ANA-D04–D06, CERT-D01).
 - [x] Rating policy adopted: no platform rating in v1 (ANA-D13, CON-D27).
 - [x] Privacy, export, retention and aggregation architecture adopted (ANA-D15–D18; OWN-11.1/11.2). [ ] Legal review before real students (OWN-11.1).
 - [ ] Product, academic, security/privacy, and architecture sign-off completed.
 
-**Implementation readiness:** Not ready. ANA-D01–D23 are adopted, but the analytics definitions catalogue (OWN-11.5) is not yet drafted or approved, Roadmap field-level schema is pending and no implementation or QA execution exists.
+**Implementation readiness:** Not ready. ANA-D01–D23 are adopted, analytics definitions are decided (OWN-16.15); Roadmap step details are open (question 16.38) and no implementation or QA execution exists.
 
 ## 14. Review workflow
 1. Product/academic owners approve metrics and learning completion semantics.
@@ -383,6 +383,6 @@ Do not convert a page label or database field into a KPI without a formula and a
 
 ### 15.7 Decision boundary
 
-ANA-D01–D23 are adopted (§12). Remaining open items: the analytics definitions catalogue (OWN-11.5; candidate definitions are **not adopted until Product Owner approval**), Roadmap field-level schema, and legal review before real students (OWN-11.1).
+ANA-D01–D23 are adopted (§12). Remaining open items: Roadmap step details (question 16.38), and legal review before real students (OWN-11.1).
 
-**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until the OWN-11.5 catalogue is approved and schema, implementation and QA evidence exist.
+**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until Roadmap step details (question 16.38) are answered and schema, implementation and QA evidence exist.

@@ -134,7 +134,7 @@ This review does not itself approve options; it reports decisions recorded in th
 
 ### 7.1 Correct current baseline
 
-The cross-module review inventory records **18 modules, 305 main function IDs and 2,523 module QA cases**. It records **301 adopted decision rows in Modules 1–9** and **218 newly adopted decision rows across Modules 10–18** (plus the new AUD-D21 outcome-field decision). The original 132 overlapping QA identifier strings have been removed in repository documentation by retaining Module 3 SUB-QA and migrating Module 6 to SUBMIT-QA. The repository now has 2,523 distinct QA IDs; no QA case was executed.
+The cross-module review inventory recorded **18 modules, 305 main function IDs and 2,523 module QA cases** at the time of that review (current, 28 Nov 2026: **325 functions and 2,732 QA cases**; see QA-AND-ID-TRACEABILITY.md). It records **301 adopted decision rows in Modules 1–9** and **218 newly adopted decision rows across Modules 10–18** (plus the new AUD-D21 outcome-field decision). The original 132 overlapping QA identifier strings have been removed in repository documentation by retaining Module 3 SUB-QA and migrating Module 6 to SUBMIT-QA. The repository now has 2,523 distinct QA IDs; no QA case was executed.
 
 These are documentation inventory measures only. They do not indicate implementation or test completion.
 
@@ -202,7 +202,7 @@ The Module 3/6 collision scan is complete across the repository documentation se
 | Identifier renames performed | At the time of Batch 4: 0. Later performed (owner files 11 Nov 2026; residual references 16 Nov 2026) — see QA-AND-ID-TRACEABILITY §7 |
 | Required next action | External test-management reconciliation only |
 
-The module QA inventory remains 2,523 cases. An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
+The module QA inventory was 2,523 cases at the time of this review (2,732 on 28 Nov 2026). An approved complete rename would produce 2,523 distinct QA ID strings instead of the current 2,391 distinct bare strings; it does not imply any test was executed.
 
 **Batch 4 status (historical):** Mapping and internal repository reference scan complete at the time. The migration was later executed; external test-management links remain to be reconciled.
 
@@ -211,7 +211,7 @@ The module QA inventory remains 2,523 cases. An approved complete rename would p
 
 | Module | Source-resolved owner boundary | Still open |
 |---|---|---|
-| 10 — Groups | COURSE-D39 governs GroupCourseProblem; ASMT-D06/D07/D08/D18/D32/D34 govern Assessment.groupId and individual attempts; LAB-D05/D14/D15/D16/D19/D23/D25 govern Group-Lab eligibility and individual submissions; Modules 13/15 retain notification/audit ownership | Manager-to-Group scope, Group create/manage permissions, invite-code lifecycle, name uniqueness, membership exit/history, Finance visibility, capacity and Contest team/member-change policies |
+| 10 — Groups | COURSE-D39 governs GroupCourseProblem; ASMT-D06/D07/D08/D18/D32/D34 govern Assessment Group targeting (any number of Groups, OWN-16.30) and individual attempts; LAB-D05/D14/D15/D16/D19/D23/D25 govern Group-Lab eligibility and individual submissions; Modules 13/15 retain notification/audit ownership | Manager-to-Group scope, Group create/manage permissions, invite-code lifecycle, name uniqueness, membership exit/history, Finance visibility, capacity and Contest team/member-change policies |
 | 11 — Contests | Module 6 governs `context=CONTEST` / `contextId=Contest.id`; Module 5 governs immutable ProblemVersion; Module 7 governs grading and hidden-test privacy; Modules 12/13/16/17/18 retain certificate, delivery, rating, state and recovery ownership | Contest scope/roles, registration model, Group/team participation, lifecycle/windows, score/penalty, ranking/ties, release, paid entry, event triggers and live leaderboard channel |
 
 These are source-derived owner constraints, not newly adopted Module 10 or 11 decisions. The owner decision logs remain unapproved where product choices are still required.

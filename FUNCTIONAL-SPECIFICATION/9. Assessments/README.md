@@ -8,7 +8,7 @@
 
 > **Adopted target baseline:** Conceptual source fields, verified legacy-code audit facts and adopted target behavior remain distinguished. All 36 ASMT-D decisions are now adopted. Sections 26–31 and ADOPTED-DECISIONS.md are normative and supersede earlier recommendation/TBD annotations. Engineering implementation and QA execution remain pending.
 
-> **24 Nov 2026 (OWN-16.26–16.30):** Assessments are the feature for tests (class tests, exams and similar), separate from Labs, and keep their own rules. An Assessment may be given to **any number of Groups** (OWN-16.30; the single `groupId` below is superseded by an AssessmentGroup link). It may use any Problem its creator can see, including a Contest's Problems after release (OWN-16.28); it is never linked to a Contest. Manager drafts, HOD publishes (OWN-16.29).
+> **24 Nov 2026 (OWN-16.26–16.30):** Assessments are the feature for tests (class tests, exams and similar), separate from Labs, and keep their own rules. An Assessment may be given to **any number of Groups** (OWN-16.30; the single `groupId` below is superseded by an AssessmentGroup link). It may use any Problem its creator can see, including a Contest's Problems after release (OWN-16.28); it is never linked to a Contest. Managers create and publish for their own Sections, like the HOD (OWN-16.40, replaces OWN-16.29).
 
 ## 1. Purpose
 
@@ -197,7 +197,7 @@ The following target action-level mapping reconciles the supplied RBAC matrix wi
 |---|---|
 | SUPER_ADMIN | Global manage, lifecycle and audited privileged raw inspection |
 | HOD | Create/view/update/publish/archive within assigned College+Department; scoped review |
-| MANAGER | View/create/update drafts within assigned Section/permitted Group; no lifecycle/Delete |
+| MANAGER | Same as HOD within assigned Section(s)/permitted Group: create, publish, archive, release, extra attempt (OWN-16.40); no hard delete |
 | STUDENT | View eligible Assessments, start/submit own attempts, and view released own results |
 | FINANCE_TEAM | No Assessment access |
 
@@ -314,7 +314,7 @@ The conceptual Assessment includes collegeId, departmentId, and groupId. The sou
 
 ### 8.2 Assignment options requiring decision
 
-- One Assessment assigned to one Group
+- One Assessment assigned to one Group (superseded: any number of Groups, OWN-16.30)
 - One Assessment assigned to multiple Groups
 - Group assignment plus individual Student exceptions
 - Individual Student assignment
@@ -736,7 +736,7 @@ All previously open Assessment decisions are resolved in ASMT-D01–ASMT-D36. No
 
 | Area | Adopted v1 target |
 |---|---|
-| Role/scope | SUPER_ADMIN/HOD manage; Manager drafts within Section only; Finance denied; Student own access |
+| Role/scope | SUPER_ADMIN/HOD manage; Manager manages within own Sections (OWN-16.40); Finance denied; Student own access |
 | Assessment content | CODING only; multi-Problem ordered AssessmentProblem; equal weighting, no optional/duplicate Problems |
 | Audience | One College+Department Assessment; optional Groups (any number, OWN-16.30) and explicit Section targets; College-wide audience within the owning College kept; no cross-College audience; no individual assignments (OWN-13.11, OWN-15.5) |
 | Lifecycle/versioning | DRAFT/PUBLISHED/ARCHIVED; immutable AssessmentRevision and pinned ProblemVersions |
@@ -765,7 +765,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 ## 24. Function-level specification and QA companion
 
 - [Function-Level Specifications](./FUNCTION-SPECIFICATIONS.md) — ASMT-F001–ASMT-F022, inputs, permission/scope, preconditions, entry points, main flows, business rules, validation, data behavior, failure paths, acceptance criteria, and architecture gaps.
-- [QA Test Cases](./QA-TEST-CASES.md) — 192 scenarios ASMT-QA-001–ASMT-QA-192.
+- [QA Test Cases](./QA-TEST-CASES.md) — 193 scenarios ASMT-QA-001–ASMT-QA-193.
 
 ## 25. Source references
 
@@ -788,7 +788,7 @@ Remaining work is engineering: Assessment revisions/attempt schema, Section audi
 
 ---
 
-**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 192 QA target cases are defined. Engineering and QA execution remain pending.
+**Review checkpoint:** ASMT-D01–ASMT-D37 are adopted (amended 2026-11-16); 22 function specs and 193 QA target cases are defined. Engineering and QA execution remain pending.
 
 ## 26. Adopted target contract and authority
 
@@ -798,11 +798,11 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Audience and eligibility
 - Assessment belongs to one College and Department. Zero or more linked Groups (AssessmentGroup, OWN-16.30) and zero or more AssessmentSection rows define the audience. With no AssessmentSection rows, the entire active Section audience of the owning Department is eligible; when rows exist, only listed active Sections qualify.
-- Cross-College access is forbidden (ASMT-D06, amended by OWN-13.11 and OWN-15.5): the audience never extends beyond the owning College, for every role. A College-wide audience within the owning College is kept, alongside the Department-wide and Section audiences (OWN-15.5). Who may set a College-wide audience and how it is represented (the groupId/AssessmentSection model has no College-wide form) are not stated by OWN-15.5 — Open for the Product Owner (Courses and Labs: SUPER_ADMIN only, COURSE-D07/LAB-D32).
+- Cross-College access is forbidden (ASMT-D06, amended by OWN-13.11 and OWN-15.5): the audience never extends beyond the owning College, for every role. A College-wide audience within the owning College is kept, alongside the Department-wide and Section audiences (OWN-15.5). College-wide audience: a College-wide flag on the published revision (demo SQL `assessment_revision.college_wide`); who may set it is question 16.3 (★ SUPER_ADMIN only, as for Labs).
 - When Groups are linked, active membership of at least one linked Group is an additional eligibility requirement (OWN-16.30). Group membership does not replace College/Department/Section checks. Individual Student assignment is out of v1.
 - Eligibility requires active Student membership, active College, active included Section and an active same-College/Department Group when assigned. CourseEnrollment is not required because the conceptual Assessment has no courseId.
 - Recheck eligibility at list, detail and Start. A membership change after an attempt starts does not invalidate that attempt; the Student cannot start a new attempt after removal. Keep the Student's historical records read-only.
-- HOD is limited to assigned College+Department. Manager is limited to assigned College+Department+Section/permitted Group and can only create/update drafts; cannot publish/archive/delete. Finance has no Assessment access.
+- HOD is limited to assigned College+Department. Manager is limited to assigned College+Department+Section(s)/permitted Group and, inside that, has the HOD's actions (OWN-16.40); no hard delete. Finance has no Assessment access.
 
 ### Lifecycle
 - AssessmentType is CODING only. Create in DRAFT; publish only after required fields, Problem set, audience, schedule and ProblemVersion readiness pass. PUBLISHED is schedule- and eligibility-gated. ARCHIVED is history-only and blocks new starts/submissions.
@@ -817,7 +817,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 
 ### Session attempt
 - One AssessmentAttempt represents one Student's entire multi-Problem sitting. Attempt is created transactionally on successful explicit Start; opening details/workspace does not consume an attempt. maxAttempts defaults to 1 and may be configured as a positive integer per revision.
-- maxAttempts is at most 10 (OWN-9.6); operational failures never count toward it (OWN-8.3). Disruption remedy (OWN-9.3): an HOD (own Department) or SUPER_ADMIN may grant one additional attempt per disruption request to a named Student for a named Assessment with a mandatory reason; recorded separately from the normal allowance, audited and notified to the Student; earlier attempts preserved; Managers and Students cannot grant.
+- maxAttempts is at most 10 (OWN-9.6); operational failures never count toward it (OWN-8.3). Disruption remedy (OWN-9.3): an HOD (own Department), a Manager (own Sections, OWN-16.40) or SUPER_ADMIN may grant one additional attempt per disruption request to a named Student for a named Assessment with a mandatory reason; recorded separately from the normal allowance, audited and notified to the Student; earlier attempts preserved; Students cannot grant.
 - One active attempt per Student+Assessment. Refresh/reconnect resumes the same AssessmentAttempt and deadline and restores autosaved drafts; it never consumes a new attempt. Client-supplied attempt number/counter/time is never authoritative.
 - Each attempt contains one AssessmentAttemptProblem per revision Problem. A Student can submit a Problem multiple times during the active attempt, subject to Module 6 Idempotency-Key/rate limits. All CodeSubmissions remain in history.
 - For a Problem, select the highest complete Module 7 percentage among its submissions; latest accepted submission breaks ties. Rejudge does not create an AssessmentAttempt or change attempt count.
@@ -856,7 +856,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 |---|---|
 | SUPER_ADMIN | Global Assessment manage, result release, privileged rejudge through Modules 6/7 and audited raw inspection |
 | HOD | Assessment create/view/update/publish/archive/restore in assigned College+Department; scoped roster/result summary |
-| MANAGER | View/create/update drafts in assigned Section/permitted Group; scoped roster/summary only; no publish/archive/delete |
+| MANAGER | Same as HOD in assigned Section(s)/permitted Group (OWN-16.40); scoped roster/summary only; no hard delete |
 | FINANCE_TEAM | No Assessment access |
 | STUDENT | Eligible Assessment view/start/submit and own results when released |
 
@@ -897,7 +897,7 @@ Earlier sections preserve conceptual source evidence and verified legacy audit f
 ### Release readiness
 - [x] 22 function specifications retained (ASMT-F001–ASMT-F022).
 - [x] 37 product/architecture/security decisions adopted (ASMT-D01–ASMT-D37; amended 2026-11-16).
-- [x] 192 target QA cases defined (ASMT-QA-001–ASMT-QA-192).
+- [x] 193 target QA cases defined (ASMT-QA-001–ASMT-QA-193).
 - [ ] Schema migrations/indexes and API/UI implemented.
 - [ ] Modules 4–8 and 10 integrations implemented.
 - [ ] Module 13/15/16/17/18 contracts implemented.

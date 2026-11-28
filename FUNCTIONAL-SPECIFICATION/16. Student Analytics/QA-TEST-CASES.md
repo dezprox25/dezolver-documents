@@ -1,6 +1,6 @@
 # Module 16 — Student Analytics QA Test Cases
 
-**Document ID:** STUDENT-ANALYTICS-QA-001 | **Version:** 0.3 | **Status:** QA draft; ANA-D01–D23 expected results applied where they decide the outcome; KPI-formula tests blocked on OWN-11.5  
+**Document ID:** STUDENT-ANALYTICS-QA-001 | **Version:** 0.3 | **Status:** QA draft; ANA-D01–D23 expected results applied where they decide the outcome; KPI definitions decided by OWN-16.15  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
 > Tests depending on open decisions are policy-dependent until decisions are approved. Security/scope isolation tests remain mandatory. The prior forensic reconstruction is legacy evidence, not target behavior.
@@ -160,5 +160,5 @@
 ## Coverage and gating
 - **Total cases:** 129 (ANA-QA-001 through ANA-QA-129; sequential).
 - Covers personal progress, path detail/next step, room mutations, aggregation, dashboards, assessment/event/platform/cohort analytics, leaderboard/standing, ELO rating, export/privacy/retention.
-- ANA-D01–D23 are adopted (Baseline 2026-11-11); expected results above that cite them reflect the adopted rule. Cases about export (ANA-QA-097–104) and rating (ANA-QA-089–096) now test that the capability is **absent** in v1 (ANA-D13/D17). KPI formula cases (e.g. ANA-QA-046) remain blocked until the OWN-11.5 analytics definitions catalogue is approved; its candidate definitions are not adopted.
+- ANA-D01–D23 are adopted (Baseline 2026-11-11); expected results above that cite them reflect the adopted rule. Cases about export (ANA-QA-097–104) and rating (ANA-QA-089–096) now test that the capability is **absent** in v1 (ANA-D13/D17). KPI formula cases (e.g. ANA-QA-046) use the OWN-16.15 KPI table in FUNCTION-SPECIFICATIONS.md (decided 24 Nov 2026).
 - Tests for cross-tenant, cross-department, cross-section, student self-only access, and secret/PII protection are mandatory regardless of unresolved metric definitions.

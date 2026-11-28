@@ -15,9 +15,9 @@
 | 6 — Code Submission | SUBMIT-QA-001–199 | 199 |
 | 7 — Evaluation | EVAL-QA-001–206 | 206 |
 | 8 — Labs | LAB-QA-001–191 | 191 |
-| 9 — Assessments | ASMT-QA-001–192 | 192 |
+| 9 — Assessments | ASMT-QA-001–193 | 193 |
 | 10 — Groups | GRP-QA-001–149 | 149 |
-| 11 — Contests | CON-QA-001–157 | 157 |
+| 11 — Contests | CON-QA-001–159 | 159 |
 | 12 — Certificates | CERT-QA-001–099 | 99 |
 | 13 — Notifications | NOTIF-QA-001–101 | 101 |
 | 14 — Support Tickets | TICKET-QA-001–124 | 124 |
@@ -25,7 +25,7 @@
 | 16 — Student Analytics | ANA-QA-001–129 | 129 |
 | 17 — State Machines | FSM-QA-001–153 | 153 |
 | 18 — Edge Cases | ERR-QA-001–143 | 143 |
-| **Total** |  | **2,729** |
+| **Total** |  | **2,732** |
 
 The case count is the sum of distinct test identifiers in each module QA file. Each module's own sequence was checked for gaps.
 
@@ -114,7 +114,7 @@ The Module 11 count is only the core CON-F identifiers in the main function spec
 
 - Original decision collisions: 28; repository documentation collisions remaining: 0.
 - Original QA collisions: 132; repository documentation collisions remaining: 0.
-- Current module QA inventory: 2,729 test cases (recounted 24 Nov 2026 after the Session 15 decisions; 2,692 on 23 Nov; 2,634 on 18 Nov; 2,527 before 16 Nov); Module 1–9 rows not recounted; 2,692 after the Session 13–14 decisions; 2,634 on 18 Nov; 2,527 before 16 Nov); previously 2,527); current distinct QA identifiers in this repository: 2,523.
+- Current module QA inventory: 2,732 test cases (recounted 28 Nov 2026 after OWN-16.40; 2,729 on 24 Nov 2026 after the Session 15 decisions; 2,692 on 23 Nov; 2,634 on 18 Nov; 2,527 before 16 Nov); Module 1–9 rows not recounted; 2,692 after the Session 13–14 decisions; 2,634 on 18 Nov; 2,527 before 16 Nov); previously 2,527); current distinct QA identifiers in this repository: 2,523.
 - The namespace change does not add, remove, pass or execute tests.
 - External test-management systems were not available for verification and still require a separate mapping/export.
 
@@ -162,7 +162,7 @@ Verified findings:
 3. All 28 Module 6 decisions and 180 Module 6 QA cases are renamed; Module 3 identifiers are preserved.
 4. Module 17/18 cross-references and the Functional Specification index are updated.
 5. Repository scan confirmed no legacy Module 6 `SUB-D`/`SUB-QA` owner IDs remain in owner files; residual cross-references were corrected on 16 Nov 2026.
-6. All 2,523 QA case rows remain present; no test was executed or reclassified.
+6. All 2,523 QA case rows present at the time of the migration remain (2,732 rows on 28 Nov 2026); no test was executed or reclassified.
 7. External test-management IDs, dashboards and defect links still require export and matching old-to-new mapping.
 
 **Current policy:** Module 3 uses `SUB-D`/`SUB-QA`; Module 6 uses `SUBMIT-D`/`SUBMIT-QA`. Use module-qualified IDs for external historical references until test-management reconciliation is complete.

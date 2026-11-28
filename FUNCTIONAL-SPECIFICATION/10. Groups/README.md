@@ -25,7 +25,7 @@ The module covers Group lifecycle, membership, invite-code join, activity associ
 - Staff member management and Student self-leave (GRP-D07).
 - Group Manager assignment by the HOD and optional Group Section (OWN-10.13; GRP-D03).
 - Group-Lab, Group-Contest, Group-CourseProblem associations.
-- Visibility of Group-linked activities and Assessment.groupId.
+- Visibility of Group-linked activities and Assessments (AssessmentGroup links (any number of Groups, OWN-16.30)).
 - Backend scope enforcement, validation, audit/privacy, and failure handling.
 
 ### Out of scope
@@ -152,7 +152,7 @@ The historical Module 10 specification (archived at commit `3b73b7c`: `functiona
 - MANAGER: Groups / Classes — Group, GroupMember, User, Department, GroupLab, GroupContest.
 - STUDENT: My Groups — Group, GroupMember, GroupLab, GroupContest, User, Department.
 - GroupCourseProblem is mapped in Courses & Labs.
-- Assessment.groupId exists in schema; dedicated Group Assessment UI is not mapped.
+- The source schema has a single Assessment.groupId; the target uses AssessmentGroup links (any number of Groups, OWN-16.30). Dedicated Group Assessment UI is not mapped.
 
 Recommended entry points: HOD Groups; permitted Manager Groups/Classes; Student My Groups; SUPER_ADMIN Group administration. Finance sees Group metadata/counts only (GRP-D12); the screen follows the Figma reference (OWN-5.1). Exact routes, labels, filters, empty states and UI layout follow the OpenAPI contract and Figma reference (OWN-5.1/5.2); pagination per OWN-7.14.
 
@@ -587,7 +587,7 @@ Recommended entry points: HOD Groups; permitted Manager Groups/Classes; Student 
 
 **Flow:** authorize Group → retrieve associations → independently authorize each activity → display permitted metadata and links.
 
-**Rules:** Assessment has groupId in schema. Recommend this means targeting/scope only unless Assessment module explicitly approves group attempt/scoring. Preserve individual student submissions/attempts/scores; do not infer group score or shared submission. Group membership alone does not override owning module access.
+**Rules:** An Assessment may link any number of Groups (OWN-16.30); this is targeting only (GRP-D11): a Student must be in at least one linked Group, in addition to the Section/Department audience. Preserve individual student submissions/attempts/scores; do not infer group score or shared submission. Group membership alone does not override owning module access.
 
 **Backend/data:** read associations; do not create Assessment/submission records.
 
@@ -600,10 +600,10 @@ Recommended entry points: HOD Groups; permitted Manager Groups/Classes; Student 
 |---|---|---|
 | GRP-QA-046 | Member views linked Lab | Lab shown only if permitted. |
 | GRP-QA-047 | Member requests hidden contest/problem | Owning module denies. |
-| GRP-QA-048 | Assessment has groupId | Display follows Assessment rules. |
+| GRP-QA-048 | Assessment linked to the Group | Display follows Assessment rules (any number of Groups, OWN-16.30). |
 | GRP-QA-049 | Student views another student's attempt | Denied. |
 
-**Adopted:** GRP-D11 (Assessment.groupId targets eligible Students; attempts/scores individual; no team attempt), GRP-D09, CON-D21 (Contest eligibility snapshot at registration).
+**Adopted:** GRP-D11 (Assessment Group links target eligible Students — any number of Groups since OWN-16.30; attempts/scores individual; no team attempt), GRP-D09, CON-D21 (Contest eligibility snapshot at registration).
 
 ## 9. Business rules summary
 
@@ -702,7 +702,7 @@ GROUP_CREATED, GROUP_UPDATED, GROUP_ACTIVATED, GROUP_DEACTIVATED, GROUP_INVITE_C
 | 4 Course & Enrollment | GroupCourseProblem must not bypass CourseProblem, CourseSection, or CourseEnrollment eligibility; Module 4 owns Course and enrollment semantics. |
 | 6 Code Submission & Judge0 | Student-owned CodeSubmission |
 | 8 Labs & Lab Scoring | Module 8 establishes GroupLab as the Group-to-Lab assignment relation and assigns GroupLab association writes to Module 10; submission and score ownership remain Student-level/Module 8. |
-| 9 Assessments | `Assessment.groupId` targets eligible Students; attempts/scores remain individual (GRP-D11). Module 9 owns eligibility, attempts, timing and results. |
+| 9 Assessments | AssessmentGroup links (any number of Groups, OWN-16.30) target eligible Students; attempts/scores remain individual (GRP-D11). Module 9 owns eligibility, attempts, timing and results. |
 | 11 Contests | GroupContest is targeting only (CON-D09); eligibility snapshot at registration (CON-D21); Module 11 owns participation/scoring/ranking |
 | 13 Notifications | Notification triggers/recipients |
 | 15 Audit Logging | Canonical event catalog and retention |
@@ -743,7 +743,7 @@ GROUP_CREATED, GROUP_UPDATED, GROUP_ACTIVATED, GROUP_DEACTIVATED, GROUP_INVITE_C
 | GRP-D08 | Invite-code lifecycle. | Opaque ≤20-char code; one current code; regeneration invalidates old; active Group only; no expiry unless schema supports it. | Join security/schema. | Product + Security | **Adopted** — Random 20-character invitation code, 30-day expiry, hash-only storage, rotation invalidates prior code; join is rate-limited/idempotent (Baseline 2026-11-11). Code unique and revocable (OWN-10.14); Group join limit 10/hour per Student, HTTP 429 with Retry-After (OWN-11.6 2026-11-16). |
 | GRP-D09 | Lab/Contest assignment lifecycle. | Scope-compatible association; no duplicates; restrict unassignment after activity begins/records exist pending owning-module rules. | Activity access. | Product + Academic | **Adopted** — Group-to-Lab/Contest/CourseProblem links unique; do not unlink after activity starts except audited SUPER_ADMIN correction preserving history (Baseline 2026-11-11). |
 | GRP-D10 | GroupCourseProblem semantics. | Treat as Group association; preserve CourseProblem/enrollment rules. | Student problem visibility. | Product + Academic | **Adopted** — GroupCourseProblem is association only; creates no CourseEnrollment and grants no extra Problem visibility (Baseline 2026-11-11). No Problem → Group targeting in v1 (OWN-12.6). |
-| GRP-D11 | Assessment.groupId semantics. | Group targeting only; attempts/scores remain student-level unless Assessment module approves group attempts/scoring. | Assessment eligibility/scoring. | Product + Academic | **Adopted** — Assessment.groupId targets eligible Students; Assessment attempts/scores remain individual; no team attempt in v1 (Baseline 2026-11-11). |
+| GRP-D11 | Assessment.groupId semantics. | Group targeting only; attempts/scores remain student-level unless Assessment module approves group attempts/scoring. | Assessment eligibility/scoring. | Product + Academic | **Adopted** — Assessment Group links target eligible Students; Assessment attempts/scores remain individual; no team attempt in v1 (Baseline 2026-11-11). Any number of Groups per Assessment (amended by OWN-16.30, 2026-11-24). |
 | GRP-D12 | Finance Team visibility. | Read-only Group metadata in assigned college; no code/member private data. | Privacy and UI. | Product + Security | **Adopted** — Finance gets College-scoped Group metadata/counts only; no member list, invite code, academic detail or writes (Baseline 2026-11-11). |
 | GRP-D13 | Group capacity. | No capacity limit unless business requirement exists; add field only if needed. | Enrollment behavior. | Product | **Adopted** — No Group capacity limit in v1 (Baseline 2026-11-11). |
 | GRP-D14 | Group notifications. | Defer triggers/recipients to Module 13. | Notification behavior. | Product | **Adopted** — Group emits domain events; Module 13 owns recipients/channels/templates; no direct email/College-wide broadcast from Group APIs (Baseline 2026-11-11). Scoped Group announcements via Module 13 (OWN-10.10). |
@@ -823,7 +823,7 @@ Function QA cases GRP-QA-001–149 cover:
 |---|---|---|---|
 | Group membership and user scope | AUTH-D11; ORG-D32/D34 | Global User identity and role/scope resolve through organizational membership. Manager may have multiple explicitly provisioned Section memberships. Group access must use the same server-side membership/scope authority; creator identity or membership in a Group is not by itself Manager authorization. | Whether Group Manager scope is represented in UserMembership or a separate authorization relation is physical design, not yet approved. |
 | GroupCourseProblem — GRP-D10 | COURSE-D39 | Module 10 owns GroupCourseProblem writes and Group permission; Module 4 reads after authorization. A GroupCourseProblem link does not enroll a Student, create a CourseEnrollment, override CourseProblem, or bypass Course/Problem scope. | No separate product choice is needed for enrollment or completion semantics. Exact association add/remove permission remains under Module 10. |
-| Assessment.groupId — GRP-D11 | ASMT-D06/D07/D08/D18/D32/D34 | Assessment may target one optional Group. A Student must be a member of the assigned active Group when groupId is set. Eligibility is rechecked at list/detail/start. Removal blocks new starts but does not invalidate an already-started attempt. AssessmentAttempt, submissions and scores remain Student-level; there is no Group-shared attempt/score in v1. | Module 10 owns the Group relationship and membership truth; Module 9 owns Assessment eligibility, attempt and result behavior. |
+| Assessment Groups — GRP-D11, OWN-16.30 | ASMT-D06/D07/D08/D18/D32/D34 | An Assessment may target any number of Groups (OWN-16.30). A Student must be an active member of at least one linked Group when Groups are linked. Eligibility is rechecked at list/detail/start. Removal blocks new starts but does not invalidate an already-started attempt. AssessmentAttempt, submissions and scores remain Student-level; there is no Group-shared attempt/score in v1. | Module 10 owns the Group relationship and membership truth; Module 9 owns Assessment eligibility, attempt and result behavior. |
 | Group-Lab eligibility | LAB-D05/D14/D15/D16/D19/D23/D25 | GroupLab is an eligibility association. If GroupLab links exist, a Student must belong to an assigned active Group as well as satisfy CourseEnrollment, Course/Problem/Lab scope and other owner checks. Membership only gates eligibility; every Student submits and receives an individual result. Removal blocks new attempts while preserving the Student's own history. | Module 10 owns GroupLab writes; Module 8 owns Lab eligibility, submission and scoring. |
 | Group-Contest association | CON-D09/D21 (adopted, Baseline 2026-11-11); Module 11 cross-module boundary | A GroupContest link is not automatically a ContestParticipant, team registration, shared submission, shared score or team rank. Module 11 must define whether participation is individual or team-based before any such behavior is added. | Adopted: individual participation, GroupContest targeting only (CON-D09); snapshot at registration (CON-D21). |
 | Notifications and audit | NOTIF-D01–D28; AUD-D01–D06 | Module 13 owns recipient resolution, templates, channels and delivery. Module 15 owns audit schema, event governance and retention. Any Group event payload must follow AUD-D06 allowlist/default-deny and must not contain invite secrets or unnecessary Student data. | Adopted: GRP-D14/D15; notification catalogue and audit manifest drafted for approval (OWN-10.9; OWN-11.3). |

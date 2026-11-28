@@ -27,3 +27,13 @@ Plain-language overview of the whole project: [DEZOLVER-PROJECT-OVERVIEW.md](../
   3. **Demo SQL for the main features** (OWN-16.18): drafted in `IMPLEMENTATION/demo/003_demo_main_features.sql`; must be executed and tested on PostgreSQL 17.
 - **Demo scope (OWN-16.6, 24 Nov 2026):** the demo includes all main features: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6); Courses after the demo (OWN-16.24); on dummy data (OWN-16.9); Notifications in v1 (OWN-16.16). Demo plan: [roadmap §2a](../ARCHITECTURE/10-IMPLEMENTATION-ROADMAP.md#2a-demo-plan-own-166-24-november-2026).
 - Session 16 (small follow-ups, including Manager add/remove detail 16.21–16.22 and account emails 16.23) does not block Step 2; the planner uses the ★ answers as working assumptions.
+
+## Planner (Step 2) deliverables
+
+These are not gaps in the decisions; they are work the planner produces for owner approval (raised again by the 25 Nov outside review):
+
+1. **OpenAPI contract** for every demo screen (OWN-16.19), with one **error-code catalogue** built from the codes already named in the modules (e.g. `SEAT_CAPACITY_EXCEEDED`, `DUPLICATE_IMPORT`, 409 stale version).
+2. **Event contracts** for the outbox: payload and version of each event, starting with `SubmissionGraded` (shared versioned envelope, ANA-D22).
+3. A full **Target Schema Blueprint ↔ demo SQL comparison**, then running the SQL on PostgreSQL 17 once you approve.
+4. **QA sweep**: confirm negative, boundary, tenant-isolation, operational-failure and duplicate/invalid-ID coverage per function, and check the Module 17 state-machine cases one by one.
+5. After the demo: notification recipient rules and catalogue (Notifications are v1, OWN-16.16); Course integration (Labs and Assessments never link to Courses, OWN-16.25 / ASMT-D07; Course certificates per CERT-D01).

@@ -17,7 +17,7 @@ A modular monolith is not created merely by placing files in folders. Each modul
 | M5 Problem Management | Problem, TestCase and immutable ProblemVersion | M4, M6, M7, M8, M9, M11, M15 | Version pinning and target schema |
 | M6 Code Submission & Judge0 | CodeSubmission parent, SubmissionRun, JudgeRun, attempt and submission lifecycle | M5, M7, M8, M9, M11, M13, M15, M16 | Adopted schema, outbox and ID namespace |
 | M7 Test Case Evaluation | Testcase execution, deterministic aggregation, processing/verdict separation and SubmissionGraded | M6, M8, M9, M11, M13, M16 | Result schema and event dedupe |
-| M8 Labs & Lab Scoring | Lab assignment revision, LabSubmission, deadline and score projection | M4, M5, M6, M7, M10, M13, M15, M16, M18 | Revision, score history and audit |
+| M8 Labs & Lab Scoring | Lab assignment revision, LabSubmission, deadline and score projection (no Course link, OWN-16.25) | M2, M5, M6, M7, M10, M13, M15, M16, M18 | Revision, score history and audit |
 | M9 Assessments | Assessment revision/attempt, finish/finalization, score aggregation and result release | M4, M5, M6, M7, M10, M13, M15, M16, M17, M18 | Attempt/revision and concurrency |
 | M10 Groups | Group, GroupMember and GroupLab/GroupContest/GroupCourseProblem relationships | M4, M8, M9, M11, M13, M15 | Membership history and scope decisions |
 | M11 Contests | Contest, participation, submission linkage, scoring, penalties, ranking and tie rules | M6, M7, M10, M12, M13, M16, M17 | Registration/scoring decisions |
@@ -35,8 +35,9 @@ A modular monolith is not created merely by placing files in folders. Each modul
 flowchart TB
  M5[M5 Problem + version] --> M6[M6 Submission]
  M6 --> M7[M7 Evaluation]
- M4[M4 Course + enrollment] --> M8[M8 Labs]
- M4 --> M9[M9 Assessments]
+ M4[M4 Course + enrollment]
+ M8[M8 Labs]
+ M9[M9 Assessments]
  M7 --> M8
  M7 --> M9
  M7 --> M11[M11 Contests]
@@ -51,7 +52,7 @@ flowchart TB
  M18[M18 Recovery] -. retry and delivery mechanics .-> M6
 ```
 
-Dashed links represent cross-cutting integration; they do not grant write access to another module's records.
+Labs and Assessments are never linked to Courses (OWN-16.25, ASMT-D07); M4 feeds only Certificates. Dashed links represent cross-cutting integration; they do not grant write access to another module's records.
 
 ## 4. Dependency and data rules
 

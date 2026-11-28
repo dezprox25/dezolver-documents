@@ -13,7 +13,7 @@
 
 Module 17 defines the lifecycle/state-transition contract for entities that progress through discrete states across DEZOLVER. It is the cross-module reference for valid transitions, transition authorization, side effects, state-derived UI behavior, asynchronous transition triggers, and terminal/reversal behavior.
 
-Prior forensic reconstruction reports **12 historical state machines**. Cross-module reconciliation adds **three target-owned lifecycle domains**, for 15 Module 17 function areas:
+Prior forensic reconstruction reports **12 historical state machines**. Cross-module reconciliation adds **three target-owned lifecycle domains**, plus FSM-F016 (bulk import job) and FSM-F017 (MFA), for **17** Module 17 function areas:
 1. Tenant lifecycle
 2. Event/contest lifecycle
 3. Event participant registration
@@ -112,7 +112,7 @@ Prior forensic reconstruction reports **12 historical state machines**. Cross-mo
 | Scheduled/wall-clock | Event watcher, dunning, final grading | Idempotency, clock/time-zone semantics, concurrency lock, missed-run behavior |
 | Asynchronous/event-driven | Judge0, path aggregation, cancellation/refund, certificates | Event contract, retry, dedupe, ordering, terminal failure, observability |
 
-The inventory now contains 15 Module 17 functions: the original 12 historical domains and three added target-owned domains (AssessmentAttempt, SupportTicket, Plan/PricingQuote/PaymentRefund).
+The inventory now contains 17 Module 17 functions: the original 12 historical domains, three added target-owned domains (AssessmentAttempt, SupportTicket, Plan/PricingQuote/PaymentRefund), the bulk Problem import job (FSM-F016) and MFA (FSM-F017).
 
 ## 6. Cross-cutting transition requirements
 
@@ -134,7 +134,7 @@ The inventory now contains 15 Module 17 functions: the original 12 historical do
 | 2 — College / Department / Section | College has EntityStatus ACTIVE/SUSPENDED/DEACTIVATED/ARCHIVED; meaning and reversibility per FSM-D03. | College lifecycle is not legacy Tenant lifecycle. College and Subscription status are independent per SUB-D15. |
 | 3 — Subscription & Seat Management | Adopted Plan version/publish/activate/deactivate; PricingQuote DRAFT/SENT/ACCEPTED/REJECTED/EXPIRED/WITHDRAWN; Subscription PENDING/ACTIVE/GRACE_PERIOD/SUSPENDED/CANCELLED; invoice OPEN/PAID/VOID/UNCOLLECTIBLE; trusted payment confirmation; separate full/partial PaymentRefund records. | Module 17 documents transition ownership but cannot override SUB-D01–D40. Target schema lacks PENDING and multiple quote/refund/version fields; implementation pending. |
 | 4 — Course & Enrollment | CourseEnrollment has enrolledAt/completedAt; HOD-verified Course completion is owned by Module 4. | Do not infer Course completion from an individual submission, lab or assessment. |
-| 5 — Problem Management | PROB-D02: Problem DRAFT/PUBLISHED/ARCHIVED; HOD/SUPER_ADMIN publish/unpublish/archive/restore; immutable ProblemVersion; no hard-delete endpoint. | Problem publication is versioned; Manager may author drafts but not publish/archive/restore/delete. |
+| 5 — Problem Management | PROB-D02: Problem DRAFT/PUBLISHED/ARCHIVED; HOD/SUPER_ADMIN publish/unpublish/archive/restore (Manager for own SECTION_ONLY Problems, OWN-16.40); immutable ProblemVersion; no hard-delete endpoint. | Problem publication is versioned; Manager authors and publishes own SECTION_ONLY Problems (OWN-16.40); no hard delete. |
 | 6 — Code Submission & Judge0 | SUBMIT-D05: atomic parent + run 1 + attempt + outbox; initially QUEUED with null verdict. ProcessingStatus is distinct from JudgeVerdict. Cancellation is privileged/pre-handoff only; rejudge creates new run and preserves history without new Student attempt. | This adopted target baseline supersedes legacy pending/verdict-overwrite behavior. |
 | 7 — Test Case Evaluation | EVAL-D04: no PARTIAL JudgeVerdict in v1; numeric score carries partial credit. EVAL-D14: infrastructure/unknown/incomplete outcomes are recoverable FAILED with null verdict/score. EVAL-D22: SubmissionGraded after aggregate commit. | Evaluation processing status is not a Student verdict. Preserve infrastructure failure and result finality. |
 | 9 — Assessments | ASMT-D09/D10: DRAFT/PUBLISHED/ARCHIVED; archive is soft retirement and restore returns DRAFT. ASMT-D11–D24 define immutable revision, explicit start, deadline, FINALIZING/RECOVERY_REQUIRED and result release. | Add AssessmentAttempt machine; do not make PUBLISHED equivalent to currently active or expired. |

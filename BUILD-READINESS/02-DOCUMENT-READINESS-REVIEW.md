@@ -9,7 +9,24 @@
 
 ---
 
-## 1. Verdict
+> **Current status (28 November 2026). This box replaces the verdict and checklist below, which describe 16 November.** Since 25 November: OWN-16.40 (Managers manage like the HOD inside their own Sections) is applied across the documents; open owner questions are listed in file 04.
+>
+> | # | Checklist item | Status now |
+> |---|---|---|
+> | 1 | Technology and repository decisions | ✅ Done (Sessions 1–12: new build, NestJS, PostgreSQL 17 + PostgreSQL queue, AWS, React/Vite) |
+> | 2 | Golden-path blockers | ✅ Done (applied 18 Nov) |
+> | 3 | Contradictions | ✅ Done for all known items, including the 25 Nov outside review (update log §13) |
+> | 4 | Decision Baseline applied to Modules 10–18 | ✅ Done |
+> | 5 | Contest ranking and Judge0 suggestions S1–S9 | ✅ Decided (OWN-2.10 and later) |
+> | 6 | Document precedence rule | ✅ Written (Functional Specification Standard §2a, OWN-1.12) |
+> | 7 | Demo schema corrected | ✅ Drafted and structure-checked; ⏳ not yet run on PostgreSQL (needs your go-ahead) |
+> | 8 | Build inputs | ⚠️ Partly: Figma at build time (OWN-16.20); non-functional targets decided (OWN-14.2); **engineering standards, test data plan and state-transition catalogue on hold** (question 16.39) |
+> | 9 | Housekeeping | ✅ Done (counts and ranges corrected 25 Nov) |
+> | 10 | Module-level open questions | ⚠️ Session 16 open (non-blocking; the planner uses the ★ answers) |
+>
+> **Verdict now:** ready for the Step 2 planner, using the ★ answers for open Session 16 questions. The build agents (Step 3) still need the three held documents. Work the planner itself must produce is listed in [README.md](README.md#planner-step-2-deliverables).
+
+## 1. Verdict (16 November 2026, historical)
 
 **Not build-ready yet.**
 

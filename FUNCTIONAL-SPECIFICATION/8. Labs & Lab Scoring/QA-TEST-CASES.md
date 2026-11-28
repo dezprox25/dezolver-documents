@@ -13,21 +13,21 @@
 - Student-B: different Student; foreign ownership case.
 - Group-A: Group within authorized staff scope; Group-B: out-of-scope Group.
 - Lab-A: LabAssignment in scope; Lab-B: Lab outside actor scope.
-- Course-A/Problem-A: valid scoped entities; Course-B/Problem-B: outside scope.
+- Problem-A: valid scoped Problem; Problem-B: outside scope. Labs have no Course (OWN-16.25).
 - LAB-D01–LAB-D38 resolve the previously open product/architecture/security questions; QA expectations below are target expectations, not pass/fail execution results.
 
 | Test ID | Scenario | Preconditions / test data | Steps | Expected result | Trace |
 |---|---|---|---|---|---|
-| LAB-QA-001 | HOD lists Labs in Department | HOD assigned Department-A; Labs in A/B | Open Courses & Labs | Only Department-A permitted Labs returned | LAB-F001/R01 |
+| LAB-QA-001 | HOD lists Labs in Department | HOD assigned Department-A; Labs in A/B | Open Labs | Only Department-A permitted Labs returned | LAB-F001/R01 |
 | LAB-QA-002 | Manager lists Labs in assigned Section | Manager assigned Section-A | Open page | Results limited to assigned Section/permitted Groups | LAB-F001 |
 | LAB-QA-003 | Super Admin list | Super Admin | Open staff Lab list | Global access per RBAC | LAB-F001 |
-| LAB-QA-004 | Finance metadata-only view | Finance Team assigned College-A; scoped Labs exist | Open Lab list/detail | Return Lab title/Course/Problem metadata, status, maxScore and dueDate only; no Student submission/score/feedback | LAB-F001; LAB-D06/D36 |
-| LAB-QA-005 | Student opens staff Courses & Labs | Student | Directly request staff page/API | Denied; Student uses My Labs/Assignments | LAB-F001 |
+| LAB-QA-004 | Finance metadata-only view | Finance Team assigned College-A; scoped Labs exist | Open Lab list/detail | Return Lab title/Problem metadata, status, maxScore and dueDate only; no Student submission/score/feedback | LAB-F001; LAB-D06/D36 |
+| LAB-QA-005 | Student opens staff Labs page | Student | Directly request staff page/API | Denied; Student uses My Labs/Assignments | LAB-F001 |
 | LAB-QA-006 | Foreign scope filter | Manager requests Department/Section B | Apply filter/direct API | Scope filter cannot broaden access or disclose existence | LAB-F001/V001 |
-| LAB-QA-007 | Create Lab with valid Course and Problem | HOD; Course-A/Problem-A | Fill source fields and save | LabAssignment created with valid references | LAB-F002 |
-| LAB-QA-008 | Create Lab missing Course | Staff create permission | Submit without courseId | Save blocked | LAB-F002/V002 |
+| LAB-QA-007 | Create Lab with valid Problem and audience | HOD; Problem-A; Department-A Sections | Fill fields and save | LabAssignment created with valid references and no Course link | LAB-F002; OWN-16.25 |
+| LAB-QA-008 | Create Lab missing audience | Staff create permission | Submit without Department/Section audience | Save blocked | LAB-F002/V002 |
 | LAB-QA-009 | Create Lab missing Problem | Staff create permission | Submit without problemId | Save blocked | LAB-F002/V003 |
-| LAB-QA-010 | Course outside staff scope | Manager; Course-B | Attempt create | Denied; no Lab created | LAB-F002 |
+| LAB-QA-010 | Audience outside staff scope | Manager; Section outside the Manager's assignment | Attempt create | Denied; no Lab created | LAB-F002 |
 | LAB-QA-011 | Problem outside staff scope | HOD; Problem-B | Attempt create | Denied; no Lab created | LAB-F002 |
 | LAB-QA-012 | Title exceeds 255 chars | Create form | Submit oversized title | Reject field | LAB-F002/V004 |
 | LAB-QA-013 | Invalid ContentScope | Scope value not in enum | Submit | Reject; allowed enum only | LAB-F002/V005 |
@@ -42,29 +42,29 @@
 | LAB-QA-022 | Concurrent staff edits | Two editors | Save stale edit | Conflict/reload behavior; no silent overwrite | LAB-F003/V008 |
 | LAB-QA-023 | Change Lab scope | Existing Group/Student assignments | Update scope | Eligibility follows approved scope policy; no unauthorized access | LAB-F003/D32 |
 | LAB-QA-024 | Publish valid Lab | DRAFT Lab with complete revision | HOD publishes | Status DRAFT→PUBLISHED; immutable revision pins ProblemVersion; visible to eligible Students | LAB-F004/D10/D11 |
-| LAB-QA-025 | Publish incomplete Lab | Missing title, Course, Problem, positive maxScore or valid audience/ProblemVersion | Publish | Block publication; all required source and target configuration must validate | LAB-F004; LAB-D02/D03/D04/D12/D13 |
+| LAB-QA-025 | Publish incomplete Lab | Missing title, Problem, positive maxScore or valid audience/ProblemVersion | Publish | Block publication; all required source and target configuration must validate | LAB-F004; LAB-D02/D03/D04/D12/D13 |
 | LAB-QA-026 | Student archives Lab | Student | Direct status API | Deny | LAB-F004/V013 |
 | LAB-QA-027 | Invalid lifecycle enum | status=Closed or unsupported | Save transition | Reject unsupported enum; Closed not in source enum | LAB-F004/R10 |
 | LAB-QA-028 | Archive Lab with submissions | Historical records exist | Archive | Preserve LabSubmission/CodeSubmission history | LAB-F004/R11 |
 | LAB-QA-029 | Reopen archived Lab | Lab status ARCHIVED | Request reopen | Restore to DRAFT; a new publish operation/revision is required | LAB-F004; LAB-D10/D11 |
-| LAB-QA-030 | Manager attempts Lab Delete | Manager assigned Section | Call DELETE/archive endpoint | Deny; Manager has scoped View/Create/Update only and no Delete/lifecycle action | LAB-F004; LAB-D06/D11 |
+| LAB-QA-030 | Manager archives and deletes | Manager assigned Section; own-Section Lab | Call archive, then DELETE | Archive allowed (OWN-16.40); hard delete denied for every role | LAB-F004; LAB-D06/D11 |
 | LAB-QA-031 | Assign Lab to Group-A | Staff scoped to Group-A | Create GroupLab relation | Relation created with correct IDs/timestamp | LAB-F005 |
 | LAB-QA-032 | Assign Lab to Group-B | Staff not authorized for Group-B | Assign | Deny | LAB-F005/V014 |
 | LAB-QA-033 | Group outside Lab/College scope | Group from foreign College | Assign | Deny unless explicit approved scope exception | LAB-F005/V015 |
 | LAB-QA-034 | Duplicate GroupLab relation | GroupLab link already exists | Add same Group link again | Idempotent no-op or conflict; never create duplicate association | LAB-F005; LAB-D05/D35 |
 | LAB-QA-035 | Group inactive | Group.isActive=false | Assign/access Lab | Reject new GroupLab assignment and deny Student access through inactive Group | LAB-F005/F017; LAB-D05/D14 |
 | LAB-QA-036 | Remove GroupLab after submissions | Existing LabSubmissions for Group members | Remove GroupLab link | Block new Group-based access/attempts; preserve each Student's own prior Lab history read-only | LAB-F005/F006; LAB-D15/D24 |
-| LAB-QA-037 | Group membership without CourseEnrollment | Student is GroupMember but not enrolled in Course | Check eligibility | Deny; Group membership never replaces active CourseEnrollment | LAB-F005/F017; LAB-D14 |
-| LAB-QA-038 | Lab assigned to multiple Groups | Multiple GroupLab rows | Check eligible Students | Students in any linked active Group qualify only when Course/Section/Lab/Problem checks also pass | LAB-F005/F017; LAB-D05/D14 |
-| LAB-QA-039 | Student sees eligible Lab | Student enrolled/assigned | Open My Labs | Eligible Lab appears | LAB-F006 |
-| LAB-QA-040 | Student not enrolled/assigned | No approved eligibility relation | Open My Labs | Deny/exclude per eligibility policy | LAB-F006/D14 |
+| LAB-QA-037 | Group member outside the Lab's Sections | Student is a member of a linked Group but their Section is not in the Lab audience | Check eligibility | Deny; Groups only narrow the Section audience | LAB-F005/F017; LAB-D14 (OWN-16.25) |
+| LAB-QA-038 | Lab assigned to multiple Groups | Multiple GroupLab rows | Check eligible Students | Students in any linked active Group qualify only when Section/Lab/Problem checks also pass | LAB-F005/F017; LAB-D05/D14 |
+| LAB-QA-039 | Student sees eligible Lab | Student's Section in the Lab audience | Open My Labs | Eligible Lab appears | LAB-F006 |
+| LAB-QA-040 | Student outside the Lab audience | Section not in audience | Open My Labs | Deny/exclude per eligibility policy | LAB-F006/D14 |
 | LAB-QA-041 | Student tries studentId spoofing | Student-A requests Student-B list | Direct API | Deny; identity derived from session | LAB-F006/V018 |
-| LAB-QA-042 | Student joins Group after publish | Lab has GroupLab; Student becomes active GroupMember and remains enrolled | Refresh My Labs | Lab becomes visible and submittable after current membership/other eligibility checks pass | LAB-F006/F017; LAB-D14/D15 |
+| LAB-QA-042 | Student joins Group after publish | Lab has GroupLab; Student becomes active GroupMember and their Section is in the audience | Refresh My Labs | Lab becomes visible and submittable after current membership/other eligibility checks pass | LAB-F006/F017; LAB-D14/D15 |
 | LAB-QA-043 | Student leaves/removal from Group | Previously eligible Student has a prior submission | Refresh/access Lab | Deny new attempts; allow own historical LabSubmission/result as read-only | LAB-F006/F012; LAB-D15 |
-| LAB-QA-044 | Student changes Section | CourseSection/User Section changes | Request list/detail/submit | Re-evaluate current active Section against Course/Lab/Problem scope; deny new access when no longer included | LAB-F006/F017; LAB-D14/D32 |
-| LAB-QA-045 | CourseEnrollment withdrawn | CourseEnrollment.status=WITHDRAWN | Request Lab | Deny new Lab access/submission; preserve own prior submission history read-only | LAB-F006/F017; LAB-D14/D15 |
+| LAB-QA-044 | Student changes Section | User Section changes | Request list/detail/submit | Re-evaluate current active Section against Lab/Problem scope; deny new access when no longer included | LAB-F006/F017; LAB-D14/D32 |
+| LAB-QA-045 | Student membership suspended | Membership status SUSPENDED | Request Lab | Deny new Lab access/submission; preserve own prior submission history read-only | LAB-F006/F017; LAB-D14/D15 |
 | LAB-QA-046 | No Labs available | Student has no eligible Lab | Open My Labs | Empty state; no unauthorized records | LAB-F006 |
-| LAB-QA-047 | Student opens valid Lab detail | Eligible Student | Open Lab | Correct Lab, Course, Problem shown | LAB-F007 |
+| LAB-QA-047 | Student opens valid Lab detail | Eligible Student | Open Lab | Correct Lab and Problem shown; no Course | LAB-F007 |
 | LAB-QA-048 | Foreign Student opens Lab | Student not eligible | Direct Lab ID | Deny/not-found-safe | LAB-F007 |
 | LAB-QA-049 | Problem relation mismatch | Client tries substitute Problem ID | Open/submit | Server uses LabAssignment.problemId | LAB-F007/R17 |
 | LAB-QA-050 | Hidden testcase data requested | Student detail request | Inspect response | Hidden inputs/expected outputs not returned | LAB-F007/V020 |
@@ -113,7 +113,7 @@
 | LAB-QA-093 | Student requests raw Judge0 result | Student | GET raw endpoint | Deny or safe DTO only | LAB-F012/R34 |
 | LAB-QA-094 | Result pending | Evaluation running | Read | Pending distinct from final | LAB-F012/V036 |
 | LAB-QA-095 | Rejudge pending | Current run pending | Read | State/history policy applied; no false final | LAB-F012 |
-| LAB-QA-096 | Course enrollment withdrawn after grading | Student owns historical LabSubmission | Read own history | Allow own historical result read-only; block new Lab attempts | LAB-F012; LAB-D14/D15 |
+| LAB-QA-096 | Student leaves the Lab audience after grading | Student owns historical LabSubmission | Read own history | Allow own historical result read-only; block new Lab attempts | LAB-F012; LAB-D14/D15 |
 | LAB-QA-097 | Lab archived but Student owns prior score | Prior LabSubmission exists | Read My Labs/history | Show historical record/score read-only; no new attempts | LAB-F012; LAB-D11/D15 |
 | LAB-QA-098 | HOD reviews Department Lab results | Scoped Students | Open Student Performance | Only College/Department records | LAB-F013 |
 | LAB-QA-099 | HOD reviews foreign Department | Foreign record | Direct ID/filter | Deny | LAB-F013 |
@@ -144,21 +144,21 @@
 | LAB-QA-124 | Timezone/DST boundary | UTC dueDate and different Student locale | Display/submit | Store/compare UTC; localize only display; DST/client clock does not affect server decision | LAB-F016; LAB-D29/D31 |
 | LAB-QA-125 | DueDate edited after graded submission | Existing score | Update deadline | Historic lateness not silently recalculated | LAB-F016/V047 |
 | LAB-QA-126 | Client sends forged submittedAt | Student request | Submit | Server timestamp is authoritative per decision | LAB-F016/D31 |
-| LAB-QA-127 | Student enrolled and in assigned Group | Eligible relationships | Request Lab | Access allowed | LAB-F017 |
-| LAB-QA-128 | GroupMember but not enrolled | Student has GroupMember but no CourseEnrollment.status=ENROLLED | Request Lab | Deny; active CourseEnrollment is mandatory | LAB-F017; LAB-D14 |
-| LAB-QA-129 | Enrolled but not GroupMember | Current Lab has GroupLab links; Student has no membership in any linked Group | Request Lab | Deny; Group membership is an additional filter when GroupLab links exist | LAB-F017; LAB-D05/D14 |
+| LAB-QA-127 | Student in the audience and in an assigned Group | Eligible relationships | Request Lab | Access allowed | LAB-F017 |
+| LAB-QA-128 | GroupMember with no Course enrollment | Student in the Lab audience and a linked Group; no CourseEnrollment exists | Request Lab | Allow: Labs need no Course enrollment | LAB-F017; LAB-D14 (OWN-16.25) |
+| LAB-QA-129 | In the audience but not a GroupMember | Current Lab has GroupLab links; Student has no membership in any linked Group | Request Lab | Deny; Group membership is an additional filter when GroupLab links exist | LAB-F017; LAB-D05/D14 |
 | LAB-QA-130 | Student not in Section scope | SECTION_ONLY Lab | Request | Deny under approved scope definition | LAB-F017/D32 |
 | LAB-QA-131 | DEPT_WIDE Lab | Department Student | Request | Access under approved semantics; enum name alone insufficient | LAB-F017/D32 |
-| LAB-QA-132 | GLOBAL Lab in scoped Course | College-wide (GLOBAL) Lab in College A inside a SECTION_ONLY Course; Student in another College; Student of College A outside the Course audience | Request Lab | Both denied: a College-wide Lab never reaches another College and never widens the Course audience; all scopes intersect | LAB-F017; LAB-D14/D32 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
+| LAB-QA-132 | College-wide Lab and another College | College-wide (GLOBAL) Lab in College A; Student in College B | Request Lab | Denied: a College-wide Lab never reaches another College; Lab and Problem scopes intersect (OWN-16.25) | LAB-F017; LAB-D14/D32 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
 | LAB-QA-133 | Student removed from Group | Student has prior LabSubmission but current GroupMember absent | Request new Lab attempt and view history | Deny new attempt; retain owner-only historical record | LAB-F017; LAB-D15 |
 | LAB-QA-134 | Group inactive | Group.isActive=false | Student requests linked Lab | Deny new access/submission through inactive Group | LAB-F017; LAB-D05/D14 |
-| LAB-QA-135 | CourseEnrollment.completedAt set | CourseEnrollment.status=COMPLETED | Request Lab | Allow historical/read access only; no new attempt unless a new ENROLLED state is explicitly established by Module 4 | LAB-F017; LAB-D14 |
-| LAB-QA-136 | Enrollment revoked | Student no longer enrolled | Request | Deny current access unless approved historical access | LAB-F017 |
-| LAB-QA-137 | Cross-College relation | foreign Course/Group | Request | Deny unless explicit global exception approved | LAB-F017 |
+| LAB-QA-135 | Course completed elsewhere | Student completed an unrelated Course | Request Lab | No effect: Course status never affects Lab access (OWN-16.25) | LAB-F017; LAB-D14 |
+| LAB-QA-136 | Removed from linked Group | Student no longer in any linked Group | Request | Deny current access unless approved historical access | LAB-F017 |
+| LAB-QA-137 | Cross-College relation | foreign Section/Group | Request | Deny unless explicit global exception approved | LAB-F017 |
 | LAB-QA-138 | Student has not submitted | Eligible Lab | View progress | NOT_STARTED displayed (derived) | LAB-F018/D33 |
 | LAB-QA-139 | Student submitted, evaluation pending | LabSubmission exists | View progress | Submitted/pending; not completed | LAB-F018/R50 |
 | LAB-QA-140 | Evaluation complete, score below 50% | Complete Module 7 evaluation; no configured pass threshold | View progress | Lab is COMPLETED because evaluation is finalized; score does not gate completion | LAB-F018; LAB-D17/D33 |
-| LAB-QA-141 | CourseEnrollment.completedAt set | Course completed | View Lab progress | Must not imply Lab completion | LAB-F018/R48 |
+| LAB-QA-141 | Course completed | Student completed a Course | View Lab progress | Must not imply Lab completion (LAB-D17) | LAB-F018/R48 |
 | LAB-QA-142 | Multiple attempts | Several completed LabSubmissions with different scores | View progress | Show latest attempt and best score; best is highest score, tie uses latest accepted attempt | LAB-F018; LAB-D18/D33 |
 | LAB-QA-143 | Lab archived | Student has prior LabSubmission | View Dashboard/My Labs | Historical Lab and own result remain read-only | LAB-F018; LAB-D11/D15 |
 | LAB-QA-144 | Manual score adjusted | Override disabled in v1 | View progress | No manual score change exists; progress derives from accepted evaluation only | LAB-F018; LAB-D17/D22/D33 |
@@ -180,8 +180,8 @@
 | LAB-QA-159 | Published Lab pins ProblemVersion | Problem V1 is published; Lab revision R1 created | Publish Lab revision | R1 stores ProblemVersion V1; no floating latest-Problem reference | LAB-F004/F007; LAB-D12/D13 |
 | LAB-QA-160 | New Problem version requires new Lab revision | Lab R1 pins Problem V1; Problem V2 published later | Attempt to mutate R1 | R1 remains V1; assigning V2 requires a new Lab revision and publish | LAB-F007; LAB-D12/D13 |
 | LAB-QA-161 | Exactly one Problem per Lab | Create request attempts multiple Problem IDs | Save Lab | Reject extra Problem associations; v1 LabAssignment has one problemId | LAB-F002; LAB-D03 |
-| LAB-QA-162 | Group assignment is optional | Eligible enrolled Course Student; no GroupLab links | Open My Labs | Student can access if Section/Course/Lab/Problem scopes pass | LAB-F005/F006; LAB-D05/D14 |
-| LAB-QA-163 | Group membership is an additional filter | GroupLab links exist; Student enrolled but belongs to no linked Group | Open Lab/submit | Deny; Group membership does not replace enrollment or assigned Group targeting | LAB-F017; LAB-D05/D14 |
+| LAB-QA-162 | Group assignment is optional | Student in the Lab audience; no GroupLab links | Open My Labs | Student can access if Section/Lab/Problem scopes pass | LAB-F005/F006; LAB-D05/D14 |
+| LAB-QA-163 | Group membership is an additional filter | GroupLab links exist; Student in the audience but in no linked Group | Open Lab/submit | Deny; Group membership is required when GroupLab links exist | LAB-F017; LAB-D05/D14 |
 | LAB-QA-164 | Inactive Group does not grant access | GroupLab exists; Group.isActive=false | Student opens Lab | Deny new Lab access/attempts through inactive Group | LAB-F017; LAB-D05/D14 |
 | LAB-QA-165 | Removed Group member keeps own history | Student has accepted attempt then is removed from Group | Open My Labs/history and submit | Own history remains read-only; new submissions denied | LAB-F006/F012; LAB-D15 |
 | LAB-QA-166 | Late acceptance option | Revision policy ACCEPT_NO_PENALTY; request arrives after dueDate | Submit code | Accept as late, store isLate=true and apply no score penalty | LAB-F008/F016; LAB-D09/D29 |
@@ -199,17 +199,17 @@
 | LAB-QA-178 | Score formula exactness | EvaluationScorePercent=75; maxScore=40 | Finalize score | Persist 30.00 and store formula/revision provenance | LAB-F011; LAB-D07/D08/D26 |
 | LAB-QA-179 | Half-up score precision | Computed Lab score is 12.345 from approved input precision | Finalize score | Persist 12.35; round half-up only once at finalization | LAB-F011; LAB-D08 (OWN-13.13) |
 | LAB-QA-180 | Student cannot read foreign LabSubmission | Student B requests Student A's LabSubmission ID | GET result | Deny/not-found-safe; no foreign metadata or score leak | LAB-F012; LAB-D23 |
-| LAB-QA-181 | Manager cannot archive/delete | Manager has Section-scoped Lab | Request archive/delete | Deny; HOD/SUPER_ADMIN own lifecycle actions; no hard delete | LAB-F003/F004; LAB-D06/D11 |
-| LAB-QA-182 | Finance metadata response allowlist | Finance Team views College Lab | GET Lab list/detail | Only Lab/Course/Problem metadata, status, maxScore and dueDate; no Student fields | LAB-F001/F013; LAB-D06/D36 |
+| LAB-QA-181 | Manager lifecycle scope | Manager-A: Lab of own Section A1 and Lab of Section B1 (not assigned) | Publish, close and archive each | A1 Lab: all allowed (OWN-16.40); B1 Lab: all denied; no hard delete | LAB-F003/F004; LAB-D06/D11 |
+| LAB-QA-182 | Finance metadata response allowlist | Finance Team views College Lab | GET Lab list/detail | Only Lab/Problem metadata, status, maxScore and dueDate; no Student fields | LAB-F001/F013; LAB-D06/D36 |
 | LAB-QA-183 | Cross-College GLOBAL isolation | College-wide (GLOBAL) Lab in College A; Student is in College B; forged request naming a College B Section as a Lab target | GET/submit; save the forged target | Deny access (not found); forged target rejected; GLOBAL means College-wide within College A only, never cross-College | LAB-F017; LAB-D14/D32 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
 | LAB-QA-184 | Lab assignment revision snapshots | Lab R1 published; R2 changes dueDate/maxScore | Inspect submissions for R1/R2 | Each LabSubmission references correct revision snapshot | LAB-F003/F009; LAB-D12/D27 |
 | LAB-QA-185 | Duplicate LabSubmission link event | Same CodeSubmission accepted event delivered twice | Create link | Unique codeSubmissionId/idempotent consumer produces one LabSubmission | LAB-F009/F020; LAB-D19/D35 |
 | LAB-QA-186 | Outbox duplicate score delivery | Same SubmissionGraded event delivered twice | Consume event | One score update/history record; dedupe eventId/sourceRunId | LAB-F020; LAB-D21/D35 |
-| LAB-QA-187 | Course/Problem scope intersection | Course audience narrower than Lab/Problem scope | Resolve Student eligibility | Use intersection; a broader Lab/Problem scope never expands Course audience | LAB-F017; LAB-D14/D32 |
+| LAB-QA-187 | Lab/Problem scope intersection | Lab audience broader than the Problem scope | Resolve Student eligibility | Use the intersection; a broader Lab scope never expands the Problem audience (OWN-16.25) | LAB-F017; LAB-D14/D32 |
 | LAB-QA-188 | HOD lifecycle scope | HOD has Department A; Lab references Department B | Publish/archive Lab | Deny cross-Department action; HOD remains Department-bound | LAB-F004/F005; LAB-D06/D32 |
-| LAB-QA-189 | College-wide allowed, cross-College rejected | SUPER_ADMIN, HOD-A and Manager-A; valid College A Course and Problem; Section B1 of College B | 1. SUPER_ADMIN creates and publishes a College-wide (GLOBAL) Lab. 2. HOD-A and Manager-A set GLOBAL by UI and direct API. 3. Each role targets Section B1 or a College B Group, by create, edit and direct-API publish. | 1: accepted; audience limited to College A. 2: rejected (College-wide is SUPER_ADMIN-only). 3: all rejected for every role, including SUPER_ADMIN; nothing saved or published. DEPT_WIDE and SECTION_ONLY still accepted | LAB-F002/F003/F004; LAB-V059; LAB-D32 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
+| LAB-QA-189 | College-wide allowed, cross-College rejected | SUPER_ADMIN, HOD-A and Manager-A; valid College A Problem; Section B1 of College B | 1. SUPER_ADMIN creates and publishes a College-wide (GLOBAL) Lab. 2. HOD-A and Manager-A set GLOBAL by UI and direct API. 3. Each role targets Section B1 or a College B Group, by create, edit and direct-API publish. | 1: accepted; audience limited to College A. 2: rejected (College-wide is SUPER_ADMIN-only). 3: all rejected for every role, including SUPER_ADMIN; nothing saved or published. DEPT_WIDE and SECTION_ONLY still accepted | LAB-F002/F003/F004; LAB-V059; LAB-D32 (amended by OWN-13.11; amended by OWN-15.5, 2026-11-23) |
 | LAB-QA-190 | Lab maxScore upper boundary | HOD-A; valid Lab draft | Save maxScore 1000; then 1001 | 1000 accepted; 1001 rejected; no clamp | LAB-F002; LAB-V006; LAB-D04 (OWN-9.6, OWN-13.12) |
-| LAB-QA-191 | College-wide Lab eligibility stays in the owning College | Published College-wide (GLOBAL) Lab in a College-wide Course of College A; Student-A1 (Department A, enrolled, Problem's Department); Student-B (College B) | Each lists the Lab, opens it and submits | Student-A1 eligible; Student-B denied (not found, no disclosure). Students of other College A Departments follow the LAB-D32 intersection with Problem scope | LAB-F017; LAB-D32 (added by OWN-15.5, 2026-11-23) |
+| LAB-QA-191 | College-wide Lab eligibility stays in the owning College | Published College-wide (GLOBAL) Lab of College A; Student-A1 (Department A, Problem's Department); Student-B (College B) | Each lists the Lab, opens it and submits | Student-A1 eligible; Student-B denied (not found, no disclosure). Students of other College A Departments follow the LAB-D32 intersection with Problem scope | LAB-F017; LAB-D32 (added by OWN-15.5, 2026-11-23) |
 
 ## QA review notes
 - LAB-QA-001–191 trace to LAB-F001–LAB-F020 and LAB-D01–LAB-D39.
