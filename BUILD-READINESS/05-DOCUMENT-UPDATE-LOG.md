@@ -352,3 +352,12 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Module 1:** the AUTH-F013 "to reconcile" note replaced by the OWN-17.13 rule.
 - **BUILD-READINESS README and readiness review:** build inputs marked approved.
 - **Still open:** the demo audit event list (OWN-16.17) awaits the owner's review; the full audit manifest (OWN-11.3) is not drafted. Schema follow-ups from the catalogue (Group `status` column, NotificationDelivery with a bounce/complaint flag, template working-draft and versions, MFA fields) still need rows in the migration register.
+
+---
+
+## 18. Update of 28 November 2026 (fourth batch): migration register rows for the catalogue follow-ups
+
+- **SCHEMA-MIGRATION-REGISTER.md (version 0.4):** added MIG-35 (Group `status`), MIG-36 (NotificationDelivery with bounce/complaint flag and address suppression) and MIG-37 (certificate template working draft and versions).
+- **Amended:** MIG-29 (final import job state names, `attempts` limit 3, `WORKER_LOST`) and MIG-30 (final MFA state names, recovery code regeneration, break-glass reset) instead of adding duplicate rows.
+- **Noted in the rows (demo SQL not changed):** no limit of 3 on import `attempts`; `ck_app_user_mfa_reset` has no way to record a break-glass reset; no delivery table although the demo account emails use the delivery lifecycle; `student_group.is_active` is still present.
+- This closes the "still need rows in the migration register" item of §17. No SQL was written or run.
