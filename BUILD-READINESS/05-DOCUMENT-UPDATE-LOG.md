@@ -383,3 +383,9 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **OWN-17.16** (baseline §16): the owner approved the demo audit event list as updated in §20.
 - **Status updated in:** the list itself, baseline OWN-16.17, Build Readiness README, project overview, functional specification README, Module 15 README and Demo Implementation Pack.
 - **Still open:** the full v1 audit manifest (OWN-11.3).
+
+---
+
+## 22. Update of 28 November 2026 (eighth batch): Build Readiness README status
+
+- **BUILD-READINESS/README.md:** owner questions Sessions 1–16 shown as closed; the owner confirmed the review of the 18 November changes, so that review and its commit are marked done; the demo SQL test is marked as still to do.
