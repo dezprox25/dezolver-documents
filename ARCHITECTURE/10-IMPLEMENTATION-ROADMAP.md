@@ -35,6 +35,8 @@ The demo includes the platform's main features in full: Labs, Assessments, Group
 
 **After the demo:** M14 Support Tickets first (OWN-16.8); then M4 Courses and Enrollment (OWN-16.24); the rest of Phase 6 (backup restore drills, SLOs, Judge0 security tests, the audit tamper-proofing gate before the first paid College, OWN-12.13), M13 Notifications in v1 (OWN-16.16), PAID billing and payments, the audit log viewer, and Phase 7.
 
+**Judge0 for the demo (OWN-16.10, 28 Nov 2026):** development uses public Judge0 CE with dummy data; official Judge0 CE is self-hosted on AWS EC2 **before milestone D7**, so the load test and demo acceptance run on it. PAID billing stays after the demo (OWN-16.11).
+
 ## 3. Phase details and exit criteria
 
 ### Phase 0 — Architecture and product decisions

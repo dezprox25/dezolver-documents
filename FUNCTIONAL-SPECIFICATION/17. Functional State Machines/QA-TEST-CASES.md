@@ -3,7 +3,7 @@
 **Document ID:** STATE-MACHINES-QA-001 | **Version:** 0.2 | **Status:** QA draft; FSM-D01–D25 and OWN lifecycle decisions applied to target expected results; catalogue-dependent cases blocked  
 **Related:** [Overview](./README.md) · [Function specifications](./FUNCTION-SPECIFICATIONS.md)
 
-> Fixtures FSM-QA-001–096 use legacy state names from the prior forensic findings; where an adopted decision now decides the outcome, the expected result cites it. Cases that depend on the central state-transition catalogue (OWN-11.4, not yet drafted) remain blocked. Authorization, invalid-transition, idempotency, and integrity tests remain mandatory.
+> Fixtures FSM-QA-001–096 use legacy state names from the prior forensic findings; where an adopted decision now decides the outcome, the expected result cites it. Cases that depend on the central state-transition catalogue (OWN-11.4, drafted 28 Nov 2026, not yet approved) remain blocked. Authorization, invalid-transition, idempotency, and integrity tests remain mandatory.
 
 ## Fixtures
 - Tenants in pending/trial/active/suspended/expired/cancelled states with different scopes.

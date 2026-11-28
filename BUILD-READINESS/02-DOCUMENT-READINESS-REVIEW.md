@@ -20,7 +20,7 @@
 > | 5 | Contest ranking and Judge0 suggestions S1–S9 | ✅ Decided (OWN-2.10 and later) |
 > | 6 | Document precedence rule | ✅ Written (Functional Specification Standard §2a, OWN-1.12) |
 > | 7 | Demo schema corrected | ✅ Drafted and structure-checked; ⏳ not yet run on PostgreSQL (needs your go-ahead) |
-> | 8 | Build inputs | ⚠️ Partly: Figma at build time (OWN-16.20); non-functional targets decided (OWN-14.2); **engineering standards, test data plan and state-transition catalogue on hold** (question 16.39) |
+> | 8 | Build inputs | ⚠️ Partly: Figma at build time (OWN-16.20); non-functional targets decided (OWN-14.2); engineering standards, test data plan and state-transition catalogue **drafted by the agent for owner review** (OWN-16.39) |
 > | 9 | Housekeeping | ✅ Done (counts and ranges corrected 25 Nov) |
 > | 10 | Module-level open questions | ⚠️ Session 16 open (non-blocking; the planner uses the ★ answers) |
 >

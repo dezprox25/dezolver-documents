@@ -7,6 +7,8 @@
 - **Realtime:** none; REST polling only (OWN-1.8).
 - **Judge0:** public Judge0 CE with dummy data only during early development; official Judge0 CE self-hosted on AWS EC2 before real data (OWN-1.5, OWN-2.8, OWN-12.2). No separate VPS path.
 
+- **Judge0 timing (OWN-16.10, 28 Nov 2026):** self-hosted before demo milestone D7 (load test and demo acceptance).
+
 **Updated 23 November 2026** for Baseline §12: Judge0 cleanup only after results are persisted, with fallback cleanup (OWN-13.8, §4.3/§4.8); provisional Judge0 host size and demo load-test target (OWN-14.2, §4.2).
 
 ## 1. Redis-compatible cache: optional, deferred

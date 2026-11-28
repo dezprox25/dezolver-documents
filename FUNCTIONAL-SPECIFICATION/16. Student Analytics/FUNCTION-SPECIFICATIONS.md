@@ -61,6 +61,8 @@ Analytics read finalised results only; operational failures are excluded; compar
 Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a6c4; frontend commit 6a4291fae561c02edba5448615317e366c241390. The earlier report's global-negative search statements remain report-only unless individually verified in the rows above.
 
 ## ANA-F001 — View personal learning paths and progress
+
+> **Decided 28 Nov 2026 (OWN-16.38), applies to ANA-F001–F005:** a step is one Problem, completed when the Student solves it (OWN-16.15); a required step opens only after the previous required step is completed; a Roadmap is for the owning Department or selected Sections, like Problems; Roadmaps are in the demo.
 **Status:** Archived personal-path implementation verified; target Roadmap/PathProgress model mapping TBD. **Actor:** Student.
 **Purpose:** Show paths associated with the learner and their aggregate progress.
 **Entry:** My Progress page; legacy report references GET /me/paths.
@@ -190,4 +192,4 @@ Archived source references: backend commit 1225202b5f463309f22c638cf48c10001a61a
 **QA:** ANA-QA-097–104. **Decisions:** ANA-D02, D16–D18.
 
 ## Function coverage
-ANA-F001–F014 drafted. ANA-D01–D23 are adopted (see "Adopted decisions applied"). Remaining items: Roadmap step details (question 16.38), implementation and QA execution.
+ANA-F001–F014 drafted. ANA-D01–D23 are adopted (see "Adopted decisions applied"). Roadmap step details decided by OWN-16.38 (28 Nov 2026). Remaining items: implementation and QA execution.

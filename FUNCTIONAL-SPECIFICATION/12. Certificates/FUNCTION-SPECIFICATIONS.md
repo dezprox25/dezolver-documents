@@ -211,6 +211,8 @@ RBAC resource-level Certificate permissions do not separate template CRUD from i
 
 ## CERT-F006 — Issue/generate Certificate
 
+> **Decided 28 Nov 2026:** for Contest certificates, a "valid score" means a registered participant whose finalised total score is greater than 0 (OWN-16.32). Managers do not issue Certificates; they stay with the HOD (OWN-16.41(d), CERT-D06).
+
 **Requirement status:** Adopted (CERT-D01–D03, D12–D15, D18, D26; OWN-3.2, OWN-10.5)  
 **Specification status:** Governing decisions adopted  
 **Actors:** HOD (Department scope), SUPER_ADMIN (global). Students, Finance and Managers cannot issue or revoke (CERT-D03, CERT-D06).  

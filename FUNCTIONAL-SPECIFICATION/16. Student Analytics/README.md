@@ -269,7 +269,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | ANA-D01 | Define analytics scope and authoritative metrics | Scopes personal/Section/Department/College; no public global analytics; every metric has source/formula | Adopted — 2026-11-11 |
 | ANA-D02 | Define role-to-analytics permission matrix | Student own; Manager assigned Section; HOD assigned Department; Finance billing metrics only; SUPER_ADMIN platform aggregates with personal detail protected | Adopted — 2026-11-11 |
 | ANA-D03 | Define faculty/instructor role mapping | No Faculty/Instructor role; use HOD/Manager | Adopted — 2026-11-11 |
-| ANA-D04 | Define path completion semantics | NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED; only required COMPLETED counts; SKIPPED never counts; enforce prerequisites | Adopted — 2026-11-11 |
+| ANA-D04 | Define path completion semantics | NOT_STARTED/IN_PROGRESS/COMPLETED/SKIPPED; only required COMPLETED counts; SKIPPED never counts; enforce prerequisites | Adopted — 2026-11-11 (amended by OWN-16.38, 2026-11-28: a step is one Problem; prerequisites = the previous required step must be COMPLETED) |
 | ANA-D05 | Define certificate eligibility relation to path progress | Roadmap progress does not grant Certificate; M12 eligible sources remain Course/Contest | Adopted — 2026-11-11 |
 | ANA-D06 | Define zero-step/empty-path behavior | Roadmap cannot publish with zero required steps; draft zero-step shows Not configured, never 100% | Adopted — 2026-11-11 |
 | ANA-D07 | Define progress aggregation consistency | Step writes synchronous/authoritative in PostgreSQL; aggregates recompute idempotently via outbox; UI freshness target 5 minutes | Adopted — 2026-11-11 |
@@ -288,7 +288,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 | ANA-D20 | Define metric definitions and versioning | Versioned metric formulas; formula version preserved for historical outputs; no silent rewrite. Formula content: OWN-16.15 KPI table | Adopted — 2026-11-11 |
 | ANA-D21 | Define dashboard loading/failure/empty-state contract | States loading/empty/stale/unavailable/forbidden/error; server values only, no mock fallback | Adopted — 2026-11-11 |
 | ANA-D22 | Define cross-module event contract | Shared versioned envelope/outbox with eventId dedupe/checkpoint; domain owner remains source of truth | Adopted — 2026-11-11 |
-| ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Add target Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (new models, not legacy aliases); HOD/SUPER_ADMIN scoped authoring | Adopted — 2026-11-11 |
+| ANA-D23 | Reconcile target analytics pages with source schema and rating/progress models | Add target Roadmap/RoadmapStep/StudentRoadmap/RoadmapStepProgress (new models, not legacy aliases); HOD/SUPER_ADMIN scoped authoring | Adopted — 2026-11-11 (amended by OWN-16.38, 2026-11-28: audience is the owning Department or selected Sections; in the demo) |
 
 **OWN-11.5 candidate definitions:** superseded by OWN-16.15 (see the note at the top and the KPI table in FUNCTION-SPECIFICATIONS.md).
 
@@ -305,7 +305,7 @@ Prior reconstruction describes initial rating 1200, floor 100, K=32, and pairwis
 - [x] Privacy, export, retention and aggregation architecture adopted (ANA-D15–D18; OWN-11.1/11.2). [ ] Legal review before real students (OWN-11.1).
 - [ ] Product, academic, security/privacy, and architecture sign-off completed.
 
-**Implementation readiness:** Not ready. ANA-D01–D23 are adopted, analytics definitions are decided (OWN-16.15); Roadmap step details are open (question 16.38) and no implementation or QA execution exists.
+**Implementation readiness:** Not ready. ANA-D01–D23 are adopted, analytics definitions are decided (OWN-16.15); Roadmap step details are decided (OWN-16.38) and no implementation or QA execution exists.
 
 ## 14. Review workflow
 1. Product/academic owners approve metrics and learning completion semantics.
@@ -383,6 +383,6 @@ Do not convert a page label or database field into a KPI without a formula and a
 
 ### 15.7 Decision boundary
 
-ANA-D01–D23 are adopted (§12). Remaining open items: Roadmap step details (question 16.38), and legal review before real students (OWN-11.1).
+ANA-D01–D23 are adopted (§12). Roadmap step details: OWN-16.38. Remaining open item: legal review before real students (OWN-11.1).
 
-**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until Roadmap step details (question 16.38) are answered and schema, implementation and QA evidence exist.
+**Readiness:** Owner sources and data authority are reconciled. Module 16 remains **not implementation-ready** until schema, implementation and QA evidence exist (Roadmap step details decided by OWN-16.38).

@@ -156,6 +156,8 @@ QA: CON-QA-007–010.
 ---
 
 ## CON-F003 — Create Contest
+
+> **Decided 28 Nov 2026 (OWN-16.37(a)):** a Contest title is required, 1–255 characters.
 **Requirement status:** Create adopted for SUPER_ADMIN/HOD and for Manager in an assigned Section (CON-D02). Schedule rules adopted (CON-D04/D05); other field rules are recommendations.
 
 ### Purpose

@@ -114,6 +114,8 @@ AUD-QA-001–008, AUD-QA-099, AUD-QA-104, AUD-QA-108, AUD-QA-109, AUD-QA-128, AU
 
 ## AUD-F002 — Resolve actor, subject, target, and request context
 
+> **Decided 28 Nov 2026 (OWN-16.36(c)):** actions with no logged-in user show the actor as "Anonymous" (IP address masked) or "System" with the job name.
+
 **Evidence/status:** Canonical target fields adopted under AUD-D01; actor/subject/target semantics adopted under AUD-D04; AUD-D06 adopts strict per-event default-deny metadata allowlists. The subject attribute must be allowlisted for that event; exact key/encoding and envelope remain AUD-D17; session linkage remains AUD-D19.  
 **Actors:** Audit producer/interceptor/service.
 
@@ -165,6 +167,8 @@ AUD-QA-009–015, AUD-QA-099–103, AUD-QA-111, AUD-QA-122. **AUD-D01/D04 adopte
 ---
 
 ## AUD-F003 — Query and list audit entries
+
+> **Decided 28 Nov 2026 (OWN-16.36(b)(d)):** an action touching many records writes one entry per record, all sharing one batch ID; list filters combine with AND. The viewer screen comes after the demo (OWN-16.12).
 
 **Evidence/status:** Audit Logs page and AuditLog/User mapping source-confirmed; archived backend exposes `GET /audit/entries`.  
 **Actors:** SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER subject to role/scope.
@@ -259,6 +263,8 @@ AUD-QA-025–031, AUD-QA-123. **Adopted:** AUD-D12, D13. **Open:** filter-combin
 ---
 
 ## AUD-F005 — Paginate and order audit results
+
+> **Decided 28 Nov 2026 (OWN-16.36(d)):** newest first, ties broken by entry ID.
 
 **Evidence/status:** Archived backend uses an ID cursor while sorting by `occurredAt DESC` without an explicit tie-break field. Target: AUD-D12 cursor pagination, default 50, maximum 100, scope before pagination.  
 **Approved exception (OWN-13.7, 2026-11-23):** audit log pagination is cursor-based with default 50 and maximum 100, as in AUD-D12. This is an approved exception to the platform-wide OWN-7.14 rule (default 20, choices 20/50/100). Retention is defined separately (AUD-D10).  
@@ -403,6 +409,8 @@ AUD-QA-050–056, AUD-QA-114, AUD-QA-133–136 (OWN-15.4). **Adopted:** AUD-D03,
 ---
 
 ## AUD-F009 — Enforce audit access permission and scope
+
+> **Decided 28 Nov 2026 (OWN-16.36(a)):** visibility follows the scope recorded when the event happened; later moves or archiving do not change it.
 
 **Evidence/status:** Target RBAC source-confirmed; archived backend permission and tenant-filtering behavior inspected separately.  
 **Actors:** Backend authorization layer.

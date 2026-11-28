@@ -456,6 +456,8 @@ GRP-D03, GRP-D05, GRP-D13, GRP-D16; OWN-10.13 (optional Group Section; Manager-c
 
 ## GRP-F004 — Update Group metadata
 
+> **Decided 28 Nov 2026 (OWN-16.34(a)):** a Group cannot be moved to another Department; create a new Group there instead.
+
 **Requirement status:** CRUD source-supported for relevant roles; mutable field policy is Recommendation.  
 **Specification status:** Detailed draft; governing decisions adopted (see 4.18).  
 **Primary actors:** SUPER_ADMIN, HOD; Manager conditional.
@@ -817,6 +819,8 @@ GRP-D04, GRP-D06 (same College/Department; no cross-College), GRP-D08 (30-day ex
 ---
 
 ## GRP-F008 — Manage Group membership / leave Group
+
+> **Decided 28 Nov 2026 (OWN-16.34(b)):** Students see only other members' names; staff in scope also see register number and email.
 
 **Requirement status:** GroupMember entity and page mappings source-confirmed; add (direct or bulk from an authorised Section), remove and leave adopted (GRP-D07/D17; OWN-10.14).  
 **Specification status:** Detailed draft; governing decisions adopted (see 4.18); security review and physical schema pending.  

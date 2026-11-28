@@ -59,9 +59,9 @@ Everything is organised as a hierarchy:
 | 10 | Groups | Groups of students for targeting activities | ✅ Yes: **main feature** |
 | 11 | Contests | Coding competitions with leaderboards | ✅ Yes: **main feature** |
 | 12 | Certificates | Certificate templates, issuing, public verification | ✅ Yes: **main feature** |
-| 13 | Notifications | In-app notices and emails | ⏳ v1, after the demo (OWN-16.16); account emails such as invitations: question 16.23 |
+| 13 | Notifications | In-app notices and emails | ⏳ v1, after the demo (OWN-16.16); account emails only (invitation, password reset, email change) via SES (OWN-16.23) |
 | 14 | Support Tickets | Help-desk tickets | ⏳ Right after the demo (OWN-16.8) |
-| 15 | Audit Logging | Tamper-resistant record of sensitive actions | ✅ Yes: the main events of every demo area (OWN-16.17); the audit viewer screen: question 16.12 |
+| 15 | Audit Logging | Tamper-resistant record of sensitive actions | ✅ Yes: the main events of every demo area (OWN-16.17); the audit viewer screen comes after the demo (OWN-16.12) |
 | 16 | Student Analytics | Progress, dashboards, statistics | ✅ Yes: **main feature** |
 | 17 | Functional State Machines | The allowed status changes of every entity | ✅ Applies to everything built |
 | 18 | Edge Cases & Failure Handling | Errors, retries, rate limits, outages | ✅ Applies to everything built |
@@ -84,7 +84,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - Access token 15 min; rotating refresh cookie. Admin-class roles (SUPER_ADMIN, FINANCE_TEAM, HOD, MANAGER) time out after 30 min idle; students may use 7-day remember-me.
 - TOTP MFA mandatory for SUPER_ADMIN and FINANCE_TEAM before go-live (10 recovery codes; reset by another SUPER_ADMIN, audited). No impersonation in v1. Nobody can deactivate or demote themselves.
 - Optional register/roll number per College. If an email already exists in another College, the same identity gets a new membership; other Colleges are never revealed.
-- **Managers and Students (demo, OWN-16.13):** in assigned Sections a Manager can add and remove Students and view their profiles, but cannot edit them (details: questions 16.21–16.22).
+- **Managers and Students (demo, OWN-16.13):** in assigned Sections a Manager can add Students (invite one at a time) and remove them from the Section only (reversible, history kept, audited), and view their profiles, but cannot edit them (OWN-16.21). The same rule applies in v1 and replaces AUTH-D12 (OWN-16.22).
 
 **Functions (16):** [full specification](FUNCTIONAL-SPECIFICATION/1.%20Authentication%20%26%20User%20Lifecycle/README.md)
 
@@ -394,7 +394,7 @@ Each module has a short overview of what it does and the key rules to know, then
 - Coding-only, percentage-based. One or more Problems, equally weighted. Duration 5–480 min; 1 attempt by default (max 10); pass mark 50 % by default. Code **autosaves to the server every ~30 s** (never auto-submitted).
 - **During the exam** students see only neutral statuses (received, queued, processing, completed) and permitted compiler errors. No verdict, pass/fail or score until results are released.
 - A disrupted student can be granted **one extra attempt** (HOD, the Manager for own Sections, or SUPER_ADMIN; with reason, audited).
-- Audience: College-wide (who may set it: question 16.3, ★ SUPER_ADMIN only), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Managers create **and publish** for their own Sections (OWN-16.40, replaces OWN-16.29).
+- Audience: College-wide (set by SUPER_ADMIN only, OWN-16.3), the owning Department or selected Sections, optionally narrowed by any number of Groups (OWN-16.30; no cross-College). Managers create **and publish** for their own Sections (OWN-16.40, replaces OWN-16.29).
 - Result release: after close, per student (default); other options are immediate (safe details only) or released by staff. Manual score change is disabled in v1.
 
 **Functions (22):** [full specification](FUNCTIONAL-SPECIFICATION/9.%20Assessments/README.md)
@@ -517,7 +517,7 @@ Each module has a short overview of what it does and the key rules to know, then
 
 ### 4.13 Module 13: Notifications
 
-**What it is:** In-app notifications and transactional emails. **Not in the demo** (OWN-16.16); built in v1. Whether account emails such as invitations go out in the demo: question 16.23.
+**What it is:** In-app notifications and transactional emails. **Not in the demo** (OWN-16.16); built in v1. In the demo only account emails go out: invitation link, password reset and email-change link, via Amazon SES (OWN-16.23).
 
 **Key rules:**
 - Email through **Amazon SES** (`no-reply@dezprox.com`). In-app inbox uses "load more", 20 per page. No WebSocket push in v1.
@@ -889,14 +889,16 @@ One VPC in Mumbai with:
 
 ## 8. What the demo includes
 
-The demo covers the **whole core platform**: organisation set-up → users → entitlement → Problems → code submission → Judge0 → results, **plus all the main features**: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6). Courses are not in the demo (OWN-16.24). Notifications are not in the demo (OWN-16.16).
+The demo covers the **whole core platform**: organisation set-up → users → entitlement → Problems → code submission → Judge0 → results, **plus all the main features**: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6). Courses are not in the demo (OWN-16.24). Notifications are not in the demo (OWN-16.16), except account emails (invitation, password reset, email change; OWN-16.23). After the demo: PAID billing (OWN-16.11) and the audit log viewer (OWN-16.12). Self-hosted Judge0 is in place before milestone D7 (OWN-16.10).
+
+**Not built in v1 at all (OWN-16.14):** impersonation; contest penalty; ELO or platform rating; CSV/Excel export of analytics; Lab manual score change; bulk Student import from a file; SSO or passwordless login; live push (WebSocket); an academic batch field; paid contest entry.
 
 | Role | Demo screens and actions |
 |---|---|
 | **SUPER_ADMIN** | Dashboard; College onboarding (record → review → approve → create College) and College management; Departments and Sections; Finance Team accounts; DEMO/TRIAL entitlement and seat limits; Department seat allocation; Problem authoring and bulk import; submission detail with rejudge; user status actions. **Main features:** Labs and Assessments (including College-wide ones, SUPER_ADMIN only); Groups; Contests; Certificate templates and issuing; platform analytics |
 | **FINANCE_TEAM** | Dashboard (College seats and usage; no student details); create HOD and Manager accounts; assign HODs to Departments; Department seat allocation. Labs and Groups: metadata only, such as titles and status (LAB-D36, GRP-D12); no Assessments or Contests (ASMT-D26, CON-D03); never student results (OWN-12.5) |
 | **HOD** | Dashboard; Sections; invite Students; assign Managers to Sections; Problems (create, edit, draft test cases, ZIP test-case import, **bulk Problem import**, publish); submission review. **Main features (own Department):** Labs (create, publish, review, feedback); Assessments (create, publish, roster, release results, grant one extra attempt); Groups (create, invite codes, members, Group Managers); Contests (create, Problems and weights, run, finalise results); Certificate templates and issuing (from Contests in the demo); Department analytics |
-| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create, edit, import and **publish**, OWN-16.40). **Students (OWN-16.13):** add and remove Students in assigned Sections, view Student profiles, no profile editing. **Main features (assigned Sections, as each specification allows):** Labs, Assessments and Contests for their Sections (create, publish, release results, extra attempts, finalise: the same as the HOD, OWN-16.40); Groups where the HOD made them a Group Manager; review of student work; Section analytics (no Certificate pages, CERT-D06) |
+| **MANAGER** | Dashboard; assigned Sections; **Section-only Problems** (create, edit, import and **publish**, OWN-16.40). **Students (OWN-16.13):** add and remove Students in assigned Sections, view Student profiles, no profile editing. **Main features (assigned Sections, as each specification allows):** Labs, Assessments and Contests for their Sections (create, publish, release results, extra attempts, finalise: the same as the HOD, OWN-16.40); Groups in their own Sections (create, OWN-16.41) and where the HOD made them a Group Manager; release of a finalised Contest's Problems for reuse (OWN-16.41); review of student work; Section analytics (no Certificate pages, CERT-D06) |
 | **STUDENT** | Accept invitation; dashboard; Practice Problems; Problem detail; code editor with starter templates (C++, Java, JavaScript, Python); submit; result (visible-case details only); submission history; profile. **Main features:** Labs (view, submit, scores, feedback); Assessments (start, autosave, submit; neutral statuses until results are released); Groups (join by invite code); Contests (register, submit, live provisional leaderboard, final ranks); Certificates (view, download, public verification link); own dashboard, progress and learning paths |
 
 **Demo data:** synthetic only, internal testers (OWN-16.9). MFA may be off for the dummy-data demo; it is mandatory before any real College.

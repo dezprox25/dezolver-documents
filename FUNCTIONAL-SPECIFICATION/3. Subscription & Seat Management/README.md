@@ -1043,7 +1043,7 @@ The detail below follows the Standard’s required questions. Function-specific 
 | SUB-R13 | DEMO/TRIAL entitlements are activated only by SUPER_ADMIN, need no payment, and convert to a paid subscription without losing College data (SUB-D41). |
 | SUB-R14 | DEMO/TRIAL includes all v1 features; Subscription end date passed without conversion → Subscription read-only for 30 days (log in and view only) → Subscription SUSPENDED; data preserved; extension = SUPER_ADMIN moves the Subscription end date (reason, audited); College.status unchanged (SUB-D41, amended by OWN-13.2 and OWN-15.1; SUB-D15). |
 | SUB-R15 | A DEMO/TRIAL seat limit cannot be lowered below current usage = active seats + pending-invitation reservations (HTTP 409) (SUB-D43, OWN-13.3; amended by OWN-15.2, 2026-11-23). |
-| SUB-R16 | Reactivating a DEACTIVATED Student consumes a seat; while no seat is available it is rejected with HTTP 409 `SEAT_CAPACITY_EXCEEDED` (SUB-D24, AUTH-D34) (added by OWN-15.3, 2026-11-23). |
+| SUB-R16 | Reactivating a DEACTIVATED Student consumes a seat; while no seat is available it is rejected with HTTP 409 `SEAT_CAPACITY_EXCEEDED` (SUB-D24, AUTH-D34) (added by OWN-15.3, 2026-11-23). **(amended by OWN-16.4, 2026-11-28):** SUPER_ADMIN may override capacity for this reactivation, with a mandatory reason, audited. |
 
 ### 16.2 Validation matrix
 

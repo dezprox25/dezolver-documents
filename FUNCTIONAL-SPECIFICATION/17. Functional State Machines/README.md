@@ -2,7 +2,7 @@
 
 **Document ID:** STATE-MACHINES-FS-001  
 **Version:** 0.3 — Product Decision Baselines applied: FSM-D01–D25 (2026-11-11); OWN-2.1, OWN-3.2, OWN-7.4, OWN-7.10, OWN-10.1, OWN-10.4, OWN-11.4 (2026-11-16)  
-**Status:** Source-first lifecycle draft — FSM-D01–D25 adopted; central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN); schema and implementation pending  
+**Status:** Source-first lifecycle draft — FSM-D01–D25 adopted; central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN); schema and implementation pending  
 **Precedence:** the [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md) win over this document (OWN-1.12).  
 **Governing standard:** [Functional Specification Standard v1.0](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Source reconstruction:** Earlier Module 17 forensic specification — archived at commit `3b73b7c`: `functional-spec-from-old code/module-17-state-machines/SPECIFICATION.md`
@@ -204,10 +204,10 @@ The inventory now contains 17 Module 17 functions: the original 12 historical do
 | FSM-D21 | Frontend state reflection and stale-state behavior | UI reflects persisted state; no optimistic terminal display; stale conflict refreshes and explains. REST polling only, no WebSocket (OWN-1.8) | Adopted — 2026-11-11 |
 | FSM-D22 | Cross-module canonical transition ownership | Domain owns semantics/permissions; M17 transition mechanics; M18 recovery; M13 notices; M15 audit | Adopted — 2026-11-11 |
 | FSM-D23 | Target status-field/enum reconciliation | One canonical lifecycle status; remove redundant isActive; processing status remains distinct from verdict | Adopted — 2026-11-11 |
-| FSM-D24 | Completeness of target-owned state-machine inventory | v1 state machines limited to documented identity/org/billing/enrollment/problem/submission/lab/assessment/contest/group/certificate/ticket/notification/outbox entities; no LaunchPhase/legacy Path state. OWN-11.4: one central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN) covering Group, GroupManager, contest participant, roadmap, certificate template and notification delivery | Adopted — 2026-11-11; OWN-11.4 (2026-11-16) |
+| FSM-D24 | Completeness of target-owned state-machine inventory | v1 state machines limited to documented identity/org/billing/enrollment/problem/submission/lab/assessment/contest/group/certificate/ticket/notification/outbox entities; no LaunchPhase/legacy Path state. OWN-11.4: one central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN) covering Group, GroupManager, contest participant, roadmap, certificate template and notification delivery | Adopted — 2026-11-11; OWN-11.4 (2026-11-16) |
 | FSM-D25 | Legacy-to-target state migration/compatibility policy | Migration specifies old/new/transform/backfill/quarantine; unknown values quarantined/read-only, never coerced to ACTIVE/COMPLETED. Not applicable in v1: no data is migrated from the old application (clean start); the policy applies only if a later migration is approved | Adopted — 2026-11-11 (amended by OWN-13.18, 2026-11-23) |
 | FSM-D26 | Bulk Problem import job lifecycle | Background job on the platform worker; job status and row-by-row error report; mandatory idempotency key and file-content hash; full validation before any record is created; atomic creation; DRAFT only; scope from the authenticated membership. Illustrative states PENDING → VALIDATING → COMPLETED / FAILED (names not adopted; OWN-11.4 catalogue). One College + Department target per job; same file after COMPLETED → 409 `DUPLICATE_IMPORT`, allowed after FAILED; ZIP ≤ 100 MiB; job/error report visible to uploader, that HOD, SUPER_ADMIN (OWN-15.6/15.7) | Adopted — 2026-11-23 (added by OWN-14.1, 2026-11-23) (amended by OWN-15.6/15.7, 2026-11-23) |
-| FSM-D27 | MFA enrolment, recovery and reset lifecycle | 10 single-use recovery codes per user, shown once, stored hashed; another active SUPER_ADMIN resets an administrator's authenticator access through an audited recovery process; the user re-enrols before any session; recovery, code use, reset and device replacement audited. Illustrative states NOT_ENROLLED → ENROLLED → RESET → ENROLLED (names not adopted; OWN-11.4 catalogue) | Adopted — 2026-11-23 (added by OWN-15.4, 2026-11-23) |
+| FSM-D27 | MFA enrolment, recovery and reset lifecycle | 10 single-use recovery codes per user, shown once, stored hashed; another active SUPER_ADMIN resets an administrator's authenticator access through an audited recovery process; the user re-enrols before any session; recovery, code use, reset and device replacement audited. Illustrative states NOT_ENROLLED → ENROLLED → RESET → ENROLLED (names not adopted; OWN-11.4 catalogue) | Adopted — 2026-11-23 (added by OWN-15.4, 2026-11-23) (amended by OWN-16.1, 2026-11-28: break-glass reset when no other active SUPER_ADMIN exists) |
 
 ## 9. Review status and readiness
 
@@ -220,7 +220,7 @@ The inventory now contains 17 Module 17 functions: the original 12 historical do
 - [x] Transition authority, concurrency, retry, reversal and event side-effect policy adopted (FSM-D02/D14–D18/D20).
 - [ ] Product, security, architecture, and QA sign-off complete.
 
-**Implementation readiness:** Not ready. FSM-D01–D25 are adopted, but the central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN); schema and implementation are pending.
+**Implementation readiness:** Not ready. FSM-D01–D25 are adopted, but the central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN); schema and implementation are pending.
 
 ## 10. Review workflow
 1. Each owning module reviews its state and transitions.
@@ -292,7 +292,7 @@ The adopted decisions add these as target requirements (see [TARGET-SCHEMA-BLUEP
 | Decision | Adopted rule (Baseline 2026-11-11 / addendum 2026-11-16) | Still open |
 |---|---|---|
 | FSM-D01 state names | Adopted (§8): domain enums canonical; legacy aliases only via versioned migration | Enum changes recorded in SCHEMA-MIGRATION-REGISTER; DDL pending |
-| FSM-D02 transition authority | Adopted (§8) | Per-transition role/action/scope rows in the central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN) |
+| FSM-D02 transition authority | Adopted (§8) | Per-transition role/action/scope rows in the central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN) |
 | FSM-D03 College lifecycle | Adopted (§8): SUSPENDED reversible, DEACTIVATED until SUPER_ADMIN reactivates, ARCHIVED read-only/restorable | Physical schema |
 | FSM-D04/D05 Contest | Adopted: CON-D04 statuses, OWN-10.1 finalisation, OWN-10.4 registration window | Contest participant states — OPEN in the central catalogue (OWN-11.4) |
 | FSM-D06 submission | Adopted; OWN-8.2 deadlines, OWN-8.3 recovery | — (stale representation settled: OWN-12.12: a calculated display indicator from timestamps, not a stored status value) |
@@ -312,13 +312,13 @@ The adopted decisions add these as target requirements (see [TARGET-SCHEMA-BLUEP
 | FSM-D21 frontend | Adopted; REST polling only (OWN-1.8) | — |
 | FSM-D22 ownership | Adopted | — |
 | FSM-D23 schema | Adopted: one canonical status; isActive removed | Exact DDL, backfill and compatibility |
-| FSM-D24 inventory | Adopted; OWN-11.4 adds a central catalogue for Group, GroupManager, contest participant, roadmap, certificate template and notification delivery | Catalogue **not yet drafted**; its unresolved transitions stay OPEN |
+| FSM-D24 inventory | Adopted; OWN-11.4 adds a central catalogue for Group, GroupManager, contest participant, roadmap, certificate template and notification delivery | Catalogue **drafted 28 Nov 2026 ([STATE-TRANSITION-CATALOGUE.md](../CROSS-MODULE-REVIEW/STATE-TRANSITION-CATALOGUE.md)), awaiting owner approval**; its unresolved transitions stay OPEN |
 | FSM-D25 legacy mapping | Adopted: unknown values quarantined/read-only; not applicable in v1 (clean start, OWN-13.18) | — (no legacy data migration in v1) (amended by OWN-13.18, 2026-11-23) |
 | FSM-D26 bulk import job | Adopted (OWN-14.1) | Final state names in the central catalogue (OWN-11.4) and OpenAPI (OWN-5.2) (added by OWN-14.1, 2026-11-23) |
-| FSM-D27 MFA recovery/reset | Adopted (OWN-15.4) | Final state names in the central catalogue (OWN-11.4); recovery path when no other active SUPER_ADMIN exists is OPEN (added by OWN-15.4, 2026-11-23) |
+| FSM-D27 MFA recovery/reset | Adopted (OWN-15.4) | Final state names in the central catalogue (OWN-11.4); recovery path when no other active SUPER_ADMIN exists: break-glass procedure (OWN-16.1, 2026-11-28) (added by OWN-15.4, 2026-11-23) |
 
 The owner-module decision remains authoritative for business behavior. Transitions the central catalogue cannot source from an adopted decision stay **OPEN** (OWN-11.4).
 
 ### 11.6 Readiness boundary
 
-Module 17 now has an explicit ownership baseline, adopted FSM-D01–D25 and the OWN lifecycle decisions. It remains **not implementation-ready** until the central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN), and schema, implementation and QA evidence exist. No global transition engine implementation is implied.
+Module 17 now has an explicit ownership baseline, adopted FSM-D01–D25 and the OWN lifecycle decisions. It remains **not implementation-ready** until the central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN), and schema, implementation and QA evidence exist. No global transition engine implementation is implied.

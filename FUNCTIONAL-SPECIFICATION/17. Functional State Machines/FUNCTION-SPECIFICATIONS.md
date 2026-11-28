@@ -1,6 +1,6 @@
 # Module 17 — Functional State Machines: Function-Level Specifications
 
-**Document ID:** STATE-MACHINES-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Draft; FSM-D01–D25 adopted (2026-11-11) and OWN lifecycle decisions applied (2026-11-16); central state-transition catalogue (OWN-11.4) not yet drafted  
+**Document ID:** STATE-MACHINES-FUNCTIONS-001 | **Version:** 0.3 | **Status:** Draft; FSM-D01–D25 adopted (2026-11-11) and OWN lifecycle decisions applied (2026-11-16); central state-transition catalogue (OWN-11.4) drafted 28 Nov 2026, awaiting owner approval  
 **Standard:** [Functional Specification Standard](../FUNCTIONAL-SPECIFICATION-STANDARD.md)  
 **Parent:** [Overview](./README.md) · [QA cases](./QA-TEST-CASES.md)
 
@@ -25,7 +25,7 @@ The [Product Decision Baselines](../CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELIN
 | FSM-F012 | FSM-D14: PENDING/PROCESSING/RETRY/DELIVERED/DEAD_LETTER with lease and bounded retry; PostgreSQL storage (OWN-1.4); retry max 8 (ERR-D13) |
 | FSM-F014 | TICKET-D01: OPEN → IN_PROGRESS ↔ WAITING_FOR_REQUESTER → RESOLVED → CLOSED; TICKET-D11 one reopen within 7 days; OWN-10.12 escalation is a flag + reason + history entry, lifecycle status unchanged |
 
-**OWN-11.4:** an agent drafts one central state-transition catalogue (OWN-11.4; to be drafted by an agent for Product Owner approval — not yet drafted; unresolved transitions marked OPEN), covering Group, GroupManager, contest participant, roadmap, certificate template and notification delivery.
+**OWN-11.4:** an agent drafts one central state-transition catalogue (OWN-11.4; drafted 28 Nov 2026 for Product Owner approval, not yet approved; unresolved transitions marked OPEN), covering Group, GroupManager, contest participant, roadmap, certificate template and notification delivery.
 
 ## Adopted lifecycle decisions applied (2026-11-23)
 
@@ -234,6 +234,8 @@ For every state-changing command/event: authenticate actor where applicable → 
 
 ## FSM-F017 — MFA enrolment, recovery and reset lifecycle (added by OWN-15.4, 2026-11-23)
 
+> **Decided 28 Nov 2026 (OWN-16.1):** when no other active SUPER_ADMIN exists, a documented break-glass reset applies (CTO and CPO verify identity offline; reset under audit; incident recorded).
+
 **Target baseline:** OWN-13.20 and OWN-15.4. Authenticator-app (TOTP) MFA is mandatory and backend-enforced for SUPER_ADMIN and FINANCE_TEAM before go-live. Module 1 (AUTH-F012) owns the enrolment, challenge and recovery behaviour; Module 15 owns the audit policy; Module 17 records the transitions. MFA state is a property of the User, independent of User.status and membership status.
 **Actors:** the account holder; another active SUPER_ADMIN (reset); authentication service.
 **States (illustrative only — names are not adopted; final names come from the central state-transition catalogue, OWN-11.4):** NOT_ENROLLED → ENROLLED → RESET (re-enrolment required) → ENROLLED.
@@ -245,4 +247,4 @@ For every state-changing command/event: authenticate actor where applicable → 
 
 ## Function coverage
 
-FSM-F001–FSM-F017 drafted. The first twelve preserve the legacy inventory with target crosswalks; FSM-F013–F015 add target-owned AssessmentAttempt, SupportTicket and Plan/Quote/Refund lifecycle coverage; FSM-F016 (2026-11-23) adds the bulk Problem import job (OWN-14.1); FSM-F017 (2026-11-23) adds the MFA enrolment, recovery and reset lifecycle (OWN-15.4). FSM-D01–D27 are adopted; the central state-transition catalogue (OWN-11.4) is not yet drafted and its unresolved transitions stay OPEN.
+FSM-F001–FSM-F017 drafted. The first twelve preserve the legacy inventory with target crosswalks; FSM-F013–F015 add target-owned AssessmentAttempt, SupportTicket and Plan/Quote/Refund lifecycle coverage; FSM-F016 (2026-11-23) adds the bulk Problem import job (OWN-14.1); FSM-F017 (2026-11-23) adds the MFA enrolment, recovery and reset lifecycle (OWN-15.4). FSM-D01–D27 are adopted; the central state-transition catalogue (OWN-11.4) is drafted (28 Nov 2026) but not yet approved, and its unresolved transitions stay OPEN.

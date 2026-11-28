@@ -313,3 +313,23 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Build setup (OWN-17.1–17.8, baseline §16):** code repository `dezprox25/dezolver-app` with `claude/<card ID>` branches; pnpm and Node.js 26 LTS; test and CI tools; Material Design 3 tokens on shadcn/ui (seed `#3FA740`); shadcn setup (Base UI, `maia`, Lucide, Outfit and Geist); responsive and accessibility targets; agent process on Google Drive; architecture sign-off.
 - **Architecture sign-off:** ARCHITECTURE/11 §7 approval record filled in (approved 28 Nov 2026, recorded by the owner); ADR-001 marked CLOSED.
 - **BUILD-READINESS/README:** current position updated.
+
+---
+
+## 16. Update of 28 November 2026 (second batch): Session 16 decisions applied, held drafts added
+
+- **Applied the 21 Session 16 decisions** (OWN-16.1–16.5, 16.10–16.12, 16.14, 16.21–16.23, 16.32–16.39, 16.41) to the documents in their "Will be updated" column:
+  - **Module 1:** AUTH-D12 replaced for v1 (OWN-16.21/16.22) and the Manager bullet updated; AUTH-D34 seat override (OWN-16.4); notes under AUTH-F010 (own profile, full name), AUTH-F012 (break-glass) and AUTH-F013 (own sessions only). **To reconcile:** the function table still lists a SUPER_ADMIN "Security / Sessions" page; under OWN-16.37(c) it may show only the SUPER_ADMIN's own sessions.
+  - **Module 3:** SUB-R16 override note (OWN-16.4).
+  - **Modules 5, 8, 9:** PROB-D26 (OWN-16.5), PROB-D21 (OWN-16.33), LAB-D32 and ASMT-D06 (OWN-16.2/16.3); the OWN-16.40 banners now state the OWN-16.41 details.
+  - **Module 10:** GRP-D02, D03, D12, D16 and notes under GRP-F004/F008 (OWN-16.34, 16.35, 16.41).
+  - **Module 11:** CON-D17 (OWN-16.33) and CON-F003 title rule (OWN-16.37).
+  - **Module 12:** CERT-F006 "valid score" and Manager rule (OWN-16.32, 16.41).
+  - **Module 13:** account emails in the demo (OWN-16.23).
+  - **Module 15:** notes under AUD-F002, F003, F005, F009 (OWN-16.36, 16.12).
+  - **Module 16:** ANA-D04, ANA-D23 and ANA-F001–F005 note; readiness lines (OWN-16.38).
+  - **Module 17:** FSM-D27 and its register row (OWN-16.1); FSM-F017 note.
+  - **Overview, Demo Pack, roadmap §2a, Starter Infrastructure 06, RBAC alignment, Target Schema Blueprint:** stale "question 16.x" references replaced; Judge0 timing (OWN-16.10); v1 exclusions list (OWN-16.14); Manager Groups and Contest Problem release (OWN-16.41).
+- **Stale text fixed:** ARCHITECTURE/04 now says pnpm and Node.js 26 LTS (OWN-17.2); "not yet drafted" for the state-transition catalogue replaced across Module 17 and the cross-module reviews.
+- **Drafts added (not approved, OWN-16.39):** [STATE-TRANSITION-CATALOGUE.md](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/STATE-TRANSITION-CATALOGUE.md) (OWN-11.4; 17 OPEN questions) and [TEST-FIXTURE-PLAN.md](../IMPLEMENTATION/TEST-FIXTURE-PLAN.md) (R-F07).
+- **Check:** no "question 16.x" reference remains outside the decision baseline, this log and the archive.

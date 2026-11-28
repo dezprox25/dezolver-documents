@@ -50,7 +50,7 @@ flowchart TB
 | Framework | NestJS + TypeScript (OWN-1.2) |
 | Data access | Hand-written SQL migration files are the source of truth; Kysely typed query layer; not TypeORM, not Prisma (OWN-1.3, OWN-12.1) |
 | Frontend | React + Vite + TypeScript SPA, Tailwind CSS + shadcn/ui, static hosting (OWN-1.11) |
-| Package manager / standards | npm and a documented Node.js LTS; engineering standards drafted by the agent for approval (OWN-5.3) |
+| Package manager / standards | pnpm and Node.js 26 LTS (OWN-17.2, replaces npm); engineering standards drafted by the agent for approval (OWN-5.3, OWN-16.39) |
 
 Because this is a new build, there is no framework or ORM migration. Module boundaries are still enforced from the first commit; do not combine schema redesign and service decomposition in one release.
 

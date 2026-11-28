@@ -1,6 +1,6 @@
 # Answered Session 16 (archive)
 
-Original questions and options of Session 16, removed from [04-OWNER-QUESTIONS-AND-DECISIONS.md](../04-OWNER-QUESTIONS-AND-DECISIONS.md) when the session closed on 28 November 2026. **Every open item was answered with the recommended option (★)** and recorded as OWN-16.x in [§15 of the decision baseline](../../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md#15-decisions-of-28-november-2026-session-16-closed). The "Will be updated" column lists the module documents still to be edited to match.
+Original questions and options of Session 16, removed from [04-OWNER-QUESTIONS-AND-DECISIONS.md](../04-OWNER-QUESTIONS-AND-DECISIONS.md) when the session closed on 28 November 2026. **Every open item was answered with the recommended option (★)** and recorded as OWN-16.x in [§15 of the decision baseline](../../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/PRODUCT-DECISION-BASELINE-2026-11-16.md#15-decisions-of-28-november-2026-session-16-closed). The module documents in the "Will be updated" column were edited to match on 28 Nov 2026 ([update log §16](../05-DOCUMENT-UPDATE-LOG.md)).
 
 ## Session 16: Small gaps found while applying Session 15 (added 24 November 2026)
 

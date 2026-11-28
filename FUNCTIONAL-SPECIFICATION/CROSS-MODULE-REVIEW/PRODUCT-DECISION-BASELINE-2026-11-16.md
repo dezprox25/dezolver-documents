@@ -299,7 +299,7 @@ Recorded from the Product Owner's approval of all ★ recommendations for Sessio
 
 ## 15. Decisions of 28 November 2026: Session 16 closed
 
-The owner accepted the recommended (★) answer for every remaining Session 16 item. The module documents named in "Will be updated" ([archive/04-ANSWERED-SESSION-16.md](../../BUILD-READINESS/archive/04-ANSWERED-SESSION-16.md)) still have to be edited to match; until then these decisions win (OWN-1.12).
+The owner accepted the recommended (★) answer for every remaining Session 16 item. The module documents named in "Will be updated" ([archive/04-ANSWERED-SESSION-16.md](../../BUILD-READINESS/archive/04-ANSWERED-SESSION-16.md)) were edited to match on 28 Nov 2026 ([update log §16](../../BUILD-READINESS/05-DOCUMENT-UPDATE-LOG.md)). Where any text still differs, these decisions win (OWN-1.12).
 
 | ID | Decision | Updates |
 |---|---|---|
