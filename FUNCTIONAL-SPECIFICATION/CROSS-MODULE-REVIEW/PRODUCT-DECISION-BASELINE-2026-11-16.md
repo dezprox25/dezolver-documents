@@ -295,4 +295,49 @@ Recorded from the Product Owner's approval of all ★ recommendations for Sessio
 | OWN-16.19 | **An OpenAPI contract is drafted for all demo screens** (the planner's Step 2 output, OWN-5.2), for approval. | Confirms OWN-5.2 for the full demo scope. |
 | OWN-16.20 | **Frontend design input comes from the owner at build time:** the Figma prototype/template and screen descriptions are provided when the frontend is built. No screen designs are drafted before then. | Refines OWN-5.1 / OWN-12.14 timing. |
 
-Still open in Session 16: 16.1–16.5, 16.10, 16.11, 16.12, 16.14, 16.21–16.23, 16.32–16.39 and 16.41 (c, d, f). Not yet confirmed by the owner: the state-transition catalogue draft, engineering standards and the test data plan.
+~~Still open in Session 16: 16.1–16.5, 16.10, 16.11, 16.12, 16.14, 16.21–16.23, 16.32–16.39 and 16.41 (c, d, f).~~ **All decided 28 November 2026; see §15.**
+
+## 15. Decisions of 28 November 2026: Session 16 closed
+
+The owner accepted the recommended (★) answer for every remaining Session 16 item. The module documents named in "Will be updated" ([archive/04-ANSWERED-SESSION-16.md](../../BUILD-READINESS/archive/04-ANSWERED-SESSION-16.md)) still have to be edited to match; until then these decisions win (OWN-1.12).
+
+| ID | Decision | Updates |
+|---|---|---|
+| OWN-16.1 | **MFA recovery with no other active SUPER_ADMIN:** a documented break-glass procedure. The CTO and CPO jointly verify identity offline; MFA is reset with direct database access under audit; an incident is recorded. | Module 1 AUTH-F012, Module 17 FSM-F017; extends OWN-15.4 |
+| OWN-16.2 | **College-wide Labs/Assessments keep the Problem-audience rule:** they may only include Problems whose audience covers every Department reached. In practice College-wide activities are SUPER_ADMIN-run and use Problems they own per Department. The planner validates this. | Modules 5, 8, 9; OWN-12.6 unchanged |
+| OWN-16.3 | **A College-wide audience on an Assessment is set by SUPER_ADMIN only**, as for Labs (LAB-D32). | Module 9 ASMT-D06 |
+| OWN-16.4 | **SUPER_ADMIN seat override also applies to reactivating a Student** when no seat is free: SUPER_ADMIN only, mandatory reason, audited. | Module 1 AUTH-D34, Module 3 SUB-D24; amends OWN-15.3 (409 `SEAT_CAPACITY_EXCEEDED` applies without the override) |
+| OWN-16.5 | **Bulk import duplicate details confirmed:** duplicate check per College + Department; the same file is also rejected while a job for it is QUEUED or PROCESSING; "failed job" covers both REJECTED (validation) and FAILED (processing). | Module 5 PROB-D26, Demo Pack §10 |
+| OWN-16.10 | **Judge0 self-hosting before milestone D7:** official Judge0 CE self-hosted on AWS EC2 before the load test and demo acceptance; development stays on public Judge0 CE with dummy data until then. | Roadmap §2a, Starter Infrastructure, Demo Pack §4; OWN-1.5, OWN-14.2 |
+| OWN-16.11 | **PAID billing stays after the demo.** DEMO and TRIAL entitlements only in the demo. | Module 3, Demo Pack §8, roadmap §2a |
+| OWN-16.12 | **Audit log viewer screen after the demo.** Audit records are still written in the demo. | Module 15, Demo Pack §8 |
+| OWN-16.14 | **None of these ten in v1:** impersonation; contest penalty; ELO/platform rating; CSV/Excel export of analytics; Lab manual score change; bulk Student import from CSV; SSO or passwordless login; live push (WebSocket); academic batch field; paid contest entry. | Overview §4/§8, Demo Pack §8 |
+| OWN-16.21 | **Manager "add" = invite one Student at a time into an assigned Section; "remove" = take the Student out of that Section only** (the Student stays in the College, the seat stays used, history kept, reversible, audited). | Module 1 AUTH-D12, Module 2, Demo Pack §2/§8, RBAC; details OWN-16.13 |
+| OWN-16.22 | **The Manager Student rule (add, remove, view, no editing) applies in v1 too** and replaces AUTH-D12. | Module 1 AUTH-D12, RBAC |
+| OWN-16.23 | **Account emails in the demo:** invitation link, password reset and email-change link only, sent via Amazon SES (OWN-10.8). All other notifications wait for v1 (OWN-16.16). | Module 1, Module 13, Demo Pack |
+| OWN-16.32 | **Contest certificate "valid score":** a registered participant whose finalised total score is greater than 0. | Module 12 CERT-F006, OWN-10.5 |
+| OWN-16.33 | **Contest Problems become usable elsewhere only after results are finalised** (automatically when all runs finish, or by the HOD 24 h after close), and are then released per OWN-12.7. | Module 5 PROB-D21, Module 11, OWN-12.7, OWN-10.1 |
+| OWN-16.34 | **Groups:** (a) a Group cannot move to another Department; create a new Group there. (b) Students see only other members' names; staff in scope also see register number and email. | Module 10 GRP-F004/F008, GRP-D12 |
+| OWN-16.35 | **Section and Manager changes:** (a) when a Section is deactivated, its Groups become inactive (no new joins or activities; history kept); (b) when a Manager is removed from a Section, their Group Manager roles for that Section's Groups end automatically, and the HOD can assign someone else. | Module 2, Module 10 GRP-D03/D16, OWN-10.13 |
+| OWN-16.36 | **Audit details:** (a) visibility follows the scope recorded when the event happened; later moves or archiving do not change it; (b) one entry per record, all sharing one batch ID; (c) actor shown as "Anonymous" (IP address masked) or "System" with the job name; (d) filters combine with AND; newest first, ties broken by entry ID. | Module 15 AUD-F002/F003/F005/F009 |
+| OWN-16.37 | **Small fields:** (a) Contest title required, 1–255 characters; (b) SUPER_ADMIN gets the same own profile page as other roles; (c) each user sees their own active sessions (device, last used) and can sign them out; nobody sees another user's sessions; (d) full name required, 1–100 characters after trimming. | Module 11 CON-F003, Module 1 AUTH-F010/F013 |
+| OWN-16.38 | **Roadmaps:** (a) a step is one Problem, completed when the Student solves it (OWN-16.15); (b) a required step opens only after the previous required step is completed; (c) a Roadmap is for the owning Department or selected Sections, like Problems; (d) Roadmaps are in the demo as part of Student Analytics (OWN-16.6). | Module 16 ANA-F001–F005, ANA-D04–D06/D23, demo SQL 003 |
+| OWN-16.39 | **The three held documents are drafted by the agent for owner review:** the state-transition catalogue (OWN-11.4), engineering standards and the test data plan. Nothing in them is approved until the owner says so. | OWN-11.4, BUILD-READINESS/01, readiness review R-F04/R-F07 |
+| OWN-16.41 | **Manager = HOD inside own Sections, last details:** (c) a Manager may create Groups in their own Sections; (d) Certificates stay with the HOD (CERT-D06); (f) a Manager may release a finalised Contest's Problems for reuse, for Contests of their own Sections. | OWN-16.40; GRP-D03/OWN-10.13, CERT-D06, OWN-12.7 |
+
+**Session 16 is closed.**
+
+## 16. Build setup decisions of 28 November 2026 (OWN-17.x)
+
+Decided by the owner for the agent build (Step 3 of [01-AGENTIC-BUILD-PLAN.md](../../BUILD-READINESS/01-AGENTIC-BUILD-PLAN.md)).
+
+| ID | Decision | Updates |
+|---|---|---|
+| OWN-17.1 | **Code repository:** a new repository `dezprox25/dezolver-app`, built from scratch (OWN-1.1). Agent branches are named `claude/<card ID>`. The owner or the co-developer approves and merges pull requests. | Roadmap Phase 0; readiness checklist item 1 |
+| OWN-17.2 | **Package manager: pnpm. Runtime: Node.js 26 LTS** (Active LTS since 28 Oct 2026). Local services in Docker Compose (PostgreSQL 17); Judge0 per OWN-16.10. | ADR-013 context; Starter Infrastructure 03 |
+| OWN-17.3 | **Test and CI tools:** Vitest (unit), Supertest (API), Playwright (end-to-end and responsive), React Testing Library, real PostgreSQL 17 in a container, ESLint and Prettier, dependency-cruiser (module boundaries). Integration tests run in GitHub Actions CI on every pull request; no staging environment yet. | Engineering standards (OWN-16.39); readiness review R-F04 |
+| OWN-17.4 | **UI design language: Material Design 3**, applied as design tokens on the existing Tailwind CSS + shadcn/ui stack (ADR-013 unchanged; no second component library). Seed colour `#3FA740` (Dezprox green), tertiary `#FF4400`. The token spec is drafted for owner review. Figma designs given at build time remain the visual authority (OWN-16.20). | ADR-013, OWN-1.11, OWN-16.20 |
+| OWN-17.5 | **shadcn/ui setup:** Base UI primitives (`base`), style `maia`, Lucide icons, fonts Outfit and Geist (Geist Mono for code). Only the official `@shadcn` registry without further approval. | ADR-013 |
+| OWN-17.6 | **Responsive and accessibility targets:** breakpoints follow the Material Design 3 window size classes (compact under 600 px, medium 600–839, expanded 840–1199, large 1200–1599, extra-large 1600 and up); WCAG 2.2 level AA; touch targets at least 44 × 44 px; light and dark themes; the last 2 versions of Chrome, Edge, Firefox and Safari, desktop and mobile. | Readiness review R-F05 (UI part) |
+| OWN-17.7 | **Agent build process:** all agents are Claude. One build agent runs at a time. The kanban board, central memory, `CONTEXT.md`, handoff notes, review reports and gate results are kept as Markdown files in a private Google Drive folder, reached through the Google Drive connector. Each pull request is reviewed by a separate Claude reviewer agent with `/code-review` at level `high`. At most 5 acceptance criteria per task; 3 fix rounds, then the task is Blocked; a claim with no activity for 24 hours is released. Milestone gates (D1–D7) are signed off by the owner or the co-developer. | BUILD-READINESS/01 §5–§6 |
+| OWN-17.8 | **Architecture sign-off recorded** (OWN-5.5): the owner recorded the approval of Bharanidharan (CPO), Dinesh (CTO) and Mohan (COO) on 28 Nov 2026 in [ARCHITECTURE/11-OPEN-DECISIONS.md §7](../../ARCHITECTURE/11-OPEN-DECISIONS.md#7-approval-record). | ADR-001 |

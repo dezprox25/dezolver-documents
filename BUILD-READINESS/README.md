@@ -14,6 +14,7 @@ This folder tracks the work needed before DEZOLVER is built with AI agents (spec
 | [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md) | Original questions and options of Sessions 1–12 | Archive |
 | [archive/04-ANSWERED-SESSIONS-13-14.md](archive/04-ANSWERED-SESSIONS-13-14.md) | Original questions and options of Sessions 13–14 | Archive |
 | [archive/04-ANSWERED-SESSION-15.md](archive/04-ANSWERED-SESSION-15.md) | Original questions and options of Session 15 | Archive |
+| [archive/04-ANSWERED-SESSION-16.md](archive/04-ANSWERED-SESSION-16.md) | Original questions and options of Session 16 | Archive |
 
 Plain-language overview of the whole project: [DEZOLVER-PROJECT-OVERVIEW.md](../DEZOLVER-PROJECT-OVERVIEW.md).
 
@@ -26,7 +27,8 @@ Plain-language overview of the whole project: [DEZOLVER-PROJECT-OVERVIEW.md](../
   2. Drafts for approval: the demo audit event list ([drafted](../FUNCTIONAL-SPECIFICATION/CROSS-MODULE-REVIEW/DEMO-AUDIT-EVENT-LIST.md), OWN-16.17). Analytics definitions are decided directly (OWN-16.15). The notification catalogue moves to v1 (OWN-16.16). **Held by the owner:** state-transition catalogue, engineering standards, test fixture plan.
   3. **Demo SQL for the main features** (OWN-16.18): drafted in `IMPLEMENTATION/demo/003_demo_main_features.sql`; must be executed and tested on PostgreSQL 17.
 - **Demo scope (OWN-16.6, 24 Nov 2026):** the demo includes all main features: Labs, Assessments, Groups, Contests, Certificates and Student Analytics (OWN-16.6); Courses after the demo (OWN-16.24); on dummy data (OWN-16.9); Notifications in v1 (OWN-16.16). Demo plan: [roadmap §2a](../ARCHITECTURE/10-IMPLEMENTATION-ROADMAP.md#2a-demo-plan-own-166-24-november-2026).
-- Session 16 (small follow-ups, including Manager add/remove detail 16.21–16.22 and account emails 16.23) does not block Step 2; the planner uses the ★ answers as working assumptions.
+- **Session 16 closed 28 Nov 2026** (OWN-16.1–16.41; the last 21 items took the ★ answer). Module documents for those 21 items are still to be edited; the baseline wins until then.
+- **Build setup decided 28 Nov 2026** (OWN-17.1–17.8): code repository `dezprox25/dezolver-app`, pnpm, Node.js 26 LTS, test and CI tools, Material Design 3 on shadcn/ui, agent process, architecture sign-off. The agent drafts the state-transition catalogue, engineering standards and the test data plan for owner review (OWN-16.39).
 
 ## Planner (Step 2) deliverables
 

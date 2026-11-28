@@ -303,3 +303,13 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **28 Nov, check after an outside review:** fixed six lines the earlier search missed (it had excluded any line containing "archive/", which also hid "publish/archive/restore"): Demo Pack bulk import, OWN-14.1, PROB-D26, RBAC alignment (import row and MANAGER scope row), Problem README to-do item, Lab README eligibility line. Corrected the OWN-16.40 amendment list (CON-D02, not CON-D03; PROB-D19, LAB-D01 and ASMT-D26 unchanged). Added QA cases CON-QA-158/159 (Manager publishes and finalises own-Section Contests) and ASMT-QA-193 (Manager grants the extra attempt); QA total now 2,732. Added 16.41 (f) releasing Contest Problems for reuse. Readiness status box dated 28 Nov.
 - **28 Nov, second check by the build agent:** RBAC review row "Problems / MANAGER" no longer repeats OWN-15.8's "no publish, archive, restore" (marked replaced by OWN-16.40); ASMT-QA-193 rewritten to the table's five columns with a trace (ASMT-F022, ASMT-D19, OWN-9.3, OWN-16.40); PROB-D01 now opens with the Manager's full Section-only authoring rights; readiness report count note dated 28 Nov.
 - **Same day, table check:** 91 rows of the Assessment QA table had six cells under a five-column header (title and steps in separate cells, from the original document). Title and steps are now joined in the "Scenario / steps" cell; no wording changed. All QA tables now match their headers.
+
+---
+
+## 15. Update of 28 November 2026: Session 16 closed and build setup decided
+
+- **Session 16 closed:** the owner accepted the ★ answer for the 21 remaining items (16.1–16.5, 16.10–16.12, 16.14, 16.21–16.23, 16.32–16.39, 16.41). Recorded as OWN-16.x in baseline §15. Questions moved to [archive/04-ANSWERED-SESSION-16.md](archive/04-ANSWERED-SESSION-16.md); file 04 now has no open session.
+- **Not yet done:** the module documents listed in each item's "Will be updated" column have not been edited for these 21 items. Until they are, baseline §15 wins (OWN-1.12).
+- **Build setup (OWN-17.1–17.8, baseline §16):** code repository `dezprox25/dezolver-app` with `claude/<card ID>` branches; pnpm and Node.js 26 LTS; test and CI tools; Material Design 3 tokens on shadcn/ui (seed `#3FA740`); shadcn setup (Base UI, `maia`, Lucide, Outfit and Geist); responsive and accessibility targets; agent process on Google Drive; architecture sign-off.
+- **Architecture sign-off:** ARCHITECTURE/11 §7 approval record filled in (approved 28 Nov 2026, recorded by the owner); ADR-001 marked CLOSED.
+- **BUILD-READINESS/README:** current position updated.

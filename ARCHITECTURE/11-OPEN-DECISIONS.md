@@ -6,7 +6,7 @@
 
 | ID | Decision | Recommendation / decision | Owner | Status |
 |---|---|---|---|---|
-| ADR-001 | Core architecture | Modular monolith + isolated workers + Judge0 boundary; new build from these documents (OWN-1.1) | Product/Engineering | PROPOSED — shape awaits final sign-off (§7); new-build decided (OWN-1.1); HR/payroll out of scope (OWN-12.16) |
+| ADR-001 | Core architecture | Modular monolith + isolated workers + Judge0 boundary; new build from these documents (OWN-1.1) | Product/Engineering | CLOSED — signed off 28 Nov 2026 (§7, OWN-17.8); new-build decided (OWN-1.1); HR/payroll out of scope (OWN-12.16) |
 | ADR-002 | Backend framework | NestJS + TypeScript | Engineering | CLOSED (OWN-1.2) |
 | ADR-003 | ORM / data access | Hand-written SQL migrations are the source of truth + Kysely typed query layer; not TypeORM, not Prisma | Engineering/DB | CLOSED (OWN-1.3, OWN-12.1) |
 | ADR-004 | Database | PostgreSQL 17, latest minor release; one authoritative relational database | Engineering/DB | CLOSED (OWN-1.10) |
@@ -108,11 +108,11 @@ Answers recorded 16 November 2026 (Baseline 2026-11-16); updated 23 November 202
 
 | Role | Name | Decision | Date | Notes |
 |---|---|---|---|---|
-| Product owner (final approval) | Bharanidharan (CPO) | Pending | — | OWN-5.5 |
-| Backend lead | Dinesh (CTO) | Pending | — | OWN-5.5 |
-| Security owner | Dinesh (CTO) | Pending | — | OWN-5.5 |
-| Platform/DevOps owner | Dinesh (CTO) | Pending | — | OWN-5.5 |
-| QA owner | Mohan (COO) | Pending | — | OWN-5.5 |
+| Product owner (final approval) | Bharanidharan (CPO) | Approved | 28 Nov 2026 | OWN-5.5; recorded by the owner (OWN-17.8) |
+| Backend lead | Dinesh (CTO) | Approved | 28 Nov 2026 | OWN-5.5; recorded by the owner (OWN-17.8) |
+| Security owner | Dinesh (CTO) | Approved | 28 Nov 2026 | OWN-5.5; recorded by the owner (OWN-17.8) |
+| Platform/DevOps owner | Dinesh (CTO) | Approved | 28 Nov 2026 | OWN-5.5; recorded by the owner (OWN-17.8) |
+| QA owner | Mohan (COO) | Approved | 28 Nov 2026 | OWN-5.5; recorded by the owner (OWN-17.8) |
 
 Platform SUPER_ADMIN accounts (Agnel (CEO), Bharanidharan (CPO), Mohan (COO), Dinesh (CTO)) do not by themselves grant approval authority (OWN-5.5).
 
