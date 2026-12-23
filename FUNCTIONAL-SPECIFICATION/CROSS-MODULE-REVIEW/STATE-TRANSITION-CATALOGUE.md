@@ -9,7 +9,7 @@ OWN-11.4 asks for **one central catalogue** for the lifecycles Module 17 left op
 
 - Every row cites an adopted decision (OWN-, GRP-, CON-, CERT-, ANA-, NOTIF-, ERR-, FSM-), the demo SQL, or an owner answer of 28 Nov 2026 (**Q1–Q18**, §11).
 - **State names** come from the demo SQL where it defines them (`IMPLEMENTATION/demo/001…003`), otherwise from the owning decision or answer.
-- **Shared rules for every row (FSM-D02, D15–D20, Module 17 §11.3):** server-side authorisation first; the current state and `version` are reloaded and checked; a stale version returns HTTP 409 and nothing changes; the state change, its history row and its outbox event commit in one transaction; audit for privileged and security events is fail-closed (OWN-3.1); state history is append-only (FSM-D20); times are stored in UTC and scheduled in the College time zone (FSM-D19).
+- **Shared rules for every row (FSM-D02, D15–D20, Module 17 §11.3):** server-side authorisation first; the current state and `version` are reloaded and checked; a stale version returns HTTP 409 and nothing changes; the state change, its history row and its outbox event commit in one transaction; audit for privileged and security events is fail-closed (OWN-3.1); state history is append-only (FSM-D20) and kept in the owning module's own table (OWN-18.2); times are stored in UTC and scheduled in the College time zone (FSM-D19).
 - **Columns:** *From → To* · *Trigger* (command, schedule or event) · *Actor* (who may do it) · *Guards* (must be true) · *Effects* (side effects, audit, events) · *Source*.
 
 ## 2. Group (Module 10)

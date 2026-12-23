@@ -38,5 +38,6 @@ No session is open. All owner questions so far are decided.
 | 15 (10 items) | 23 Nov 2026 | OWN-15.1 … OWN-15.10 (Section 13 of the addendum) | Applied 23 Nov 2026 |
 | 16 (41 items) | 24–28 Nov 2026 | OWN-16.1 … OWN-16.41 (Sections 14 and 15 of the addendum); the last 21 items took the ★ answer on 28 Nov 2026 | 16.6–16.31 and 16.40: applied. The 21 items of 28 Nov: applied to the module documents the same day (update log §16) |
 | Build setup | 28 Nov 2026 | OWN-17.1 … OWN-17.8 (Section 16 of the addendum) | Baseline, ARCHITECTURE/11 §7 |
+| Build decisions (D1) | 23 Dec 2026 | OWN-18.1, OWN-18.2 (Section 17 of the addendum) | Update log §23 |
 
 The original questions and options are kept in [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md) , [archive/04-ANSWERED-SESSIONS-13-14.md](archive/04-ANSWERED-SESSIONS-13-14.md), [archive/04-ANSWERED-SESSION-15.md](archive/04-ANSWERED-SESSION-15.md) and [archive/04-ANSWERED-SESSION-16.md](archive/04-ANSWERED-SESSION-16.md).

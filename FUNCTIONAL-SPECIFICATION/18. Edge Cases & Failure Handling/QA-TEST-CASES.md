@@ -123,7 +123,7 @@
 | Test ID | Function | Scenario | Preconditions / steps | Expected result | Trace |
 |---|---|---|---|---|---|
 | ERR-QA-097 | ERR-F003 | Atomic idempotency reservation | Two same-scope requests with same key arrive before either completes | Exactly one reservation wins; handler is not invoked twice | ERR-D05/D25; SUBMIT-D10 |
-| ERR-QA-098 | ERR-F003 | Same key used for another route or payload | Existing key is completed; submit a different method, route, context or body | Conflict; response from another operation is never replayed | ERR-D05/D06/D25 |
+| ERR-QA-098 | ERR-F003 | Same key used for another route or payload | Existing key is completed; submit a different method, route, context or body | HTTP 409 `IDEMPOTENCY_KEY_REUSED`; response from another operation is never replayed | ERR-D05/D06/D25; OWN-18.1 |
 | ERR-QA-099 | ERR-F003 | Anonymous idempotency namespace | Two independent callers use the same key on eligible public routes | No response or operation identity is shared; anonymous policy is explicit | ERR-D05/D25 |
 | ERR-QA-100 | ERR-F003 | Missing or invalid required key | Required endpoint called without key or with malformed key | Validation failure; required idempotency is not silently bypassed | ERR-D05/D25; SUBMIT-D10 |
 | ERR-QA-101 | ERR-F003 | Processing reservation expires while operation runs | Mutation exceeds configured processing lease; same request is retried | Reconciliation or lease renewal prevents a second handler execution | ERR-D06/D07/D25 |

@@ -389,3 +389,14 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 ## 22. Update of 28 November 2026 (eighth batch): Build Readiness README status
 
 - **BUILD-READINESS/README.md:** owner questions Sessions 1–16 shown as closed; the owner confirmed the review of the 18 November changes, so that review and its commit are marked done; the demo SQL test is marked as still to do.
+
+---
+
+## 23. Update of 23 December 2026: idempotency key binding and module-owned state history
+
+- **Decision baseline §17:** OWN-18.1 (idempotency key binding; build plan OD-29) and OWN-18.2 (module-owned state history; build plan OD-01/S-03) added first.
+- **Module 18:** ERR-D05 and ERR-D25 no longer put route and context inside the unique key; both are bound to the key instead. ERR-QA-098 names the code `IDEMPOTENCY_KEY_REUSED`; its expected result is unchanged.
+- **Module 17:** FSM-D20, §11.4 and §11.5: per-owner history tables; actor type added.
+- **Target Schema Blueprint §9.3, §10; state-transition catalogue §1; Demo Pack §10:** brought in line.
+- **SCHEMA-MIGRATION-REGISTER.md:** MIG-38 and MIG-39 added. No SQL was written or run.
+- **Not changed:** the 11 November baseline (the addendum wins), SUBMIT-D10 and OWN-3.7, the bulk import rules, and the demo SQL.

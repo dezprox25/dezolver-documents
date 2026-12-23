@@ -290,7 +290,7 @@ Decided 24 November 2026 (OWN-16.6; Courses excluded by OWN-16.24): the demo inc
 | Item | Why |
 |---|---|
 | Demo SQL for the main features (OWN-16.18) | Drafted in `003_demo_main_features.sql`; must be executed and tested on PostgreSQL 17 before milestone D5. Seed data for one Group, Lab, Assessment, Contest and Certificate template is still to be added. |
-| Generic idempotency store | ERR-D05/D25 require keys on all side-effecting creates and OWN-13.10 makes them mandatory for duplicate-sensitive operations; the demo schema covers submissions and bulk imports only. |
+| Generic idempotency store | ERR-D05/D25 require keys on all side-effecting creates and OWN-13.10 makes them mandatory for duplicate-sensitive operations; the demo schema covers submissions and bulk imports only. **Key binding decided: OWN-18.1** (unique per principal and membership; bound to method, route, context and fingerprint). |
 | Import duplicate details | OWN-15.6 rejects the same file after a successful import. Demo assumptions to confirm in the OpenAPI/error-catalogue step: the duplicate check is per College + Department target; the same file is also rejected (409 `DUPLICATE_IMPORT`) while a job for it is QUEUED or PROCESSING; "failed job" covers both REJECTED (validation) and FAILED (operational). |
 
 ## 11. Acceptance checklist

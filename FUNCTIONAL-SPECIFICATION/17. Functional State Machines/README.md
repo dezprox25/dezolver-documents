@@ -200,7 +200,7 @@ The inventory now contains 17 Module 17 functions: the original 12 historical do
 | FSM-D17 | Transition audit/event catalogue | Transitions map owner events/audit/notification; required audit durable before success (privileged class, OWN-3.1 selective fail-closed); notification async | Adopted — 2026-11-11; OWN-3.1 (2026-11-16) |
 | FSM-D18 | State invalidation/cascade rules | Parent status affects effective access, not child state; restore only active descendants | Adopted — 2026-11-11 |
 | FSM-D19 | Time source and scheduled transition semantics | Store UTC; schedule by College IANA timezone/DST; default Asia/Kolkata; late jobs reconcile | Adopted — 2026-11-11 |
-| FSM-D20 | State history and correction policy | Append-only state history (entity, prior, new, actor, reason, time, correlationId, eventId); correction is a new transition | Adopted — 2026-11-11 |
+| FSM-D20 | State history and correction policy | Append-only state history (entity, prior, new, actor, actor type, reason, time, correlationId, eventId where applicable), in tables owned by each entity's module (OWN-18.2); correction is a new transition | Adopted — 2026-11-11 (amended by OWN-18.2, 2026-12-23) |
 | FSM-D21 | Frontend state reflection and stale-state behavior | UI reflects persisted state; no optimistic terminal display; stale conflict refreshes and explains. REST polling only, no WebSocket (OWN-1.8) | Adopted — 2026-11-11 |
 | FSM-D22 | Cross-module canonical transition ownership | Domain owns semantics/permissions; M17 transition mechanics; M18 recovery; M13 notices; M15 audit | Adopted — 2026-11-11 |
 | FSM-D23 | Target status-field/enum reconciliation | One canonical lifecycle status; remove redundant isActive; processing status remains distinct from verdict | Adopted — 2026-11-11 |
@@ -285,7 +285,7 @@ The inventory now contains 17 Module 17 functions: the original 12 historical do
 
 Existing owner reviews already identify these source-schema gaps: no UserMembership or Invitation; User EntityStatus lacks INVITED; Department/Section status absent; SubscriptionStatus lacks PENDING; Plan version/Quote/PaymentRefund/WebhookEvent/seat ledger incomplete; ProblemVersion/TestCase snapshots absent; SubmissionRun/JudgeRun/ProcessingStatus incomplete; Lab revision/score history absent; Assessment revision/attempt/score/integrity entities absent; ContestParticipant has no status/payment; Certificate lifecycle fields absent; Ticket state/assignment history/SLA absent; Roadmap entities absent. Outbox (FSM-D14) and append-only state history (FSM-D20) are adopted but have no physical model yet.
 
-The adopted decisions add these as target requirements (see [TARGET-SCHEMA-BLUEPRINT](../CROSS-MODULE-REVIEW/TARGET-SCHEMA-BLUEPRINT.md)). Whether state history is one shared table or per-owner tables is a physical design choice; no migration is authorized by inference.
+The adopted decisions add these as target requirements (see [TARGET-SCHEMA-BLUEPRINT](../CROSS-MODULE-REVIEW/TARGET-SCHEMA-BLUEPRINT.md)). State history is kept in tables owned by each entity's module, created in that module's milestone, not in one shared table (OWN-18.2); no migration is authorized by inference.
 
 ### 11.5 FSM decision register — narrowed vs still open
 
@@ -308,7 +308,7 @@ The adopted decisions add these as target requirements (see [TARGET-SCHEMA-BLUEP
 | FSM-D17 events | Adopted; audit failure per OWN-3.1 | Event list per transition in the central catalogue and the central audit event manifest (OWN-11.3) |
 | FSM-D18 cascade | Adopted | — |
 | FSM-D19 time | Adopted (UTC; College IANA timezone, default Asia/Kolkata) | — |
-| FSM-D20 history | Adopted: append-only state history | Shared vs per-owner history table is a physical design choice |
+| FSM-D20 history | Adopted: append-only state history | — (settled: OWN-18.2: per-owner history tables); field-level design per module |
 | FSM-D21 frontend | Adopted; REST polling only (OWN-1.8) | — |
 | FSM-D22 ownership | Adopted | — |
 | FSM-D23 schema | Adopted: one canonical status; isActive removed | Exact DDL, backfill and compatibility |
