@@ -1,6 +1,6 @@
 # 05 — Data Architecture
 
-**Status:** Planning guidance only. This document does not authorize schema migrations.
+**Status:** Planning guidance only. This document does not authorize schema migrations; OWN-18.4 authorises them for local Docker and CI.
 
 ## 1. Database strategy
 
@@ -62,7 +62,7 @@ This is a reconciliation checklist, not an approved list of physical columns or 
 
 ## 5. Migration governance
 
-The existing schema migration register explicitly states planning only and no migration authorized or executed. Preserve this status.
+Migrations are authorised for local Docker and CI from build card E02-T01 (OWN-18.4). Every other environment keeps its own approval. `schema_migrations`, the migration runner's register, is a platform table that no domain module owns.
 
 For each schema change:
 1. Confirm an adopted decision from the owning module.
@@ -115,7 +115,7 @@ Protect private source code, hidden testcases, payment records, audit data and p
 - [ ] Blueprint and migration register reconciled.
 - [x] RBAC/schema FINANCE_TEAM discrepancy resolved: FINANCE_TEAM is an adopted tenant role (Baseline 2026-11-11 RBAC, Target Schema Blueprint, demo schema `user_role`); only the enum migration remains.
 - [ ] Module table ownership enforced.
-- [ ] Cross-module writes removed or documented exceptions approved.
+- [ ] Cross-module writes removed or documented exceptions approved by the owner and listed in `PLATFORM_TABLES` in `tests/architecture/table-ownership.ts` (OWN-18.6).
 - [ ] Backfills and migration recovery tested.
 - [ ] Retention, privacy, backup and restore controls approved.
 - [ ] Critical query performance measured.

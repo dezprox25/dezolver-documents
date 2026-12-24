@@ -408,3 +408,15 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Decision baseline §17:** OWN-18.3 (restoring a Problem must succeed in audit; build plan TD-E03-T06-3) added first.
 - **DEMO-AUDIT-EVENT-LIST.md §2:** restore added to the must-succeed actions of "Problems and content"; status line updated.
 - **Not changed:** the events of the list, the rules of every other area, and the Module 5 lifecycle rules (PROB-F007, PROB-D19).
+
+---
+
+## 25. Update of 24 December 2026: decided build corrections
+
+- **Decision baseline §17:** OWN-18.4 to OWN-18.11 added first; section title and introduction updated.
+- **Migrations (OWN-18.4):** Schema Migration Register header and §5, Target Schema Blueprint status and §1, ARCHITECTURE README, 01 §2 and §8, 05 status and §5, 10 Phase 0, 11 §4. `schema_migrations` recorded as a platform table.
+- **Module imports (OWN-18.5):** ARCHITECTURE 03 §5, 04 §5. **Table writes (OWN-18.6):** 03 §4, 05 §10.
+- **Test passwords (OWN-18.7):** TEST-FIXTURE-PLAN §1 rule 3.
+- **Rate-limit subjects (OWN-18.8), audit IP address (OWN-18.9), health pages (OWN-18.10), bulk import keys (OWN-18.11):** Demo Implementation Pack §3, §7; Module 15 AUD-D15; Module 18 ERR-D17; MIG-38; demo README.
+- **Code repository name:** `dezprox25/Final-dezolver-development` in OWN-17.1, TEST-FIXTURE-PLAN and the Build Readiness README.
+- **Not changed:** the demo SQL files (their import key table and SHA-256 comment are superseded by OWN-18.8 and OWN-18.11), the 11 November baseline, and the earlier entries of this log.

@@ -48,7 +48,7 @@ The demo includes the platform's main features in full: Labs, Assessments, Group
 - ~~Verify current framework, ORM, DB, Redis, deployment and Judge0 configuration from code/config.~~ Decided: NestJS (OWN-1.2), hand-written SQL migrations + Kysely (OWN-1.3, OWN-12.1), PostgreSQL 17 (OWN-1.10), PostgreSQL queue (OWN-1.4), no Redis initially (OWN-1.9), AWS `ap-south-1` (OWN-1.6), Judge0 path per OWN-1.5 and OWN-12.2.
 - Assign owners to queue/event/outbox/audit/notification/recovery gates.
 
-**Exit:** approved ADR, owners and decisions recorded; no unapproved migration.
+**Exit:** approved ADR, owners and decisions recorded; no unapproved migration (local Docker and CI: authorised, OWN-18.4).
 
 ### Phase 1 — Modular backend foundation
 - Create explicit module composition and public interfaces.

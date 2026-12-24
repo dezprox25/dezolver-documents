@@ -73,7 +73,7 @@
 - [ ] Confirm M15 audit schema, allowlist and retention.
 - [ ] Confirm M16 metric sources and projection rebuild.
 - [ ] Confirm M18 outbox/consumer/retry/DLQ/replay/health model.
-- [ ] No migration until approved register and deployment plan.
+- [ ] No migration outside local Docker and CI until approved register and deployment plan (OWN-18.4).
 
 ## 5. Security and operations gates
 

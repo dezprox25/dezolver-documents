@@ -77,7 +77,7 @@ Record an event that can answer who performed what action, against which target,
 | targetType | Canonical target field. Legacy resourceType is not an alias and may be translated only through an explicit mapping; nullability/validation is **Open** for the central audit event manifest |
 | createdAt | Canonical target timestamp field, persisted in UTC (Baseline platform rule; AUD-D17 occurredAt). Legacy occurredAt requires explicit mapping |
 | metadata | JSON context governed by adopted AUD-D06: strict per-event allowlist/default deny; only owner-approved keys and value shapes/types may persist. Prohibited secrets/raw request bodies are excluded. Metadata ≤ 8 KB, nesting depth ≤ 3; oversized/invalid payloads rejected, never truncated (OWN-11.3). Exact per-event manifests are part of the central audit event manifest (to be drafted). |
-| ipAddress | Schema field; AUD-D15: only from the trusted proxy chain, normalized and encrypted; restricted access |
+| ipAddress | Schema field; AUD-D15: only from the trusted proxy chain, normalized and encrypted (AES-256-GCM in the application, OWN-18.9); restricted access |
 | userAgent | Schema field; AUD-D15: maximum 500 characters; retention AUD-D10 |
 | outcome | Required target field under AUD-D21; enum SUCCESS, FAILURE, DENIED, ERROR; required on every persisted event. This is a target schema delta, not present in the source extract. |
 

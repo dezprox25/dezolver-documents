@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner, 28 November 2026 (OWN-17.12).**
 **Drafted:** 28 November 2026, by the build agent, from branch `docs/build-readiness-owner-decisions-2026-11` at commit `4007d3a`.
-**Where the fixtures live:** in `dezprox25/dezolver-app` (`packages/test-support/`, per the approved engineering standards, OWN-17.9).
+**Where the fixtures live:** in `dezprox25/Final-dezolver-development` (`packages/test-support/`, per the approved engineering standards, OWN-17.9).
 
 Readiness item R-F07 says: *only one demo seed exists; QA cases need fixtures (multiple Colleges for tenant-isolation tests, hidden and visible cases, rejudge scenarios).* This plan defines those fixtures.
 
@@ -14,7 +14,7 @@ Each rule is tagged: **[Decided]** an existing decision; **[Docs]** already in t
 |---|---|---|
 | 1 | Synthetic data only. No real student, staff or College data anywhere, including logs and screenshots | [Decided] OWN-16.9 |
 | 2 | Names are obviously fake ("Test College Alpha", "Student A1"); emails use the reserved `.test` domain (`student.a1@alpha.example.test`) so nothing can be delivered | [Approved] |
-| 3 | No password or password hash is committed. Tests hash a fixed test password at run time with the app's Argon2id service; the value lives in the test environment only | [Docs] demo seed 002 |
+| 3 | No password or password hash is committed. Tests hash a fixed test password at run time with the app's Argon2id service; the value lives in the test environment only. The hash may be stored only in an authorised test database; neither is hardcoded in fixture code or logged (OWN-18.7) | [Docs] demo seed 002; [Decided] OWN-18.7 |
 | 4 | Fixed IDs: every fixture row has a stable UUID (UUIDv5 from a fixture name), so tests and failures are repeatable | [Approved] |
 | 5 | Fixed clock: tests that depend on time (deadlines, expiry, contest start and end) use an injected clock, never the real time | [Approved] |
 | 6 | Isolation: each integration test runs in a transaction that is rolled back, or on a freshly migrated database; tests never depend on each other's data | [Approved] |

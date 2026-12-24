@@ -329,7 +329,7 @@ Cross-module guardrails include: Module 1 must never emit credential material; M
 | AUD-D12 | Audit Logs UI filters and search | Time/actor/action/target/outcome filters; cursor pagination default 50/max 100; approved exception to the OWN-7.14 pagination rule; retention stays AUD-D10 | Adopted — 2026-11-11 (amended by OWN-13.7, 2026-11-23) |
 | AUD-D13 | Security event taxonomy | Namespaced action catalogue owned by each producing domain | Adopted — 2026-11-11 |
 | AUD-D14 | Dashboard recent activity | 10 newest scoped records; manual refresh; 60-second freshness | Adopted — 2026-11-11 |
-| AUD-D15 | IP/user-agent handling | Trusted-proxy IP extraction, encrypted storage, 500-character user-agent cap | Adopted — 2026-11-11 |
+| AUD-D15 | IP/user-agent handling | Trusted-proxy IP extraction, encrypted storage (AES-256-GCM in the application, with a key number; a queued event carries the IP address only encrypted and never the user agent), 500-character user-agent cap | Adopted — 2026-11-11; clarified by OWN-18.9 (2026-12-24) |
 | AUD-D16 | Audit record detail and metadata visibility | SUPER_ADMIN full allowlisted DTO; scoped staff minimal projection; Student denied | Adopted — 2026-11-11 |
 | AUD-D17 | Cross-module event contract | Versioned event envelope with eventId/type/version/actor/subject/target/scope/outcome/correlation context | Adopted — 2026-11-11 |
 | AUD-D18 | Logging/audit separation | Business/security attribution in AuditLog; diagnostics/performance in logs/metrics/traces | Adopted — 2026-11-11 |

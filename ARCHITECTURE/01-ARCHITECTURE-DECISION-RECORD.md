@@ -47,7 +47,7 @@ Therefore:
 - The backend is NestJS + TypeScript (OWN-1.2); framework choice alone does not produce modularity, so the boundary rules below still apply.
 - Database access uses hand-written SQL migration files as the source of truth with the Kysely typed query layer (OWN-1.3, OWN-12.1). TypeORM and Prisma are not used.
 - PostgreSQL 17 is the relational database (OWN-1.10). This ADR does not recommend a database replacement.
-- The schema blueprint and migration register are planning documents. No migration is authorized here.
+- The schema blueprint and migration register are planning documents. Migrations are authorised for local Docker and CI from build card E02-T01 (OWN-18.4); no other environment is authorised here.
 - The transactional outbox is adopted (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6). Exact envelope, catalogue and replay details follow M13/M15/M17/M18 decisions.
 
 ## 3. Options considered
@@ -132,7 +132,7 @@ Reassess a specific module for extraction when evidence shows:
 - [ ] Security owner approves tenant authorization and Judge0 boundary.
 - [x] Worker runtime and queue selection decided by the Product Owner (OWN-1.4, OWN-1.7); platform owner approves the implementation.
 - [ ] M13/M15/M17/M18 owners approve event, audit and recovery contracts.
-- [ ] Target schema and migration gates are reconciled before migration work.
+- [ ] Target schema and migration gates are reconciled before migration work outside local Docker and CI (OWN-18.4).
 
 ## References
 

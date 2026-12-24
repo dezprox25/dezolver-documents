@@ -3,7 +3,7 @@
 **Review ID:** DEZ-CMR-001 / Target schema workstream  
 **Version:** 0.3 — Product Decision Baselines applied (2026-11-16); addendum Section 12 (OWN-13.x, OWN-14.x) applied (2026-11-23); addendum Section 13 (OWN-15.1, 15.2, 15.4–15.7) applied (2026-11-23)  
 **Baseline:** `docs/source-text/scheema.md` plus adopted decisions in Modules 1–9, the [Product Decision Baseline 2026-11-11](./PRODUCT-DECISION-BASELINE-2026-11-11.md) (Modules 10–18) and its [addendum of 2026-11-16](./PRODUCT-DECISION-BASELINE-2026-11-16.md) (OWN decisions)  
-**Status:** Design consolidation only — NOT an approved ERD, DDL, migration, or implementation  
+**Status:** Design consolidation only — NOT an approved ERD, DDL, migration, or implementation. Migrations themselves are authorised for local Docker and CI (OWN-18.4)  
 **Scope:** Logical target requirements and known schema deltas from the 18-module specification set
 
 > This document consolidates owner-approved product decisions into a single schema-design starting point. It intentionally separates (1) current conceptual schema, (2) adopted target requirements, and (3) unresolved physical design. It does not infer column types, foreign keys, indexes, new entities, or data migration behavior where the owning decision has not specified them.
@@ -17,7 +17,7 @@
 5. Use UTC for persisted event/deadline timestamps where the owner decision specifies it. Apply money-safe decimal/minor-unit arithmetic as specified by Module 3.
 6. Keep source-only or legacy fields as historical evidence until a separately approved migration determines retain, backfill, deprecate, or remove behavior.
 7. Module 3 uses `SUB-D` / `SUB-QA`; Module 6 uses `SUBMIT-D` / `SUBMIT-QA` (see QA-AND-ID-TRACEABILITY). Identifier namespaces are not database naming instructions.
-8. No SQL or migration is authorized by this blueprint. SQL migration files are the schema source of truth with a Kysely typed query layer (OWN-1.3, OWN-12.1); target database PostgreSQL 17 (OWN-1.10).
+8. This blueprint itself authorizes no SQL or migration; migrations are authorised for local Docker and CI from build card E02-T01 (OWN-18.4). `schema_migrations` is a platform table that no domain module owns. SQL migration files are the schema source of truth with a Kysely typed query layer (OWN-1.3, OWN-12.1); target database PostgreSQL 17 (OWN-1.10).
 9. **Precedence (OWN-1.12):** the Product Decision Baselines rank above this blueprint; module ADOPTED-DECISIONS rank above it too; this blueprint ranks above module README/function/QA files.
 10. **Clean start (OWN-13.18):** no data is migrated from the old application in v1. Wherever this blueprint mentions backfill or legacy-row mapping, that work is not applicable for v1; the entries remain as target-schema changes against the source conceptual schema (added by OWN-13.18, 2026-11-23).
 

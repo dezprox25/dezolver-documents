@@ -64,10 +64,10 @@
 
 ## 3. API contract
 
-All routes are under `/api/v1`. IDs are UUIDs. The server resolves the active membership and scope; client-supplied role, College or scope never grants access. Errors use the ERR-D01 envelope; out-of-scope resources return 404 and in-scope forbidden actions 403 (ORG-D36). Side-effecting creates take an `Idempotency-Key` (ERR-D05).
+All routes are under `/api/v1`, except the health pages `/health/live` and `/health/ready` at the root (OWN-18.10). IDs are UUIDs. The server resolves the active membership and scope; client-supplied role, College or scope never grants access. Errors use the ERR-D01 envelope; out-of-scope resources return 404 and in-scope forbidden actions 403 (ORG-D36). Side-effecting creates take an `Idempotency-Key` (ERR-D05).
 
 **Idempotency and concurrency** (OWN-13.10):
-- Idempotency is **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations. The demo schema stores 24-hour keys for submissions (`submission_idempotency`, OWN-3.7) and bulk imports (`problem_import_idempotency`, OWN-15.6); payments and refunds are outside the demo; a generic store for the other creates is a schema item for the OpenAPI planner (Section 10).
+- Idempotency is **mandatory** for submissions, payments, refunds, bulk imports and other duplicate-sensitive operations. The demo schema stores 24-hour keys for submissions (`submission_idempotency`, OWN-3.7) and bulk imports (`problem_import_idempotency`, OWN-15.6); the build keeps bulk import keys in the general record instead (OWN-18.11); payments and refunds are outside the demo; a generic store for the other creates is a schema item for the OpenAPI planner (Section 10).
 - **Optimistic concurrency** for ordinary updates: every PATCH/PUT and status change of a mutable admin record (College, onboarding, Department, Section, User, membership, subscription, seat allocation, language, draft Problem) carries the `version` the client read; a stale version returns **HTTP 409** and writes nothing.
 
 **Error codes** (OWN-14.3): the complete catalogue (code, HTTP status, safe message, endpoints) is produced with the OpenAPI contract in Step 2 for Product Owner approval. Codes named in this pack (`SEAT_CAPACITY_EXCEEDED`, `PROBLEM_VERSION_CHANGED`, …) are provisional until then.
@@ -243,10 +243,10 @@ The example IDs come from the public catalogue and may not exist on a self-hoste
 
 ## 7. Audit, outbox and rate limiting
 
-- **Audit** uses the shared Module 15 `audit_log` (OWN-2.6): canonical fields per AUD-D01, required `outcome` SUCCESS/FAILURE/DENIED/ERROR (AUD-D21), `event_id` for idempotency, metadata from a per-event allowlist (AUD-D06), ≤ 8 KB and nesting depth ≤ 3, rejected not truncated (OWN-11.3). Append-only (trigger). Never passwords, tokens, source code or hidden test data.
+- **Audit** uses the shared Module 15 `audit_log` (OWN-2.6): canonical fields per AUD-D01, required `outcome` SUCCESS/FAILURE/DENIED/ERROR (AUD-D21), `event_id` for idempotency, metadata from a per-event allowlist (AUD-D06), ≤ 8 KB and nesting depth ≤ 3, rejected not truncated (OWN-11.3). Append-only (trigger). The IP address is encrypted by the application with AES-256-GCM, also in a queued event (OWN-18.9). Never passwords, tokens, source code or hidden test data.
 - **Fail-closed in the demo** (OWN-3.1) — the audit row is written in the business transaction: College onboarding review and Create College (OWN-13.6, ORG-D04), User status changes (OWN-13.4, OWN-15.3), MFA enrolment, recovery-code regeneration and use, MFA reset by another SUPER_ADMIN and device replacement (OWN-13.20, OWN-15.4), invitation create/cancel/accept, membership status/placement/register-number changes, HOD unassign, Manager Section assign/end, College status, entitlement, Subscription end-date extension (OWN-15.1), seat-limit and allocation changes, rejudge, SUPER_ADMIN raw run view. Other events go through the outbox with durable retry.
 - **Outbox** covers `SubmissionAccepted`, `SubmissionGraded`, `SubmissionFailed`, invitation emails and in-app notices (Module 13). Bulk import job outcomes are audited through the outbox path as ordinary events unless the audit event manifest (OWN-11.3) classifies them as fail-closed.
-- **Rate limiting** is PostgreSQL-backed and atomic (one upsert per request); subjects are stored as SHA-256 hashes.
+- **Rate limiting** is PostgreSQL-backed and atomic (one upsert per request); subjects are stored as HMAC-SHA-256 with a secret held only on the server (OWN-18.8).
 
 ## 8. Demo screens
 

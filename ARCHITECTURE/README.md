@@ -33,6 +33,6 @@ For the practical AWS demo/first-college configuration, see [`STARTER-INFRASTRUC
 
 ## Important status distinction
 
-This pack separates legacy application facts, adopted module decisions, proposed architecture and unresolved decisions. The target schema blueprint/migration register are planning artifacts; no migration is approved here. The transactional outbox is adopted (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) and audit failure policy is selective fail-closed (OWN-3.1). Module 10–18 decisions are adopted in the Product Decision Baselines and are being applied to module documents (OWN-4.1).
+This pack separates legacy application facts, adopted module decisions, proposed architecture and unresolved decisions. The target schema blueprint/migration register are planning artifacts; migrations are authorised for local Docker and CI only (OWN-18.4). The transactional outbox is adopted (FSM-D15, AUD-D07, NOTIF-D25; OWN-2.6) and audit failure policy is selective fail-closed (OWN-3.1). Module 10–18 decisions are adopted in the Product Decision Baselines and are being applied to module documents (OWN-4.1).
 
 **Reviewed:** 10 November 2026; realigned 16 November 2026.

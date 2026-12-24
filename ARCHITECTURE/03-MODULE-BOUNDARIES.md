@@ -64,6 +64,7 @@ Labs and Assessments are never linked to Courses (OWN-16.25, ASMT-D07); M4 feeds
 6. A worker reloads the owner record and revalidates lifecycle/authorization; a queue payload is not authority.
 7. Every cross-module action identifies initiating actor, tenant context, target resource and audit requirements.
 8. Technical shared code may be reused; shared business rules must remain with their domain owner.
+9. Production code outside the owning module does not write its tables either. Each exception needs the owner's approval and is listed in `PLATFORM_TABLES` in `tests/architecture/table-ownership.ts` (OWN-18.6).
 
 ## 5. Recommended internal structure
 
@@ -77,6 +78,8 @@ src/modules/<domain>/
   tests/              # unit, integration and contract tests
   module.ts            # composition/export boundary
 ```
+
+Another module imports only `contracts/`. `module.ts` (`<domain>.module.ts`) is imported only by the application-level composition, which connects the modules (OWN-18.5).
 
 NestJS is the selected framework (OWN-1.2): NestJS modules/providers enforce the boundary, with restricted imports checked in CI. "ORM adapters" here means the typed query layer over SQL-migration-defined tables (Kysely; OWN-1.3, OWN-12.1).
 

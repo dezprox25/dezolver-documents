@@ -40,5 +40,6 @@ No session is open. All owner questions so far are decided.
 | Build setup | 28 Nov 2026 | OWN-17.1 … OWN-17.8 (Section 16 of the addendum) | Baseline, ARCHITECTURE/11 §7 |
 | Build decisions (D1) | 23 Dec 2026 | OWN-18.1, OWN-18.2 (Section 17 of the addendum) | Update log §23 |
 | Build decisions (D1) | 24 Dec 2026 | OWN-18.3 (Section 17 of the addendum) | Update log §24 |
+| Build decisions (D1) | 24 Dec 2026 | OWN-18.4 to OWN-18.11 (Section 17 of the addendum) | Update log §25 |
 
 The original questions and options are kept in [archive/04-ANSWERED-SESSIONS-1-12.md](archive/04-ANSWERED-SESSIONS-1-12.md) , [archive/04-ANSWERED-SESSIONS-13-14.md](archive/04-ANSWERED-SESSIONS-13-14.md), [archive/04-ANSWERED-SESSION-15.md](archive/04-ANSWERED-SESSION-15.md) and [archive/04-ANSWERED-SESSION-16.md](archive/04-ANSWERED-SESSION-16.md).

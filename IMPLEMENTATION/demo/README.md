@@ -49,7 +49,7 @@ Re-running the seed refreshes only time multipliers and starter templates. It ne
 | Audit log append-only; metadata ≤ 8 KB; outcome required | Triggers and checks | AUD-D09, OWN-11.3, AUD-D21 |
 | Student Section implies Department; Manager Sections inside the Manager's Department | Check + composite foreign keys | OWN-7.7, OWN-7.11 |
 | A College exists only with an APPROVED onboarding record; conversion is one-to-one | Deferred constraint trigger + unique `college_onboarding.college_id` | OWN-13.6, ORG-D06/D07/D11 |
-| Bulk import: actor role/membership consistent; FINANCE_TEAM/STUDENT excluded; all-or-nothing counts; ≤ 100 Problems; ZIP ≤ 100 MiB; no live/imported duplicate file per target; 24-hour idempotency key | Composite FK, checks, partial unique index, `problem_import_idempotency` + `ON CONFLICT … WHERE expires_at <= now()` | OWN-14.1, OWN-13.10, OWN-15.6, OWN-15.7 |
+| Bulk import: actor role/membership consistent; FINANCE_TEAM/STUDENT excluded; all-or-nothing counts; ≤ 100 Problems; ZIP ≤ 100 MiB; no live/imported duplicate file per target; 24-hour idempotency key | Composite FK, checks, partial unique index, `problem_import_idempotency` + `ON CONFLICT … WHERE expires_at <= now()` (the build uses the general idempotency record instead, OWN-18.11) | OWN-14.1, OWN-13.10, OWN-15.6, OWN-15.7 |
 | DEMO/TRIAL carry a read-only window ending exactly 30 days (720 hours) after `ends_at`; PAID has none; `suspended_at` set exactly when SUSPENDED | `subscription` checks | OWN-13.2, OWN-15.1 |
 | MFA secret reference and enrolment time set together; recovery codes single-use; an MFA reset is attributed and never self-performed | Checks | OWN-13.20, OWN-15.4 |
 | Judge0 cleanup recorded only for a stored token | `judge_run` check | OWN-13.8 |

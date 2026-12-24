@@ -95,6 +95,8 @@ backend/
     contract/
 ```
 
+`composition/` connects the modules and is the only place that imports a module's `<domain>.module.ts`; modules import only each other's `contracts/` (OWN-18.5).
+
 Workers can have separate entry points while sharing module contracts:
 
 ```text
