@@ -400,3 +400,11 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Target Schema Blueprint §9.3, §10; state-transition catalogue §1; Demo Pack §10:** brought in line.
 - **SCHEMA-MIGRATION-REGISTER.md:** MIG-38 and MIG-39 added. No SQL was written or run.
 - **Not changed:** the 11 November baseline (the addendum wins), SUBMIT-D10 and OWN-3.7, the bulk import rules, and the demo SQL.
+
+---
+
+## 24. Update of 24 December 2026: audit rule for restoring a Problem
+
+- **Decision baseline §17:** OWN-18.3 (restoring a Problem must succeed in audit; build plan TD-E03-T06-3) added first.
+- **DEMO-AUDIT-EVENT-LIST.md §2:** restore added to the must-succeed actions of "Problems and content"; status line updated.
+- **Not changed:** the events of the list, the rules of every other area, and the Module 5 lifecycle rules (PROB-F007, PROB-D19).

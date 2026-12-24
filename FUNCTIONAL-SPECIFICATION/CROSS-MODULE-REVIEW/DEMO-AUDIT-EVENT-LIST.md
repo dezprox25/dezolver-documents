@@ -1,6 +1,6 @@
 # Demo Audit Event List
 
-**Status:** **Approved by the Product Owner, 28 November 2026 (OWN-17.16)** (OWN-16.17, scoping OWN-11.3 for the demo). Drafted 24 November 2026; updated 28 November 2026 to match OWN-16.23, OWN-16.24 and the state-transition catalogue (OWN-17.11).
+**Status:** **Approved by the Product Owner, 28 November 2026 (OWN-17.16)** (OWN-16.17, scoping OWN-11.3 for the demo). Drafted 24 November 2026; updated 28 November 2026 to match OWN-16.23, OWN-16.24 and the state-transition catalogue (OWN-17.11). Updated 24 December 2026: restoring a Problem must succeed (OWN-18.3).
 **Rule from the owner:** record the **main events of each area**, enough to see what happened overall. Do not record every single action.
 **Unchanged rules:**
 - the shared Module 15 `audit_log` (AUD-D01–D21)
@@ -33,7 +33,7 @@ Every record keeps the same set of details:
 | **Accounts and security** | Login success, login failure, logout; password set or reset; MFA enrolled, reset or failed; account activated, suspended, deactivated, reactivated, archived, restored; role or membership changed | Yes, except login success and logout |
 | **Organisation and people** | College onboarding reviewed, approved or rejected; College created or status changed; Department and Section created, changed or archived; HOD or Manager assigned or unassigned; invitation sent, cancelled or accepted; Student added, removed, moved to another Section, or register number changed | Yes |
 | **Seats and entitlement** | DEMO/TRIAL activated or extended; seat limit changed; Department seat allocation changed; seat override used, with reason | Yes |
-| **Problems and content** | Problem created, published, archived or restored; audience changed; new version published; bulk import started, completed or rejected | Publish, archive and audience changes: yes. Drafts: no |
+| **Problems and content** | Problem created, published, archived or restored; audience changed; new version published; bulk import started, completed or rejected | Publish, archive, restore and audience changes: yes. Drafts: no |
 | **Submissions** | Submission accepted into the queue; final result stored; rejudge requested (with reason) and completed | Rejudge: yes. Others: no |
 | **Groups** | Group created, archived (including automatically when its Section is deactivated) or restored (with any new name); Group Manager assigned or unassigned (including the automatic assignment of a creating Manager and the automatic end when a Manager is removed from the Section); invite code created or rotated; member added, joined, left or removed | Membership removal and manager assignment or unassignment: yes |
 | **Labs** | Lab created, published, closed or archived; due date or late policy changed after publishing; score changed by rejudge | Publish, close, score change: yes |
