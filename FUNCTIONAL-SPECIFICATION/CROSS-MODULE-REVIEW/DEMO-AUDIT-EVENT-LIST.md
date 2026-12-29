@@ -17,7 +17,7 @@ Every record keeps the same set of details:
 | When | 2026-12-01 10:15:02 UTC |
 | Who acted | User ID, role and membership used (actor) |
 | Where | College, Department, Section when relevant |
-| What | Event name, e.g. `lab.publish` |
+| What | Event name, e.g. `lab.lab.publish` |
 | On what | Target type and ID, e.g. Lab 42 |
 | Result | SUCCESS, FAILURE, DENIED or ERROR (AUD-D21) |
 | Why | Reason, where the action requires one (rejudge, extra attempt, revoke, seat override) |

@@ -420,3 +420,13 @@ An outside agent's review listed missing details (A1–A14, D1–D8), conflicts 
 - **Rate-limit subjects (OWN-18.8), audit IP address (OWN-18.9), health pages (OWN-18.10), bulk import keys (OWN-18.11):** Demo Implementation Pack §3, §7; Module 15 AUD-D15; Module 18 ERR-D17; MIG-38; demo README.
 - **Code repository name:** `dezprox25/Final-dezolver-development` in OWN-17.1, TEST-FIXTURE-PLAN and the Build Readiness README.
 - **Not changed:** the demo SQL files (their import key table and SHA-256 comment are superseded by OWN-18.8 and OWN-18.11), the 11 November baseline, and the earlier entries of this log.
+
+---
+
+## 26. Update of 29 December 2026: five text corrections
+
+- **Decision baseline §16, §17:** OWN-18.7 also covers test codes, tokens and two-factor secrets (owner, 24 December 2026); OWN-17.1 and OWN-17.7: only the owner approves, merges and signs off (owner, 29 December 2026); OWN-17.7: agents write the board and memory files through the synced Google Drive copy (owner, 9 December 2026).
+- **TEST-FIXTURE-PLAN §1 rule 3:** brought in line with OWN-18.7.
+- **DEMO-AUDIT-EVENT-LIST §1:** the example event name has three parts, like every approved name.
+- **Module 5:** the title of PROB-F004 no longer names the academic batch, which v1 does not have (OWN-7.5).
+- **Not changed:** product behaviour, the approved events and the earlier entries of this log.

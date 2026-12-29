@@ -14,7 +14,7 @@ Each rule is tagged: **[Decided]** an existing decision; **[Docs]** already in t
 |---|---|---|
 | 1 | Synthetic data only. No real student, staff or College data anywhere, including logs and screenshots | [Decided] OWN-16.9 |
 | 2 | Names are obviously fake ("Test College Alpha", "Student A1"); emails use the reserved `.test` domain (`student.a1@alpha.example.test`) so nothing can be delivered | [Approved] |
-| 3 | No password or password hash is committed. Tests hash a fixed test password at run time with the app's Argon2id service; the value lives in the test environment only. The hash may be stored only in an authorised test database; neither is hardcoded in fixture code or logged (OWN-18.7) | [Docs] demo seed 002; [Decided] OWN-18.7 |
+| 3 | No password or password hash is committed. Tests hash a fixed test password at run time with the app's Argon2id service; the value lives in the test environment only. The hash may be stored only in an authorised test database; neither is hardcoded in fixture code or logged. The same rule holds for test codes, tokens and two-factor secrets, and for their hashes (OWN-18.7) | [Docs] demo seed 002; [Decided] OWN-18.7 |
 | 4 | Fixed IDs: every fixture row has a stable UUID (UUIDv5 from a fixture name), so tests and failures are repeatable | [Approved] |
 | 5 | Fixed clock: tests that depend on time (deadlines, expiry, contest start and end) use an injected clock, never the real time | [Approved] |
 | 6 | Isolation: each integration test runs in a transaction that is rolled back, or on a freshly migrated database; tests never depend on each other's data | [Approved] |

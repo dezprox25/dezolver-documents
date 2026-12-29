@@ -733,7 +733,7 @@ The common source schema fields are defined in Sections 4 and 7. Adopted target 
 **Acceptance:** scope cannot be widened by client IDs; historical submissions remain unchanged.  
 **QA:** PROB-QA-021–028. **Decisions:** PROB-D01, PROB-D06–PROB-D11, PROB-D17–PROB-D19, PROB-D22, PROB-D25.
 
-### PROB-F004 — Set College, Department, and academic batch
+### PROB-F004 — Set College and Department ownership
 **Status:** adopted — College and owning Department required (PROB-D23); no GLOBAL (OWN-3.6); academicBatch dropped (OWN-7.5). **Actors:** authorized editor. **Entry:** create/edit form.  
 **Inputs:** collegeId, departmentId (academicBatch is not accepted in v1 — OWN-7.5).  
 **Flow:** select values → validate actor authority and parent relationship → save fields → access policy consumes values only after PROB-D04/PROB-D05/PROB-D09.  
